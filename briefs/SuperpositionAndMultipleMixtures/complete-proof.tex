@@ -1,0 +1,409 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\hphi}{\hat\phi}
+
+\title{Complete proof of Theorem~1 of the brief\\
+  \emph{Superpositions correspond to multiple decompositions}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives the complete proof of Theorem~1 of the technical brief \emph{Superpositions
+  correspond to multiple decompositions}~\cite{brief}: a pure state $\phi$ is a superposition of
+  $\psi_1$ and $\psi_2$ if and only if some mixed state is both a mixture of $\psi_1$ and $\psi_2$
+  and a mixture of $\phi$ and another state. The statement and the proof are those checked in
+  Lean, written out in prose. Two kinds of places are marked. \gen marks where the statement or
+  the argument is more general than in the brief. \gap marks a step that the brief's
+  demonstration leaves out. Each of these steps holds, so the brief's result stands as stated.
+\end{abstract}
+
+\section{Setting and conditions}
+
+Throughout, $E$ is a complex inner product space, with inner product $\braket{x|y}$ linear in
+$y$ and $\|x\|^2 = \braket{x|x}$.
+
+\gen $E$ may have any dimension and need not be complete. The brief works in a complex inner
+product space too, but speaks of density operators, which suggests a Hilbert space; nothing in
+the proof of Theorem~1 needs completeness or a trace (see Section~\ref{sec:density}).
+
+For $\psi \in E$ the operator $\ket\psi\bra\psi$ is $x \mapsto \braket{\psi|x}\,\psi$, and the
+\emph{pure state} of $\psi$ is
+\[
+  \rho_\psi = \frac{\ket\psi\bra\psi}{\|\psi\|^2} \quad (\psi \ne 0), \qquad \rho_0 = 0 .
+\]
+The value at $0$ is a convention that makes $\rho_\psi$ defined for every vector; the proofs
+below check, where it matters, that the vectors involved are nonzero. A \emph{mixture} is an
+operator $p\rho_\psi + q\rho_\chi$ with real $p, q$. An operator $\rho$ is \emph{mixed} if
+$\rho \ne \rho_\psi$ for every $\psi \ne 0$.
+
+\begin{definition}[the two conditions of the brief]
+  Let $\phi, \psi_1, \psi_2 \in E$.
+  \begin{itemize}
+  \item QSUP-PUR$(\phi, \psi_1, \psi_2)$: $\psi_1, \psi_2$ are linearly independent and
+    $\phi = c_1\psi_1 + c_2\psi_2$ for some $c_1, c_2 \in \mathbb C$ with $c_1, c_2 \ne 0$.
+  \item QSUP-MIX$(\phi, \psi_1, \psi_2)$: there are a vector $\hphi \ne 0$ and real numbers
+    $p_1, p_2, p_\phi, p_{\hphi} \in (0,1)$ with $p_1 + p_2 = p_\phi + p_{\hphi} = 1$ such that
+    $\rho = p_1\rho_{\psi_1} + p_2\rho_{\psi_2}$ is mixed,
+    \[
+      \rho = p_\phi\rho_\phi + p_{\hphi}\rho_{\hphi},
+    \]
+    and $\rho_\phi \ne \rho_{\psi_1}$, $\rho_\phi \ne \rho_{\psi_2}$.
+  \end{itemize}
+\end{definition}
+
+These are the brief's conditions, with states written as vectors instead of rays. In the brief
+every state is a ray, so every vector is implicitly nonzero.
+
+\gen Theorem~1 is proved for each triple $\phi, \psi_1, \psi_2$ with $\phi \ne 0$; no other
+vector is assumed nonzero. QSUP-PUR forces $\psi_1, \psi_2 \ne 0$, and so, for $\phi \ne 0$,
+does QSUP-MIX (Corollary~\ref{cor:density}).
+
+\gen In QSUP-MIX the brief takes $\rho$ to be a density operator. The conditions and the proof
+use only that $\rho$ is a convex combination of two pure states. That such a $\rho$ is a density
+operator is proved separately in Section~\ref{sec:density}.
+
+\section{Lemmas}
+
+\begin{lemma}[pure states]\label{lem:pure}
+  Let $\phi, \psi, x \in E$.
+  \begin{enumerate}
+  \item $\rho_\psi x = \dfrac{\braket{\psi|x}}{\|\psi\|^2}\,\psi$ if $\psi \ne 0$, and
+    $\rho_\psi\psi = \psi$.
+  \item $\rho_{c\psi} = \rho_\psi$ for every $c \in \mathbb C$, $c \ne 0$.
+  \item If $\phi \ne 0$ and $\rho_\phi = \rho_\psi$, then $\phi = a\psi$ for some
+    $a \in \mathbb C$.
+  \item $\braket{x|\rho_\psi x} = |\braket{\psi|x}|^2 / \|\psi\|^2 \ge 0$ if $\psi \ne 0$ (and
+    $0$ if $\psi = 0$). Hence, for real $p, q$,
+    \[
+      \braket{x|(p\rho_\psi + q\rho_\chi)x} = p\,\frac{|\braket{\psi|x}|^2}{\|\psi\|^2}
+        + q\,\frac{|\braket{\chi|x}|^2}{\|\chi\|^2},
+    \]
+    with each fraction read as $0$ when its vector is $0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) is the definition, and $\braket{\psi|\psi} = \|\psi\|^2$. (2): both sides are $0$ if
+  $\psi = 0$; otherwise $\ket{c\psi}\bra{c\psi} = |c|^2\ket\psi\bra\psi$ and
+  $\|c\psi\|^2 = |c|^2\|\psi\|^2$. (3): by (1), $\phi = \rho_\phi\phi = \rho_\psi\phi$, which is
+  a multiple of $\psi$. (4): $\braket{x|\psi}\braket{\psi|x} = |\braket{\psi|x}|^2$.
+\end{proof}
+
+\begin{lemma}[finite spans]\label{lem:span}
+  Let $S \subseteq E$ be finite and $v \in E$. If $\braket{v|x} = 0$ for every $x$ with
+  $\braket{w|x} = 0$ for all $w \in S$, then $v \in \Span S$.
+\end{lemma}
+
+\begin{proof}
+  $V = \Span S$ is finite-dimensional, hence complete, so $V = V^{\perp\perp}$ even though $E$
+  need not be complete. The hypothesis says $v \perp V^\perp$, that is, $v \in V^{\perp\perp}$.
+\end{proof}
+
+The next lemma is the brief's sentence ``Since $\rho$ is the mixture of two pure states, it is
+supported by a two dimensional subspace. [\ldots] Since $\phi$ must be in that subspace as well,
+it must be a superposition of $\psi_1$ and $\psi_2$.''
+
+\begin{lemma}[support]\label{lem:support}
+  Let $\phi \ne 0$, $q > 0$, $q' \ge 0$, and $p_1, p_2 \in \mathbb R$. If
+  \[
+    q\rho_\phi + q'\rho_{\phi'} = p_1\rho_{\psi_1} + p_2\rho_{\psi_2}
+  \]
+  for some $\phi' \in E$, then $\phi \in \Span\{\psi_1, \psi_2\}$.
+\end{lemma}
+
+\begin{proof}
+  \gap The brief asserts this without proof. By Lemma~\ref{lem:span} it suffices to show
+  $\braket{\phi|x} = 0$ for every $x$ orthogonal to $\psi_1$ and $\psi_2$. For such $x$,
+  Lemma~\ref{lem:pure}(4) applied to the right-hand side gives $\braket{x|\rho x} = 0$, where
+  $\rho$ is either side. Applied to the left-hand side, it gives
+  \[
+    0 = q\,\frac{|\braket{\phi|x}|^2}{\|\phi\|^2} + q'\,\frac{|\braket{\phi'|x}|^2}{\|\phi'\|^2}.
+  \]
+  Both terms are $\ge 0$ and $q > 0$, so $\braket{\phi|x} = 0$.
+\end{proof}
+
+\gen The lemma needs neither that $\psi_1, \psi_2$ are linearly independent, nor that $\rho$ is
+mixed, nor any condition on $p_1, p_2$ or on the weight $q'$ beyond $q' \ge 0$. The brief's
+argument speaks of a two-dimensional subspace, which presupposes that $\psi_1$ and $\psi_2$ are
+linearly independent; QSUP-MIX does not state this (see Step~3 of the proof of
+QSUP-MIX $\Rightarrow$ QSUP-PUR).
+
+\begin{lemma}[two independent states give a mixed state]\label{lem:mixed}
+  If $\psi_1, \psi_2$ are linearly independent and $p_1, p_2 > 0$, then
+  $p_1\rho_{\psi_1} + p_2\rho_{\psi_2}$ is mixed.
+\end{lemma}
+
+\begin{proof}
+  Both vectors are nonzero. Suppose $p_1\rho_{\psi_1} + p_2\rho_{\psi_2} = \rho_\chi$ with
+  $\chi \ne 0$, and write $\rho_\chi = 1\cdot\rho_\chi + 0\cdot\rho_\chi$.
+  Lemma~\ref{lem:support} with $\phi = \psi_1$, $q = p_1$, $q' = p_2$ gives
+  $\psi_1 \in \Span\{\chi\}$, and with the roles of $\psi_1$ and $\psi_2$ exchanged it gives
+  $\psi_2 \in \Span\{\chi\}$. So $\psi_1 = a\chi$ and $\psi_2 = b\chi$, and
+  $b\psi_1 - a\psi_2 = 0$. By independence $b = 0$, so $\psi_2 = 0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[eq.~(2) of the brief]\label{lem:eq2}
+  For all $c_1, c_2 \in \mathbb C$ and $\psi_1, \psi_2 \in E$, with
+  $\phi = c_1\psi_1 + c_2\psi_2$ and $\hphi = c_1\psi_1 - c_2\psi_2$,
+  \[
+    \ket\phi\bra\phi + \ket\hphi\bra\hphi
+      = 2|c_1|^2\ket{\psi_1}\bra{\psi_1} + 2|c_2|^2\ket{\psi_2}\bra{\psi_2}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  For all $x, y$, $\ket{x+y}\bra{x+y} + \ket{x-y}\bra{x-y} = 2\ket x\bra x + 2\ket y\bra y$:
+  the cross terms $\ket x\bra y$ and $\ket y\bra x$ cancel. Take $x = c_1\psi_1$, $y = c_2\psi_2$
+  and use $\ket{c\psi}\bra{c\psi} = |c|^2\ket\psi\bra\psi$.
+\end{proof}
+
+No orthogonality of $\psi_1$ and $\psi_2$ is needed here, as in the brief.
+
+\section{Theorem 1}
+
+\begin{theorem}\label{thm:main}
+  Let $\phi, \psi_1, \psi_2 \in E$ with $\phi \ne 0$. Then QSUP-PUR$(\phi, \psi_1, \psi_2)$
+  holds if and only if QSUP-MIX$(\phi, \psi_1, \psi_2)$ holds. The implication
+  QSUP-PUR $\Rightarrow$ QSUP-MIX holds without the hypothesis $\phi \ne 0$.
+\end{theorem}
+
+\subsection*{Proof of QSUP-PUR $\Rightarrow$ QSUP-MIX}
+
+Let $\psi_1, \psi_2$ be linearly independent and $\phi = c_1\psi_1 + c_2\psi_2$ with
+$c_1, c_2 \ne 0$. Put $\hphi = c_1\psi_1 - c_2\psi_2$, as in the brief.
+
+\paragraph{Step 1: the vectors are nonzero.} \gap $\psi_1, \psi_2 \ne 0$ by independence.
+$\phi \ne 0$ and $\hphi \ne 0$, since $c_1\psi_1 \pm c_2\psi_2 = 0$ would force $c_1 = 0$. The
+brief does not check $\hphi \ne 0$, which is needed for $\rho_{\hphi}$ to be a pure state.
+
+\paragraph{Step 2: the weights.} Let $N = \|\phi\|^2 + \|\hphi\|^2$. The parallelogram law in
+$E$ gives
+\[
+  N = 2\|c_1\psi_1\|^2 + 2\|c_2\psi_2\|^2 = 2|c_1|^2\|\psi_1\|^2 + 2|c_2|^2\|\psi_2\|^2 ,
+\]
+and $N > 0$. Define, as in eq.~(3) of the brief,
+\[
+  p_\phi = \frac{\|\phi\|^2}{N}, \quad p_{\hphi} = \frac{\|\hphi\|^2}{N}, \quad
+  p_1 = \frac{2|c_1|^2\|\psi_1\|^2}{N}, \quad p_2 = \frac{2|c_2|^2\|\psi_2\|^2}{N}.
+\]
+By Step~1 all four numerators are positive, so all four weights lie in $(0,1)$, and
+$p_\phi + p_{\hphi} = p_1 + p_2 = 1$ by the two expressions for $N$. (The brief obtains
+$p_1 + p_2 = 1$ from $p_\phi + p_{\hphi} = 1$ through the equality of the two decompositions,
+that is, by taking traces; the parallelogram law gives it without a trace.)
+
+\paragraph{Step 3: the two decompositions, eq.~(4).} By Lemma~\ref{lem:eq2},
+\[
+  p_\phi\rho_\phi + p_{\hphi}\rho_{\hphi}
+    = \frac{\ket\phi\bra\phi + \ket\hphi\bra\hphi}{N}
+    = \frac{2|c_1|^2\ket{\psi_1}\bra{\psi_1} + 2|c_2|^2\ket{\psi_2}\bra{\psi_2}}{N}
+    = p_1\rho_{\psi_1} + p_2\rho_{\psi_2} =: \rho .
+\]
+
+\paragraph{Step 4: $\rho_\phi \notin \{\rho_{\psi_1}, \rho_{\psi_2}\}$.} \gap The brief does
+not check this. If $\rho_\phi = \rho_{\psi_1}$, then $\phi = a\psi_1$ by
+Lemma~\ref{lem:pure}(3), so $(c_1 - a)\psi_1 + c_2\psi_2 = 0$ and $c_2 = 0$ by independence, a
+contradiction. In the same way $\rho_\phi = \rho_{\psi_2}$ would force $c_1 = 0$.
+
+\paragraph{Step 5: $\rho$ is mixed.} \gap The brief does not check this. It follows from
+Lemma~\ref{lem:mixed}, since $\psi_1, \psi_2$ are independent and $p_1, p_2 > 0$.
+
+\smallskip\noindent
+Steps 1--5 give QSUP-MIX$(\phi, \psi_1, \psi_2)$ with the other state $\hphi$. Note that
+$\phi \ne 0$ was derived, not assumed. \hfill$\square$
+
+\subsection*{Proof of QSUP-MIX $\Rightarrow$ QSUP-PUR}
+
+Let $\phi \ne 0$, and let $\rho = p_1\rho_{\psi_1} + p_2\rho_{\psi_2} = p_\phi\rho_\phi +
+p_{\hphi}\rho_{\hphi}$ with $\rho_\phi \ne \rho_{\psi_1}, \rho_{\psi_2}$ as in QSUP-MIX.
+
+\gen Only $p_\phi > 0$, $p_{\hphi} \ge 0$ and $\rho_\phi \notin \{\rho_{\psi_1},
+\rho_{\psi_2}\}$ are used. The proof uses neither that $\rho$ is mixed, nor that
+$p_{\hphi} > 0$ or $\hphi \ne 0$, nor that the weights sum to one.
+
+\paragraph{Step 1: $\phi$ lies in the span.} By Lemma~\ref{lem:support} (with $q = p_\phi$,
+$q' = p_{\hphi}$, $\phi' = \hphi$), $\phi = c_1\psi_1 + c_2\psi_2$ for some
+$c_1, c_2 \in \mathbb C$. This is the brief's argument, with the support claim proved.
+
+\paragraph{Step 2: $c_1, c_2 \ne 0$.} \gap The brief does not show this. If $c_1 = 0$, then
+$\phi = c_2\psi_2$, and $c_2 \ne 0$ because $\phi \ne 0$; so $\rho_\phi = \rho_{\psi_2}$ by
+Lemma~\ref{lem:pure}(2), a contradiction. If $c_2 = 0$, then $\phi = c_1\psi_1$ with
+$c_1 \ne 0$, and $\rho_\phi = \rho_{\psi_1}$, again a contradiction.
+
+\paragraph{Step 3: $\psi_1, \psi_2$ are linearly independent.} \gap QSUP-MIX does not state
+this and the brief does not derive it; its ``two dimensional subspace'' presupposes it. Suppose
+$s\psi_1 + t\psi_2 = 0$ with $(s, t) \ne (0, 0)$.
+\begin{itemize}
+\item If $t = 0$, then $s \ne 0$ and $\psi_1 = 0$. So $\phi = c_2\psi_2$ with $c_2 \ne 0$ (Step
+  2), and $\rho_\phi = \rho_{\psi_2}$, a contradiction.
+\item If $t \ne 0$, then $\psi_2 = -(s/t)\psi_1$ and $\phi = (c_1 - c_2 s/t)\psi_1$. The
+  coefficient is nonzero because $\phi \ne 0$, so $\rho_\phi = \rho_{\psi_1}$ by
+  Lemma~\ref{lem:pure}(2), a contradiction.
+\end{itemize}
+In words: if $\psi_1$ and $\psi_2$ were dependent, $\phi$ would lie on a line through one of
+them, and $\rho_\phi$ would coincide with $\rho_{\psi_1}$ or $\rho_{\psi_2}$.
+
+\smallskip\noindent
+Steps 1--3 give QSUP-PUR$(\phi, \psi_1, \psi_2)$. \hfill$\square$
+
+\section{The mixtures are density operators}
+\label{sec:density}
+
+\gen This section is not needed for Theorem~1. It shows that the operator $\rho$ of QSUP-MIX
+is a density operator in the brief's sense (positive, self-adjoint, of trace one), which the
+brief takes as part of the setting.
+
+\begin{proposition}\label{prop:density}
+  Let $\psi, \chi \in E$ and $p, q \ge 0$, and let $\rho = p\rho_\psi + q\rho_\chi$.
+  \begin{enumerate}
+  \item $\rho$ is self-adjoint and positive: $\braket{x|\rho x} \ge 0$ for all $x$.
+  \item $\rho$ has finite rank: its range lies in $\Span\{\psi, \chi\}$. In particular it is
+    trace class when $E$ is a Hilbert space.
+  \item If $\psi, \chi \ne 0$, then $\sum_i \braket{e_i|\rho e_i} = p + q$ for every Hilbert
+    basis $(e_i)$ of $E$ (a Hilbert basis exists only when $E$ is complete).
+  \item If $E$ is finite-dimensional, $\psi, \chi \ne 0$ and $p + q = 1$, then $\rho$ is
+    positive with trace one.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) Each $\ket\psi\bra\psi$ is self-adjoint, and positivity is Lemma~\ref{lem:pure}(4).
+  (2) is Lemma~\ref{lem:pure}(1). (3) By Parseval,
+  $\sum_i \braket{e_i|\psi}\braket{\psi|e_i} = \|\psi\|^2$, so
+  $\sum_i \braket{e_i|\rho_\psi e_i} = 1$, and likewise for $\chi$. (4) is the trace of
+  $\ket\psi\bra\psi$, which is $\|\psi\|^2$.
+\end{proof}
+
+Mathlib has no trace-class operators, so in infinite dimension the trace is stated in (3) as the
+sum over a Hilbert basis. For a positive operator, the convergence of this sum also shows that
+the operator is trace class.
+
+\begin{corollary}\label{cor:density}
+  If QSUP-MIX$(\phi, \psi_1, \psi_2)$ holds and $\phi \ne 0$, then $\psi_1, \psi_2 \ne 0$. So
+  both decompositions of $\rho$ are convex combinations of two pure states of nonzero vectors,
+  and $\rho$ is a density operator: positive, of finite rank, and of trace one over every
+  Hilbert basis (in finite dimension, of trace one).
+\end{corollary}
+
+\begin{proof}
+  By Theorem~\ref{thm:main}, $\psi_1$ and $\psi_2$ are linearly independent, hence nonzero;
+  $\hphi \ne 0$ is part of QSUP-MIX. Apply Proposition~\ref{prop:density}.
+\end{proof}
+
+\section{The classical case}
+
+The brief's introduction states, without a formal model, that ``mixtures of different classical
+states always yield a different ensemble'', so that ``classical superpositions are not
+possible''. \gen The formalization makes this precise in the following model, which is a choice
+made there, not in the brief. Classical states are the points of a measurable space $X$ in which
+points are measurable sets; ensembles are measures on $X$; the pure state of $x$ is the Dirac
+measure $\delta_x$.
+
+\begin{proposition}
+  \begin{enumerate}
+  \item A finite mixture $\sum_x w_x\delta_x$, with weights $w_x \in [0, \infty]$, determines its
+    weights: $\bigl(\sum_y w_y\delta_y\bigr)(\{x\}) = w_x$.
+  \item The classical analogue of QSUP-MIX never holds: there are no $y, y', x_1, x_2 \in X$ and
+    $p_1, p_2, q, q' \in (0,1)$ with $p_1 + p_2 = q + q' = 1$ such that
+    $\rho = p_1\delta_{x_1} + p_2\delta_{x_2}$ is not a Dirac measure,
+    $\rho = q\delta_y + q'\delta_{y'}$, and $\delta_y \notin \{\delta_{x_1}, \delta_{x_2}\}$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $\delta_y(\{x\}) = 1$ if $y = x$ and $0$ otherwise. (2) $\delta_y \ne \delta_{x_i}$ gives
+  $y \ne x_i$, so $\rho(\{y\}) = 0$, while $(q\delta_y + q'\delta_{y'})(\{y\}) \ge q > 0$.
+\end{proof}
+
+Only $q > 0$ and $\delta_y \notin \{\delta_{x_1}, \delta_{x_2}\}$ are used in (2).
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, file
+\lean{briefs/SuperpositionAndMultipleMixtures/SuperpositionAndMultipleMixtures.lean} (namespace
+\lean{SuperpositionAndMultipleMixtures}). The results depend on no axioms beyond
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+$\rho_\psi$, mixture, mixed & \lean{pureState}, \lean{mixture}, \lean{IsMixed} \\
+QSUP-PUR, QSUP-MIX & \lean{QSupPur}, \lean{QSupMix} \\
+Lemma~\ref{lem:pure} & \lean{pureState_apply}, \lean{pureState_apply_self},
+  \lean{pureState_smul}, \lean{exists_eq_smul_of_pureState_eq},
+  \lean{re_inner_mixture_apply} \\
+Lemma~\ref{lem:span} & \lean{Submodule.mem_span_of_forall_inner_eq_zero} (in
+  \lean{ForMathlib}) \\
+Lemma~\ref{lem:support} & \lean{mem_span_of_mixture_eq} \\
+Lemma~\ref{lem:mixed} & \lean{isMixed_mixture} \\
+Lemma~\ref{lem:eq2} & \lean{proj_add_proj_hat}, from
+  \lean{QuantumMechanics.Wigner.proj_add_add_proj_sub} \\
+Theorem~\ref{thm:main} & \lean{qSupPur_iff_qSupMix}, with \lean{QSupPur.qSupMix} and
+  \lean{QSupMix.qSupPur} \\
+Proposition~\ref{prop:density} & \lean{isPositive_mixture}, \lean{mixture_apply_mem_span},
+  \lean{hasSum_inner_mixture}, \lean{isDensity_mixture} \\
+Corollary~\ref{cor:density} & \lean{QSupMix.ne_zero}, \lean{QSupMix.isDensity} \\
+Section~5 & \lean{classicalMixture_injective}, \lean{CSupMix}, \lean{not_cSupMix} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Related literature}
+
+The equivalence was stated earlier, for a superposition of finitely many states, as
+Proposition~9 of~\cite{CCA}. Lemma~\ref{lem:support} is a case of the standard description of
+the pure states that occur in some decomposition of a density operator: those in its
+range~\cite{HJW}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{brief} G.~Carcassi, \emph{Superpositions correspond to multiple decompositions},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{CCA} G.~Carcassi, F.~Calderón, C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, arXiv:2308.06669 (2023).
+\bibitem{HJW} L.~P.~Hughston, R.~Jozsa, W.~K.~Wootters, \emph{A complete classification of
+  quantum ensembles having a given density matrix}, Phys.\ Lett.\ A \textbf{183} (1993) 14--18.
+\end{thebibliography}
+
+\end{document}
