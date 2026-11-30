@@ -60,12 +60,13 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   model),\newline
   the existing \lean{ForPhyslib/QuantumMechanics/Stone.lean} (Stone's theorem in
   Schr\"odinger form, extended here by the differentiable orbits),\newline
-  three TauCeti files, the Hermite functions, their Hilbert basis of $L^2(\mathbb{R})$ and
-  their Schwartz versions:\newline
+  four TauCeti files, the Hermite functions, their Hilbert basis of $L^2(\mathbb{R})$, their
+  Schwartz versions, and the Leibniz rule in $\mathcal{S}'$:\newline
   \lean{TauCeti/Analysis/SpecialFunctions/Hermite/Function/HilbertBasis.lean},\newline
   \lean{TauCeti/Analysis/SpecialFunctions/Hermite/Function/Oscillator.lean},\newline
   \lean{TauCeti/Analysis/SpecialFunctions/Hermite/Function/Schwartz.lean},\newline
-  and thirteen new \lean{ForMathlib} files:\newline
+  \lean{TauCeti/Analysis/Distribution/TemperedDistribution/SmulLeft.lean},\newline
+  and twelve new \lean{ForMathlib} files:\newline
   \lean{ForMathlib/Analysis/InnerProductSpace/l2Diagonal.lean} (diagonal operators on
   $\ell^2$, and their characterization by eigenvectors),\newline
   \lean{ForMathlib/Analysis/InnerProductSpace/l2DiagonalEvolution.lean} (their
@@ -87,8 +88,6 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   orthonormal family),\newline
   \lean{ForMathlib/Analysis/Normed/Algebra/Wielandt.lean} (the Wielandt--Wintner
   theorem),\newline
-  \lean{ForMathlib/Analysis/Distribution/TemperedDistribution.lean} (the Leibniz rule in
-  $\mathcal{S}'$),\newline
   \lean{ForMathlib/MeasureTheory/Measure/Typeclasses/NullSingletonClass.lean} (changing a
   function at a point)
 \item Second file, for potentials in $L^2 + L^\infty$:\newline
@@ -705,7 +704,7 @@ all of the above & \lean{pointwise_values} \\
   proved on all of $\mathcal{D}([X,P])$: in the tempered distributions, $X$ is
   multiplication by $x$ and $P = -i\,d/dx$, the Leibniz rule
   $\tfrac{d}{dx}(xu) = u + x\tfrac{du}{dx}$ holds
-  (\lean{TemperedDistribution.lineDerivOp_smulLeftCLM}, in \lean{ForMathlib}), and the
+  (TauCeti's \lean{TemperedDistribution.lineDerivOp_smulLeftCLM}), and the
   embedding $L^2 \to \mathcal{S}'$ is injective. Schwartz functions lie in
   $\mathcal{D}([X,P])$, so it is dense. Closures and self-adjoint extensions are not
   considered.

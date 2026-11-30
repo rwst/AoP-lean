@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Mathlib.Topology.Algebra.Projectivization
+public import TauCeti.Topology.Algebra.Projectivization
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
 public import Mathlib.Topology.LocalAtTarget
 
@@ -13,13 +14,12 @@ public import Mathlib.Topology.LocalAtTarget
 # Second countability of projective space
 
 `ℙ K V` carries the quotient topology of the nonzero vectors (Mathlib's
-`Projectivization.instTopologicalSpace`). This file shows that, for a topological vector space
-with a separating dual over a second-countable field, `V` is second countable if and only if
-`ℙ K V` is.
+`Projectivization.instTopologicalSpace`). If `V` is second countable, so is `ℙ K V` (TauCeti's
+`Projectivization.instSecondCountableTopology`). This file shows the converse for a topological
+vector space with a separating dual over a second-countable field.
 
 ## Main results
 
-* `Projectivization.secondCountableTopology`: if `V` is second countable, so is `ℙ K V`;
 * `Projectivization.isInducing_chart`: on the open set where a continuous linear functional `φ`
   does not vanish, `v ↦ ([v], φ v)` is an embedding into `ℙ K V × K`;
 * `Projectivization.secondCountableTopology_of`: conversely, if `ℙ K V` is second countable, so
@@ -32,20 +32,6 @@ open scoped LinearAlgebra.Projectivization
 @[expose] public section
 
 namespace Projectivization
-
-section Basic
-
-variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [TopologicalSpace V]
-  [ContinuousConstSMul Kˣ V]
-
-/-- If `V` is second countable, so is its projective space. -/
-instance secondCountableTopology [SecondCountableTopology V] :
-    SecondCountableTopology (ℙ K V) :=
-  have : SecondCountableTopology {v : V // v ≠ 0} :=
-    (IsInducing.subtypeVal (t := {v : V | v ≠ 0})).secondCountableTopology
-  isOpenQuotientMap_mk'.secondCountableTopology
-
-end Basic
 
 section Chart
 

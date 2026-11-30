@@ -24,6 +24,11 @@ self-adjoint operator.
   symmetric operator is self-adjoint;
 * `LinearPMap.IsClosed.exists_mem_domain_of_hasSum`: if `∑ xᵢ = y` and `∑ T xᵢ = z` for a closed
   operator `T`, then `y ∈ D(T)` and `T y = z`.
+
+The first three are also in TauCeti (`TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint`
+and `.SelfAdjointMaximal`, the last with its hypotheses in the other order). They are kept here
+because TauCeti's `SelfAdjoint` module cannot be imported together with physlib's
+`Physlib.QuantumMechanics.Operators.Unbounded`: both declare `LinearPMap.adjoint_smul`.
 -/
 
 open scoped InnerProductSpace

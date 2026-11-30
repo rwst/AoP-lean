@@ -128,7 +128,7 @@ Sec. 5, commutator relations (`ħ = 1` on `L²(ℝ)`):
 * `positionOp_toTemperedDistribution`, `momentumOp_toTemperedDistribution`  in `𝓢'(ℝ)`, `X` is
   multiplication by `x` and `P = -i d/dx`;
 * `commutatorXP_apply`  `[X, P] ψ = iψ` for every `ψ ∈ D([X, P])`, from the Leibniz rule in `𝓢'`
-  (`TemperedDistribution.lineDerivOp_smulLeftCLM`, in `ForMathlib`);
+  (`TemperedDistribution.lineDerivOp_smulLeftCLM`, in TauCeti);
 * `toLp_mem_domain_commutatorXP`, `dense_domain_commutatorXP`  Schwartz functions lie in
   `D([X, P])`, so it is dense;
 * `commutator_relations`  the above together.
@@ -193,7 +193,7 @@ References (the brief cites none):
   arXiv:2501.03294; reply by G. Carcassi, R. Rozite, C. A. Aidala, arXiv:2507.09738; Z. Lu,
   arXiv:2603.10601. The published discussion of the three conditions.
 -/
-public import ForMathlib.Analysis.Distribution.TemperedDistribution
+public import TauCeti.Analysis.Distribution.TemperedDistribution.SmulLeft
 public import ForMathlib.Analysis.Normed.Algebra.Wielandt
 public import ForMathlib.LinearAlgebra.LinearPMap
 public import ForMathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
@@ -1252,7 +1252,7 @@ theorem momentumOp_toTemperedDistribution (ψ : momentumOp.domain) :
   rw [← Lp.fourier_toTemperedDistribution_eq, smulLeftCLM_fourier, fourierInv_fourier_eq]
 
 /-- The product rule `d/dx (x u) = u + x du/dx` in `𝓢'(ℝ)`, from the Leibniz rule
-`TemperedDistribution.lineDerivOp_smulLeftCLM` in `ForMathlib`. -/
+`TemperedDistribution.lineDerivOp_smulLeftCLM` in TauCeti. -/
 lemma lineDerivOp_smulLeftCLM_ofReal (u : 𝓢'(ℝ, ℂ)) :
     ∂_{(1 : ℝ)} (smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) u) =
       u + smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) (∂_{(1 : ℝ)} u) := by
@@ -1261,8 +1261,8 @@ lemma lineDerivOp_smulLeftCLM_ofReal (u : 𝓢'(ℝ, ℂ)) :
     rw [show (fun x : ℝ => (x : ℂ)) = ⇑Complex.ofRealCLM from rfl,
       Complex.ofRealCLM.hasFDerivAt.fderiv]
     simp
-  rw [TemperedDistribution.lineDerivOp_smulLeftCLM hasTemperateGrowth_ofReal
-    (by rw [hd]; fun_prop), hd, smulLeftCLM_const, one_smul]
+  rw [TemperedDistribution.lineDerivOp_smulLeftCLM hasTemperateGrowth_ofReal, hd,
+    smulLeftCLM_const, one_smul]
 
 /-- **`[X, P] = i`** on the natural domain of `[X, P]`: the commutation relation holds once it is
 restricted to `D([X, P])`. -/

@@ -5,7 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
-public import Mathlib.Analysis.Distribution.TemperedDistribution
+public import TauCeti.Analysis.Distribution.TemperedDistribution.SmulLeft
 public import Mathlib.Analysis.Distribution.Sobolev
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap

@@ -5,11 +5,11 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
-public import ForMathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import ForPhyslib.QuantumMechanics.Wigner.Density
 public import ForPhyslib.QuantumMechanics.Wigner.Differentiable
 public import Mathlib.Analysis.InnerProductSpace.NormDet
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 /-!
 # A differentiable propagator on an interval
@@ -275,7 +275,7 @@ theorem eventually_isDetOneSection [Nontrivial E] {τ : ℝ}
   set n := Module.finrank ℂ E
   let g : ℝ → ℂ := fun t => (S t).det
   have hg : ∀ t, DifferentiableAt ℝ S t → DifferentiableAt ℝ g t := fun t h =>
-    ((ContinuousLinearMap.contDiff_det (n := 1)).differentiable one_ne_zero (S t)
+    ((ContinuousLinearMap.contDiff_det (r := 1)).differentiable one_ne_zero (S t)
       |>.restrictScalars ℝ).comp t h
   have hg₀ : g τ = 1 := by
     simp only [g, hS₀]

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import TauCeti.Analysis.LocallyConvex.WithSeminorms
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!

@@ -25,6 +25,7 @@ public import TauCeti.Analysis.InnerProductSpace.FunctionalCalculusComparison
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import Mathlib.Analysis.InnerProductSpace.NormDet
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.EssentialSpectrum.Smul
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Existence.StoneReconstruction
 

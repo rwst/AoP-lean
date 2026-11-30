@@ -213,8 +213,8 @@ Theorem 2 ($\Leftarrow$), complete & \lean{schrodinger_of_preserves} \\
   \lean{DrSceq} with $H(t)$; it imports this brief's main file), and the new
   \lean{ForPhyslib/QuantumMechanics/Wigner/Propagator.lean} (sections of determinant one, their
   uniqueness up to a root of unity, and gluing along an interval).
-\item New \lean{ForMathlib} file \lean{ForMathlib/Analysis/Calculus/ContDiff/FiniteDimension.lean}:
-  the determinant is a smooth function of the operator (Mathlib has only its continuity).
+\item The determinant is a smooth function of the operator (Mathlib has only its continuity):
+  TauCeti's \lean{ContinuousLinearMap.contDiff_det}.
   \lean{ForMathlib/Analysis/Calculus/Deriv/Star.lean} gains
   \lean{star_mul_star_eq_neg_of_hasDerivAt_of_mem_unitary}: for a path of unitaries,
   $U'(t)U(t)^\dagger$ is skew-adjoint at every $t$. \lean{Wigner.exists_unitary_differentiableAt}

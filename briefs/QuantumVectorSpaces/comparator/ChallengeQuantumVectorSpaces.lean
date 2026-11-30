@@ -13,6 +13,7 @@ public import TauCeti.Analysis.Distribution.SchwartzSpace.WeightedPlancherel
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+import TauCeti.Analysis.LocallyConvex.WithSeminorms
 public import Mathlib.Data.Finsupp.Pointwise
 public import Mathlib.Topology.Algebra.Projectivization
 public import Mathlib.Algebra.Lie.OfAssociative

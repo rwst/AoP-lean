@@ -61,8 +61,8 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
 \item Library: \lean{SchwartzNorms}
 \item Imports: \lean{SchwartzMomentProblem} (for the moments in eq.~(10)) and three new
   \lean{ForMathlib} files:\newline
-  \lean{ForMathlib/Analysis/LocallyConvex/WithSeminorms.lean} (bounds between seminorm
-  families compose),\newline
+  \lean{ForMathlib/Analysis/LocallyConvex/WithSeminorms.lean} (seminorm families that bound
+  each other along a cycle generate the same topology),\newline
   \lean{ForMathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean}
   ($\int (1+x^2)^{-2} = \pi/2$, $\int_{|x|>1} x^{-2} = 2$),\newline
   \lean{ForMathlib/MeasureTheory/Integral/IntegralEqImproper.lean}
@@ -182,7 +182,7 @@ distribution of a Schwartz function are those of the function
   smooth $f$. On $\mathcal{S}(\mathbb{R})$ they are finite and give real seminorms.
 \item ``Generate the same locally convex topology'' is stated as \lean{WithSeminorms}: each
   family induces Mathlib's topology on $\mathcal{S}(\mathbb{R})$. Step~4's ``this relation is
-  transitive'' is \lean{Seminorm.IsBounded.comp}, new in \lean{ForMathlib}.
+  transitive'' is TauCeti's \lean{Seminorm.IsBounded.comp}.
 \item In Step~3, $g(x) = \int_{-\infty}^x g'$ uses Mathlib's improper FTC and the fact that an
   integrable $g$ with integrable $g'$ tends to $0$ at $-\infty$.
 \item The converse in the remark after eq.~(10) (finite expectation values imply membership in
