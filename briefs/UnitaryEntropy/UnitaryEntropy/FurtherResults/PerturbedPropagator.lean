@@ -73,7 +73,7 @@ not depend on this module.
 namespace UnitaryEntropy.FurtherResults
 
 open InnerProductSpace QuantumMechanics QuantumMechanics.Wigner Filter Topology
-open LinearPMap (fst_mem_domain graphMk graphFst graphLift continuous_graphLift_apply)
+open LinearPMap (fst_mem_domain graphMk graphFstL graphLift continuous_graphLift_apply)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {ħ : ℝ} {H₀ : E →ₗ.[ℂ] E}
 
@@ -220,8 +220,8 @@ def interactionGraph (hV : IsRegularPerturbation H₀ V) (t : ℝ) : H₀.graph 
     graphLift (V t) (hV.mem_domain t) ∘L
       graphLift (W t) (fun _ hx => free_mem_domain hħ hH₀ hx t)
 
-lemma graphFst_interactionGraph (hV : IsRegularPerturbation H₀ V) (t : ℝ) (y : H₀.graph) :
-    graphFst (interactionGraph hħ hH₀ hV t y) = interactionOp hħ hH₀ V t (graphFst y) := rfl
+lemma graphFstL_interactionGraph (hV : IsRegularPerturbation H₀ V) (t : ℝ) (y : H₀.graph) :
+    graphFstL (interactionGraph hħ hH₀ hV t y) = interactionOp hħ hH₀ V t (graphFstL y) := rfl
 
 lemma interactionGraph_continuous_apply (hV : IsRegularPerturbation H₀ V) (y : H₀.graph) :
     Continuous fun t => interactionGraph hħ hH₀ hV t y := by
@@ -262,27 +262,27 @@ theorem exists_interactionPropagator (hV : IsRegularPerturbation H₀ V) :
       ((c • interactionOp hħ hH₀ V t).restrictScalars ℝ : E →L[ℝ] E) x := fun x =>
     (interactionOp_continuous_apply hħ hH₀ hV x).const_smul c
   -- The two solutions agree on the first coordinate.
-  have hmatch : ∀ (y : H₀.graph) t, U t (graphFst y) = graphFst (UG t y) := fun y => by
+  have hmatch : ∀ (y : H₀.graph) t, U t (graphFstL y) = graphFstL (UG t y) := fun y => by
     refine congrFun (eq_of_hasDerivAt_clm_apply_of_continuous_apply hL (fun t => hU _ t)
       (fun t => ?_) (by rw [hU₀, hUG₀]; rfl))
-    exact ((graphFst : H₀.graph →L[ℂ] E).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t
+    exact ((graphFstL : H₀.graph →L[ℂ] E).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t
       (hUG y t)
   have hdom : ∀ t, ∀ x ∈ H₀.domain, U t x ∈ H₀.domain := fun t x hx => by
     have := hmatch (graphMk ⟨x, hx⟩) t
-    rw [show graphFst (graphMk ⟨x, hx⟩) = x from rfl] at this
+    rw [show graphFstL (graphMk ⟨x, hx⟩) = x from rfl] at this
     rw [this]
     exact fst_mem_domain _
   refine ⟨U, hU₀, hU, hUu, hdom, fun t x hx => ?_⟩
   obtain ⟨u, hu⟩ := isUnit_of_hasDerivAt_apply hK hUG₀ hUG t
   set z : H₀.graph := (↑u⁻¹ : H₀.graph →L[ℂ] H₀.graph) (graphMk ⟨x, hx⟩)
-  have hz : U t (graphFst z) = x := by
+  have hz : U t (graphFstL z) = x := by
     rw [hmatch, ← hu, show (u : H₀.graph →L[ℂ] H₀.graph) z = graphMk ⟨x, hx⟩ by
       change ((u : H₀.graph →L[ℂ] H₀.graph) * ↑u⁻¹) _ = _
       rw [Units.mul_inv]
       rfl]
     rfl
   have h1 := (Unitary.mem_iff.mp (hUu t)).1
-  have : star (U t) x = graphFst z := by
+  have : star (U t) x = graphFstL z := by
     rw [← hz]
     change (star (U t) * U t) _ = _
     rw [h1]

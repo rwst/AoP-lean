@@ -148,20 +148,20 @@ theorem exists_vonNeumannCayley_blochOperator
     have h := vonNeumannStep_blochOperator (c := c) (n := n) τ ((1 - A)⁻¹ *ᵥ a)
     rw [mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec, ← hK] at h
     rw [← h, vonNeumannResolvent_vonNeumannStep]
-  have hmid : ∀ a, (1 - A)⁻¹ *ᵥ a = midpoint ℝ a (A.cayley *ᵥ a) := by
+  have hmid : ∀ a, (1 - A)⁻¹ *ᵥ a = midpoint ℝ a (A.skewCayley *ᵥ a) := by
     intro a
-    rw [midpoint_eq_smul_add, cayley, ← mulVec_mulVec]
+    rw [midpoint_eq_smul_add, skewCayley, ← mulVec_mulVec]
     set b := (1 - A)⁻¹ *ᵥ a
     have ha : a = (1 - A) *ᵥ b := by rw [mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
     rw [ha, ← add_mulVec, sub_add_add_cancel, ← two_smul ℝ (1 : Matrix (Fin 3) (Fin 3) ℝ),
       smul_mulVec, one_mulVec, smul_smul]
     norm_num
-  refine ⟨n, A.cayley, cayley_mem_specialOrthogonalGroup hA, ?_, fun a => ⟨?_, ?_⟩⟩
+  refine ⟨n, A.skewCayley, skewCayley_mem_specialOrthogonalGroup hA, ?_, fun a => ⟨?_, ?_⟩⟩
   · have h1 : (1 - A) *ᵥ n = n := by rw [sub_mulVec, one_mulVec, hAn, sub_zero]
     have h2 : (1 - A)⁻¹ *ᵥ n = n := by
       conv_lhs => rw [← h1]
       rw [mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec]
-    rw [cayley, ← mulVec_mulVec, h2, add_mulVec, one_mulVec, hAn, add_zero]
+    rw [skewCayley, ← mulVec_mulVec, h2, add_mulVec, one_mulVec, hAn, add_zero]
   · rw [vonNeumannCayley_apply, hΨ, two_smul_blochOperator_sub, hmid, midpoint_eq_smul_add,
       smul_smul]
     norm_num

@@ -24,7 +24,7 @@ equations on a Banach space, where ODE theory applies.
 ## Main definitions
 
 * `LinearPMap.graphMk`: the point `(x, f x)` of the graph;
-* `LinearPMap.graphFst`: the first coordinate, a bounded operator from the graph to `E`;
+* `LinearPMap.graphFstL`: the first coordinate, a bounded operator from the graph to `E`;
 * `LinearPMap.graphLift`: a domain-preserving operator, as a bounded operator of the graph.
 -/
 
@@ -62,11 +62,11 @@ lemma graph_ext {y z : f.graph} (h : (y : E × F).1 = (z : E × F).1) : y = z :=
 def graphMk (x : f.domain) : f.graph := ⟨((x : E), f x), f.mem_graph x⟩
 
 /-- The first coordinate, as a bounded operator from the graph to `E`. -/
-def graphFst : f.graph →L[𝕜] E := (ContinuousLinearMap.fst 𝕜 E F).comp f.graph.subtypeL
+def graphFstL : f.graph →L[𝕜] E := (ContinuousLinearMap.fst 𝕜 E F).comp f.graph.subtypeL
 
-@[simp] lemma graphFst_apply (y : f.graph) : graphFst y = (y : E × F).1 := rfl
+@[simp] lemma graphFstL_apply (y : f.graph) : graphFstL y = (y : E × F).1 := rfl
 
-@[simp] lemma graphFst_graphMk (x : f.domain) : graphFst (graphMk x) = (x : E) := rfl
+@[simp] lemma graphFstL_graphMk (x : f.domain) : graphFstL (graphMk x) = (x : E) := rfl
 
 /-- An operator `A` that maps the domain of `f` into itself, as a linear map of the graph. -/
 def graphLiftₗ (A : E →L[𝕜] E) (hA : ∀ x ∈ f.domain, A x ∈ f.domain) : f.graph →ₗ[𝕜] f.graph where
@@ -80,11 +80,11 @@ variable [CompleteSpace f.graph]
 the closed graph theorem. -/
 def graphLift (A : E →L[𝕜] E) (hA : ∀ x ∈ f.domain, A x ∈ f.domain) : f.graph →L[𝕜] f.graph :=
   ⟨graphLiftₗ A hA, (graphLiftₗ A hA).continuous_of_seq_closed_graph fun u x y hu hy => by
-    refine graph_ext (tendsto_nhds_unique ((graphFst.continuous.tendsto y).comp hy) ?_)
-    exact (A.continuous.comp graphFst.continuous).tendsto x |>.comp hu⟩
+    refine graph_ext (tendsto_nhds_unique ((graphFstL.continuous.tendsto y).comp hy) ?_)
+    exact (A.continuous.comp graphFstL.continuous).tendsto x |>.comp hu⟩
 
-@[simp] lemma graphFst_graphLift (A : E →L[𝕜] E) (hA : ∀ x ∈ f.domain, A x ∈ f.domain)
-    (y : f.graph) : graphFst (graphLift A hA y) = A (graphFst y) := rfl
+@[simp] lemma graphFstL_graphLift (A : E →L[𝕜] E) (hA : ∀ x ∈ f.domain, A x ∈ f.domain)
+    (y : f.graph) : graphFstL (graphLift A hA y) = A (graphFstL y) := rfl
 
 lemma graphLift_snd (A : E →L[𝕜] E) (hA : ∀ x ∈ f.domain, A x ∈ f.domain) (y : f.graph) :
     ((graphLift A hA y : f.graph) : E × F).2 = f ⟨A (y : E × F).1, hA _ (fst_mem_domain y)⟩ :=
