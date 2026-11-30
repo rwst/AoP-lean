@@ -8,6 +8,7 @@ module
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.Multiplier
 public import ForMathlib.Analysis.Distribution.TemperateGrowth
 public import Mathlib.MeasureTheory.Function.Jacobian
+import TauCeti.Analysis.Distribution.TemperateGrowth
 
 /-!
 # Unitary changes of variable on Schwartz space

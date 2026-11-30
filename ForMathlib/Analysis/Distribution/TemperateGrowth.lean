@@ -14,13 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 ## Main results
 
-* `Function.HasTemperateGrowth.fderiv`: the derivative of a function of temperate growth has
-  temperate growth;
-* `Function.HasTemperateGrowth.prod`: so does a finite product of such functions;
 * `Function.HasTemperateGrowth.rpow`: if `h > 0` has temperate growth and `1 / h` is polynomially
-  bounded, then `h ^ r` has temperate growth for every real `r`;
-* `Function.HasTemperateGrowth.det_fderiv`: the Jacobian determinant of a map of temperate growth
-  of a finite-dimensional space has temperate growth.
+  bounded, then `h ^ r` has temperate growth for every real `r`.
+
+Derivatives, finite products and Jacobian determinants of functions of temperate growth are in
+TauCeti (`TauCeti.Analysis.Distribution.TemperateGrowth`).
 -/
 
 @[expose] public section
@@ -29,27 +27,7 @@ open scoped Nat ContDiff
 
 namespace Function
 
-variable {ι E F R : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- The derivative of a function of temperate growth has temperate growth. -/
-theorem HasTemperateGrowth.fderiv {f : E → F} (hf : f.HasTemperateGrowth) :
-    (fderiv ℝ f).HasTemperateGrowth := by
-  refine ⟨hf.1.fderiv_right le_rfl, fun n => ?_⟩
-  obtain ⟨k, C, h⟩ := hf.2 (n + 1)
-  exact ⟨k, C, fun x => by rw [norm_iteratedFDeriv_fderiv]; exact h x⟩
-
-/-- A finite product of functions of temperate growth has temperate growth. -/
-theorem HasTemperateGrowth.prod [NormedCommRing R] [NormedAlgebra ℝ R] {f : ι → E → R}
-    {s : Finset ι} (hf : ∀ i ∈ s, (f i).HasTemperateGrowth) :
-    (fun x => ∏ i ∈ s, f i x).HasTemperateGrowth := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    exact (hf i (Finset.mem_insert_self i s)).mul
-      (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- For `y > 0` and `|s| ≤ m`, `y ^ s ≤ max y y⁻¹ ^ m`. -/
 private lemma rpow_le_max_inv_pow {y s : ℝ} (hy : 0 < y) {m : ℕ} (hm : |s| ≤ m) :
@@ -129,31 +107,5 @@ theorem HasTemperateGrowth.rpow {h : E → ℝ} (hh : h.HasTemperateGrowth) (hpo
         norm_iteratedFDeriv_comp_le' (g := fun y : ℝ => y ^ r) ht hunique hdiff hh.1
           (mod_cast le_top) x hC hD
     _ = _ := by rw [mul_pow, ← pow_mul, pow_add]; ring
-
-/-- The Jacobian determinant of a map of temperate growth of a finite-dimensional space has
-temperate growth. -/
-theorem HasTemperateGrowth.det_fderiv [FiniteDimensional ℝ E] {f : E → E}
-    (hf : f.HasTemperateGrowth) :
-    (fun x => LinearMap.det (_root_.fderiv ℝ f x : E →ₗ[ℝ] E)).HasTemperateGrowth := by
-  classical
-  let b := Module.finBasis ℝ E
-  have hentry : ∀ i j, (fun x => LinearMap.toMatrix b b (_root_.fderiv ℝ f x : E →ₗ[ℝ] E) i j)
-      |>.HasTemperateGrowth := by
-    intro i j
-    let L : (E →L[ℝ] E) →L[ℝ] ℝ :=
-      LinearMap.toContinuousLinearMap (b.coord i) ∘L ContinuousLinearMap.apply ℝ E (b j)
-    have := L.hasTemperateGrowth.comp hf.fderiv
-    convert this using 1
-    ext x
-    simp [L, LinearMap.toMatrix_apply]
-  have : (fun x => LinearMap.det (_root_.fderiv ℝ f x : E →ₗ[ℝ] E)) = fun x =>
-      ∑ σ : Equiv.Perm (Fin (Module.finrank ℝ E)), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-        ∏ i, LinearMap.toMatrix b b (_root_.fderiv ℝ f x : E →ₗ[ℝ] E) (σ i) i := by
-    ext x
-    rw [← LinearMap.det_toMatrix b, Matrix.det_apply]
-    simp [Units.smul_def, zsmul_eq_mul]
-  rw [this]
-  exact HasTemperateGrowth.sum fun σ _ =>
-    (HasTemperateGrowth.const _).mul (HasTemperateGrowth.prod fun i _ => hentry (σ i) i)
 
 end Function
