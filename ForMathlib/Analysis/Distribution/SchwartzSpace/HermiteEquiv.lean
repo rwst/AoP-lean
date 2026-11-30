@@ -39,10 +39,6 @@ namespace SchwartzMap
 
 /-! ### Multi-indices -/
 
-lemma add_le_pair (a b : ℕ) : a + b ≤ Nat.pair a b := by
-  unfold Nat.pair
-  split_ifs <;> nlinarith
-
 /-- An enumeration of the multi-indices `Fin (n + 1) → ℕ`, by iterated pairing. -/
 def multiIndexEquiv : (n : ℕ) → (Fin (n + 1) → ℕ) ≃ ℕ
   | 0 => Equiv.funUnique (Fin 1) ℕ
@@ -58,7 +54,7 @@ lemma sum_le_multiIndexEquiv : ∀ (n : ℕ) (α : Fin (n + 1) → ℕ), ∑ i, 
   | n + 1, α => by
     rw [multiIndexEquiv_succ, Fin.sum_univ_succ]
     have := sum_le_multiIndexEquiv n (Fin.tail α)
-    have := add_le_pair (α 0) (multiIndexEquiv n (Fin.tail α))
+    have := Nat.add_le_pair (α 0) (multiIndexEquiv n (Fin.tail α))
     simp only [Fin.tail] at *
     omega
 
