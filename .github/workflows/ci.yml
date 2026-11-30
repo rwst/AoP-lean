@@ -1,0 +1,103 @@
+# (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+# Released under CC0 1.0 Universal (public-domain dedication).
+# See https://creativecommons.org/publicdomain/zero/1.0/
+
+# Build the default targets and check the Lean names cited in the brief documents.
+#
+# Lake compiles only the import closure of the default targets, so of TauCeti and physlib only the
+# modules we import are built (never `lake build TauCeti`). Mathlib's oleans come from its cache.
+# The TauCeti and physlib slices, and our own build, are kept in the Actions cache. A cold run
+# (first run, or a new Lean toolchain or dependency pin) compiles those slices; later runs restore
+# them and rebuild only what changed. Lake compares content hashes, so a restored olean whose
+# inputs changed is rebuilt, never reused.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      # Cache keys: the toolchain and the dependency pins, then the run.
+      - name: Cache key
+        id: key
+        run: |
+          deps="lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}"
+          echo "deps=$deps" >> "$GITHUB_OUTPUT"
+          echo "run=$deps-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+      # Mathlib's oleans (~7 GB) plus the TauCeti and physlib slices need more room than the
+      # runner leaves free by default.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Clones the pinned dependencies and fetches Mathlib's oleans.
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      # Restored after the dependencies are cloned, into their build directories. The run-specific
+      # key never matches exactly; the prefixes pick the newest entry for the same toolchain and
+      # pins, else the newest entry at all (Lake rebuilds whatever no longer matches).
+      - name: Restore build cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/packages/TauCeti/.lake/build
+            .lake/packages/physlib/.lake/build
+            .lake/build
+          key: ${{ steps.key.outputs.run }}
+          restore-keys: |
+            ${{ steps.key.outputs.deps }}-
+            lake-${{ runner.os }}-
+
+      - name: Build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      # Every result recorded in the formalization logs is sorry-free; the comparator challenge
+      # files, which do contain `sorry`, are not default targets.
+      - name: No sorry
+        run: |
+          if grep -nE "declaration uses [\`']sorry[\`']" "$RUNNER_TEMP/build.log"; then
+            echo "::error::the build contains sorry"
+            exit 1
+          fi
+
+      - name: Check Lean names in the brief documents
+        run: ./scripts/check-lean-names.py
+
+      # Saved even after a failure or a timeout, so that a long cold build is not lost.
+      - name: Save build cache
+        if: always() && steps.restore.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/packages/TauCeti/.lake/build
+            .lake/packages/physlib/.lake/build
+            .lake/build
+          key: ${{ steps.key.outputs.run }}
