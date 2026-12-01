@@ -36,6 +36,81 @@ Research items are not needed to check the brief. No open problem blocks verific
   states are rays, with linearity in terms of probability. Only the two-state system is
   formalized, where rays are directions in space; for more levels the pure states are not a
   sphere of directions, and the brief does not say what replaces eq.~(1). (Brief, Sec.~1.)
+
+  The ingredients of the qubit argument are known for any finite dimension: the angle between
+  two rays equals the statistical distance $\arccos\sum_i\sqrt{p_i q_i}$ of their outcome
+  probabilities~\cite{Wootters1981}, square roots of probability are singled out by an
+  information-geometric reconstruction of quantum theory~\cite{Goyal2008}, and the halving of the
+  angle between physical space and Hilbert space is used in~\cite[proof of Prop.~10]{CCA2023}.
+  For $N$ levels the literature offers four answers to what replaces eqs.~(1) and~(2); which of
+  them, if any, the brief intends is the open question.
+  \begin{enumerate}
+  \item \emph{One measurement, $N$ outcomes.} The vector $(\sqrt{p_1},\dots,\sqrt{p_N})$ lies on
+    the positive octant of the sphere $S^{N-1}$ and the relative phases on a torus, so the pure
+    states $\mathbb{C}P^{N-1}$ are ``an octant times a torus''~\cite{BBZ2002}. The constraint
+    $\sum_i(\sqrt{p_i})^2=1$ stays quadratic, as in eq.~(2), but the octant is not a set of
+    directions in space.
+  \item \emph{Two states at a time.} Any two rays span a two-dimensional subspace, whose pure
+    states form a Bloch sphere, and on it $|\braket{\psi|\phi}|^2=\cos^2(\theta/2)$ as in
+    eq.~(3)~\cite{CCA2023}. For spin~1 in $\mathbb{C}P^2$, each outcome probability is
+    $\frac12(1+\cos\theta)$, with $\theta$ the Fubini--Study distance to the eigenstate (normalized
+    so that orthogonal states are $\pi$ apart), and
+    the three probabilities sum to one~\cite[Sec.~5]{BrodyHughston2001}.
+  \item \emph{One point in a larger space} (generalized Bloch vector)~\cite{HioeEberly1981,
+    Kimura2003,ByrdKhaneja2003,KimuraKossakowski2005,BertlmannKrammer2008}. The pure states form a
+    $2(N-1)$-dimensional subset of the sphere $S^{N^2-2}$, not the whole sphere, and the angle
+    $\alpha$ between two Bloch vectors satisfies $\cos\alpha\ge-1/(N-1)$~\cite{Kimura2003,
+    JakobczykSiennicki2001}. With the normalization of~\cite{Kimura2003}, the transition
+    probability between pure states is $[1+(N-1)\cos\alpha]/N$, which is eq.~(2) for $N=2$.
+    Orthogonal states are therefore not antipodal for $N\ge3$; for a qutrit they are $2\pi/3$
+    apart~\cite{GoyalSimonSinghSimon2016}.
+  \item \emph{Several points in physical space} (Majorana constellation). A pure state of spin
+    $j$, $N=2j+1$, corresponds to $2j$ directions in space~\cite{Majorana1932}; see the
+    review~\cite{Kam2026}. This keeps the brief's picture of directions in space. The
+    representations (c) and~(d) are compared, with explicit formulas between them,
+    in~\cite{Hanotel2026}.
+  \end{enumerate}
+  A representation that stays linear in probability throughout, using the outcome probabilities
+  of a symmetric informationally complete measurement, is the qplex~\cite{AFSZ2017}.
 \end{enumerate}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{AFSZ2017} M.~Appleby, C.~A.~Fuchs, B.~C.~Stacey, H.~Zhu, Introducing the qplex: a novel
+  arena for quantum theory, Eur. Phys. J. D \textbf{71} (2017) 197, arXiv:1612.03234.
+\bibitem{BBZ2002} I.~Bengtsson, J.~Br\"annlund, K.~\.Zyczkowski, $\mathbb{C}P^n$, or,
+  entanglement illustrated, Int. J. Mod. Phys. A \textbf{17} (2002) 4675, arXiv:quant-ph/0108064.
+\bibitem{BertlmannKrammer2008} R.~A.~Bertlmann, P.~Krammer, Bloch vectors for qudits, J. Phys. A
+  \textbf{41} (2008) 235303, arXiv:0706.1743.
+\bibitem{BrodyHughston2001} D.~C.~Brody, L.~P.~Hughston, Geometric quantum mechanics, J. Geom.
+  Phys. \textbf{38} (2001) 19--53, arXiv:quant-ph/9906086.
+\bibitem{ByrdKhaneja2003} M.~S.~Byrd, N.~Khaneja, Characterization of the positivity of the
+  density matrix in terms of the coherence vector representation, Phys. Rev. A \textbf{68}
+  (2003) 062322, arXiv:quant-ph/0302024.
+\bibitem{CCA2023} G.~Carcassi, F.~Calder\'on, C.~A.~Aidala, The unphysicality of Hilbert spaces,
+  arXiv:2308.06669.
+\bibitem{Goyal2008} P.~Goyal, Information-geometric reconstruction of quantum theory, Phys. Rev. A
+  \textbf{78} (2008) 052120, arXiv:0805.2761.
+\bibitem{GoyalSimonSinghSimon2016} S.~K.~Goyal, B.~N.~Simon, R.~Singh, S.~Simon, Geometry of the
+  generalized Bloch sphere for qutrits, J. Phys. A \textbf{49} (2016) 165203, arXiv:1111.4427.
+\bibitem{Hanotel2026} L.~Hanotel, From Majorana to Bloch: two ways to generalize the Bloch sphere
+  representation, arXiv:2610.11868.
+\bibitem{HioeEberly1981} F.~T.~Hioe, J.~H.~Eberly, $N$-level coherence vector and higher
+  conservation laws in quantum optics and quantum mechanics, Phys. Rev. Lett. \textbf{47} (1981)
+  838.
+\bibitem{JakobczykSiennicki2001} L.~Jak\'obczyk, M.~Siennicki, Geometry of Bloch vectors in
+  two-qubit system, Phys. Lett. A \textbf{286} (2001) 383.
+\bibitem{Kam2026} C.-F.~Kam, Majorana constellations: a geometric lens on multipartite
+  entanglement and geometric phases, arXiv:2605.15008.
+\bibitem{Kimura2003} G.~Kimura, The Bloch vector for $N$-level systems, Phys. Lett. A \textbf{314}
+  (2003) 339, arXiv:quant-ph/0301152.
+\bibitem{KimuraKossakowski2005} G.~Kimura, A.~Kossakowski, The Bloch-vector space for $N$-level
+  systems: the spherical-coordinate point of view, Open Syst. Inf. Dyn. \textbf{12} (2005) 207,
+  arXiv:quant-ph/0408014.
+\bibitem{Majorana1932} E.~Majorana, Atomi orientati in campo magnetico variabile, Nuovo Cimento
+  \textbf{9} (1932) 43--50.
+\bibitem{Wootters1981} W.~K.~Wootters, Statistical distance and Hilbert space, Phys. Rev. D
+  \textbf{23} (1981) 357.
+\end{thebibliography}
 
 \end{document}
