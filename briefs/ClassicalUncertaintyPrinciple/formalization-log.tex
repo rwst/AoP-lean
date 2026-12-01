@@ -582,6 +582,12 @@ Conclusion: the uncertainty relation and the lower entropic bound in quantum mec
     marginals of $Q_s$ instead. With $S_h[Q_s] \ge 0$ the same steps give only
     $\sigma_q\sigma_p \ge (2/e - 1)\hbar/2 < 0$.
   \end{itemize}
+  The Wehrl entropy is Wehrl's ``classical entropy'' of a quantum state, defined through
+  coherent states with cells of size $h$ (Rev.\ Mod.\ Phys.\ 50, 221 (1978), Sec.~I.C). Wehrl
+  shows that it is at least the von Neumann entropy, so $\ge 0$, notes that a negative
+  classical entropy means a localization in phase space below $h$, against the uncertainty
+  relation, and conjectures the sharp bound~$1$. It is thus the quantum counterpart of the
+  brief's ZENT, and Lieb's bound is ZENT sharpened from $0$ to $1$.
   We checked the constants against Ohya--Petz and against the paper of Floerchinger, Haas and
   M\"uller-Groeling, arXiv:\allowbreak 2103.07229. The original papers of
   Bia\l{}ynicki-Birula--Mycielski, Lieb, Beckner and Grabowski could not be downloaded.
@@ -629,7 +635,9 @@ the derivation of eq.~(5) are gone. One point remains:
   follows from $[q, p] = i\hbar$ alone (Robertson; in physlib
   \lean{LinearPMap.state_uncertainty_of_raw_commutator}). The brief's classical argument turns
   $S \ge 0$ into $\hbar/e < \hbar/2$; quantum bounds stronger than zero entropy, by $\log(e/2)$ for
-  the marginals or with $1$ in place of $0$ for the Wehrl entropy, give $\hbar/2$.
+  the marginals or with $1$ in place of $0$ for the Wehrl entropy, give $\hbar/2$. The quantum
+  counterpart of ZENT is known, Wehrl's entropy of the Husimi function (see ``Differences from
+  the brief''), so the sentence needs correcting rather than research.
 \end{itemize}
 
 \end{document}

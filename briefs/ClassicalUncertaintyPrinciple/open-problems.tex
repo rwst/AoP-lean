@@ -34,19 +34,27 @@ claim of the brief as the brief states it: a \emph{formalization gap} can be clo
 in Lean alone, while a \emph{brief issue} needs the brief to be corrected or made
 precise first.
 Each item is marked \emph{Formalization gap}, when the mathematics is known and only its
-formalization is missing, or \emph{Research}, when the question itself is open.
+formalization is missing, \emph{Brief issue}, when the brief needs to be corrected or made
+precise, or \emph{Research}, when the question itself is open.
 
 \section*{From the brief}
 \begin{enumerate}
-\item \textbf{The quantum case in the conclusion.} \emph{Research.} The conclusion places the lower entropic bound
-  in quantum mechanics: pure states have zero entropy and mixed states non-negative entropy. The
-  von Neumann entropy vanishes on every pure state whatever its $\sigma_q\sigma_p$, so this bound
-  constrains no uncertainty product, and the classical argument turns $S \ge 0$ into
-  $\hbar/e$, not $\hbar/2$. Which entropic bound plays the role of [B]ZENT in quantum mechanics is
-  open in the brief; two candidates, both strictly stronger than zero entropy, are formalized.
-  Lieb's bound on the Wehrl entropy is proved for every normalized wave function; the bound of
-  Bia\l{}ynicki-Birula and Mycielski is a hypothesis (next section). Not a main claim. (Brief, Sec.~6; Log, ``Problems
-  found in the brief''.)
+\item \textbf{The quantum case in the conclusion.} \emph{Brief issue.} The conclusion places
+  the lower entropic bound in quantum mechanics: pure states have zero entropy and mixed states
+  non-negative entropy. The von Neumann entropy vanishes on every pure state whatever its
+  $\sigma_q\sigma_p$, so this bound constrains no uncertainty product, and the classical
+  argument turns $S \ge 0$ into $\hbar/e$, not $\hbar/2$. The quantum counterpart of [B]ZENT is
+  known: Wehrl (Rev.\ Mod.\ Phys.\ 50, 221 (1978), Sec.~I.C) defines the classical entropy of a
+  quantum state through coherent states, with cells of size $h$, the entropy $S_h$ of the
+  Husimi function. He shows that it is at least the von Neumann entropy, so $\ge 0$, and notes
+  that a negative classical entropy means a localization in phase space below $h$, against the
+  uncertainty relation. He conjectured the sharp bound $\ge 1$, which Lieb proved (1978). As in
+  the classical case, $S_h \ge 0$ gives only $\hbar/e$, while Lieb's $S_h \ge 1$ gives
+  $\hbar/2$; the formalization proves Lieb's bound for every normalized wave function with
+  finite second moments, and Heisenberg's relation from it (\lean{wehrlBound_husimi},
+  \lean{heisenberg_of_norm_eq_one}). The brief's sentence should name the Wehrl entropy, or
+  say that the quantum bound is stronger than zero entropy. Not a main claim. (Brief, Sec.~6;
+  Log, ``Problems found in the brief''.)
 \end{enumerate}
 
 \section*{From the formalization}
