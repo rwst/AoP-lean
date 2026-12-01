@@ -57,7 +57,9 @@
   marked. \gen marks where the statement or the argument is more general than in the brief.
   \gap marks a step or a case that the brief leaves out. One of these, a real-valued entropy in
   infinite dimension, changes what Theorem~9 says; Section~\ref{sec:real} gives two readings
-  under which it holds. Everything else in the brief stands as stated.
+  under which it holds. Everything else in the brief stands as stated. A closing commentary,
+  not checked in Lean, says what the Hilbert space is used for and how the conditions can be
+  stated on the convex set of density operators alone.
 \end{abstract}
 
 \section{Setting and conditions}
@@ -670,6 +672,69 @@ Theorem~\ref{thm:finite} & \lean{IsVonNeumannEntropyOnFinite},
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\section*{What the Hilbert space is used for}
+
+This section is commentary: it rests on the results above, but the reformulation at its end is
+not itself checked in Lean.
+
+The brief does not argue for a Hilbert space; it assumes one. \EQST{} defines the ensembles as the
+density operators on ``a suitable separable inner product space'' and the states as its rays, and
+Theorem~9 is a statement inside that framework. The brief's conclusion says as much: ``Once we
+identify the space of ensembles with the ones given by the density operators, assuming the Born
+rule is equivalent to assuming the von Neumann entropy.'' The proofs above use the Hilbert space
+in four places.
+\begin{enumerate}
+\item It defines the two quantities compared: \BORN{} is written with the inner product, and
+  \ENT{} with the trace, taken in a Hilbert basis, and the functional calculus $\eta(\rho)$.
+\item It supplies orthogonality, which links them. The entropy of a mixture is the Shannon entropy
+  of its weights when the states are orthogonal (Lemma~\ref{lem:orthomix}), and \MUTEX{} turns
+  this into $p(\psi|\chi) = 0$ for $\psi \perp \chi$ (Lemma~\ref{lem:orth-excl}).
+\item It gives the spectral decomposition (Lemma~\ref{lem:spectral}), on which
+  \BORN{} + \MUTEX{} $\Rightarrow$ \ENT{} rests.
+\item It supplies the planes $\Span\{\psi, \chi\}$, on which the computations of
+  Proposition~\ref{prop:3}, Proposition~\ref{prop:born-alg} and
+  Proposition~\ref{prop:born-bloch} take place.
+\end{enumerate}
+
+Of the brief's ``suitable separable'', separability is never used (Section~1), but completeness
+is: the formalization takes $E$ complete, and completeness enters through the operator theory.
+In Lean the trace,
+\lean{ContinuousLinearMap.posTrace}, is a sum over a Hilbert basis, independent of the basis by
+Parseval's identity (\lean{ContinuousLinearMap.posTrace_eq_tsum}); positivity, $\eta(\rho)$ and the
+trace all use the adjoint, which exists on complete spaces. Density operators, the von Neumann
+entropy and so \EQST{} (\lean{EnsemblesAndStates}) depend on these. The lemmas about vectors
+alone, such as those on \lean{planeVec} and \lean{cross}, are stated without completeness.
+In an incomplete inner product space a maximal orthonormal family need not be total in the
+completion, so a trace defined by such a family is not \emph{a priori} independent of the choice;
+``suitable'' is therefore read here as ``complete''.
+
+The four conditions can, however, be stated in terms of the convex set $\mathcal E$ of density
+operators alone, with the Hilbert space used only to construct $\mathcal E$ and to prove facts
+about it. The pure states are the extreme points of $\mathcal E$. For orthonormal $\psi, \chi$
+the density operators supported on $\Span\{\psi, \chi\}$ form the image under the affine
+injection $B$ of the unit ball of $\mathbb R^3$, with centre $B(0)$. Since affine bijections
+preserve centres and chords, the following notions are affine and so are determined by the convex
+structure:
+\begin{itemize}
+\item \emph{Orthogonality.} $\psi \perp \phi$ if and only if the equal mixture
+  $\tfrac12 P_\psi + \tfrac12 P_\phi$ is the centre of this ball, by item~(2) of the geometric
+  proof in Section~3: orthogonal states are antipodal.
+\item \emph{The Born probability.} Let $\psi^\perp$ be the antipode of $\psi$. By
+  Lemma~\ref{lem:gradient}, there is exactly one function $g$ on the ball, affine along chords,
+  with $g \le 1$, $g(P_\psi) = 1$ and $g(P_{\psi^\perp}) = 0$, and it is
+  $g(P_\phi) = |\braket{\psi|\phi}|^2$.
+\item \emph{The von Neumann entropy.} By Lemmas~\ref{lem:orthomix} and~\ref{lem:spectral}, \ENT{}
+  holds if and only if $S\bigl(\sum_i w_i P_{\psi_i}\bigr) = \sum_i \eta(w_i)$ for every countable
+  pairwise orthogonal family and all weights, and pairwise orthogonality is affine by the first
+  item.
+\end{itemize}
+\EQST{} and \MUTEX{} already refer only to pure states, mixtures and $p$, $S$. So Theorem~9 is a
+statement about the convex set $\mathcal E$, in which the Hilbert space serves as a
+coordinatization; Proposition~\ref{prop:born-bloch} is the Born-rule direction in exactly this
+form. Which convex sets satisfy such conditions without being given by a Hilbert space is the
+reconstruction question that the brief does not address, and that the Assumptions of Physics
+programme pursues~\cite{CCA}.
 
 \section*{Related literature}
 
