@@ -1,0 +1,701 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ent}{S_{\mathrm{vN}}}
+\newcommand{\BORN}{\textup{BR-BORN}}
+\newcommand{\ENT}{\textup{BR-ENT}}
+\newcommand{\MUTEX}{\textup{[B]MUTEX}}
+\newcommand{\EQST}{\textup{EQST}}
+
+\title{Complete proofs for the brief\\
+  \emph{The Born rule is equivalent to the von Neumann entropy}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{1 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the results of the technical brief \emph{The Born rule is
+  equivalent to the von Neumann entropy}~\cite{brief}: Proposition~3, which expresses the
+  entropy of the equal mixture of two pure states through their Born probability; Corollary~7,
+  which characterizes orthogonality by that entropy; Theorem~9, which says that over the base
+  condition \EQST{} any two of \BORN, \ENT{} and \MUTEX{} imply the third; and Corollary~8. The
+  statements and proofs are those checked in Lean, written out in prose. Two kinds of places are
+  marked. \gen marks where the statement or the argument is more general than in the brief.
+  \gap marks a step or a case that the brief leaves out. One of these, a real-valued entropy in
+  infinite dimension, changes what Theorem~9 says; Section~\ref{sec:real} gives two readings
+  under which it holds. Everything else in the brief stands as stated.
+\end{abstract}
+
+\section{Setting and conditions}
+
+Throughout, $E$ is a complex Hilbert space, with inner product $\braket{x|y}$ linear in $y$.
+
+\gen $E$ may have any dimension, finite or infinite, and need not be separable. The brief asks
+for a ``suitable separable inner product space''; separability is never used.
+
+For a unit vector $\psi$ the \emph{pure state} is $P_\psi = \ket\psi\bra\psi$,
+$x \mapsto \braket{\psi|x}\psi$. It depends only on the ray of $\psi$: $P_{c\psi} = P_\psi$ for
+$|c| = 1$. The \emph{equal mixture} of two operators is $\tfrac12\rho + \tfrac12\sigma$. An
+operator $\rho$ is positive if $\braket{x|\rho x} \ge 0$ for all $x$.
+
+\paragraph{Trace and entropy.} For a positive operator $A$ the trace
+$\tr A = \sum_k \braket{e_k|A e_k} \in [0, \infty]$ does not depend on the Hilbert basis
+$(e_k)$. A \emph{density operator} is a positive operator of trace one (it is then trace class).
+With $\eta(x) = -x\log x$ ($\eta(0) = 0$, natural logarithm), the \emph{von Neumann entropy} of a
+density operator is
+\[
+  \Ent(\rho) = \tr \eta(\rho) \in [0, \infty],
+\]
+with $\eta(\rho)$ defined by the continuous functional calculus. If $(e_k)$ is a Hilbert basis of
+eigenvectors of $\rho$ with eigenvalues $\lambda_k$, then $\tr \rho = \sum_k \lambda_k$ and
+$\Ent(\rho) = \sum_k \eta(\lambda_k)$. The binary entropy is $h(x) = \eta(x) + \eta(1 - x)$.
+
+\gap The brief does not fix the units: eq.~(2) writes $\log$, while Corollary~7 and Fig.~2
+assign entropy $1$ to the equal mixture of two orthogonal states, which needs $\log_2$. Here
+$\log$ is natural, so the brief's ``$S = 1$'' (one bit) reads $S = \log 2$. Also, \ENT{} calls
+$-\tr(\rho\log\rho)$ ``the Shannon entropy''; it is the von Neumann entropy, and the Shannon
+entropy of weights $(w_i)$ is $\sum_i \eta(w_i)$.
+
+\paragraph{Mixtures.} For weights $w_i \ge 0$ with $\sum_i w_i = 1$ and unit vectors $\psi_i$,
+indexed by a countable set, the series $\sum_i w_i P_{\psi_i}$ converges absolutely in operator
+norm, since $\|w_i P_{\psi_i}\| = w_i$.
+
+\paragraph{The conditions.} A \emph{conditional probability} is a real function $p$ of two
+operators; $p(\psi|\rho) := p(P_\psi, \rho)$ is the probability of finding $\psi$ having prepared
+$\rho$. An \emph{entropy} is a function $S$ from operators to $[0, \infty]$. All vectors below
+are unit vectors.
+
+\begin{definition}[the conditions of the brief]\label{def:conditions}\leavevmode
+  \begin{itemize}
+  \item \EQST: $p(\psi|\rho) \in [0,1]$ for every density operator $\rho$;
+    $p(\psi|t P_{\phi_1} + (1-t) P_{\phi_2}) = t\,p(\psi|\phi_1) + (1-t)\,p(\psi|\phi_2)$ for
+    $t \in [0,1]$; and $p(\psi|\phi) = 1$ if and only if $P_\psi = P_\phi$.
+  \item \BORN: $p(\psi|\phi) = |\braket{\psi|\phi}|^2$.
+  \item \ENT: $S(\rho) = \Ent(\rho)$ for every density operator $\rho$.
+  \item \MUTEX: for every countable family $(\psi_i)_{i \in I}$ of unit vectors,
+    $p(\psi_i|\psi_j) = 0$ for all $i \ne j$ if and only if
+    $S\bigl(\sum_i w_i P_{\psi_i}\bigr) = \sum_i \eta(w_i)$ for all weights $w_i \ge 0$ with
+    $\sum_i w_i = 1$.
+  \item Countable affinity (the affinity of the brief's \EQST):
+    $p\bigl(\phi\big|\sum_i w_i P_{\psi_i}\bigr) = \sum_i w_i\,p(\phi|\psi_i)$, the series
+    converging, for every countable family and weights as above.
+  \end{itemize}
+\end{definition}
+
+\gen \EQST{} as defined here asks for affinity only in mixtures of \emph{two} pure states, which
+is weaker than the brief's countable affinity; so Theorem~\ref{thm:main} below is stronger than
+the brief's Theorem~9. Countable affinity implies the two-state version (take a two-element index
+set), so Theorem~9 over the brief's \EQST{} follows (Corollary~\ref{cor:countable}).
+
+\gen Entropies take values in $[0, \infty]$, where the brief has $\mathbb R$. In infinite
+dimension the von Neumann entropy and the Shannon entropy of countably many weights can be
+infinite (Lemma~\ref{lem:infinite}); Section~\ref{sec:real} treats the real-valued reading.
+
+\gen The first argument of $p$ is the operator $P_\psi$, so $p$ depends on the ray of $\psi$
+only, as for the brief's states $\psi \in P(\mathcal H)$. In \MUTEX{} the index set is any
+countable set, finite or infinite.
+
+\section{Mixtures of pure states}
+
+\begin{lemma}[mixtures of orthonormal states]\label{lem:orthomix}
+  Let $(\psi_i)_{i \in I}$ be orthonormal, with any index set $I$, and let $w_i \ge 0$ with
+  $\sum_i w_i = 1$. Then $\rho = \sum_i w_i P_{\psi_i}$ satisfies $\rho\psi_j = w_j\psi_j$ and
+  $\rho x = 0$ for $x \perp \psi_i$ for all $i$. It is a density operator, and
+  $\Ent(\rho) = \sum_i \eta(w_i)$.
+\end{lemma}
+
+\begin{proof}
+  The two formulas for $\rho$ follow termwise from $P_{\psi_i}\psi_j = \delta_{ij}\psi_j$. For
+  every $x$, $\braket{x|\rho x} = \sum_i w_i|\braket{\psi_i|x}|^2 \ge 0$, so $\rho$ is positive.
+  Extend $(\psi_i)$ to a Hilbert basis. By the two formulas this is an eigenbasis of $\rho$, with
+  eigenvalue $w_i$ on $\psi_i$ and $0$ on the added vectors. Since $\eta(0) = 0$, sums over the
+  eigenvalues reduce to sums over the weights: $\tr \rho = \sum_i w_i = 1$ and
+  $\Ent(\rho) = \sum_i \eta(w_i)$.
+\end{proof}
+
+\begin{lemma}[spectral decomposition]\label{lem:spectral}
+  Every density operator $\rho$ is $\sum_i w_i P_{\psi_i}$ for a countable orthonormal family
+  $(\psi_i)$ and weights $w_i \ge 0$ with $\sum_i w_i = 1$: its eigenvectors with nonzero
+  eigenvalue.
+\end{lemma}
+
+\begin{proof}
+  A density operator is positive and compact, so it has a Hilbert basis $(e_k)$ of eigenvectors
+  with eigenvalues $\lambda_k \ge 0$; trace one gives $\sum_k \lambda_k = 1$. A summable family
+  has countable support, so $I = \{k : \lambda_k \ne 0\}$ is countable. The operators $\rho$ and
+  $\sum_{k \in I} \lambda_k P_{e_k}$ agree on every $e_k$ (Lemma~\ref{lem:orthomix}), hence on
+  the dense span of the basis, hence everywhere, both being continuous.
+\end{proof}
+
+\gen In infinite dimension the brief's ``sequence of orthogonal states'' is, in general, a
+countably infinite family; in a non-separable space the Hilbert basis is uncountable, but only
+countably many eigenvalues are nonzero.
+
+\begin{lemma}[the equal mixture of two pure states]\label{lem:eq6}
+  For unit vectors $\psi, \phi$ with $c = \braket{\psi|\phi}$,
+  \[
+    \tfrac12 P_\psi + \tfrac12 P_\phi
+      = \tfrac{1 + |c|}{2} P_{\hat x} + \tfrac{1 - |c|}{2} P_{\hat y}
+  \]
+  for orthonormal $\hat x, \hat y$ when $|c| < 1$, and
+  $\Ent(\tfrac12 P_\psi + \tfrac12 P_\phi) = h\bigl(\tfrac{1 + |c|}{2}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+  If $|c| = 1$, equality in the Cauchy--Schwarz inequality gives $\phi = r\psi$ with $|r| = 1$,
+  so the mixture is $P_\psi$, of entropy $0 = h(1)$. Let $|c| < 1$. Choose $|\omega| = 1$ with
+  $\omega c = |c|$ (any $\omega$ if $c = 0$), and put $x = \psi + \omega\phi$,
+  $y = \psi - \omega\phi$. Then $\braket{\psi|\omega\phi} = |c|$ is real, so
+  $\|x\|^2 = 2(1 + |c|)$, $\|y\|^2 = 2(1 - |c|) > 0$ and $\braket{x|y} = 0$. The parallelogram
+  identity for rank-one operators,
+  $\ket x\bra x + \ket y\bra y = 2\ket\psi\bra\psi + 2\ket{\omega\phi}\bra{\omega\phi}$, together
+  with $P_{\omega\phi} = P_\phi$, gives the decomposition with $\hat x = x/\|x\|$,
+  $\hat y = y/\|y\|$. Lemma~\ref{lem:orthomix} gives the entropy
+  $\eta(\tfrac{1 + |c|}2) + \eta(\tfrac{1 - |c|}2) = h(\tfrac{1 + |c|}2)$.
+\end{proof}
+
+\begin{lemma}[infinite entropy]\label{lem:infinite}
+  There are countably many weights $w_i \ge 0$ with $\sum_i w_i = 1$ and
+  $\sum_i \eta(w_i) = \infty$. If $E$ is infinite-dimensional, it has an orthonormal family
+  indexed by any countable set, and some density operator has $\Ent(\rho) = \infty$.
+\end{lemma}
+
+\begin{proof}
+  For $k \ge 0$ let block $k$ consist of $N_k = 2^{2^{k+1}}$ equal weights of total
+  $a_k = 2^{-(k+1)}$. Then $\sum_k a_k = 1$, and block $k$ contributes
+  $a_k\log(N_k/a_k) \ge a_k\log N_k = \log 2$ to the entropy, so the sum diverges. An
+  infinite-dimensional space contains a linearly independent sequence, which the Gram--Schmidt
+  process makes orthonormal. Mixing such a family with these weights gives, by
+  Lemma~\ref{lem:orthomix}, a density operator of entropy $\infty$.
+\end{proof}
+
+\section{Proposition 3, Fig.~2 and Corollary 7}
+
+Let $F(\lambda) = h\bigl((1 + \sqrt\lambda)/2\bigr)$ for $\lambda \in [0, 1]$.
+
+\begin{lemma}[Fig.~2]\label{lem:fig2}
+  $F$ is strictly decreasing on $[0, 1]$, with $F(0) = \log 2$ and $F \ge 0$.
+\end{lemma}
+
+\begin{proof}
+  $\lambda \mapsto (1 + \sqrt\lambda)/2$ is strictly increasing from $[0,1]$ onto $[\tfrac12,
+  1]$, and $h$ is strictly decreasing on $[\tfrac12, 1]$, with $h(\tfrac12) = \log 2$.
+\end{proof}
+
+\begin{proposition}[Proposition~3]\label{prop:3}
+  For unit vectors $\psi, \phi$, eq.~(6) holds:
+  $\Ent(\tfrac12 P_\psi + \tfrac12 P_\phi) = F(|\braket{\psi|\phi}|^2)$. Hence, for
+  $\lambda \in [0, 1]$, $|\braket{\psi|\phi}|^2 = \lambda$ if and only if
+  $\Ent(\tfrac12 P_\psi + \tfrac12 P_\phi) = F(\lambda)$.
+\end{proposition}
+
+\begin{proof}
+  The formula is Lemma~\ref{lem:eq6} with $|c| = \sqrt{|c|^2}$. Since
+  $|\braket{\psi|\phi}|^2 \in [0,1]$ and $F$ is injective on $[0, 1]$ (Lemma~\ref{lem:fig2}),
+  the equivalence follows.
+\end{proof}
+
+\begin{corollary}[Corollary~7]\label{cor:7}
+  $\braket{\psi|\phi} = 0$ if and only if $\Ent(\tfrac12 P_\psi + \tfrac12 P_\phi) = \log 2$.
+\end{corollary}
+
+\begin{proof}
+  Proposition~\ref{prop:3} with $\lambda = 0$ and $F(0) = \log 2$.
+\end{proof}
+
+\gap The brief's proof draws $\psi$ and $\phi$ as two points of a Bloch sphere, which presupposes
+that they span a plane. When $\phi$ is a multiple of $\psi$ there is no such plane; the
+mixture is then $P_\psi$ itself and eq.~(6) holds with entropy $0$ (first case of
+Lemma~\ref{lem:eq6}).
+
+\paragraph{The brief's geometric proof.} Eq.~(6) was also checked along the brief's Fig.~1 and
+eqs.~(4)--(5). Let $\psi, \chi$ be orthonormal. For $u \in \mathbb C^2$ put
+$\Psi(u) = u_0\psi + u_1\chi$, an isometry onto the plane $\Span\{\psi,\chi\}$, and for
+$r \in \mathbb R^3$ let $B(r)$ be the operator with matrix $\tfrac12(1 + r\cdot\sigma)$ in the
+basis $\psi, \chi$ (and $0$ on the orthogonal complement). With $n(u)$ the Bloch vector of $u$,
+direct computation with the Pauli matrices gives:
+\begin{enumerate}
+\item $B$ is affine in $r$, and $B(n(u)) = P_{\Psi(u)}$ for unit $u$; every unit $r$ is $n(u)$
+  for some unit $u$.
+\item For unit $u, v$, $|\braket{\Psi(u)|\Psi(v)}|^2 = \tfrac12(1 + n(u)\cdot n(v))$. So
+  $\Psi(u) \perp \Psi(v)$ if and only if $n(v) = -n(u)$, and
+  $|\braket{\Psi(u)|\Psi(v)}| = \cos(\theta/2)$ with $\theta$ the angle between the Bloch
+  vectors, the brief's eq.~(5).
+\item Every $r$ lies on the diameter through $\pm r/|r|$ (any diameter if $r = 0$), and
+  $B(r) = \tfrac{1 + |r|}{2} P_{\Psi(u_1)} + \tfrac{1 - |r|}{2} P_{\Psi(u_2)}$ for orthonormal
+  $\Psi(u_1), \Psi(u_2)$, the ends of that diameter: the brief's eq.~(4).
+\item The midpoint $m$ of $n(u)$ and $n(v)$ has $|m|^2 = \tfrac12(1 + n(u)\cdot n(v)) =
+  |\braket{\Psi(u)|\Psi(v)}|^2$.
+\end{enumerate}
+Given $\psi$ and $\phi$, either $\phi$ is a multiple of $\psi$, or $\phi = \Psi(u)$ for the unit
+vector $\chi$ along $\phi - \braket{\psi|\phi}\psi$. In the second case the equal mixture is
+$B(m)$ by (1), so by (3) and (4) it is $\tfrac{1 + |c|}{2}P_+ + \tfrac{1 - |c|}{2}P_-$ with
+$P_\pm$ orthogonal, and Lemma~\ref{lem:orthomix} gives eq.~(6).
+
+\section{Theorem 9}
+
+\begin{theorem}[Theorem~9]\label{thm:main}
+  Let $p$ satisfy \EQST. Then any two of \BORN, \ENT{} and \MUTEX{} imply the third.
+\end{theorem}
+
+The three implications are proved separately; \EQST{} is used only in the third.
+
+\subsection*{\BORN{} and \ENT{} imply \MUTEX}
+
+Let $(\psi_i)_{i \in I}$ be a countable family of unit vectors.
+
+($\Rightarrow$) Suppose $p(\psi_i|\psi_j) = 0$ for $i \ne j$. By \BORN,
+$|\braket{\psi_i|\psi_j}|^2 = 0$, so the family is orthonormal. For weights $w_i$,
+Lemma~\ref{lem:orthomix} shows that $\sum_i w_i P_{\psi_i}$ is a density operator of entropy
+$\sum_i \eta(w_i)$, and \ENT{} gives $S = \Ent$ on it.
+
+($\Leftarrow$) Let $i \ne j$. The weights $\tfrac12$ on $i$ and $j$ and $0$ elsewhere give the
+mixture $\tfrac12 P_{\psi_i} + \tfrac12 P_{\psi_j}$, a density operator, and Shannon entropy
+$2\eta(\tfrac12) = \log 2$. By hypothesis and \ENT,
+$\Ent(\tfrac12 P_{\psi_i} + \tfrac12 P_{\psi_j}) = \log 2$, so $\psi_i \perp \psi_j$ by
+Corollary~\ref{cor:7}, and $p(\psi_i|\psi_j) = 0$ by \BORN. \hfill$\square$
+
+\subsection*{\BORN{} and \MUTEX{} imply \ENT}
+
+Let $\rho$ be a density operator. By Lemma~\ref{lem:spectral}, $\rho = \sum_i w_i P_{\psi_i}$
+for a countable orthonormal family. By \BORN, $p(\psi_i|\psi_j) = |\braket{\psi_i|\psi_j}|^2 = 0$
+for $i \ne j$, so \MUTEX{} gives $S(\rho) = \sum_i \eta(w_i)$, which is $\Ent(\rho)$ by
+Lemma~\ref{lem:orthomix}. \hfill$\square$
+
+\gen Only the direction ``mutually exclusive $\Rightarrow$ Shannon entropy'' of \MUTEX{} is used,
+and \EQST{} is not used.
+
+\subsection*{\ENT{} and \MUTEX{} imply \BORN}
+
+\paragraph{Step 1: orthogonal states are mutually exclusive.}
+
+\begin{lemma}\label{lem:orth-excl}
+  Under \ENT{} and \MUTEX, if $\psi \perp \chi$ then $p(\psi|\chi) = 0$.
+\end{lemma}
+
+\begin{proof}
+  Apply \MUTEX{} to the two-element family $(\psi, \chi)$, which is orthonormal. For all weights,
+  Lemma~\ref{lem:orthomix} and \ENT{} give $S(w_1 P_\psi + w_2 P_\chi) = \eta(w_1) + \eta(w_2)$.
+  So the right-hand side of \MUTEX{} holds, and the left-hand side gives $p(\psi|\chi) = 0$.
+\end{proof}
+
+The brief derives this through Corollary~7 and \MUTEX; the direct use of
+Lemma~\ref{lem:orthomix} is the same argument.
+
+\gen Only the direction ``Shannon entropy $\Rightarrow$ mutually exclusive'' of \MUTEX{} is used,
+and only for pairs of orthogonal states.
+
+\paragraph{Step 2: from mutual exclusivity of orthogonal states to the Born rule.} This step
+uses \EQST, and it is proved twice: algebraically (Proposition~\ref{prop:born-alg}) and along the
+brief's Fig.~3 (Proposition~\ref{prop:born-bloch}).
+
+Fix orthonormal $\psi, \chi$ and write $f(v) = p(\psi|v)$ for unit $v$. For real $r, s$ and
+$|\zeta| = 1$ put
+\[
+  u_{r,s,\zeta} = r\psi + s\bar\zeta\chi, \qquad e_\zeta = u_{1/\sqrt2,\,1/\sqrt2,\,\zeta},
+  \qquad C_\zeta = \zeta\ket\psi\bra\chi + \bar\zeta\ket\chi\bra\psi .
+\]
+Then $\|u_{r,s,\zeta}\| = 1$ when $r^2 + s^2 = 1$, and
+\[
+  P_{u_{r,s,\zeta}} = r^2 P_\psi + s^2 P_\chi + rs\,C_\zeta, \qquad
+  P_{e_\zeta} = \tfrac12(P_\psi + P_\chi + C_\zeta), \qquad C_{-\zeta} = -C_\zeta .
+\]
+
+\begin{lemma}[convex identities]\label{lem:convex}
+  Assume \EQST. If $t_1 P_a + t_2 P_b = s_1 P_c + s_2 P_d$ for unit vectors $a, b, c, d$ and
+  $t_1, t_2, s_1, s_2 \ge 0$ with $t_1 + t_2 = s_1 + s_2 > 0$, then
+  $t_1 f(a) + t_2 f(b) = s_1 f(c) + s_2 f(d)$.
+\end{lemma}
+
+\begin{proof}
+  Divide by $T = t_1 + t_2$: both sides become mixtures of two pure states with weights in
+  $[0, 1]$, and the affinity in \EQST{} evaluates $p(\psi|\cdot)$ on each.
+\end{proof}
+
+\begin{lemma}\label{lem:qubit}
+  Assume \EQST, $f(\psi) = 1$ and $f(\chi) = 0$. Let $r, s \ge 0$ with $r^2 + s^2 = 1$ and
+  $|\zeta| = 1$.
+  \begin{enumerate}
+  \item $f(u_{r,s,\zeta}) = r^2 + 2rs\bigl(f(e_\zeta) - \tfrac12\bigr)$.
+  \item $f(e_\zeta) + f(e_{-\zeta}) = 1$.
+  \item $f(e_\zeta) = \tfrac12$, and so $f(u_{r,s,\zeta}) = r^2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) If $r \ge s$, the identity
+  \[
+    P_{u_{r,s,\zeta}} + s(r - s)P_\chi = r(r - s)P_\psi + 2rs\,P_{e_\zeta}
+  \]
+  holds (both sides are $r^2P_\psi + rsP_\chi + rsC_\zeta$, using $r^2 + s^2 = 1$), with weights
+  $1 + s(r - s) = r(r - s) + 2rs$. Lemma~\ref{lem:convex} gives
+  $f(u) = r(r - s) + 2rs\,f(e_\zeta)$. If $r \le s$, use
+  $P_{u_{r,s,\zeta}} + r(s - r)P_\psi = s(s - r)P_\chi + 2rs\,P_{e_\zeta}$ in the same way.
+
+  (2) $\tfrac12 P_{e_\zeta} + \tfrac12 P_{e_{-\zeta}} = \tfrac12 P_\psi + \tfrac12 P_\chi$,
+  since the $C_{\pm\zeta}$ cancel; apply Lemma~\ref{lem:convex}.
+
+  (3) Suppose $d = f(e_\zeta) - \tfrac12 < 0$. Put $q = \sqrt{1 + d^2}$, $r = -d/q$ and
+  $s = 1/q$; then $r, s > 0$ and $r^2 + s^2 = 1$. By (1),
+  $f(u_{r,s,\zeta}) = d^2/q^2 - 2d^2/q^2 = -d^2/q^2 < 0$, which contradicts
+  $p \ge 0$ on pure states. So $f(e_\zeta) \ge \tfrac12$ for every $\zeta$, and with (2), applied
+  to $\zeta$ and $-\zeta$, $f(e_\zeta) = \tfrac12$. Then (1) gives $f(u) = r^2$.
+\end{proof}
+
+\begin{proposition}\label{prop:born-alg}
+  Assume \EQST, and that $p(\psi|\chi) = 0$ whenever $\psi \perp \chi$. Then \BORN{} holds.
+\end{proposition}
+
+\begin{proof}
+  Let $\psi, \phi$ be unit vectors, $c = \braket{\psi|\phi}$. By \EQST, $f(\psi) = 1$.
+
+  If $|c| = 1$, then $\phi = a\psi$ with $|a| = 1$, so $P_\phi = P_\psi$ and
+  $p(\psi|\phi) = 1 = |c|^2$.
+
+  If $|c| < 1$, let $v = \phi - c\psi$. Then $\psi \perp v$ and
+  $\|v\|^2 = 1 - |c|^2 > 0$; put $\beta = \|v\|$ and $\chi = v/\beta$. By hypothesis $f(\chi) = 0$. Choose
+  $|\zeta| = 1$ with $|c|\zeta = c$ ($\zeta = 1$ if $c = 0$). Then
+  \[
+    \phi = c\psi + \beta\chi = \zeta\bigl(|c|\psi + \beta\bar\zeta\chi\bigr) = \zeta\,u_{|c|,\beta,\zeta},
+  \]
+  so $P_\phi = P_{u_{|c|,\beta,\zeta}}$, and Lemma~\ref{lem:qubit}(3) gives
+  $p(\psi|\phi) = |c|^2$.
+\end{proof}
+
+\gen Of \EQST{} this proof uses only $p(\psi|\psi) = 1$, affinity for two pure states, and
+$p \ge 0$ on pure states; neither $p \le 1$ nor the ``only if'' of $p(\psi|\phi) = 1$ is
+needed.
+
+\paragraph{The brief's proof: an affine function on the Bloch ball.}
+
+\begin{lemma}[affine along chords]\label{lem:chord}
+  Let $V$ be a real normed space and $g : V \to \mathbb R$ with
+  $g(tx + (1 - t)y) = t\,g(x) + (1 - t)\,g(y)$ for all unit $x, y$ and $t \in [0,1]$. Then
+  $g(v) = g(0) + L(v)$ on the closed unit ball for a linear map $L$.
+\end{lemma}
+
+\begin{proof}
+  The midpoint of $x$ and $-x$ gives $g(-x) = 2g(0) - g(x)$, and the chord from $x$ to $-x$ gives
+  $g(sx) = g(0) + s(g(x) - g(0))$ for $|s| \le 1$. Put $L(v) = \|v\|\bigl(g(v/\|v\|) - g(0)\bigr)$
+  ($L(0) = 0$). Then $L(cx) = c(g(x) - g(0))$ for unit $x$ and real $c$, so $L$ is homogeneous,
+  and $g = g(0) + L$ on the ball. For additivity, write $u = \alpha x$, $v = \beta y$ with $x, y$
+  unit and $\alpha, \beta > 0$. The point $(\alpha x + \beta y)/(\alpha + \beta)$ lies on the
+  chord from $x$ to $y$, so
+  $L(\alpha x + \beta y) = \alpha(g(x) - g(0)) + \beta(g(y) - g(0)) = L(u) + L(v)$.
+\end{proof}
+
+\begin{lemma}[maximum along the gradient]\label{lem:gradient}
+  Let $V$ be a real inner product space and $g$ as in Lemma~\ref{lem:chord}, with $g \le 1$ on
+  the unit sphere, $g(a) = 1$ and $g(-a) = 0$ for a unit vector $a$. Then
+  $g(v) = \tfrac12(1 + \braket{a|v})$ on the closed unit ball.
+\end{lemma}
+
+\begin{proof}
+  From $g(-a) = 2g(0) - g(a)$, $g(0) = \tfrac12$, and so $L(a) = \tfrac12$. Let $e$ be a unit
+  vector orthogonal to $a$ and $\ell = L(e)$. The point
+  $x = \bigl((1 - \ell^2)a + 2\ell e\bigr)/(1 + \ell^2)$ is a unit vector, and
+  \[
+    g(x) = \tfrac12 + \frac{\tfrac12(1 - \ell^2) + 2\ell^2}{1 + \ell^2} \le 1
+  \]
+  gives $1 + 3\ell^2 \le 1 + \ell^2$, so $\ell = 0$. Splitting $v = \braket{a|v}a + w$ with
+  $w \perp a$ gives $L(v) = \braket{a|v}/2$.
+\end{proof}
+
+\begin{proposition}[Fig.~3]\label{prop:born-bloch}
+  Assume \EQST, and that $p(\psi|\chi) = 0$ whenever $\psi \perp \chi$. Then \BORN{} holds.
+\end{proposition}
+
+\begin{proof}
+  Let $\psi, \phi$ be unit vectors. If $\phi$ is a multiple of $\psi$, the claim is
+  $p(\psi|\psi) = 1$. Otherwise $\phi = \Psi(u)$ in the plane of $\psi$ and a unit $\chi \perp
+  \psi$, with $\psi = \Psi(1, 0)$, as in the geometric proof of eq.~(6). On the unit ball of
+  $\mathbb R^3$ put $g(r) = p(\psi|B(r))$. Every unit $r$ is $n(w)$ for a unit $w$, with
+  $B(r) = P_{\Psi(w)}$. Since $B$ is affine, the points of a chord between unit $x, y$ are
+  mixtures of the two pure states $B(x), B(y)$, so the affinity in \EQST{} makes $g$ affine along
+  every chord. On the sphere $g \le 1$, since $p \le 1$. With $a = n(1, 0)$, $g(a) = p(\psi|\psi) =
+  1$; and $-a = n(w)$ with $\Psi(w) \perp \psi$, so $g(-a) = 0$ by hypothesis. By
+  Lemma~\ref{lem:gradient}, $g(r) = \tfrac12(1 + a\cdot r)$, and at $r = n(u)$ this is
+  $|\braket{\psi|\phi}|^2$ by item~(2) of the geometric proof.
+\end{proof}
+
+\gap The brief's argument for Fig.~3 leaves out two steps, which Lemmas~\ref{lem:chord} and
+\ref{lem:gradient} supply. First, \EQST{} makes $p(\psi|\cdot)$ affine only in mixtures of pure
+states; that it is affine on the whole ball needs that every segment of the ball lies on a chord
+whose ends are pure states (Lemma~\ref{lem:chord}). Second, the brief concludes from ``the range
+of $p$ is $[0,1]$'' that $p$ ``must take its extreme values on $\psi$ and $\psi^\perp$'', and from
+this that the level planes are perpendicular to the axis through them. That two orthogonal states
+are antipodal already holds in the Bloch ball; what is needed is that the gradient of the affine
+function points along $\psi$, because an affine function on the ball takes its maximum only in
+the direction of its gradient and $p(\psi|\psi) = 1$ is the maximum (Lemma~\ref{lem:gradient}).
+The brief writes $\psi$ and $\phi$ where $\psi$ and $\psi^\perp$ are meant, and refers to ``the
+proof of 1'' and ``the same trigonometric arguments in the proof of 1''; there is no item~1, and
+Proposition~3 and Corollary~7 are meant.
+
+\gen This proof uses of \EQST{} only $p(\psi|\psi) = 1$, affinity for two pure states, and
+$p \le 1$ on pure states.
+
+\paragraph{Conclusion.} Lemma~\ref{lem:orth-excl} and either Proposition~\ref{prop:born-alg} or
+Proposition~\ref{prop:born-bloch} give \BORN. This completes the proof of
+Theorem~\ref{thm:main}. \hfill$\square$
+
+\section{Countable affinity and Corollary 8}
+
+\begin{corollary}[Theorem~9 over the brief's \EQST]\label{cor:countable}
+  If $p(\psi|\rho) \in [0,1]$ on density operators, $p$ is countably affine, and
+  $p(\psi|\phi) = 1$ iff $P_\psi = P_\phi$, then any two of \BORN, \ENT, \MUTEX{} imply the third.
+\end{corollary}
+
+\begin{proof}
+  Countable affinity for the two-element family $(\phi_1, \phi_2)$ with weights $(t, 1 - t)$ is
+  the affinity in \EQST; apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{corollary}[Corollary~8]\label{cor:8}
+  Let $p$ be countably affine. Every density operator is $\rho = \sum_i w_i P_{\psi_i}$, a
+  countable mixture of orthonormal pure states, and $p(\phi|\rho) = \sum_i w_i\,p(\phi|\psi_i)$.
+  So two countably affine conditional probabilities that agree on pure states agree on all
+  density operators. If moreover \BORN{} holds, $p(\phi|\rho) = \braket{\phi|\rho\phi}$.
+\end{corollary}
+
+\begin{proof}
+  The decomposition is Lemma~\ref{lem:spectral}, and countable affinity gives the series. Two such
+  $p$ have the same series, hence the same sum. Under \BORN,
+  $\sum_i w_i|\braket{\psi_i|\phi}|^2 = \braket{\phi|\rho\phi}$, by continuity of
+  $x \mapsto \braket{\phi|x}$ applied to the convergent series
+  $\rho\phi = \sum_i w_i\braket{\psi_i|\phi}\psi_i$.
+\end{proof}
+
+\gen In infinite dimension an ensemble is in general only a \emph{countable} mixture of pure
+states, so Corollary~8 needs countable affinity; two-state affinity, which suffices for
+Theorem~9, does not suffice here. The formula $p(\phi|\rho) = \braket{\phi|\rho\phi}$ is not in
+the brief.
+
+\section{Independence of the conditions}
+
+\gen This section is not in the brief, whose conclusion says only that \MUTEX{} is ``the only
+extra requirement''. It shows that none of \BORN, \ENT, \MUTEX{} implies another over \EQST.
+
+Define $b(\psi|\rho) = \operatorname{Re}\braket{\psi|\rho\psi}$, its shift
+$b'(\psi|\rho) = \tfrac12\bigl(1 + b(\psi|\rho)\bigr)$, and the entropy $S_\circ$ that is $0$ on
+pure states and $\infty$ on all other operators.
+
+\begin{lemma}\label{lem:models}
+  $b$ and $b'$ satisfy \EQST{} and countable affinity; $b$ satisfies \BORN.
+\end{lemma}
+
+\begin{proof}
+  For a density operator, $0 \le \braket{\psi|\rho\psi} \le \|\rho\| \le 1$, so
+  $b \in [0, 1]$ and $b' \in [\tfrac12, 1]$. Countable affinity follows from the continuity of
+  $x \mapsto \braket{\psi|x\psi}$ on operators, for $b'$ also from $\sum_i w_i = 1$. On pure
+  states $b(\psi|\phi) = |\braket{\psi|\phi}|^2$, which is $1$ iff $|\braket{\psi|\phi}| = 1$ iff
+  $P_\psi = P_\phi$; the same holds for $b' = 1$.
+\end{proof}
+
+\begin{proposition}\label{prop:independent}
+  Suppose $E$ has two orthonormal vectors $\psi, \chi$. Then:
+  \begin{enumerate}
+  \item $(b, S = 0)$ satisfies \BORN, but neither \ENT{} nor \MUTEX;
+  \item $(b', \Ent)$ satisfies \ENT, but neither \BORN{} nor \MUTEX;
+  \item $(b', S_\circ)$ satisfies \MUTEX, but neither \BORN{} nor \ENT.
+  \end{enumerate}
+  If $\dim E \le 1$, \EQST{} alone implies \BORN.
+\end{proposition}
+
+\begin{proof}
+  \BORN{} fails for $b'$ since $b'(\psi|\chi) = \tfrac12 \ne 0$. \ENT{} fails for $S = 0$ since
+  $\Ent(\tfrac12P_\psi + \tfrac12P_\chi) = \log 2$ (Corollary~\ref{cor:7}).
+
+  \MUTEX{} holds for $(b', S_\circ)$. Since $b' \ge \tfrac12$, a family is pairwise mutually
+  exclusive iff it has at most one member. If it has one member, the only weight is $1$, the
+  mixture is pure, and $S_\circ = 0 = \eta(1)$. Conversely, if the entropy identity holds and the
+  family had two members $i \ne j$, the weights $\tfrac12, \tfrac12$ would give
+  $S_\circ = \log 2$, but $S_\circ$ takes only the values $0$ and $\infty$.
+
+  \ENT{} fails for $S_\circ$: the mixture above is not pure, so $S_\circ = \infty \ne \log 2$.
+
+  The remaining failures follow from Theorem~\ref{thm:main}: in (1), \MUTEX{} would give \ENT; in
+  (2), \MUTEX{} would give \BORN; in (3), \ENT{} would give \BORN.
+
+  If $\dim E \le 1$, all unit vectors span the same ray, so $P_\psi = P_\phi$,
+  $p(\psi|\phi) = 1$ by \EQST, and $|\braket{\psi|\phi}| = 1$.
+\end{proof}
+
+In model~(3) \MUTEX{} holds in a degenerate way: no two states are mutually exclusive, and no
+mixture of two or more states has a Shannon entropy.
+
+\section{Real-valued entropy}\label{sec:real}
+
+\gap The brief takes $S : \mathcal E(\mathcal H) \to \mathbb R$. In infinite dimension this
+makes Theorem~9 vacuous.
+
+\begin{proposition}\label{prop:vacuous}
+  Let $E$ be infinite-dimensional and $S(\rho) < \infty$ for all $\rho$. Then \ENT{} fails, and
+  \BORN{} and \MUTEX{} do not hold together. So no two of the three conditions hold, and
+  Theorem~9 is true only vacuously. \MUTEX{} alone can hold: $(b', S = 0)$ satisfies it.
+\end{proposition}
+
+\begin{proof}
+  By Lemma~\ref{lem:infinite} some density operator has $\Ent(\rho) = \infty \ne S(\rho)$. Under
+  \BORN, the orthonormal family of Lemma~\ref{lem:infinite} is mutually exclusive, so \MUTEX{}
+  would give $S(\rho) = \sum_i \eta(w_i) = \infty$ for its mixture with weights of infinite
+  Shannon entropy. For $(b', 0)$ the argument of Proposition~\ref{prop:independent}(3) applies,
+  with $0 \ne \log 2$ in place of the values of $S_\circ$.
+\end{proof}
+
+There are two repairs, and Theorem~9 holds under both; which one the brief intends is for its
+authors to say.
+\begin{enumerate}
+\item Entropy with values in $[0, \infty]$, as in Definition~\ref{def:conditions}:
+  Theorem~\ref{thm:main}.
+\item A real-valued entropy $s$, with \ENT{} restricted to density operators of finite entropy
+  ($s(\rho) = \Ent(\rho)$ when $\Ent(\rho) < \infty$) and \MUTEX{} to weights of finite
+  Shannon entropy ($\sum_i \eta(w_i)$ convergent).
+\end{enumerate}
+
+\begin{theorem}\label{thm:finite}
+  Let $p$ satisfy \EQST{} and $s$ be real-valued. With \ENT{} and \MUTEX{} restricted to finite
+  entropy as in~(2), any two of \BORN, \ENT, \MUTEX{} imply the third.
+\end{theorem}
+
+\begin{proof}
+  The proofs of Section~4 go through, with three checks of finiteness. For \BORN{} + \ENT{}
+  $\Rightarrow$ \MUTEX: in ($\Rightarrow$) the mixture has finite entropy $\sum_i \eta(w_i)$, so
+  restricted \ENT{} applies; in ($\Leftarrow$) the weights $\tfrac12, \tfrac12$ have finite Shannon
+  entropy and the equal mixture has finite entropy by Proposition~\ref{prop:3}. For \BORN{} +
+  \MUTEX{} $\Rightarrow$ \ENT: if $\Ent(\rho) < \infty$, its spectral weights have finite Shannon
+  entropy by Lemma~\ref{lem:orthomix}, so restricted \MUTEX{} applies. For \ENT{} + \MUTEX{}
+  $\Rightarrow$ \BORN: the mixtures of two orthogonal states in Lemma~\ref{lem:orth-excl} have
+  finite entropy. The rest is unchanged.
+\end{proof}
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, file
+\lean{briefs/BornRuleEntropy/BornRuleEntropy.lean} (namespace \lean{BornRuleEntropy}), with the
+supporting files listed in \lean{briefs/BornRuleEntropy/formalization-log.tex}. The results
+depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The
+correspondence is:
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+$P_\psi$, equal mixture, $\Ent$ & \lean{proj}, \lean{mix}, \lean{vonNeumannEntropy} \\
+\EQST, \BORN, \ENT, \MUTEX & \lean{EnsemblesAndStates}, \lean{BornRule},
+  \lean{IsVonNeumannEntropy}, \lean{MutualExclusivity} \\
+countable affinity & \lean{CountablyAffine} \\
+Lemma~\ref{lem:orthomix} & \lean{isDensityOperator_tsum_smul_proj},
+  \lean{vonNeumannEntropy_tsum_smul_proj} \\
+Lemma~\ref{lem:spectral} & \lean{IsDensityOperator.exists_tsum_smul_proj} \\
+Lemma~\ref{lem:eq6} & \lean{vonNeumannEntropy_mix_proj} \\
+Lemma~\ref{lem:infinite} & \lean{Real.exists_hasSum_one_tsum_negMulLog_eq_top},
+  \lean{exists_orthonormal_of_not_finiteDimensional},
+  \lean{exists_isDensityOperator_vonNeumannEntropy_eq_top} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+Lemma~\ref{lem:fig2} & \lean{entropyOfBorn}, \lean{strictAntiOn_entropyOfBorn} \\
+Proposition~\ref{prop:3} & \lean{vonNeumannEntropy_mix_proj_eq}, \lean{norm_inner_sq_eq_iff} \\
+Corollary~\ref{cor:7} & \lean{inner_eq_zero_iff} \\
+geometric proof of eq.~(6) & \lean{BlochBall.vonNeumannEntropy_mix_proj_eq}, from
+  \lean{Qubit.blochOperator_convex}, \lean{Qubit.proj_planeVector},
+  \lean{Qubit.norm_inner_planeVector_sq}, \lean{Qubit.norm_inner_planeVector_eq_cos},
+  \lean{Qubit.exists_blochOperator_eq}, \lean{Qubit.exists_mix_proj_planeVector_eq} \\
+\BORN{} + \ENT{} $\Rightarrow$ \MUTEX & \lean{MutualExclusivity.of_bornRule} \\
+\BORN{} + \MUTEX{} $\Rightarrow$ \ENT & \lean{IsVonNeumannEntropy.of_bornRule} \\
+Lemma~\ref{lem:orth-excl} & \lean{apply_eq_zero_of_inner_eq_zero} \\
+Lemma~\ref{lem:convex} & \lean{EnsemblesAndStates.mul_add_mul_eq} \\
+Lemma~\ref{lem:qubit} & \lean{apply_planeVec}, \lean{apply_halfVec_add_apply_halfVec_neg},
+  \lean{half_le_apply_halfVec}, \lean{apply_halfVec}, \lean{apply_planeVec_eq} \\
+Proposition~\ref{prop:born-alg} & \lean{BornRule.of_apply_eq_zero},
+  \lean{BornRule.of_isVonNeumannEntropy} \\
+Lemmas~\ref{lem:chord}, \ref{lem:gradient} & \lean{exists_linearMap_eq_of_chord},
+  \lean{eq_of_chord_of_le_one} \\
+Proposition~\ref{prop:born-bloch} & \lean{BlochBall.BornRule.of_isVonNeumannEntropy} \\
+Theorem~\ref{thm:main} & \lean{two_conditions_imply_third} \\
+Corollary~\ref{cor:countable} & \lean{CountablyAffine.affine},
+  \lean{two_conditions_imply_third_of_countablyAffine} \\
+Corollary~\ref{cor:8} & \lean{CountablyAffine.exists_hasSum_proj},
+  \lean{CountablyAffine.eq_of_eq_on_pure}, \lean{CountablyAffine.apply_eq_re_inner} \\
+Lemma~\ref{lem:models} & \lean{bornProb}, \lean{halfBornProb},
+  \lean{ensemblesAndStates_bornProb}, \lean{ensemblesAndStates_halfBornProb} \\
+Proposition~\ref{prop:independent} & \lean{conditions_independent},
+  \lean{BornRule.of_rank_le_one} \\
+Proposition~\ref{prop:vacuous} & \lean{not_two_conditions_of_ne_top},
+  \lean{mutualExclusivity_zero} \\
+Theorem~\ref{thm:finite} & \lean{IsVonNeumannEntropyOnFinite},
+  \lean{MutualExclusivityOnFinite}, \lean{two_conditions_imply_third_onFinite} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Related literature}
+
+Proposition~3 is Proposition~10 of~\cite{CCA}, with the same Bloch-sphere proof, and eq.~(6) is
+the quantum Jensen--Shannon divergence of two pure states~\cite{LMBCP}. The direction
+\BORN{} + \MUTEX{} $\Rightarrow$ \ENT{} is, in thermodynamic form, von Neumann's derivation of his
+entropy from mixtures of orthogonal states~\cite{vN1927, Duncan}; the formalization log lists
+further sources.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{brief} G.~Carcassi, \emph{The Born rule is equivalent to the von Neumann entropy},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{CCA} G.~Carcassi, F.~Calderón, C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, arXiv:2308.06669 (2023).
+\bibitem{LMBCP} P.~W.~Lamberti, A.~P.~Majtey, A.~Borr\`as, M.~Casas, A.~Plastino, \emph{Metric
+  character of the quantum Jensen--Shannon divergence}, Phys.\ Rev.\ A \textbf{77} (2008)
+  052311, arXiv:0801.1586.
+\bibitem{vN1927} J.~von Neumann, \emph{Thermodynamik quantenmechanischer Gesamtheiten},
+  Nachr.\ Ges.\ Wiss.\ G\"ottingen, Math.-Phys.\ Kl.\ (1927) 273--291.
+\bibitem{Duncan} A.~Duncan, \emph{Von Neumann's 1927 trilogy on the foundations of quantum
+  mechanics. Annotated translations}, arXiv:2406.02149.
+\end{thebibliography}
+
+\end{document}

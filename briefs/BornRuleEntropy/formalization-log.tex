@@ -94,6 +94,9 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
 \item \lean{ForPhyslib/QuantumMechanics/Qubit/Bloch.lean}: every unit vector of $\mathbb R^3$ is
   the Bloch vector of a unit vector of $\mathbb C^2$ (\lean{exists_blochVector_eq}).
 \end{itemize}
+\item The proofs of Proposition~3, Corollaries~7 and~8 and Theorem~9 as formalized, written out
+  in prose with the differences and the steps added to the brief marked, are in
+  \lean{briefs/BornRuleEntropy/complete-proof.tex}.
 \end{itemize}
 
 \paragraph{Setting.} $E$ is a complex Hilbert space of any dimension. A pure state is
@@ -322,6 +325,55 @@ Theorem~9 for a real-valued entropy, with BR-ENT and [B]MUTEX on finite entropy 
   states: every segment of the ball lies on a chord, whose ends are pure states
   (\lean{exists_linearMap_eq_of_chord}). With these two steps the argument of Fig.~3 is
   formalized as stated (``Differences'', last item).
+\end{itemize}
+
+\paragraph{Literature.} The ingredients of the brief are known; we found no source that states
+Theorem~9, ``any two of BR-BORN, BR-ENT and [B]MUTEX imply the third'', outside the
+Assumptions of Physics project.
+\begin{itemize}
+\item Proposition~3 is Proposition~10 (``Inner product is an entropic structure'') of Carcassi,
+  Calder\'on and Aidala (``The unphysicality of Hilbert spaces'', arXiv:2308.06669), with the
+  same Bloch-sphere proof. Jozsa and Schlienz (``Distinguishability of states and von Neumann
+  entropy'', Phys.\ Rev.\ A 62 (2000) 012301, introduction) note that the von Neumann entropy of an
+  ensemble of two pure states, with any weights, is a monotonically decreasing function of the
+  overlap $|\braket{\psi_1|\psi_2}|$; their Gram-matrix argument gives the eigenvalues
+  $(1 \pm |\braket{\psi|\phi}|)/2$ of the equal mixture.
+\item Eq.~(6) is the quantum Jensen--Shannon divergence of two pure states, which equals
+  $S(\tfrac12\rho_\psi + \tfrac12\rho_\phi)$ because pure states have entropy $0$. It is written
+  out as the function of $|\braket{\psi|\phi}|$ in eq.~(6) by Lamberti, Majtey, Borr\`as, Casas
+  and Plastino (``Metric character of the quantum Jensen--Shannon divergence'', Phys.\ Rev.\ A
+  77 (2008) 052311, eqs.~(17)--(18)). The divergence was introduced by Majtey, Lamberti and
+  Prato (Phys.\ Rev.\ A 72 (2005) 052310); see also Bri\"et and Harremo\"es (``Properties of
+  classical and quantum Jensen--Shannon divergence'', Phys.\ Rev.\ A 79 (2009) 052311).
+\item Corollary~7 and [B]MUTEX rest on the equality case of
+  $S(\sum_i p_i\rho_i) \le -\sum_i p_i\log p_i + \sum_i p_i S(\rho_i)$, which holds iff the
+  $\rho_i$ have pairwise orthogonal supports: Wehrl (Rev.\ Mod.\ Phys.\ 50 (1978) 221, after
+  eq.~(2.4)), who remarks that this allows an axiomatic characterization of the entropy; the
+  ``iff'' is stated by Kimura, Nuida and Imai (``Distinguishability measures and entropies for
+  general probabilistic theories'', Rep.\ Math.\ Phys.\ 66 (2010) 175, eq.~(10)).
+\item BR-BORN + [B]MUTEX $\Rightarrow$ BR-ENT is, in thermodynamic form, von Neumann's derivation
+  of his entropy (``Thermodynamik quantenmechanischer Gesamtheiten'', Nachr.\ Ges.\ Wiss.\
+  G\"ottingen 1927, 273--291; \emph{Mathematische Grundlagen der Quantenmechanik}, Springer 1932,
+  Ch.~V): semipermeable walls separate orthogonal states, which fixes the entropy of a mixture of
+  orthogonal pure states, and diagonalization gives $-\operatorname{tr}(\rho\log\rho)$. In the
+  same paper (Sec.~7) a wall that passes $\phi$ and reflects $\psi$ forces $\phi \perp \psi$,
+  assuming the entropy formula; this is the first step of BR-ENT + [B]MUTEX $\Rightarrow$
+  BR-BORN, that entropy and mutual exclusivity give orthogonality. An English translation with
+  commentary is Duncan (arXiv:2406.02149); a summary is Petz (``Entropy, von Neumann and the von
+  Neumann entropy'', in \emph{John von Neumann and the Foundations of Quantum Physics}, Kluwer
+  2001, 83--96, arXiv:math-ph/0102013). Axiomatic characterizations of the von Neumann entropy
+  are Ochs (Rep.\ Math.\ Phys.\ 8 (1975) 109) and Baumgartner (arXiv:1206.5727).
+\item The remaining step, from orthogonality to the Born rule by an affine function on the Bloch
+  ball (Fig.~3), is elementary; we found no source with this argument.
+\item In general probabilistic theories, consistency of entropy notions constrains the state
+  space, which is the spirit of Theorem~9: Barnum et~al.\ (``Entropy and information causality
+  in general probabilistic theories'', New J.\ Phys.\ 12 (2010) 033024) show that the coincidence
+  of measurement and mixing entropy is a strong constraint; Short and Wehner (``Entropy in
+  general physical theories'', New J.\ Phys.\ 12 (2010) 033023) and Kimura, Nuida and Imai (cited
+  above) compare entropy notions; Krumm, Barnum, Barrett and M\"uller (``Thermodynamics and the
+  structure of quantum theory'', New J.\ Phys.\ 19 (2017) 043025) derive structure of quantum
+  theory from thermodynamic postulates, using von Neumann's argument. None of them states the
+  equivalence of the Born rule and the von Neumann entropy.
 \end{itemize}
 
 \end{document}
