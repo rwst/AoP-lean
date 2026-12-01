@@ -9,14 +9,19 @@ public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
-# Cauchy–Schwarz for a function and its reciprocal
+# Cauchy–Schwarz for lower Lebesgue integrals
 
-For `g : α → ℝ≥0∞` with `0 < g < ∞` almost everywhere, `ν(univ)² ≤ (∫ g⁻¹) (∫ g)`. This is
-Hölder's inequality `ENNReal.lintegral_mul_le_Lp_mul_Lq` with `p = q = 2`, applied to
-`g^(-1/2)` and `g^(1/2)`.
+Forms of Hölder's inequality `ENNReal.lintegral_mul_le_Lp_mul_Lq` with `p = q = 2`, squared so
+that no `rpow` appears:
+
+* `(∫ f g)² ≤ (∫ f²) (∫ g²)`;
+* `(∫ f w)² ≤ (∫ f² w) (∫ w)`, a weighted form, from `f w = (f w^{1/2}) w^{1/2}`;
+* `ν(univ)² ≤ (∫ g⁻¹) (∫ g)` for `0 < g < ∞` almost everywhere, from `g^(-1/2)` and `g^(1/2)`.
 
 ## Main results
 
+* `ENNReal.sq_lintegral_mul_le`;
+* `ENNReal.sq_lintegral_mul_le_weighted`;
 * `ENNReal.measure_univ_sq_le_lintegral_inv_mul_lintegral`.
 -/
 
@@ -27,10 +32,39 @@ open scoped ENNReal
 
 namespace ENNReal
 
+variable {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
+
+/-- **Cauchy–Schwarz** for lower Lebesgue integrals: `(∫ f g)² ≤ (∫ f²) (∫ g²)`. -/
+theorem sq_lintegral_mul_le {f g : α → ℝ≥0∞} (hf : AEMeasurable f ν) (hg : AEMeasurable g ν) :
+    (∫⁻ x, f x * g x ∂ν) ^ 2 ≤ (∫⁻ x, f x ^ 2 ∂ν) * ∫⁻ x, g x ^ 2 ∂ν := by
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two hf hg
+  simp only [Pi.mul_apply] at h
+  calc (∫⁻ x, f x * g x ∂ν) ^ 2
+      ≤ ((∫⁻ x, f x ^ (2 : ℝ) ∂ν) ^ (1 / 2 : ℝ) * (∫⁻ x, g x ^ (2 : ℝ) ∂ν) ^ (1 / 2 : ℝ)) ^ 2 :=
+        pow_le_pow_left₀ zero_le h 2
+    _ = (∫⁻ x, f x ^ 2 ∂ν) * ∫⁻ x, g x ^ 2 ∂ν := by
+        rw [mul_pow, ← ENNReal.rpow_natCast, ← ENNReal.rpow_natCast (_ ^ _), ← ENNReal.rpow_mul,
+          ← ENNReal.rpow_mul]
+        norm_num
+
+/-- **Cauchy–Schwarz** with a weight: `(∫ f w)² ≤ (∫ f² w) (∫ w)`. -/
+theorem sq_lintegral_mul_le_weighted {f w : α → ℝ≥0∞} (hf : AEMeasurable f ν)
+    (hw : AEMeasurable w ν) :
+    (∫⁻ x, f x * w x ∂ν) ^ 2 ≤ (∫⁻ x, f x ^ 2 * w x ∂ν) * ∫⁻ x, w x ∂ν := by
+  have hsq (a : ℝ≥0∞) : (a ^ (1 / 2 : ℝ)) ^ 2 = a := by
+    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; norm_num
+  have e1 : ∫⁻ x, f x * w x ∂ν = ∫⁻ x, (f x * w x ^ (1 / 2 : ℝ)) * w x ^ (1 / 2 : ℝ) ∂ν :=
+    lintegral_congr fun x ↦ by
+      rw [mul_assoc, ← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]; norm_num
+  have e2 : ∫⁻ x, f x ^ 2 * w x ∂ν = ∫⁻ x, (f x * w x ^ (1 / 2 : ℝ)) ^ 2 ∂ν :=
+    lintegral_congr fun x ↦ by rw [mul_pow, hsq]
+  have e3 : ∫⁻ x, w x ∂ν = ∫⁻ x, (w x ^ (1 / 2 : ℝ)) ^ 2 ∂ν := by simp only [hsq]
+  rw [e1, e2, e3]
+  exact sq_lintegral_mul_le (hf.mul (hw.pow_const _)) (hw.pow_const _)
+
 /-- **Cauchy–Schwarz** in the form `ν(univ)² ≤ (∫ g⁻¹) (∫ g)` for `0 < g < ∞` a.e. -/
-theorem measure_univ_sq_le_lintegral_inv_mul_lintegral {α : Type*} {mα : MeasurableSpace α}
-    {ν : Measure α} {g : α → ℝ≥0∞} (hg : AEMeasurable g ν) (h0 : ∀ᵐ x ∂ν, g x ≠ 0)
-    (htop : ∀ᵐ x ∂ν, g x ≠ ∞) :
+theorem measure_univ_sq_le_lintegral_inv_mul_lintegral {g : α → ℝ≥0∞} (hg : AEMeasurable g ν)
+    (h0 : ∀ᵐ x ∂ν, g x ≠ 0) (htop : ∀ᵐ x ∂ν, g x ≠ ∞) :
     ν univ ^ 2 ≤ (∫⁻ x, (g x)⁻¹ ∂ν) * ∫⁻ x, g x ∂ν := by
   have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two
     (hg.pow_const (-(1 / 2) : ℝ)) (hg.pow_const ((1 / 2) : ℝ))

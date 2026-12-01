@@ -72,7 +72,9 @@ relation. This log follows the revised numbering; the formalization of the first
   (Definition~2 in the brief's form, and the remark ``Bounded coordinate ranges'') and
   \lean{briefs/ClassicalUncertaintyPrinciple/ClassicalUncertaintyPrinciple/DegreesOfFreedom.lean}
   (GCUR for several DOFs, canonical transformations, and the conditions in every canonical
-  coordinate system)
+  coordinate system) and
+  \lean{briefs/ClassicalUncertaintyPrinciple/ClassicalUncertaintyPrinciple/Husimi.lean}
+  (Lieb's bound on the Wehrl entropy and Heisenberg's relation for wave functions)
 \item Library: \lean{ClassicalUncertaintyPrinciple}
 \item Imports: twelve new \lean{ForMathlib} files, the first two through
   \lean{Subadditivity.lean}:
@@ -137,6 +139,43 @@ relation. This log follows the revised numbering; the formalization of the first
   bijection with $|\det f'| = 1$ everywhere preserves every additive Haar measure
   (\lean{MeasureTheory.measurePreserving_of_abs_det_fderiv_eq_one})
   \end{itemize}
+\item \lean{Husimi.lean} imports ten more \lean{ForMathlib} files, for Lieb's inequality:
+  \begin{itemize}
+  \item \lean{ForMathlib/Analysis/Complex/LogLaplacianLevelSets.lean}:\newline for a $C^2$
+  function $u \ge 0$ on $\mathbb C$ with $u \to 0$ at infinity and $\Delta\log u = -4\pi$ where
+  $u > 0$, the divergence identity $\int_{\{u = t\}}|\nabla u|\,dH^1 = 4\pi t\,|\{u > t\}|$ for
+  almost every $t > 0$ (\lean{Complex.ae_setLIntegral_enorm_fderiv_eq}); with the
+  isoperimetric inequality, $|\{u > t\}| + \log t$ is antitone
+  (\lean{Complex.antitoneOn_volumeReal_setOf_lt_add_log})
+  \item \lean{ForMathlib/Analysis/Complex/WehrlInequality.lean}:\newline Lieb's inequality
+  $-\int u\log u \ge 1$ for $u = |F|^2e^{-\pi|z|^2}$, $F$ entire, $\int u = 1$, $u \le 1$, $u \to
+  0$ at infinity (\lean{Complex.one_le_lintegral_negMulLog_fockDensity})
+  \item \lean{ForMathlib/MeasureTheory/Integral/Chebyshev.lean}: Chebyshev's integral
+  inequality (\lean{MeasureTheory.lintegral_mul_lintegral_le_of_monovary})
+  \item \lean{ForMathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean}: the
+  fundamental theorem of calculus for nonnegative derivatives, as a lower integral
+  (\lean{intervalIntegral.lintegral_ofReal_eq_sub_of_hasDerivAt})
+  \item \lean{ForMathlib/MeasureTheory/Integral/MeanInequalities.lean}: the Cauchy--Schwarz
+  inequality for lower integrals, also with a weight (\lean{ENNReal.sq_lintegral_mul_le},
+  \lean{ENNReal.sq_lintegral_mul_le_weighted})
+  \item \lean{ForMathlib/Analysis/Fourier/ShortTimeFourier/Basic.lean}:\newline the short-time
+  Fourier transform $V\psi(x, \omega) = \int e^{-2\pi iy\omega}\psi(y)\varphi(x - y)\,dy$ with
+  the Gaussian window $\varphi(x) = 2^{1/4}e^{-\pi x^2}$ (\lean{Real.stft}), its value on the
+  Fourier side, $V\psi(x, \omega) = e^{-2\pi ix\omega}V\hat\psi(\omega, -x)$
+  (\lean{Real.stft_eq_stft_fourier}), and its decay at infinity
+  \item \lean{ForMathlib/Analysis/Fourier/ShortTimeFourier/Bargmann.lean}: the Bargmann
+  transform (\lean{Real.bargmann}), entire, with $|V\psi(x, -\omega)| = |B\psi(x + i\omega)|
+  e^{-\pi|z|^2/2}$ (\lean{Real.norm_stft_neg_eq})
+  \item \lean{ForMathlib/Analysis/Fourier/ShortTimeFourier/Moyal.lean}: the marginals of
+  $|V\psi|^2$ and Moyal's identity $\iint|V\psi|^2 = \int|\psi|^2$
+  (\lean{Real.lintegral_eNorm_stft_sq_prod})
+  \item \lean{ForMathlib/Analysis/Fourier/ShortTimeFourier/Wehrl.lean}: Lieb's inequality for
+  the short-time Fourier transform, $-\iint|V\psi|^2\log|V\psi|^2 \ge 1$ for $\|\psi\|_2 = 1$
+  (\lean{Real.one_le_lintegral_negMulLog_norm_stft_sq})
+  \item \lean{ForMathlib/Analysis/Fourier/ShortTimeFourier/Dilation.lean}: the same with the
+  Gaussian window of width $a$ (\lean{Real.stftDilated},
+  \lean{Real.one_le_lintegral_negMulLog_norm_stftDilated_sq}), with its marginals
+  \end{itemize}
 \end{itemize}
 
 \paragraph{Setting.} An ensemble on a measure space $(X, \mu)$ (\lean{IsEnsemble}~$\rho$~$\mu$) is
@@ -199,6 +238,14 @@ The conditions are:
   states squeezed by $s$, divided by $h$;
 \item \lean{Heisenberg}~$h$~$\rho_q$~$\rho_p$: $\sigma_q\sigma_p \ge \hbar/2$.
 \end{itemize}
+For a wave function $\psi \in L^2(\mathbb R)$ these are formed in \lean{Husimi.lean}:
+\lean{posDensity}~$\psi$ is $\rho_q = |\psi|^2$, \lean{momDensity}~$h$~$\psi$ is
+$\rho_p(p) = |\hat\psi(p/h)|^2/h$, with the Fourier transform $\hat\psi(\xi) = \int
+e^{-2\pi iy\xi}\psi(y)\,dy$ on $L^2$, and \lean{husimi}~$h$~$\psi$~$s$ is
+$Q_s(q, p) = |V_a\psi(q, p/h)|^2/h$, $a = \sqrt{sh}$, where $V_a$ is the short-time Fourier
+transform with the Gaussian window $a^{-1/2}\varphi(x/a)$ of width $a$: the squared overlap of
+$\psi$ with the coherent states of position variance $s\hbar/2$ and momentum variance
+$\hbar/(2s)$, divided by $h$.
 For a classical ensemble $\rho$ on phase space, \lean{marginalFst}~$\rho$ and
 \lean{marginalSnd}~$\rho$ are the densities $\int\rho(q, p)\,dp$ of $q$ and $\int\rho(q, p)\,dq$
 of $p$.
@@ -375,7 +422,16 @@ Conclusion: the uncertainty relation and the lower entropic bound in quantum mec
   \lean{sd_mul_sd_eq_hbar_div_two_iff}: equality iff $\rho_q, \rho_p$ are a.e.\ Gaussians with
   $\sigma_q\sigma_p = \hbar/2$. From Lieb's bound on the Wehrl entropy:
   \lean{heisenberg_of_wehrlBound}, and \lean{entropy_eq_one_of_wehrlBound}: at equality, at
-  $s = \sigma_q/\sigma_p$, $S_h[Q_s] = 1$ and $Q_s$ is a.e.\ a product of Gaussians \\
+  $s = \sigma_q/\sigma_p$, $S_h[Q_s] = 1$ and $Q_s$ is a.e.\ a product of Gaussians;
+  \lean{heisenberg_of_wehrlBound_of_nonneg}, the same for densities $\rho_q, \rho_p \ge 0$ that
+  need not have finite entropy \\
+(not in the brief) Lieb's bound and Heisenberg's relation for wave functions &
+  \lean{wehrlBound_husimi}: for $\psi \in L^2(\mathbb R)$ with $\|\psi\|_2 = 1$ and finite
+  second moments of $\rho_q$ and $\rho_p$, the Husimi functions satisfy
+  \lean{WehrlBound}~$h$~$Q$~$\rho_q$~$\rho_p$; \lean{heisenberg_of_norm_eq_one}: so
+  $\sigma_q\sigma_p \ge \hbar/2$; \lean{moments_of_lintegral_comp_eq}: a function whose law is
+  a density $\rho$ smeared by a centred Gaussian of variance $v$ has the variance of $\rho$
+  plus $v$ \\
 (not in the brief) the classical counterpart &
   \lean{log_le_entropy_marginalFst_add_entropy_marginalSnd}: under ZENT,
   $S_1[\rho_q] + S_1[\rho_p] \ge \log h = \log(2\pi\hbar)$ for the marginals;
@@ -505,12 +561,12 @@ Conclusion: the uncertainty relation and the lower entropic bound in quantum mec
   $0 < \lambda < 1$. The lower bound $D \ge 0$ comes from $a\ln(a/m) \ge a - m$, the upper
   from $a/m \le 1/\lambda$. Both are proved on any measure space.
 \item For the quantum case, the brief points to the zero entropy of pure states. The
-  formalization instead takes two entropic bounds of quantum mechanics as hypotheses: that of
+  formalization instead states two entropic bounds of quantum mechanics as conditions: that of
   Bia\l{}ynicki-Birula and Mycielski (1975) on $S_1[|\psi|^2] + S_1[|\hat\psi|^2]$, and Lieb's
-  (1978) on the Wehrl entropy, the entropy of the Husimi function. Both rest on Beckner's sharp
-  Hausdorff--Young inequality, which is not in Mathlib, and are not proved here; nor are the
-  Fourier transform and the Husimi function of a wave function formed. Each, with the brief's
-  Gaussian bound, gives $\sigma_q\sigma_p \ge \hbar/2$:
+  (1978) on the Wehrl entropy, the entropy of the Husimi function. The first rests on Beckner's
+  sharp Hausdorff--Young inequality, which is not in Mathlib, and stays a hypothesis; the second
+  is proved for wave functions (next item). Each, with the brief's Gaussian bound, gives
+  $\sigma_q\sigma_p \ge \hbar/2$:
   \begin{itemize}
   \item The bound of Bia\l{}ynicki-Birula and Mycielski is $S_1[\rho_q] + S_1[\rho_p] \ge
     \log(\pi e\hbar)$, and the Gaussian bound for one DOF, applied to $\rho_q\rho_p$, gives
@@ -529,6 +585,33 @@ Conclusion: the uncertainty relation and the lower entropic bound in quantum mec
   We checked the constants against Ohya--Petz and against the paper of Floerchinger, Haas and
   M\"uller-Groeling, arXiv:\allowbreak 2103.07229. The original papers of
   Bia\l{}ynicki-Birula--Mycielski, Lieb, Beckner and Grabowski could not be downloaded.
+\item Lieb's bound for wave functions (\lean{wehrlBound_husimi}) is not in the brief. Lieb
+  (Commun.\ Math.\ Phys.\ 62, 35--41 (1978)) derived it from the sharp Young and
+  Hausdorff--Young inequalities. The proof here instead follows Frank, \emph{Sharp inequalities
+  for coherent states and their optimizers}, Adv.\ Nonlinear Stud.\ 23, 20220050 (2023)
+  (arXiv:\allowbreak 2210.14798), Theorem~10, in the normalization of Nicola and Tilli,
+  \emph{The Faber--Krahn inequality for the short-time Fourier transform}, Invent.\ Math.\ 230,
+  1--30 (2022) (arXiv:\allowbreak 2106.03423). For $u = |F|^2e^{-\pi|z|^2}$, $F$ entire, the
+  measure $\mu(t) = |\{u > t\}|$ satisfies $\mu(t) + \log t$ antitone, from
+  $\Delta\log u = -4\pi$, the coarea formula and the isoperimetric inequality; the layer-cake
+  formula and Chebyshev's integral inequality then give $-\int u\log u \ge 1$. Frank's proof of
+  the monotonicity uses Sard's theorem, Green's theorem on the smooth superlevel sets and the
+  real analyticity of $u$; here the divergence identity
+  $\int_{\{u = t\}}|\nabla u|\,dH^1 = 4\pi t\,\mu(t)$ is proved for almost every $t$ instead,
+  by integrating $\Delta\log u = -4\pi$ against test functions of $u$ and comparing the two
+  measures on intervals. The isoperimetric inequality and the coarea formula come from
+  TauCeti. The Husimi function enters through the short-time Fourier transform with a Gaussian
+  window and the Bargmann transform, whose $|B\psi|^2e^{-\pi|z|^2}$ is the density $u$ above.
+  The squeezed coherent states are Gaussian windows of width $a = \sqrt{sh}$; the dilation
+  $(x, \omega) \mapsto (x/a, a\omega)$ preserves area and reduces them to width~$1$. The
+  marginals of $Q_s$ are $\rho_q$ and $\rho_p$ smeared by centred Gaussians of variances
+  $s\hbar/2$ and $\hbar/(2s)$, the latter through Plancherel's theorem and the Fourier transform
+  of the window, which is the window of width $1/a$. That $Q_s \le 1/h$ and
+  $|u\log u| \le \lambda u + e^{-\lambda - 1} + |\log h|\,u$ with $\lambda = q^2 + p^2$ make
+  the entropy of $Q_s$ finite. The densities $\rho_q, \rho_p$ of a wave function can have
+  infinite entropy and so need not be ensembles; \lean{heisenberg_of_wehrlBound_of_nonneg} asks
+  only that they be nonnegative, and gives Heisenberg's relation for every normalized $\psi$
+  with finite second moments (\lean{heisenberg_of_norm_eq_one}).
 \end{itemize}
 
 \paragraph{Problems found in the brief.} The formalized statements of the revised brief

@@ -43,18 +43,22 @@ formalization is missing, or \emph{Research}, when the question itself is open.
   von Neumann entropy vanishes on every pure state whatever its $\sigma_q\sigma_p$, so this bound
   constrains no uncertainty product, and the classical argument turns $S \ge 0$ into
   $\hbar/e$, not $\hbar/2$. Which entropic bound plays the role of [B]ZENT in quantum mechanics is
-  open in the brief; two candidates, both strictly stronger than zero entropy, are formalized as
-  hypotheses (next section, last item). Not a main claim. (Brief, Sec.~6; Log, ``Problems
+  open in the brief; two candidates, both strictly stronger than zero entropy, are formalized.
+  Lieb's bound on the Wehrl entropy is proved for every normalized wave function; the bound of
+  Bia\l{}ynicki-Birula and Mycielski is a hypothesis (next section). Not a main claim. (Brief, Sec.~6; Log, ``Problems
   found in the brief''.)
 \end{enumerate}
 
 \section*{From the formalization}
 \begin{enumerate}
-\item \textbf{Quantum entropic bounds.} \emph{Formalization gap.} The bounds of Bia\l{}ynicki-Birula and Mycielski and of
-  Lieb on the Wehrl entropy, from which Heisenberg's relation is derived with the brief's
-  Gaussian bound (\lean{heisenberg_of_entropicUncertainty}, \lean{heisenberg_of_wehrlBound}),
-  are hypotheses. Proving them needs Beckner's sharp Hausdorff--Young inequality, and the
-  Fourier transform and Husimi function of a wave function, none of which are formed here.
+\item \textbf{The entropic uncertainty bound.} \emph{Formalization gap.} The bound
+  $S_1[|\psi|^2] + S_1[|\hat\psi|^2] \ge \log(\pi e\hbar)$ of Bia\l{}ynicki-Birula and
+  Mycielski, from which Heisenberg's relation is derived with the brief's Gaussian bound
+  (\lean{heisenberg_of_entropicUncertainty}), is a hypothesis. Proving it needs Beckner's sharp
+  Hausdorff--Young inequality, which is not in Mathlib, and the derivative of the
+  $L^p\to L^{p'}$ norm of the Fourier transform at $p = 2$. Lieb's bound on the Wehrl entropy,
+  the other route, is proved for every normalized wave function with finite second moments,
+  without Beckner's inequality (\lean{wehrlBound_husimi}, \lean{heisenberg_of_norm_eq_one}).
 \end{enumerate}
 
 \end{document}

@@ -83,8 +83,8 @@ The brief concludes that the lower bound is already present in quantum mechanics
 states have zero entropy and mixed states non-negative entropy. The von Neumann entropy cannot
 carry the uncertainty relation: it is zero for every pure state whatever its `σ_q σ_p`. Two
 quantum entropic bounds do give exactly `σ_q σ_p ≥ ħ / 2` through the brief's Gaussian bound;
-both are theorems of quantum mechanics resting on the sharp Hausdorff–Young inequality, and
-are taken here as hypotheses.
+both are theorems of quantum mechanics, and are stated here as hypotheses. Lieb's is proved for
+wave functions in `ClassicalUncertaintyPrinciple/Husimi.lean` (`wehrlBound_husimi`).
 - The bound of Białynicki-Birula and Mycielski (1975) on the densities `ρ_q = |ψ|²`,
   `ρ_p = |ψ̂|²`: `S_1[ρ_q] + S_1[ρ_p] ≥ log (π e ħ)`. The Gaussian bound for one DOF, applied to
   the product `ρ_q ρ_p`, gives `σ_q σ_p ≥ e^{S_1[ρ_q] + S_1[ρ_p]} / (2π e)`, hence Heisenberg,
