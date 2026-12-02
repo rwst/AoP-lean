@@ -153,6 +153,61 @@ Conclusion, inner product not conserved & \lean{inner_nlMap_ne} \\
   (\lean{nlMap_not_add}), and that self-adjoint and unitary operators move over to non-linear
   maps (Corollary~3). See the problems below for the two places where the wording needs a
   correction.
+\item Literature on Proposition~1. The brief cites no sources. Proposition~1 is the easy
+  direction of Wigner's theorem in its form for vectors. R\"atz (Aequationes Math.\ 52 (1996) 1,
+  Corollary~8) calls maps $R, S$ \emph{phase-equivalent} if $Sx = \tau(x)\,Rx$ with
+  $|\tau(x)| = 1$, and shows that $S$ keeps $|\braket{x|z}|$ for all $x, z$ if and only if it is
+  phase-equivalent to a linear or a conjugate-linear isometry; a phase-equivalent map need not
+  be additive (his Lemma~6(ec)). Our $m$ is phase-equivalent to the identity, and
+  \lean{born_smul} is the same remark. Bargmann (J.\ Math.\ Phys.\ 5 (1964) 862, Sec.~1)
+  states the premise of the brief's Theorem~4: ``Any significant statement in quantum theory is
+  therefore a statement about unit rays.'' Moln\'ar (Lecture Notes in Math.\ 1895, 2007,
+  pp.~16--17) puts it as: one may change the phase of each vector, ``but this is all what we
+  have''.
+\item Literature on Theorem~4. The thesis that linearity is a choice of representation has
+  been argued before, in two ways. Ashtekar and Schilling (in \emph{On Einstein's Path},
+  Springer 1999, arXiv:gr-qc/9706069) restate the postulates on the projective space $P$ in ``a
+  formulation that makes no reference to the Hilbert space $H$ or the associated linear
+  structures'' (preprint p.~4), and note that a
+  flow on $P$ lifts to many flows on $H$, so that ``apparently distinct proposals for
+  non-linear evolutions on $H$ can in fact be physically equivalent'' (preprint p.~22).
+  Doebner, Goldin and Nattermann (J.\ Math.\ Phys.\ 40 (1999) 49) use nonlinear gauge
+  transformations $\psi \mapsto |\psi| e^{\imath(\gamma\ln|\psi| + \Lambda\arg\psi)}$ to obtain
+  nonlinear theories ``physically equivalent to linear quantum mechanics''; their maps keep only
+  the position densities, under the hypothesis that all measurements are position measurements,
+  while $m$ keeps all transition probabilities. Czachor (Phys.\ Rev.\ A 57 (1998) R2263)
+  concludes that ``both linearity of evolution and Hermiticity of density matrices are gauge
+  dependent properties'', which matches the first problem below. Carcassi, Thrien and Aidala
+  (arXiv:2608.27543, p.~7) cite the brief: a non-linear representation is ``possible but
+  uselessly inconvenient''.
+
+  The same literature also states the linear structure on $P$ alone, where $m$ does not
+  change it. A function on $P$ is the expectation of a self-adjoint operator if and only if its
+  Hamiltonian vector field is Killing for the Fubini--Study metric (Ashtekar--Schilling,
+  Corollary~1, after Cirelli, Mani\`a and Pizzocchero, J.\ Math.\ Phys.\ 31 (1990) 2891), and
+  ``there is no such thing as a non-linear unitary flow on $H$'' (p.~23). ``Wigner and Bargmann
+  proved that quantum dynamics must be linear if it does not change absolute values of inner
+  products'' (Jordan, J.\ Phys.\ Conf.\ Ser.\ 196 (2009) 012010, p.~2): the moved-over
+  evolution $mUm^{-1}$ keeps $|\braket{x|y}|$, so by R\"atz's Corollary~8 it is
+  phase-equivalent to $U$. For superposition, Corichi (Gen.\ Rel.\ Grav.\ 38 (2006) 677;
+  revised as arXiv:quant-ph/0407242v4, 2026) and Sontz (arXiv:2606.15607) take the
+  superpositions of two states to be the projective line through them, since vector addition
+  does not descend to $P$. Corichi's Theorem~3 shows that for $\dim H \ge 3$ a continuous
+  bijection of $P$ that maps lines onto lines and keeps the symplectic form comes from a
+  unitary. As $m$ keeps every ray, it maps each projective line onto itself. Read this way,
+  superposition, self-adjointness and unitarity are unchanged by $m$, and QMLIN fails only in
+  the reading the second problem below names: vector addition and linearity on $H$ itself.
+  Distinct from both is genuinely nonlinear dynamics on $P$ (Mielnik, Commun.\ Math.\ Phys.\ 37
+  (1974) 221; Weinberg, Ann.\ Phys.\ 194 (1989) 336; Gisin, Phys.\ Lett.\ A 143 (1990) 1;
+  Polchinski, Phys.\ Rev.\ Lett.\ 66 (1991) 397), which changes the physics; the brief does
+  not say that its ``non-linear'' is not this one.
+\item Literature on the Conclusion. For wave functions without zeros on a simply connected
+  manifold, the Madelung transform is a symplectomorphism and an isometry from the
+  Fubini--Study geometry to the Sasaki--Fisher--Rao metric on the cotangent bundle of the
+  densities (Khesin, Misio\l{}ek and Modin, PNAS 115 (2018) 6165; Khesin and Modin,
+  arXiv:2607.01024, Theorem~1.2). So the Madelung variables are a representation of the
+  brief's kind: non-linear, with the Fubini--Study geometry and so the Born rule kept. On zeros
+  and Wallstrom's objections see the open problems.
 \end{itemize}
 
 \paragraph{Problems found in the brief.}

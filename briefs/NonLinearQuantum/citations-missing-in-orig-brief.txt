@@ -1,0 +1,199 @@
+(C) 2026 Ralf Stephan, in collaboration with Claude Code.
+Released under CC0 1.0 Universal (public-domain dedication).
+See https://creativecommons.org/publicdomain/zero/1.0/
+
+Citations missing in the original brief
+Brief: Non-linear representations in quantum mechanics
+Compiled 2026-12-02 from a literature search.
+
+The brief has no reference list. Each entry below gives the work, the place in the brief it
+bears on, what it says, and how well this was checked:
+  [read]    the statement was read in the paper (the passage named, not the whole paper);
+  [agent]   read by a search agent only, not re-read;
+  [bib]     existence and bibliographic data confirmed, content not read.
+PDF names refer to ~/physics/papers/.
+
+Proposition 1: the map m
+
+1. J. Rätz, On Wigner's theorem: remarks, complements, comments, and corollaries, Aequationes
+   Math. 52 (1996) 1-9. [read: pp. 1-7, from page images of the scan]
+   Bears on: Prop. 1; Thm. 4, "the Born rule is left unchanged".
+   - Maps R, S are phase-equivalent if Sx = tau(x) Rx with |tau(x)| = 1 for all x.
+   - Corollary 8(b), (d): S satisfies |<Sx, Sz>| = |<x, z>| for all x, z if and only if S is
+     phase-equivalent to a linear or a conjugate-linear isometry. The brief's m is
+     phase-equivalent to the identity, so Prop. 1 (rays and Fubini-Study distance preserved)
+     is the easy direction of this vector form of Wigner's theorem.
+   - Lemma 6(ec): a phase-equivalent map need not be additive (S x = |x| on R).
+   - Remark 11: for K = C, preserving Re<.,.> does not give preservation of |<.,.>| (example
+     on C^2 with complex conjugation in one coordinate).
+   PDF: Raetz1996-AequationesMath52.pdf (GDZ scan, no text layer; non-commercial use)
+
+2. V. Bargmann, Note on Wigner's theorem on symmetry operations, J. Math. Phys. 5 (1964)
+   862-868. [read: introduction and Sec. 1.1]
+   Bears on: Sec. 3 (QST:H), Thm. 4. States are unit rays; "Any significant statement in
+   quantum theory is therefore a statement about unit rays." The transition probability is
+   |(f, g)|^2 for representatives f, g, independent of their choice.
+   PDF: Bargmann-WignerTheorem.pdf
+
+3. L. Molnár, Selected Preserver Problems on Algebraic Structures of Linear Operators and on
+   Function Spaces, Lecture Notes in Math. 1895, Springer (2007), Sec. 0.4, pp. 16-17. [read]
+   Bears on: Prop. 1. In the vector form of Wigner's theorem one may change the phase of each
+   vector, "but this is all what we have".
+   PDF: Molnár-Book.pdf
+
+4. Gy. P. Gehér, An elementary proof for the non-bijective version of Wigner's theorem,
+   arXiv:1407.0527. [read: abstract, Sec. 1]
+   Bears on: Prop. 1. A map of the pure states that preserves transition probabilities is
+   induced by a linear or antilinear isometry; no bijectivity or separability needed.
+   PDF: Gehér2014.pdf
+
+Theorem 4: observables and evolution
+
+5. A. Ashtekar, T. A. Schilling, Geometrical formulation of quantum mechanics, in: A. Harvey
+   (ed.), On Einstein's Path, Springer (1999) 23-65, arXiv:gr-qc/9706069. [read: Sec. I,
+   Sec. II.B, Sec. III.A; page numbers of the preprint]
+   Bears on: Thm. 4 and the log's second problem (the carried-over linear structure).
+   - p. 3: P is "a genuine, non-linear manifold"; p. 4: the postulates are restated in "a
+     formulation that makes no reference to the Hilbert space H or the associated linear
+     structures".
+   - p. 22: a flow on P lifts to many flows on H that "evolve the physical quantum states ...
+     in the same way. Because of this, apparently distinct proposals for non-linear evolutions
+     on H can in fact be physically equivalent. This point is rather trivial from the
+     viewpoint of geometric quantum mechanics."
+   - p. 14, Corollary 1: a smooth function on P is an observable (an expectation-value
+     function of a self-adjoint operator) if and only if its Hamiltonian vector field is
+     Killing for the Fubini-Study metric. So self-adjointness has a statement on P that does
+     not use the linear structure of H, and m does not change it.
+   - p. 23: "there is no such thing as a non-linear unitary flow on H".
+   PDF: AshtekarSchilling1997-gr-qc9706069.pdf
+
+6. H.-D. Doebner, G. A. Goldin, P. Nattermann, Gauge transformations in quantum mechanics and
+   the unification of nonlinear Schrödinger equations, J. Math. Phys. 40 (1999) 49-63,
+   arXiv:quant-ph/9709036. [read: abstract, Sec. I]
+   Bears on: Thm. 4, the whole thesis. The closest earlier version of the brief's argument.
+   - Nonlinear gauge transformations psi -> |psi| exp[i(gamma ln|psi| + Lambda arg psi)]
+     (introduced in H.-D. Doebner, G. A. Goldin, Phys. Rev. A 54 (1996) 3764 [bib]) give
+     "nonlinear quantum theories physically equivalent to linear quantum mechanics".
+   - They list the linear structures that need reinterpretation: superposition, self-adjoint
+     observables, linear time evolution, orthogonal projection in measurement, density
+     matrices.
+   - Difference: their maps act pointwise in x and keep only the position densities, under
+     the hypothesis "that all experimental measurements consist of positional measurements at
+     different times". The brief's m keeps all transition probabilities.
+   PDF: DoebnerGoldinNattermann1999-quant-ph9709036.pdf
+
+7. M. Czachor, Structure of nonlinear gauge transformations, Phys. Rev. A 57 (1998) R2263,
+   arXiv:quant-ph/9711053. [read: abstract, introduction]
+   Bears on: Thm. 4; the log's first problem (density operators). "Both linearity of
+   evolution and Hermiticity of density matrices are gauge dependent properties."
+   PDF: Czachor1998-quant-ph9711053.pdf
+
+8. G. A. Goldin, Perspectives on nonlinearity in quantum mechanics, arXiv:quant-ph/0002013
+   (2000). [read: abstract, Sec. 1]
+   Bears on: Thm. 4. Review of the nonlinear gauge group and its gauge-invariant quantities.
+   PDF: Goldin2000-quant-ph0002013.pdf
+
+9. T. F. Jordan, Why quantum dynamics is linear, J. Phys. Conf. Ser. 196 (2009) 012010,
+   arXiv:quant-ph/0702171 [read: abstract, Sec. I-II]; T. F. Jordan, Assumptions that imply
+   quantum dynamics is linear, Phys. Rev. A 73 (2006) 022101, arXiv:quant-ph/0508092 [read:
+   abstract, Sec. I].
+   Bears on: Thm. 4, "time evolution will not, in general, be represented by unitary maps".
+   "Wigner and Bargmann proved that quantum dynamics must be linear if it does not change
+   absolute values of inner products of state vectors" (2009, p. 2). The carried-over
+   evolution m U m^-1 keeps |<.,.>|, so by entry 1 it is phase-equivalent to U.
+   PDF: Jordan2009-quant-ph0702171.pdf, Jordan2006-quant-ph0508092.pdf
+
+10. G. Carcassi, T. Thrien, C. A. Aidala, Reverse physics for quantum mechanics,
+    arXiv:2608.27543, p. 7. [read]
+    Bears on: the whole brief, which it cites. "Non-linear maps that preserve rays exist, and
+    therefore they would preserve all the physics. A non-linear representation, then, is
+    possible but uselessly inconvenient."
+    PDF: CarcassiThrienAidala2026-2608.27543.pdf
+
+Theorem 4: superposition
+
+11. A. Corichi, Quantum superposition principle and geometry, Gen. Rel. Grav. 38 (2006)
+    677-687; revised as arXiv:quant-ph/0407242v4 (Oct. 2026). [read v4: abstract, Sec. 3-4]
+    Bears on: Thm. 4, "quantum superposition in one representation will not, in general, map
+    to the same linear combinations".
+    - The sum of vectors does not descend to P. The "projective superposition principle": the
+      superpositions of two states are the points of the projective line through them.
+    - Theorem 3: for dim H >= 3, a continuous bijection of P that maps projective lines onto
+      projective lines and preserves the symplectic form is induced by a unitary. "Projective
+      superposition is thus equivalent to the linearity of quantum dynamics."
+    - For a qubit (the brief's example) the line condition is empty; linearity then has to
+      come from the Killing condition (entry 5).
+    Since m keeps every ray, it maps each projective line onto itself: superposition in this
+    sense is unchanged by m.
+    PDF: Corichi2026-quant-ph0407242v4.pdf
+
+12. S. B. Sontz, A new definition of quantum superposition, arXiv:2606.15607 (2026), submitted
+    to SciPost Phys. Proc. [read: abstract, Sec. 1-2]
+    Bears on: as entry 11. "The usual description of the superposition of two (pure quantum)
+    states is ambiguous, since the binary operation of addition in a Hilbert space does not
+    pass down to the quotient projective space"; defines the superposition as the line
+    through the two points.
+    PDF: Sontz2026-2606.15607.pdf
+
+13. V. I. Man'ko, G. Marmo, E. C. G. Sudarshan, F. Zaccaria, Interference and entanglement: an
+    intrinsic approach, J. Phys. A 35 (2002), doi:10.1088/0305-4470/35/33/311,
+    arXiv:quant-ph/0207033. [read: abstract, Sec. 1]
+    Bears on: as entry 11. An addition rule for density operators that yields a pure state;
+    it needs a fixed reference (fiducial) state for the relative phase.
+    PDF: MankoMarmoSudarshanZaccaria2002-quant-ph0207033.pdf
+
+Context: geometric quantum mechanics and genuinely nonlinear dynamics
+
+14. T. W. B. Kibble, Geometrization of quantum mechanics, Commun. Math. Phys. 65 (1979)
+    189-201 [bib]; A. Heslot, Quantum mechanics as a classical theory, Phys. Rev. D 31 (1985)
+    1341 [bib]; R. Cirelli, A. Manià, L. Pizzocchero, Quantum mechanics as an infinite
+    dimensional Hamiltonian system with uncertainty structure, J. Math. Phys. 31 (1990)
+    2891-2903 [bib]; R. Cirelli, M. Gatti, A. Manià, On the nonlinear extension of quantum
+    superposition and uncertainty principles, J. Geom. Phys. 29 (1999) 64 [bib].
+    Bears on: Thm. 4. The origins of the formulation on P used in entries 5 and 11.
+    Not downloaded: Kibble, Project Euclid returned a bot-protection page and Springer is
+    paywalled; the others are paywalled and were not tried.
+
+15. B. Mielnik, Generalized quantum mechanics, Commun. Math. Phys. 37 (1974) 221-256 [read:
+    abstract, Sec. 3 skimmed]; R. Haag, U. Bannier, Comments on Mielnik's generalized (non
+    linear) quantum mechanics, Commun. Math. Phys. 60 (1978) 1-6 [bib]; S. Weinberg, Testing
+    quantum mechanics, Ann. Phys. 194 (1989) 336-386 [bib]; N. Gisin, Weinberg's non-linear
+    quantum mechanics and supraluminal communications, Phys. Lett. A 143 (1990) 1 [bib];
+    J. Polchinski, Weinberg's nonlinear quantum mechanics and the Einstein-Podolsky-Rosen
+    paradox, Phys. Rev. Lett. 66 (1991) 397 [bib].
+    Bears on: Sec. 1 and Thm. 4, by contrast. These concern dynamics that is nonlinear on the
+    rays, which changes the physics. The brief's m only relabels vectors and leaves the
+    dynamics on P unchanged; the brief does not say which of the two "non-linear" means.
+    PDF: Mielnik1974.pdf; the others paywalled, not tried.
+
+Conclusion: the Madelung representation
+
+16. T. C. Wallstrom, Inequivalence between the Schrödinger equation and the Madelung
+    hydrodynamic equations, Phys. Rev. A 49 (1994) 1613 [bib; already cited in
+    open-problems.tex]; M. Reddiger, B. Poirier, Towards a mathematical theory of the Madelung
+    equations, J. Phys. A 56 (2023), doi:10.1088/1751-8121/acc7db, arXiv:2207.11367 [read:
+    abstract].
+    Bears on: Sec. 5. Wallstrom's objections (the quantization condition, non-uniqueness at
+    walls of zeros); Reddiger and Poirier review the debate, prove Takabayasi's condition for
+    C^1 wave functions, and doubt its applicability in general.
+    PDF: ReddigerPoirier2023-2207.11367.pdf; Wallstrom paywalled, not tried.
+
+17. B. Khesin, G. Misiołek, K. Modin, Geometric hydrodynamics via Madelung transform, PNAS 115
+    (2018) 6165-6170, arXiv:1711.00321 [read: abstract]; B. Khesin, K. Modin, Madelung
+    hydrodynamics and Poisson geometry of wave functions, arXiv:2607.01024 (2026) [read:
+    abstract, Sec. 1.1-1.2].
+    Bears on: Sec. 5. For nonvanishing wave functions on a simply connected manifold the
+    Madelung transform is a symplectomorphism and an isometry from the Fubini-Study geometry
+    of the projectivized wave functions to T*Dens(M) with the Sasaki-Fisher-Rao metric (2026,
+    Thm. 1.2, citing 2018). This is the brief's kind of representation: non-linear, with the
+    Fubini-Study geometry and so the Born rule kept. For wave functions with noncritical
+    zeros, the 2026 paper makes the transform a symplectomorphism onto coadjoint orbits and
+    claims to "resolve the Wallstrom controversy" for generic strong solutions.
+    PDF: KhesinMisiolekModin2018-1711.00321.pdf, KhesinModin2026-2607.01024.pdf
+
+Not checked: B. Simon, Quantum dynamics: from automorphism to Hamiltonian (1976), whose local
+PDF (Simon1976.pdf) is a scan without a text layer; E. Madelung, Z. Phys. 40 (1927) 322
+(paywalled); T. A. Schilling's 1996 thesis (cited by entry 5 for Corollary 1). We found no
+earlier statement of the brief's particular map m(x) = exp(i theta p(v|x)) x, nor an earlier
+use of a map that keeps all transition probabilities to argue that QMLIN-type linearity is a
+choice of representation; entry 6 makes the argument for position measurements only.
