@@ -293,19 +293,19 @@ lemma isDensity_mixture (hρ : IsDensity μ ρ) (hσ : IsDensity μ σ) {t : ℝ
   sorry
 def Density.mixture (t : unitInterval) (ρ σ : Density μ) : Density μ :=
   ⟨EntropyTopology.mixture t ρ.1 σ.1, isDensity_mixture ρ.2 σ.2 t.2.1 t.2.2⟩
-theorem eventually_jsd_lt [TopologicalSpace (Density μ)]
-    (hmid : Continuous fun p : Density μ × Density μ => Density.mid p.1 p.2)
-    (hS : Continuous fun ρ : Density μ => entropy μ ρ.1) (ρ : Density μ) {δ : ℝ} (hδ : 0 < δ) :
+theorem eventually_jsd_lt [TopologicalSpace (Density μ)] {ρ : Density μ}
+    (hmid : ContinuousAt (fun σ : Density μ => Density.mid σ ρ) ρ)
+    (hS : ContinuousAt (fun ρ : Density μ => entropy μ ρ.1) ρ) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ σ in 𝓝 ρ, jsd μ σ.1 ρ.1 < δ := by
   sorry
-theorem eventually_l1dist_lt [TopologicalSpace (Density μ)]
-    (hmid : Continuous fun p : Density μ × Density μ => Density.mid p.1 p.2)
-    (hS : Continuous fun ρ : Density μ => entropy μ ρ.1) (ρ : Density μ) {ε : ℝ} (hε : 0 < ε) :
+theorem eventually_l1dist_lt [TopologicalSpace (Density μ)] {ρ : Density μ}
+    (hmid : ContinuousAt (fun σ : Density μ => Density.mid σ ρ) ρ)
+    (hS : ContinuousAt (fun ρ : Density μ => entropy μ ρ.1) ρ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ σ in 𝓝 ρ, l1dist μ σ.1 ρ.1 < ε := by
   sorry
-theorem eventually_tvDist_lt [TopologicalSpace (Density μ)]
-    (hmid : Continuous fun p : Density μ × Density μ => Density.mid p.1 p.2)
-    (hS : Continuous fun ρ : Density μ => entropy μ ρ.1) (ρ : Density μ) {ε : ℝ} (hε : 0 < ε) :
+theorem eventually_tvDist_lt [TopologicalSpace (Density μ)] {ρ : Density μ}
+    (hmid : ContinuousAt (fun σ : Density μ => Density.mid σ ρ) ρ)
+    (hS : ContinuousAt (fun ρ : Density μ => entropy μ ρ.1) ρ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ σ in 𝓝 ρ, tvDist (prob μ σ.1) (prob μ ρ.1) < ε := by
   sorry
 theorem eventually_jsd_lt_of_mixture [TopologicalSpace (Density μ)]

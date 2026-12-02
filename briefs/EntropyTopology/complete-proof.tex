@@ -1,0 +1,957 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,xltabular}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\beyond}{\textsf{[Beyond the brief]}\ }
+
+\newcommand{\JSD}{\mathrm{JSD}}
+\newcommand{\JS}{\mathrm{JS}}
+\newcommand{\dd}{\,d\mu}
+
+\title{Complete proofs for the brief\\
+  \emph{Entropy is not continuous in standard probability spaces}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the results of the technical brief \emph{Entropy is not
+  continuous in standard probability spaces}~\cite{brief}: the bounds between the
+  Jensen--Shannon divergence and the $L^1$ distance (Lemma~4 and Proposition~10 of the brief),
+  the relation to total variation (eq.~(2)), the failure of $L^1$-continuity of the entropy
+  (Theorem~21) and the fact that continuity of mixing and entropy forces a topology finer than
+  the $L^1$ topology (Theorem~46). Two further results answer questions the brief leaves open:
+  the entropy is $L^1$-continuous exactly when the measure has no infinite disjoint sequence of
+  sets of finite positive measure, and otherwise discontinuous at every point; and there is a
+  coarsest topology for which mixing and entropy are continuous. The statements and proofs are
+  those checked in Lean, written out in prose. Three kinds of places are marked. \gen marks
+  where the statement or the argument is more general than in the brief. \gap marks a step that
+  the brief's demonstration leaves out. \beyond marks results that the brief does not state.
+  Each omitted step holds, so the brief's results stand, with one correction of a constant in
+  eq.~(2) that does not affect them.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}
+
+Throughout, $(X, \Sigma, \mu)$ is a measure space. \gen No finiteness or $\sigma$-finiteness of
+$\mu$ is assumed anywhere; Theorem~21 needs $\mu(X) = \infty$, and Section~\ref{sec:dichotomy}
+treats arbitrary measures.
+
+Logarithms are natural unless a base is written. Let
+\[
+  \eta(x) = -x\ln x \quad (x > 0), \qquad \eta(0) = 0,
+\]
+and let $H(p) = \eta(p) + \eta(1-p)$, $p \in [0,1]$, be the binary entropy in nats. The brief's
+$h_2$ is $H/\ln 2$. The function $\eta$ is continuous and concave on $[0, \infty)$, and
+\begin{equation}\label{eq:eta-mul}
+  \eta(xy) = x\,\eta(y) + y\,\eta(x) \qquad (x, y \ge 0).
+\end{equation}
+
+\begin{definition}[densities]\label{def:density}
+  A \emph{density} is a function $\rho \colon X \to \mathbb R$ that is measurable, satisfies
+  $\rho(x) \ge 0$ for every $x$, is integrable with $\int \rho \dd = 1$, and for which
+  $\eta \circ \rho$ is integrable. The set of densities is $P_\mu$. For $\rho, \sigma \in P_\mu$
+  and $\lambda \in [0, 1]$ let
+  \begin{align*}
+    S(\rho) &= \frac{1}{\ln 2}\int \eta(\rho) \dd, &
+    d_1(\rho, \sigma) &= \int |\rho - \sigma| \dd, \\
+    \lambda\rho + (1-\lambda)\sigma &\ \text{(the mixture, pointwise)}, &
+    \JSD(\rho, \sigma) &= S\Bigl(\frac{\rho+\sigma}{2}\Bigr) - \frac{S(\rho)}2 - \frac{S(\sigma)}2 .
+  \end{align*}
+  The probability measure with density $\rho$ is $p_\rho(A) = \int_A \rho \dd$.
+\end{definition}
+
+The brief defines $P_\mu$ as the densities with $S(\rho) \in \mathbb R$. Reading this as
+integrability of $\eta\circ\rho$ means that both the positive and the negative part of
+$\int \eta(\rho)$ are finite. Densities are functions, not $L^1$ classes, and are nonnegative
+everywhere. This is no restriction: every $L^1$ class of an a.e.\ nonnegative function contains a
+measurable, everywhere nonnegative function, and all quantities above depend only on the class.
+The topologies below do not separate densities that agree almost everywhere.
+
+\section{Pointwise inequalities}
+
+\begin{lemma}[binary entropy]\label{lem:binary}
+  For $p \in [0, 1]$:
+  \begin{enumerate}
+  \item $\tfrac12(2p-1)^2 \le \ln 2 - H(p)$;
+  \item $\ln 2 - H(p) \le \ln 2\,|2p-1|$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Let $g(p) = H(p) + 2(p - \tfrac12)^2$. It is continuous on $[0,1]$ and twice
+  differentiable on $(0,1)$, with
+  \[
+    g''(p) = -\frac{1}{p(1-p)} + 4 = -\frac{(2p-1)^2}{p(1-p)} \le 0 ,
+  \]
+  so $g$ is concave on $[0, 1]$. Since $g(1-p) = g(p)$ and $g(\tfrac12) = \ln 2$,
+  \[
+    \ln 2 = g\bigl(\tfrac12 p + \tfrac12(1-p)\bigr) \ge \tfrac12 g(p) + \tfrac12 g(1-p) = g(p)
+      = H(p) + \tfrac12(2p-1)^2 .
+  \]
+  (2) Let $p \le \tfrac12$. By concavity of $H$ between $0$ and $\tfrac12$, with $H(0) = 0$,
+  $H(p) = H\bigl((1-2p)\cdot 0 + 2p\cdot\tfrac12\bigr) \ge 2p\,H(\tfrac12) = 2p\ln 2$, so
+  $\ln 2 - H(p) \le \ln 2\,(1 - 2p) = \ln 2\,|2p - 1|$. For $p \ge \tfrac12$ apply this to $1-p$,
+  using $H(1-p) = H(p)$.
+\end{proof}
+
+\begin{theorem}[Lemma~4 of the brief]\label{thm:lemma4}
+  Let $f(u) = \frac12\bigl[(1+u)\log_2(1+u) + (1-u)\log_2(1-u)\bigr]$ for $u \in [-1, 1]$,
+  with $0\log 0 = 0$. Then $f(u) = 1 - H\bigl(\frac{1+u}{2}\bigr)/\ln 2$, and
+  \[
+    \frac{u^2}{2\ln 2} \le f(u) \le |u| .
+  \]
+\end{theorem}
+
+\begin{proof}
+  Write $u = 2p - 1$ with $p = \frac{1+u}2 \in [0, 1]$. By~\eqref{eq:eta-mul},
+  $2p\ln(2p) = 2p\ln 2 - 2\eta(p)$ and $2(1-p)\ln(2(1-p)) = 2(1-p)\ln 2 - 2\eta(1-p)$ (also when
+  $p \in \{0, 1\}$). Adding and dividing by $2\ln 2$ gives $f(u) = 1 - H(p)/\ln 2$. The bounds
+  are Lemma~\ref{lem:binary} divided by $\ln 2$, since $2p - 1 = u$.
+\end{proof}
+
+The proof is the brief's. The lower bound is its second-derivative argument, applied to $H$
+instead of $f$; the upper bound is its chord argument. In this form the lower bound is
+Pinsker's inequality for a two-point distribution against the uniform one.
+
+\begin{lemma}[the Jensen--Shannon integrand]\label{lem:jsd-density}
+  For $a, b \ge 0$ let $j(a, b) = \eta\bigl(\frac{a+b}2\bigr) - \frac12\eta(a) - \frac12\eta(b)$.
+  \begin{enumerate}
+  \item If $a + b > 0$, then $j(a, b) = \frac{a+b}{2}\bigl(\ln 2 - H(\frac{a}{a+b})\bigr)
+    = \ln 2 \cdot m f(u)$ with $m = \frac{a+b}2$ and $u = \frac{a-b}{a+b}$.
+  \item $\displaystyle \frac{(a-b)^2}{4(a+b)} \le j(a, b) \le \frac{\ln 2}{2}|a - b|$, where the
+    left side is read as $0$ if $a + b = 0$. In particular $j(a, b) \ge 0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) For $s \ge 0$ and $p \in [0, 1]$, \eqref{eq:eta-mul} and $\eta(\tfrac12) = \tfrac12\ln 2$
+  give
+  \[
+    j\bigl(sp, s(1-p)\bigr) = \tfrac12\eta(s) + \tfrac{s}{2}\ln 2
+      - \tfrac12\bigl[p\,\eta(s) + s\,\eta(p) + (1-p)\eta(s) + s\,\eta(1-p)\bigr]
+      = \tfrac{s}{2}\bigl(\ln 2 - H(p)\bigr).
+  \]
+  Take $s = a + b$ and $p = a/(a+b)$; then $2p - 1 = u$, and Theorem~\ref{thm:lemma4} gives the
+  second form. (2) If $a = b = 0$ all three terms vanish. Otherwise apply
+  Lemma~\ref{lem:binary} to $p = a/(a+b)$ and multiply by $\frac{a+b}2$:
+  $\frac{a+b}{2}\cdot\frac{u^2}{2} = \frac{(a-b)^2}{4(a+b)}$ and
+  $\frac{a+b}{2}\ln 2\,|u| = \frac{\ln 2}{2}|a-b|$.
+\end{proof}
+
+Part~(1) is eq.~(16) of the brief before integration, and part~(2) is eq.~(17), in nats and
+pointwise.
+
+\begin{lemma}[$\eta$]\label{lem:eta}
+  For $x, y \ge 0$ and $t \in [0, 1]$:
+  \begin{enumerate}
+  \item $\eta(x + y) \le \eta(x) + \eta(y)$;
+  \item $|\eta(x)| \le 1 + x^2$, and $\eta(x) \le 1 - x$;
+  \item $t\eta(x) + (1-t)\eta(y) \le \eta\bigl(tx + (1-t)y\bigr)
+    \le t\eta(x) + (1-t)\eta(y) + \eta(t)\,x + \eta(1-t)\,y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Trivial if $x = 0$ or $y = 0$. Otherwise $\ln x, \ln y \le \ln(x+y)$, so
+  $(x+y)\ln(x+y) \ge x\ln x + y\ln y$. (2) $\eta(x) = x\ln(1/x) \le x(1/x - 1) = 1 - x$. For
+  $x \le 1$, $0 \le \eta(x) \le 1$. For $x > 1$, $0 \le x\ln x \le x(x-1) \le x^2$. (3) The lower
+  bound is concavity. For the upper bound, (1) gives
+  $\eta(tx + (1-t)y) \le \eta(tx) + \eta((1-t)y)$, and by~\eqref{eq:eta-mul}
+  $\eta(tx) = t\eta(x) + x\eta(t)$ and $\eta((1-t)y) = (1-t)\eta(y) + y\eta(1-t)$.
+\end{proof}
+
+\section{Mixtures stay in \texorpdfstring{$P_\mu$}{P\_mu}}\label{sec:convex}
+
+\begin{proposition}\label{prop:convex}
+  If $\rho, \sigma \in P_\mu$ and $\lambda \in [0, 1]$, then $\lambda\rho + (1-\lambda)\sigma
+  \in P_\mu$, and
+  \begin{equation}\label{eq:mix-bounds}
+    \lambda S(\rho) + (1-\lambda) S(\sigma) \le S\bigl(\lambda\rho + (1-\lambda)\sigma\bigr)
+      \le \lambda S(\rho) + (1-\lambda) S(\sigma) + \frac{H(\lambda)}{\ln 2} .
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  \gap The brief uses that $P_\mu$ is closed under mixing, in Proposition~10 for
+  $\lambda = \frac12$ and in Theorem~46 for all $\lambda$, but does not prove it. Measurability,
+  nonnegativity, integrability and $\int = 1$ are clear. Let $m = \lambda\rho + (1-\lambda)\sigma$.
+  By Lemma~\ref{lem:eta}(3), pointwise
+  \[
+    0 \le \eta(m) - \lambda\eta(\rho) - (1-\lambda)\eta(\sigma)
+      \le \eta(\lambda)\,\rho + \eta(1-\lambda)\,\sigma .
+  \]
+  The right side is integrable, so the middle is, and hence so is
+  $\eta(m)$. Integrating the two inequalities gives~\eqref{eq:mix-bounds}, since
+  $\int(\eta(\lambda)\rho + \eta(1-\lambda)\sigma) = H(\lambda)$.
+\end{proof}
+
+For $\lambda = \frac12$ the formalization also gives a second proof: $\eta(m) = j(\rho, \sigma)
++ \frac12\eta(\rho) + \frac12\eta(\sigma)$, and $0 \le j(\rho, \sigma) \le \frac{\ln 2}2
+|\rho - \sigma|$ by Lemma~\ref{lem:jsd-density}. Consequently, for $\rho, \sigma \in P_\mu$, all
+terms below are integrable and
+\begin{equation}\label{eq:jsd-int}
+  \JSD(\rho, \sigma) = \frac{1}{\ln 2}\int j(\rho, \sigma) \dd ,
+\end{equation}
+which is eq.~(16) of the brief; it shows $\JSD \ge 0$.
+
+\section{Proposition 10: Jensen--Shannon divergence and \texorpdfstring{$L^1$}{L1}}
+
+\begin{lemma}[eqs.~(18)--(19) of the brief]\label{lem:cs}
+  For $\rho, \sigma \in P_\mu$,
+  $d_1(\rho, \sigma)^2 \le 2\int \frac{(\rho - \sigma)^2}{\rho + \sigma} \dd$, the integrand read as
+  $0$ where $\rho + \sigma = 0$.
+\end{lemma}
+
+\begin{proof}
+  The integrand is at most $|\rho - \sigma|$, since $|a - b| \le a + b$ for $a, b \ge 0$, so
+  $Q = \int\frac{(\rho-\sigma)^2}{\rho+\sigma}$ is finite. Let $D = d_1(\rho, \sigma)$; if
+  $D = 0$ there is nothing to prove. Otherwise let $c = D/2 > 0$. For $a, b \ge 0$,
+  \[
+    |a - b| \le \frac{(a-b)^2}{2c(a+b)} + \frac{c(a+b)}{2},
+  \]
+  which is $(|a-b| - c(a+b))^2 \ge 0$ divided by $2c(a+b)$ (both sides are $0$ if $a + b = 0$).
+  Integrating, with $\int(\rho + \sigma) = 2$, gives $D \le Q/D + D/2$, so $D^2 \le 2Q$.
+\end{proof}
+
+The brief obtains the same bound by the Cauchy--Schwarz inequality for the probability measure
+$m\,d\mu$; the formal proof uses the arithmetic--geometric mean inequality pointwise instead,
+which avoids dividing by $\rho + \sigma$.
+
+\begin{theorem}[Proposition~10 of the brief, eq.~(11)]\label{thm:prop10}
+  For $\rho, \sigma \in P_\mu$,
+  \[
+    \frac{d_1(\rho, \sigma)^2}{8\ln 2} \le \JSD(\rho, \sigma) \le \frac{d_1(\rho, \sigma)}{2} .
+  \]
+\end{theorem}
+
+\begin{proof}
+  Integrate Lemma~\ref{lem:jsd-density}(2) and use~\eqref{eq:jsd-int}. The upper bound is
+  $\frac{1}{\ln 2}\cdot\frac{\ln 2}{2} d_1$. For the lower bound,
+  $\JSD \ge \frac{1}{4\ln 2}\int \frac{(\rho-\sigma)^2}{\rho+\sigma} \ge
+  \frac{d_1^2}{8\ln 2}$ by Lemma~\ref{lem:cs}.
+\end{proof}
+
+\begin{corollary}[eq.~(12) of the brief]\label{cor:eq12}
+  Let $(\rho_i)_{i\in I}$ be a family in $P_\mu$, $\mathcal F$ a filter on $I$, and
+  $\rho \in P_\mu$. Then $\JSD(\rho_i, \rho) \to 0$ along $\mathcal F$ if and only if
+  $d_1(\rho_i, \rho) \to 0$ along $\mathcal F$.
+\end{corollary}
+
+\begin{proof}
+  If $\JSD \to 0$, then $0 \le d_1 \le \sqrt{8\ln 2\,\JSD} \to 0$. If $d_1 \to 0$, then
+  $0 \le \JSD \le d_1/2 \to 0$.
+\end{proof}
+
+\gen The brief states this for sequences; it holds along any filter, so for nets as well.
+
+\section{Equation (2): total variation}
+
+For finite measures $p, q$ on $X$, let $\|p - q\|_{\mathrm{TV}} = |p - q|(X)$ be the total
+variation norm of the signed measure $p - q$ (Mathlib's \lean{tvDist}). A \emph{Hahn
+decomposition} for $(p, q)$ is a measurable set $s$ with $p \le q$ on subsets of $s$ and
+$q \le p$ on subsets of $X \setminus s$; then
+$|p - q|(X) = \bigl(q(s) - p(s)\bigr) + \bigl(p(s^c) - q(s^c)\bigr)$.
+
+\begin{theorem}[eq.~(2), total variation norm]\label{thm:tv}
+  For $\rho, \sigma \in P_\mu$, $\|p_\rho - p_\sigma\|_{\mathrm{TV}} = d_1(\rho, \sigma)$.
+\end{theorem}
+
+\begin{proof}
+  The set $s = \{\rho \le \sigma\}$ is measurable, and $p_\rho(A) \le p_\sigma(A)$ for
+  measurable $A \subseteq s$, $p_\sigma(A) \le p_\rho(A)$ for $A \subseteq s^c$; so $s$ is a Hahn
+  decomposition. Hence
+  \[
+    |p_\rho - p_\sigma|(X) = \int_s (\sigma - \rho)\dd + \int_{s^c}(\rho - \sigma)\dd
+      = \int_s |\rho - \sigma|\dd + \int_{s^c}|\rho - \sigma|\dd = d_1(\rho, \sigma). \qedhere
+  \]
+\end{proof}
+
+\gen The formal statement holds for any two $\mu$-integrable densities with values in
+$[0, \infty]$, with no $\sigma$-finiteness of $\mu$. This matters because Theorem~21 needs an
+infinite $\mu$; a Radon--Nikodym argument would need $\sigma$-finiteness.
+
+\begin{theorem}[eq.~(2), event form]\label{thm:tv-event}
+  For $\rho, \sigma \in P_\mu$, the largest value of $|p_\rho(A) - p_\sigma(A)|$ over measurable
+  $A$ is $\frac12 d_1(\rho, \sigma)$, attained at $A = \{\sigma < \rho\}$.
+\end{theorem}
+
+\begin{proof}
+  Since $\int(\rho - \sigma) = 0$, $\int_A(\rho - \sigma) = -\int_{A^c}(\rho - \sigma)$ for every
+  measurable $A$. Hence
+  \[
+    |p_\rho(A) - p_\sigma(A)| = \tfrac12\Bigl(\Bigl|\int_A(\rho - \sigma)\Bigr|
+      + \Bigl|\int_{A^c}(\rho - \sigma)\Bigr|\Bigr)
+      \le \tfrac12\Bigl(\int_A|\rho - \sigma| + \int_{A^c}|\rho - \sigma|\Bigr)
+      = \tfrac12 d_1(\rho, \sigma),
+  \]
+  with equality for $A = \{\sigma < \rho\}$, where $\rho - \sigma > 0$ on $A$ and $\le 0$ on
+  $A^c$.
+\end{proof}
+
+\begin{remark}[a correction to eq.~(2)]
+  The brief writes $\|p_\rho - p_\sigma\|_{\mathrm{TV}} = \frac12\|\rho - \sigma\|_{L^1}$ without
+  saying which total variation is meant. For the total variation norm the factor $\frac12$ is
+  wrong (Theorem~\ref{thm:tv}); it is right for the distance $\sup_A|p_\rho(A) - p_\sigma(A)|$
+  (Theorem~\ref{thm:tv-event}). Nothing in the brief depends on the constant, since only
+  convergence is used.
+\end{remark}
+
+\begin{corollary}\label{cor:tv-conv}
+  Along any filter, for $\rho_i, \rho \in P_\mu$: $d_1(\rho_i, \rho) \to 0$ iff
+  $\|p_{\rho_i} - p_\rho\|_{\mathrm{TV}} \to 0$ iff $\JSD(\rho_i, \rho) \to 0$.
+\end{corollary}
+
+\begin{proof}
+  Theorem~\ref{thm:tv} and Corollary~\ref{cor:eq12}.
+\end{proof}
+
+\section{Proposition 10 for topologies}\label{sec:topologies}
+
+The last sentence of Proposition~10 says that the Jensen--Shannon divergence generates the
+total variation topology. The JSD is not a metric, so ``the topology generated by the balls''
+has two readings. For a function $D \colon P_\mu \times P_\mu \to \mathbb R$ and $\delta > 0$,
+let $B_D(\rho, \delta) = \{\sigma : D(\sigma, \rho) < \delta\}$.
+
+\begin{definition}[topologies on $P_\mu$]
+  \begin{itemize}
+  \item $\mathcal T_D$: a set $U$ is open iff for each $\rho \in U$ some ball
+    $B_D(\rho, \delta)$, $\delta > 0$, lies in $U$.
+  \item $\mathcal T^{\mathrm{ball}}_D$: the topology generated by all balls $B_D(\rho, \delta)$.
+  \item The \emph{$L^1$ topology}: the topology induced by $\rho \mapsto [\rho] \in L^1(\mu)$.
+  \item The JSD topologies are $\mathcal T_{\JSD}$ and $\mathcal T^{\mathrm{ball}}_{\JSD}$; the
+    total variation topology is $\mathcal T_D$ for
+    $D(\sigma, \rho) = \|p_\sigma - p_\rho\|_{\mathrm{TV}}$.
+  \end{itemize}
+\end{definition}
+
+If $D(\rho, \rho) = 0$ for all $\rho$, then $\mathcal T^{\mathrm{ball}}_D$ is finer than
+$\mathcal T_D$: a $\mathcal T_D$-open $U$ is the union of the balls it contains, which are
+$\mathcal T^{\mathrm{ball}}_D$-open and contain their centres. For a metric the two agree. Since
+$\|[\sigma] - [\rho]\|_{L^1} = d_1(\sigma, \rho)$, the $L^1$ balls form a neighbourhood basis
+at each point of the $L^1$ topology, and a set is $L^1$-open iff it contains an $L^1$ ball
+around each of its points.
+
+\begin{lemma}\label{lem:squeeze}
+  Suppose that for each $\rho$ every $D$-ball around $\rho$ contains an $L^1$ ball around $\rho$
+  and every $L^1$ ball around $\rho$ contains a $D$-ball around $\rho$. Then $\mathcal T_D$ is the
+  $L^1$ topology.
+\end{lemma}
+
+\begin{proof}
+  Both topologies are described by ``contains a ball around each point'', and the hypotheses
+  translate one kind of ball into the other.
+\end{proof}
+
+\begin{theorem}[Proposition~10, first reading; eq.~(2) for topologies]\label{thm:top1}
+  $\mathcal T_{\JSD}$ and the total variation topology both equal the $L^1$ topology.
+\end{theorem}
+
+\begin{proof}
+  By Theorem~\ref{thm:prop10}, $B_{\JSD}(\rho, \varepsilon^2/(8\ln 2))$ lies in the $L^1$ ball of
+  radius $\varepsilon$, and the $L^1$ ball of radius $2\varepsilon$ lies in
+  $B_{\JSD}(\rho, \varepsilon)$. For total variation the balls coincide by
+  Theorem~\ref{thm:tv}. Apply Lemma~\ref{lem:squeeze}.
+\end{proof}
+
+For the second reading each JSD ball must be $L^1$-open. The bounds of
+Theorem~\ref{thm:prop10} only show that it is an $L^1$ neighbourhood of its centre. \gap The
+brief does not address this; it needs the continuity of $\sigma \mapsto \JSD(\sigma, \rho)$, which
+we now prove. Two tools are used.
+
+\begin{lemma}[generalized dominated convergence]\label{lem:gdct}
+  Let $F_n, H_n, f, h \colon X \to \mathbb R$, with $F_n$ measurable and $H_n, h$ integrable.
+  Suppose $|F_n| \le H_n$ a.e., $F_n \to f$ and $H_n \to h$ a.e., and
+  $\int|H_n - h| \dd \to 0$. Then $\int F_n \dd \to \int f \dd$.
+\end{lemma}
+
+\begin{proof}
+  Passing to the limit in $|F_n| \le H_n$ gives $|f| \le h$ a.e. Clamp $F_n$ to the band of
+  $|h|$: $C_n = \max(\min(F_n, |h|), -|h|)$. Then $|C_n| \le |h|$ and $C_n \to f$ a.e. (clamping
+  is continuous and does not change $f$), so $\int C_n \to \int f$ by dominated convergence. It
+  remains to show $\int(F_n - C_n) \to 0$. Where $|F_n| \le |h|$, $F_n = C_n$. Where
+  $F_n > |h|$, $0 < F_n - C_n = F_n - |h| \le H_n - h$. Where $F_n < -|h|$,
+  $0 < C_n - F_n = -|h| - F_n \le H_n - h$. So $|F_n - C_n| \le |H_n - h|$, whose integral tends
+  to $0$.
+\end{proof}
+
+The second tool is standard. If $d_1(\tau_n, \sigma) \to 0$, then $\tau_n \to \sigma$ in measure
+(Markov's inequality), so some subsequence converges a.e. A real sequence converges to $L$ iff
+every subsequence has a further subsequence converging to $L$. Together these reduce
+$L^1$-continuity statements along sequences to statements along a.e.-convergent sequences.
+
+\begin{proposition}\label{prop:jsd-cont}
+  For fixed $\rho \in P_\mu$, the map $\sigma \mapsto \JSD(\sigma, \rho)$ is continuous on $P_\mu$
+  with the $L^1$ topology.
+\end{proposition}
+
+\begin{proof}
+  The $L^1$ topology is induced from a metric space, so continuity follows from sequential
+  continuity. Let $d_1(\tau_n, \sigma) \to 0$. By the remark above we may assume
+  $\tau_n \to \sigma$ a.e. Apply Lemma~\ref{lem:gdct} to $F_n = j(\tau_n, \rho)$,
+  $f = j(\sigma, \rho)$, $H_n = c(\tau_n + \rho)$, $h = c(\sigma + \rho)$, with
+  $c = \frac{\ln 2}{2}$. By Lemma~\ref{lem:jsd-density},
+  $0 \le F_n \le c|\tau_n - \rho| \le H_n$. Continuity of $j$ gives $F_n \to f$ a.e., clearly
+  $H_n \to h$ a.e., and $\int|H_n - h| = c\,d_1(\tau_n, \sigma) \to 0$. So
+  $\int j(\tau_n, \rho) \to \int j(\sigma, \rho)$, which is the claim by~\eqref{eq:jsd-int}.
+\end{proof}
+
+\begin{theorem}[Proposition~10, second reading]\label{thm:top2}
+  $\mathcal T^{\mathrm{ball}}_{\JSD}$ is the $L^1$ topology.
+\end{theorem}
+
+\begin{proof}
+  $\mathcal T^{\mathrm{ball}}_{\JSD}$ is finer than $\mathcal T_{\JSD}$, which is the $L^1$
+  topology (Theorem~\ref{thm:top1}). Conversely, each ball
+  $B_{\JSD}(\rho, \delta) = \{\sigma : \JSD(\sigma, \rho) < \delta\}$ is $L^1$-open by
+  Proposition~\ref{prop:jsd-cont}, so the $L^1$ topology is finer than the topology they
+  generate.
+\end{proof}
+
+\section{Theorem 21: the entropy is not \texorpdfstring{$L^1$}{L1}-continuous}
+
+For measurable $U$ with $0 < \mu(U) < \infty$ let $u_U = \mathbf 1_U/\mu(U)$. For disjoint
+measurable $A, B$ of finite positive measure and $\varepsilon \in [0, 1]$ let
+$\rho_\varepsilon = (1-\varepsilon)u_B + \varepsilon u_A$.
+
+\begin{lemma}[eqs.~(26), (31), (32)--(34)]\label{lem:unif-mix}
+  \begin{enumerate}
+  \item $u_U \in P_\mu$ and $S(u_U) = \log_2\mu(U)$.
+  \item $\rho_\varepsilon \in P_\mu$ and $S(\rho_\varepsilon) = \frac{H(\varepsilon)}{\ln 2}
+    + (1-\varepsilon)\log_2\mu(B) + \varepsilon\log_2\mu(A)$.
+  \item $d_1(\rho_\varepsilon, u_B) = 2\varepsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $\eta(u_U) = \eta(1/\mu(U))\mathbf 1_U$, and $\mu(U)\,\eta(1/\mu(U)) = \ln\mu(U)$.
+  (2) By disjointness, $\eta(\rho_\varepsilon) = \eta\bigl(\frac{1-\varepsilon}{\mu(B)}\bigr)
+  \mathbf 1_B + \eta\bigl(\frac{\varepsilon}{\mu(A)}\bigr)\mathbf 1_A$, which is integrable. By
+  \eqref{eq:eta-mul}, $\mu(B)\,\eta\bigl(\frac{1-\varepsilon}{\mu(B)}\bigr) = \eta(1-\varepsilon)
+  + (1-\varepsilon)\ln\mu(B)$, and likewise for $A$. Summing and dividing by $\ln 2$ gives the
+  formula, which is the brief's ``exact mixture formula'' (32). (3) On $B$,
+  $|\rho_\varepsilon - u_B| = \varepsilon u_B$; on $A$ it is $\varepsilon u_A$; elsewhere $0$.
+\end{proof}
+
+\begin{definition}[hypothesis of Theorem~21]
+  $B$ is measurable with $0 < \mu(B) < \infty$, and $A_n$, $n \in \mathbb N$, are measurable sets
+  disjoint from $B$ with $\mu(A_n) < \infty$ and $\mu(A_n) \to \infty$.
+\end{definition}
+
+\gen The brief also assumes $1 < \mu(A_n)$; this is not needed, and all statements below hold
+for all large $n$.
+
+\begin{theorem}[Theorem~21 of the brief]\label{thm:21}
+  Under this hypothesis let $\varepsilon_n = 1/\log_2\mu(A_n)$ and
+  $\rho_n = (1-\varepsilon_n)u_B + \varepsilon_n u_{A_n}$. Then $u_B \in P_\mu$, eventually
+  $\rho_n \in P_\mu$, $d_1(\rho_n, u_B) \to 0$, and $S(\rho_n) \to S(u_B) + 1$. In particular $S$
+  is not continuous on $P_\mu$ with the $L^1$ topology.
+\end{theorem}
+
+\begin{proof}
+  Since $\mu(A_n) \to \infty$, eventually $\mu(A_n) \ge 2$, hence $\log_2\mu(A_n) \ge 1$,
+  $\varepsilon_n \in (0, 1]$ and $\varepsilon_n\log_2\mu(A_n) = 1$; and $\varepsilon_n \to 0$.
+  \gap The brief assumes $\mu(A_n) > 1$, which gives $\varepsilon_n > 0$ but not
+  $\varepsilon_n \le 1$; its ``passing to a tail'' covers this. By
+  Lemma~\ref{lem:unif-mix}, eventually $\rho_n \in P_\mu$, $d_1(\rho_n, u_B) = 2\varepsilon_n \to
+  0$, and
+  \[
+    S(\rho_n) = \frac{H(\varepsilon_n)}{\ln 2} + (1 - \varepsilon_n)\log_2\mu(B) + 1
+      \to \log_2\mu(B) + 1 = S(u_B) + 1,
+  \]
+  since $H$ is continuous with $H(0) = 0$. If $S$ were $L^1$-continuous, $S(\rho_n) \to S(u_B)$.
+\end{proof}
+
+\begin{theorem}[second remark after Theorem~21, eqs.~(40)--(45)]\label{thm:21b}
+  With $\varepsilon_n = 1/\sqrt{\log_2\mu(A_n)}$ instead, eventually $\rho_n \in P_\mu$,
+  $d_1(\rho_n, u_B) \to 0$, and $S(\rho_n) \to +\infty$.
+\end{theorem}
+
+\begin{proof}
+  As before, eventually $\varepsilon_n \in (0, 1]$, and $\varepsilon_n \to 0$. Now
+  $\varepsilon_n\log_2\mu(A_n) = \sqrt{\log_2\mu(A_n)} \to \infty$, while the other two terms
+  of $S(\rho_n)$ tend to $\log_2\mu(B)$.
+\end{proof}
+
+The first remark of the brief, counting measure on a countable set with $B = \{1\}$ and finite
+sets $A_n$, is the special case $X$ countable; it is not stated separately.
+
+\section{Theorem 46: continuity of mixing and entropy}
+
+Here $P_\mu$ carries an arbitrary topology $\tau$, and $P_\mu \times P_\mu$ and
+$[0,1] \times P_\mu \times P_\mu$ the product topologies. By Proposition~\ref{prop:convex} the
+maps $(\rho, \sigma) \mapsto \frac{\rho + \sigma}{2}$ and
+$(\lambda, \rho, \sigma) \mapsto \lambda\rho + (1-\lambda)\sigma$ take values in $P_\mu$; the
+brief presupposes this (\gap, see Section~\ref{sec:convex}).
+
+\begin{theorem}[Theorem~46 of the brief]\label{thm:46}
+  Let $\rho \in P_\mu$, and write $m_\rho(\sigma) = \frac{\sigma + \rho}{2}$.
+  \begin{enumerate}
+  \item If $m_\rho \colon P_\mu \to P_\mu$ and $S \colon P_\mu \to \mathbb R$ are
+    $\tau$-continuous at $\rho$, then every JSD ball, every $L^1$ ball and every total variation
+    ball around $\rho$ is a $\tau$-neighbourhood of $\rho$.
+  \item If $m_\rho$ is $\tau$-continuous for every $\rho$ and $S$ is $\tau$-continuous, then
+    $\sigma \mapsto \JSD(\sigma, \rho)$ is $\tau$-continuous for every $\rho$, every JSD ball is
+    $\tau$-open, and $\tau$ is finer than $\mathcal T^{\mathrm{ball}}_{\JSD}$, and so than the
+    $L^1$ topology, $\mathcal T_{\JSD}$ and the total variation topology, which all coincide
+    (Theorems~\ref{thm:top1} and~\ref{thm:top2}).
+  \end{enumerate}
+  Both hold if, as in the brief, mixing $[0,1] \times P_\mu \times P_\mu \to P_\mu$ and $S$ are
+  $\tau$-continuous.
+\end{theorem}
+
+\begin{proof}
+  Write $\JSD(\sigma, \rho) = S(m_\rho(\sigma)) - \frac12 S(\sigma) - \frac12 S(\rho)$.
+  (1) Since $m_\rho(\rho) = \rho$, $S \circ m_\rho$ is continuous at $\rho$, and so is
+  $\sigma \mapsto \JSD(\sigma, \rho)$, with value $\JSD(\rho, \rho) = 0$. So
+  $B_{\JSD}(\rho, \delta)$ is a $\tau$-neighbourhood of $\rho$ for every $\delta > 0$. By
+  Theorem~\ref{thm:prop10} it lies in the $L^1$ ball of radius $\varepsilon$ when
+  $\delta = \varepsilon^2/(8\ln 2)$, and $L^1$ and total variation balls coincide by
+  Theorem~\ref{thm:tv}. (2) Now $\sigma \mapsto \JSD(\sigma, \rho)$ is a combination of
+  continuous maps, and a ball is the preimage of an open interval. Since
+  $\mathcal T^{\mathrm{ball}}_{\JSD}$ is generated by the balls, $\tau$ is finer. Finally, if
+  mixing is continuous in $(\lambda, \rho, \sigma)$, then so is $m_\rho(\sigma) =
+  \frac12\sigma + \frac12\rho$ in $\sigma$, by fixing $\lambda = \frac12$ and the third argument.
+\end{proof}
+
+\gen The brief assumes continuity of mixing in all three arguments. The theorem assumes only
+what its proof uses: equal mixing with one argument fixed, and for part~(1) continuity at the
+single point $\rho$ only. So the formal statements are stronger than the brief's. Part~(2) needs
+the continuity of $m_\rho$ and $S$ everywhere, because every ball, not only those around one
+point, must be open.
+
+\section{When is the entropy \texorpdfstring{$L^1$}{L1}-continuous?}\label{sec:dichotomy}
+
+\beyond The brief's conclusion says that the entropy is not continuous ``in typical
+infinite-dimensional spaces''. This section gives the exact condition.
+
+\begin{definition}
+  $\mu$ \emph{has a disjoint sequence} if there are pairwise disjoint measurable sets $A_n$,
+  $n \in \mathbb N$, with $0 < \mu(A_n) < \infty$.
+\end{definition}
+
+Equivalently, $L^1(\mu)$ is infinite-dimensional: the indicators $\mathbf 1_{A_n}$ are linearly
+independent, and conversely, by Lemma~\ref{lem:no-seq} below, without a disjoint sequence the
+finite part of $\mu$ consists of finitely many atoms. This equivalence is not formalized.
+
+\subsection{Spreading and concentration}
+
+\begin{lemma}\label{lem:mix-l1}
+  For $\rho, \sigma \in P_\mu$ and $\lambda \ge 0$,
+  $d_1\bigl(\lambda\sigma + (1-\lambda)\rho, \rho\bigr) \le 2\lambda$.
+\end{lemma}
+
+\begin{proof}
+  $|\lambda\sigma + (1-\lambda)\rho - \rho| = \lambda|\sigma - \rho| \le \lambda(\sigma + \rho)$,
+  whose integral is $2\lambda$.
+\end{proof}
+
+\begin{theorem}[spreading]\label{thm:spread}
+  Suppose that for every $M$ there is a measurable $V$ with $M < \mu(V) < \infty$. Then every
+  $\rho \in P_\mu$ is the $L^1$ limit of densities $\rho_n \in P_\mu$ with $S(\rho_n) \to +\infty$.
+\end{theorem}
+
+\begin{proof}
+  Choose $V_n$ with $2^{(n+1)^2} < \mu(V_n) < \infty$, let $\varepsilon_n = \frac{1}{n+1}$ and
+  $\rho_n = \varepsilon_n u_{V_n} + (1-\varepsilon_n)\rho \in P_\mu$. By
+  Lemma~\ref{lem:mix-l1}, $d_1(\rho_n, \rho) \le 2\varepsilon_n \to 0$. By the lower bound
+  in~\eqref{eq:mix-bounds} and Lemma~\ref{lem:unif-mix}(1),
+  \[
+    S(\rho_n) \ge \varepsilon_n\log_2\mu(V_n) + (1-\varepsilon_n)S(\rho)
+      \ge (n+1) + (1-\varepsilon_n)S(\rho) \to +\infty. \qedhere
+  \]
+\end{proof}
+
+\gen This contains Theorems~\ref{thm:21} and~\ref{thm:21b} up to the value of the limit: the
+sets need not be disjoint from anything, $\rho$ is arbitrary, and the lower bound
+of~\eqref{eq:mix-bounds} replaces the exact mixture formula.
+
+\begin{theorem}[concentration]\label{thm:conc}
+  Suppose that for every $\delta > 0$ there is a measurable $V$ with $0 < \mu(V) < \delta$. Then
+  every $\rho \in P_\mu$ is the $L^1$ limit of densities $\rho_n \in P_\mu$ with
+  $S(\rho_n) \to -\infty$.
+\end{theorem}
+
+\begin{proof}
+  Choose $V_n$ with $0 < \mu(V_n) < 2^{-(n+1)^2}$, and $\varepsilon_n, \rho_n$ as before. Now
+  the upper bound in~\eqref{eq:mix-bounds}, with $H(\varepsilon_n)/\ln 2 \le 1$, gives
+  \[
+    S(\rho_n) \le \varepsilon_n\log_2\mu(V_n) + (1-\varepsilon_n)S(\rho) + 1
+      \le -(n+1) + (1-\varepsilon_n)S(\rho) + 1 \to -\infty. \qedhere
+  \]
+\end{proof}
+
+\subsection{Measures without a disjoint sequence}
+
+\begin{lemma}[construction]\label{lem:construct}
+  Let $P$ be a property of sets with $P(\emptyset)$. Suppose that for every $U$ with $P(U)$ there
+  is a measurable $D$ with $0 < \mu(D) < \infty$, $D \cap U = \emptyset$ and $P(U \cup D)$. Then
+  $\mu$ has a disjoint sequence.
+\end{lemma}
+
+\begin{proof}
+  Let $U_0 = \emptyset$ and $U_{n+1} = U_n \cup D(U_n)$. Then $P(U_n)$ for all $n$, the $U_n$
+  increase, and for $i < j$ the set $D(U_j)$ is disjoint from $U_j \supseteq U_{i+1} \supseteq
+  D(U_i)$. So $(D(U_n))$ is a disjoint sequence.
+\end{proof}
+
+An \emph{atom set} is a measurable $A$ with $0 < \mu(A) < \infty$ whose measurable subsets
+have measure $0$ or $\mu(A)$. Two atom sets $A, B$ with $\mu(A) \ne \mu(B)$ meet in a null set:
+otherwise $\mu(A \cap B)$ would equal both $\mu(A)$ and $\mu(B)$.
+
+\begin{lemma}\label{lem:no-seq}
+  Suppose $\mu$ has no disjoint sequence.
+  \begin{enumerate}
+  \item There is a measurable $U$ with $\mu(U) < \infty$ and $\mu(E \setminus U) = 0$ for every
+    measurable $E$ of finite measure.
+  \item Every measurable $E$ with $0 < \mu(E) < \infty$ contains an atom set.
+  \item There is $c > 0$ with $\mu(A) \ge c$ for every measurable $A$ with $\mu(A) > 0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Otherwise, take $P(U)$: ``$U$ measurable of finite measure''. For such $U$ there is a
+  measurable $E$ of finite measure with $\mu(E \setminus U) > 0$, and $D = E \setminus U$
+  satisfies Lemma~\ref{lem:construct}, a contradiction.
+
+  (2) Otherwise, take $P(U)$: ``$U \subseteq E$ is measurable and $\mu(E \setminus U) > 0$''.
+  For such $U$, $E \setminus U$ has finite positive measure and is not an atom set, so it
+  contains a measurable $D$ with $0 < \mu(D) < \mu(E \setminus U)$. Then
+  $\mu(E \setminus (U \cup D)) = \mu(E \setminus U) - \mu(D) > 0$, and
+  Lemma~\ref{lem:construct} gives a contradiction.
+
+  (3) Otherwise, for every $c > 0$ there is a set of positive measure below $c$, and by (2) an
+  atom set of measure below $c$. Choose atom sets $A_0, A_1, \ldots$ with
+  $\mu(A_0) < 1$ and $\mu(A_{n+1}) < \mu(A_n)$. Their measures are pairwise different, so they
+  meet pairwise in null sets. Then $A_n \setminus \bigcup_{k<n} A_k$ are pairwise disjoint,
+  measurable, and of measure $\mu(A_n) \in (0, \infty)$: a disjoint sequence, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:large-small}
+  $\mu$ has a disjoint sequence iff it has sets of arbitrarily large finite measure or sets of
+  arbitrarily small positive measure.
+\end{proposition}
+
+\begin{proof}
+  Let $(A_n)$ be a disjoint sequence. If for every $c > 0$ some $\mu(A_n) < c$, there are sets
+  of arbitrarily small positive measure. Otherwise $\mu(A_n) \ge c > 0$ for all $n$, and
+  $A_0 \cup \dots \cup A_{N-1}$ has finite measure $\ge Nc$. Conversely, without a disjoint
+  sequence, a measurable $V$ of finite measure has $\mu(V) = \mu(V \cap U) \le \mu(U)$ with $U$
+  from Lemma~\ref{lem:no-seq}(1), and positive measures are $\ge c$ by
+  Lemma~\ref{lem:no-seq}(3).
+\end{proof}
+
+\begin{lemma}\label{lem:bounded}
+  If $\mu$ has no disjoint sequence, there are a measurable $U$ with $\mu(U) < \infty$ and
+  $M \ge 0$ such that $\rho \le M\mathbf 1_U$ a.e.\ for every $\rho \in P_\mu$.
+\end{lemma}
+
+\begin{proof}
+  Take $U$ and $c$ from Lemma~\ref{lem:no-seq}, let $c' = \min(c, 1)$ and $M = 2/c'$. A
+  measurable set of finite measure less than $c'$ is null. By Markov's inequality,
+  $\mu\{\rho \ge t\} \le 1/t < \infty$ for $t > 0$, and $\mu\{\rho \ge M\} \le c'/2 < c'$, so
+  $\{\rho \ge M\}$ is null. Moreover $\{\rho > 0\} = \bigcup_k \{\rho \ge \frac1{k+1}\}$ is a
+  countable union of sets of finite measure, each of which lies in $U$ up to a null set, so
+  $\{\rho > 0\} \setminus U$ is null. Hence a.e.\ $\rho < M$ on $U$ and $\rho = 0$ off $U$.
+\end{proof}
+
+\begin{theorem}\label{thm:cont}
+  If $\mu$ has no disjoint sequence, $S$ is continuous on $P_\mu$ with the $L^1$ topology.
+\end{theorem}
+
+\begin{proof}
+  As in Proposition~\ref{prop:jsd-cont} it suffices to show $S(\tau_n) \to S(\sigma)$ when
+  $d_1(\tau_n, \sigma) \to 0$ and $\tau_n \to \sigma$ a.e. By Lemma~\ref{lem:bounded} and
+  Lemma~\ref{lem:eta}(2), $|\eta(\tau_n)| \le (1 + M^2)\mathbf 1_U$ a.e., which is integrable;
+  and $\eta(\tau_n) \to \eta(\sigma)$ a.e.\ by continuity of $\eta$. Dominated convergence
+  finishes the proof.
+\end{proof}
+
+\begin{theorem}\label{thm:discont}
+  If $\mu$ has a disjoint sequence, $S$ is discontinuous at every point of $P_\mu$ with the
+  $L^1$ topology.
+\end{theorem}
+
+\begin{proof}
+  By Proposition~\ref{prop:large-small} and Theorems~\ref{thm:spread} and~\ref{thm:conc}, every
+  $\rho$ is the $L^1$ limit of densities $\rho_n$ with $S(\rho_n) \to \pm\infty$. An
+  $L^1$-convergent sequence converges in the $L^1$ topology, so continuity at $\rho$ would give
+  $S(\rho_n) \to S(\rho)$.
+\end{proof}
+
+\begin{corollary}\label{cor:dichotomy}
+  $S$ is $L^1$-continuous on $P_\mu$ iff $\mu$ has no disjoint sequence; it is continuous
+  everywhere or nowhere. The hypothesis of Theorem~21 gives a disjoint sequence, through sets of
+  arbitrarily large finite measure. Lebesgue measure on $[0, 1]$ has one, through the sets
+  $[0, r]$ of arbitrarily small positive measure, so there $S$ is discontinuous at every point.
+\end{corollary}
+
+\begin{proof}
+  The first two statements combine Theorems~\ref{thm:cont} and~\ref{thm:discont}; for the
+  ``only if'', a disjoint sequence gives some $u_{A_0} \in P_\mu$, at which $S$ is
+  discontinuous. The rest is Proposition~\ref{prop:large-small}.
+\end{proof}
+
+\begin{remark}[an understatement in the brief]
+  The brief's conclusion restricts the failure of continuity to ``typical infinite-dimensional
+  spaces'', and Theorem~21 covers only spreading. In fact the failure is at every point whenever
+  $L^1(\mu)$ is infinite-dimensional, and Lebesgue measure on $[0, 1]$, where every set has
+  finite measure, is a case of concentration: mixing in a little of the uniform density of a
+  short interval sends $S$ to $-\infty$.
+\end{remark}
+
+\section{The coarsest admissible topology}
+
+\beyond The brief asks which topology on $P_\mu$ is appropriate. Call a topology on $P_\mu$
+\emph{admissible} if mixing $[0,1] \times P_\mu \times P_\mu \to P_\mu$ and $S$ are continuous.
+Whether admissibility is the right requirement is a modelling choice; the mathematical answer
+is that there is a coarsest admissible topology.
+
+\begin{definition}
+  For $\lambda \in [0,1]$ and $a, b \ge 0$ let
+  $s_\lambda(a, b) = \eta(\lambda a + (1-\lambda)b) - \lambda\eta(a) - (1-\lambda)\eta(b)$, and
+  for $\rho, \sigma \in P_\mu$ let $\JS_\lambda(\rho, \sigma) = \frac1{\ln 2}\int
+  s_\lambda(\rho, \sigma)\dd$ (the skew Jensen--Shannon divergence). The \emph{entropy topology}
+  on $P_\mu$ is the topology of the pseudometric
+  \[
+    d_S(\rho, \sigma) = \max\bigl(d_1(\rho, \sigma), |S(\rho) - S(\sigma)|\bigr),
+  \]
+  that is, the topology induced by $\rho \mapsto ([\rho], S(\rho)) \in L^1(\mu) \times \mathbb R$.
+\end{definition}
+
+The sum $d_1 + |S(\rho) - S(\sigma)|$ gives the same topology. $d_S(\rho, \sigma) = 0$ iff
+$\rho = \sigma$ a.e.: $d_1 = 0$ iff $\rho = \sigma$ a.e., and then $S(\rho) = S(\sigma)$. So the
+entropy topology is Hausdorff on $L^1$ classes.
+
+\begin{lemma}\label{lem:skew}
+  Let $\rho, \sigma \in P_\mu$ and $\lambda \in [0, 1]$.
+  \begin{enumerate}
+  \item $0 \le s_\lambda(a, b) \le a + b$ for $a, b \ge 0$.
+  \item $S(\lambda\rho + (1-\lambda)\sigma) = \lambda S(\rho) + (1-\lambda)S(\sigma) +
+    \JS_\lambda(\rho, \sigma)$, and $\JS_{1/2} = \JSD$.
+  \item If $\lambda_n \to \lambda$ in $[0, 1]$ and $\rho_n \to \rho$, $\sigma_n \to \sigma$ in
+    $L^1$, with all densities in $P_\mu$, then
+    $\JS_{\lambda_n}(\rho_n, \sigma_n) \to \JS_\lambda(\rho, \sigma)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) By Lemma~\ref{lem:eta}(3), $0 \le s_\lambda(a, b) \le \eta(\lambda)a + \eta(1-\lambda)b$,
+  and $\eta(\lambda) \le 1 - \lambda \le 1$, $\eta(1-\lambda) \le \lambda \le 1$ by
+  Lemma~\ref{lem:eta}(2). (2) Integrate the definition (all terms are integrable by
+  Proposition~\ref{prop:convex}); for $\lambda = \frac12$ the integrand is $j$.
+  (3) By the subsequence principle, passing twice to subsequences, we may assume
+  $\rho_n \to \rho$ and $\sigma_n \to \sigma$ a.e. Apply Lemma~\ref{lem:gdct} with
+  $F_n = s_{\lambda_n}(\rho_n, \sigma_n)$, $H_n = \rho_n + \sigma_n$, $h = \rho + \sigma$:
+  $|F_n| \le H_n$ by (1), $F_n \to s_\lambda(\rho, \sigma)$ a.e.\ by joint continuity of
+  $(\lambda, a, b) \mapsto s_\lambda(a, b)$, and
+  $\int|H_n - h| \le d_1(\rho_n, \rho) + d_1(\sigma_n, \sigma) \to 0$.
+\end{proof}
+
+\begin{theorem}\label{thm:coarsest}
+  \begin{enumerate}
+  \item The entropy topology is admissible.
+  \item Every admissible topology is finer than the entropy topology.
+  \end{enumerate}
+  So the entropy topology is the coarsest admissible topology.
+\end{theorem}
+
+\begin{proof}
+  (1) $S$ is continuous by construction. A map into $P_\mu$ is continuous for the entropy
+  topology iff its compositions with $\rho \mapsto [\rho]$ and with $S$ are continuous. For
+  mixing, $[\lambda\rho + (1-\lambda)\sigma] = \lambda[\rho] + (1-\lambda)[\sigma]$ is continuous
+  in $(\lambda, [\rho], [\sigma])$, and by Lemma~\ref{lem:skew}(2)
+  $S(\lambda\rho + (1-\lambda)\sigma) = \lambda S(\rho) + (1-\lambda)S(\sigma) +
+  \JS_\lambda(\rho, \sigma)$. The last term is continuous by Lemma~\ref{lem:skew}(3); sequential
+  continuity suffices because $[0,1] \times P_\mu \times P_\mu$ is pseudometrizable.
+
+  (2) Let $\tau$ be admissible. By Theorem~\ref{thm:46}, $\tau$ is finer than the $L^1$
+  topology, so $\rho \mapsto [\rho]$ is $\tau$-continuous; $S$ is $\tau$-continuous by
+  assumption. So $\rho \mapsto ([\rho], S(\rho))$ is $\tau$-continuous, and $\tau$ is finer than
+  the topology it induces.
+\end{proof}
+
+\begin{corollary}\label{cor:entropy-top}
+  The entropy topology is finer than the $L^1$ topology, and equal to it iff $\mu$ has no
+  disjoint sequence. Under the hypothesis of Theorem~21 it is strictly finer.
+\end{corollary}
+
+\begin{proof}
+  It is finer because $\rho \mapsto [\rho]$ is continuous for it. If the two are equal, $S$ is
+  $L^1$-continuous, so $\mu$ has no disjoint sequence (Corollary~\ref{cor:dichotomy}).
+  Conversely, if $S$ is $L^1$-continuous, then $\rho \mapsto ([\rho], S(\rho))$ is
+  $L^1$-continuous and the $L^1$ topology is finer than the entropy topology. The last statement
+  follows from Corollary~\ref{cor:dichotomy}.
+\end{proof}
+
+\section{Lean}
+
+Everything above, except the remark on the equivalence with infinite dimension of $L^1(\mu)$
+in Section~\ref{sec:dichotomy}, is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, file
+\lean{briefs/EntropyTopology/EntropyTopology.lean} (namespace \lean{EntropyTopology}), and in
+four files of the library \lean{ForMathlib}. The results depend on no axioms beyond
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. In Lean, $S$ and $\JSD$ are in
+bits and logarithms in proofs are natural, as here; $P_\mu$ is the subtype \lean{Density}
+$\mu$ of functions satisfying \lean{IsDensity}. In Mathlib's order on topologies, finer
+topologies are smaller, so ``$\tau$ is finer than $\tau'$'' reads $\tau \le \tau'$, and the
+coarsest admissible topology is the greatest. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$P_\mu$, $S$, $d_1$, $\frac{\rho+\sigma}2$, $\JSD$, mixture & \lean{IsDensity}, \lean{Density},
+  \lean{entropy}, \lean{l1dist}, \lean{mid}, \lean{jsd}, \lean{mixture} \\
+Lemma~\ref{lem:binary} & \lean{sq_le_log_two_sub_binEntropy},
+  \lean{log_two_sub_binEntropy_le}, via \lean{concaveOn_binEntropy_add_sq} \\
+Theorem~\ref{thm:lemma4} & \lean{kernel}, \lean{kernel_eq}, \lean{kernel_bounds} \\
+Lemma~\ref{lem:jsd-density} & \lean{jsdDensity}, \lean{jsdDensity_mul}, \lean{jsdDensity_eq},
+  \lean{jsdDensity_bounds} \\
+Lemma~\ref{lem:eta} & \lean{Real.negMulLog_add_le}, \lean{Real.abs_negMulLog_le} (in
+  \lean{ForMathlib}), \lean{negMulLog_mixture_bounds} \\
+Proposition~\ref{prop:convex}, eq.~\eqref{eq:jsd-int} & \lean{isDensity_mixture},
+  \lean{entropy_mixture_bounds}, \lean{isDensity_mid}, \lean{jsd_eq_integral} \\
+Lemma~\ref{lem:cs} & \lean{abs_sub_le_amgm}, \lean{l1dist_sq_le} \\
+Theorem~\ref{thm:prop10}, Corollary~\ref{cor:eq12} & \lean{jsd_bounds}, \lean{tendsto_jsd_iff} \\
+Theorem~\ref{thm:tv} & \lean{tvDist_prob}, from
+  \lean{MeasureTheory.tvDist_withDensity_eq_integral} and
+  \lean{MeasureTheory.isHahnDecomposition_withDensity_of_ae_le} (in \lean{ForMathlib}) \\
+Theorem~\ref{thm:tv-event}, Corollary~\ref{cor:tv-conv} & \lean{isGreatest_abs_prob_sub},
+  \lean{tendsto_tvDist_iff}, \lean{tendsto_jsd_iff_tvDist} \\
+Section~\ref{sec:topologies}, definitions & \lean{divTopology}, \lean{ballTopology},
+  \lean{ballTopology_le_divTopology}, \lean{l1Topology}, \lean{jsdTopology},
+  \lean{jsdBallTopology}, \lean{tvTopology}, \lean{hasBasis_nhds_l1Topology} \\
+Lemma~\ref{lem:squeeze}, Theorem~\ref{thm:top1} & \lean{divTopology_eq_l1Topology},
+  \lean{jsdTopology_eq}, \lean{tvTopology_eq} \\
+Lemma~\ref{lem:gdct} & \lean{MeasureTheory.tendsto_integral_of_dominated_of_tendsto_L1} (in
+  \lean{ForMathlib}) \\
+Proposition~\ref{prop:jsd-cont} & \lean{tendstoInMeasure_of_l1dist},
+  \lean{tendsto_integral_jsdDensity}, \lean{tendsto_jsd_of_tendsto_l1dist},
+  \lean{continuous_l1Topology}, \lean{continuous_jsd_left} \\
+Theorem~\ref{thm:top2} & \lean{jsdBallTopology_eq} \\
+Lemma~\ref{lem:unif-mix} & \lean{unif}, \lean{mix}, \lean{isDensity_unif}, \lean{entropy_unif},
+  \lean{isDensity_mix}, \lean{entropy_mix}, \lean{l1dist_mix} \\
+Theorem~\ref{thm:21} & \lean{Thm21Hyp}, \lean{epsSeq}, \lean{entropy_not_l1_continuous},
+  \lean{not_tendsto_entropy} \\
+Theorem~\ref{thm:21b} & \lean{sqrtEpsSeq}, \lean{tendsto_entropy_mix_atTop} \\
+Theorem~\ref{thm:46} & (1) \lean{continuousAt_jsd_of_continuousAt_mid},
+  \lean{eventually_jsd_lt}, \lean{eventually_l1dist_lt}, \lean{eventually_tvDist_lt};
+  (2) \lean{continuous_jsd_of_continuous_mid}, \lean{le_jsdBallTopology},
+  \lean{le_l1Topology}, \lean{le_tvTopology}; with the brief's hypothesis
+  \lean{continuous_mid_of_continuous_mixture},
+  \lean{continuous_mid_left_of_continuous_mixture}, \lean{eventually_jsd_lt_of_mixture},
+  \lean{eventually_l1dist_lt_of_mixture}, \lean{eventually_tvDist_lt_of_mixture},
+  \lean{le_jsdBallTopology_of_mixture}, \lean{le_l1Topology_of_mixture},
+  \lean{le_tvTopology_of_mixture} \\
+Lemma~\ref{lem:mix-l1}, Theorems~\ref{thm:spread}, \ref{thm:conc} & \lean{l1dist_mixture_le},
+  \lean{exists_tendsto_entropy_atTop}, \lean{exists_tendsto_entropy_atBot} \\
+Lemmas~\ref{lem:construct}, \ref{lem:no-seq}, Proposition~\ref{prop:large-small} (in
+  \lean{ForMathlib}) & \lean{Measure.HasDisjointSeq}, \lean{Measure.IsAtomSet},
+  \lean{Measure.hasDisjointSeq_of_forall_exists}, \lean{Measure.exists_measure_sdiff_eq_zero},
+  \lean{Measure.exists_isAtomSet_subset}, \lean{Measure.IsAtomSet.measure_inter_eq_zero},
+  \lean{Measure.exists_le_measure}, \lean{Measure.HasDisjointSeq.large_or_small},
+  \lean{Measure.hasDisjointSeq_iff} \\
+Lemma~\ref{lem:bounded}, Theorems~\ref{thm:cont}, \ref{thm:discont} &
+  \lean{exists_le_indicator_of_not_hasDisjointSeq},
+  \lean{tendsto_entropy_of_not_hasDisjointSeq}, \lean{not_continuousAt_entropy} \\
+Corollary~\ref{cor:dichotomy} & \lean{continuous_entropy_iff},
+  \lean{continuous_entropy_or_forall_not_continuousAt}, \lean{Thm21Hyp.hasDisjointSeq},
+  \lean{not_continuousAt_entropy_Icc} \\
+Lemma~\ref{lem:skew} & \lean{skewDensity}, \lean{skewJsd}, \lean{abs_skewDensity_le},
+  \lean{entropy_mixture_eq}, \lean{skewJsd_half}, \lean{tendsto_skewJsd} \\
+entropy topology & \lean{EntropyDensity}, \lean{entropyEmbedding}, \lean{entropyTopology},
+  \lean{dist_toEntropyDensity}, \lean{dist_toEntropyDensity_eq_zero_iff} \\
+Theorem~\ref{thm:coarsest} & \lean{Admissible}, \lean{Density.toL1_mixture},
+  \lean{continuous_mixture_entropyDensity}, \lean{admissible_entropyTopology},
+  \lean{le_entropyTopology}, \lean{isGreatest_entropyTopology} \\
+Corollary~\ref{cor:entropy-top} & \lean{entropyTopology_le_l1Topology},
+  \lean{entropyTopology_eq_l1Topology_iff}, \lean{entropyTopology_lt_l1Topology} \\
+\end{xltabular}
+
+\section*{Related literature}
+
+The brief cites no sources; most of its arguments are known for discrete distributions, and
+the proofs carry over unchanged. Eq.~\eqref{eq:jsd-int} with the integrand of
+Lemma~\ref{lem:jsd-density}(1), and the upper bound of Theorem~\ref{thm:prop10} through the upper
+bound of Lemma~\ref{lem:binary}, are Lin's~\cite{Lin}; his lower bound comes from Pinsker's
+inequality. The lower bound by the triangular discrimination
+$\int(\rho-\sigma)^2/(\rho+\sigma)$, with Lemma~\ref{lem:cs}, is Tops{\o}e's~\cite{Topsoe2000},
+and Theorem~\ref{thm:prop10} in nats is eq.~(24) of Bri\"et and Harremo\"es~\cite{BH}. That the
+JSD neighbourhoods form a basis of the variation topology, on any measurable space, is
+Sibson's~\cite{Sibson}. The construction of Theorems~\ref{thm:21} and~\ref{thm:21b} on counting
+measure is in Ho and Yeung~\cite{HY}, eqs.~(6) and~(8), who also show discontinuity at every
+distribution of a countable alphabet; on Lebesgue measure on $\mathbb R$, spreading and
+concentration examples are Examples~2--3 of Godavarti and Hero~\cite{GH}. The step of
+Theorem~\ref{thm:46}, entropy at midpoints controlling total variation through Pinsker's
+inequality, is in Tops{\o}e~\cite{Topsoe1979}, Theorem~1, used for maximum entropy. We found no
+earlier statement of Theorem~\ref{thm:46} itself, of Corollary~\ref{cor:dichotomy} for general
+measures, or of Theorem~\ref{thm:coarsest}; for discrete distributions the entropy topology is
+the topology of a metric of Ho and Yeung~\cite{HY}, Sec.~VI. For the von Neumann entropy,
+discontinuity in trace norm is classical~\cite{Wehrl}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{brief} G.~Carcassi, \emph{Entropy is not continuous in standard probability spaces},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{BH} J.~Bri\"et, P.~Harremo\"es, \emph{Properties of classical and quantum
+  Jensen--Shannon divergence}, Phys.\ Rev.\ A \textbf{79} (2009) 052311.
+\bibitem{GH} M.~Godavarti, A.~Hero, \emph{Convergence of differential entropies}, IEEE Trans.\
+  Inf.\ Theory \textbf{50} (2004) 171--176.
+\bibitem{HY} S.-W.~Ho, R.~W.~Yeung, \emph{On the discontinuity of the Shannon information
+  measures}, IEEE Trans.\ Inf.\ Theory \textbf{55} (2009) 5362--5374.
+\bibitem{Lin} J.~Lin, \emph{Divergence measures based on the Shannon entropy}, IEEE Trans.\ Inf.\
+  Theory \textbf{37} (1991) 145--151.
+\bibitem{Sibson} R.~Sibson, \emph{Information radius}, Z.\ Wahrsch.\ Verw.\ Geb.\ \textbf{14}
+  (1969) 149--160.
+\bibitem{Topsoe1979} F.~Tops{\o}e, \emph{Information-theoretical optimization techniques},
+  Kybernetika \textbf{15} (1979) 8--27.
+\bibitem{Topsoe2000} F.~Tops{\o}e, \emph{Some inequalities for information divergence and related
+  measures of discrimination}, IEEE Trans.\ Inf.\ Theory \textbf{46} (2000) 1602--1609.
+\bibitem{Wehrl} A.~Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ \textbf{50}
+  (1978) 221--260.
+\end{thebibliography}
+
+\end{document}

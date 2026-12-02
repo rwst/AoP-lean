@@ -134,15 +134,18 @@ eq.~(31): $d_1(\rho_n, \rho) = 2\varepsilon_n$ & \lean{l1dist_mix} \\
 Theorem~21 & \lean{entropy_not_l1_continuous}: $\rho_n \to u_B$ in $L^1$ and
   $S(\rho_n) \to S(u_B) + 1$; \lean{not_tendsto_entropy} \\
 second remark, eqs.~(40)--(45) & \lean{tendsto_entropy_mix_atTop}: $S(\rho_n) \to \infty$ \\
-Theorem~46 & \lean{eventually_jsd_lt} (JSD balls are $\tau$-neighbourhoods),
-  \lean{eventually_l1dist_lt} ($\tau$ is finer than the $L^1$ topology),
-  \lean{eventually_tvDist_lt} (and than the total-variation topology) \\
+Theorem~46 at a point $\rho$ & \lean{eventually_jsd_lt} (JSD balls around $\rho$ are
+  $\tau$-neighbourhoods), \lean{eventually_l1dist_lt} (so are $L^1$ balls),
+  \lean{eventually_tvDist_lt} (and total-variation balls), via
+  \lean{continuousAt_jsd_of_continuousAt_mid} \\
 Theorem~46, with the brief's hypothesis & \lean{eventually_jsd_lt_of_mixture},
   \lean{eventually_l1dist_lt_of_mixture}, \lean{eventually_tvDist_lt_of_mixture}, via
-  \lean{continuous_mid_of_continuous_mixture} \\
+  \lean{continuous_mid_left_of_continuous_mixture} \\
 Theorem~46 for topologies (second proof) & \lean{le_jsdBallTopology},
-  \lean{le_l1Topology}, \lean{le_tvTopology}: $\tau$ is finer; \lean{_of_mixture} forms with
-  the brief's hypothesis \\
+  \lean{le_l1Topology}, \lean{le_tvTopology}: $\tau$ is finer, via
+  \lean{continuous_jsd_of_continuous_mid}; \lean{le_jsdBallTopology_of_mixture},
+  \lean{le_l1Topology_of_mixture}, \lean{le_tvTopology_of_mixture} with the brief's
+  hypothesis \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Beyond the brief: when is $S$ $L^1$-continuous? (Sec.~5)}} \\*
 mixing bounds, integrated: $\lambda S(\rho) + (1-\lambda)S(\sigma) \le S(\text{mixture}) \le
@@ -214,13 +217,16 @@ it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer un
 \item In Theorem~21 the hypothesis $1 < \mu(A_n)$ is dropped. Only $\mu(A_n) \to \infty$ is
   used, and all statements hold eventually in $n$. The first remark (counting measure) is not
   formalized separately; it is the special case $X$ countable.
-\item Theorem~46 is proved in two forms. The main form assumes only that the \emph{equal}
-  mixture $(\rho, \sigma) \mapsto (\rho+\sigma)/2$ is continuous. That is weaker than the
-  brief's hypothesis that all mixing is continuous, so the formal statement is stronger. The
+\item Theorem~46 is proved in two forms. The main form assumes only what its proof uses. For
+  the neighbourhoods of a point $\rho$ (\lean{eventually_*}), that is continuity at $\rho$ of
+  $S$ and of $\sigma \mapsto (\sigma+\rho)/2$ with $\rho$ fixed. For the comparison of
+  topologies (\lean{le_*}), it is continuity of $S$ and of $\sigma \mapsto (\sigma+\rho)/2$ for
+  each $\rho$, since every JSD ball must be $\tau$-open. This is weaker than the brief's
+  hypothesis that all mixing is continuous, so the formal statements are stronger. The
   \lean{_of_mixture} forms take the brief's hypothesis literally, reading ``statistical
   mixing (e.g.\ $(\lambda, \rho, \sigma) \mapsto \lambda\rho + (1-\lambda)\sigma$)'' as this
   map $[0, 1] \times P_\mu \times P_\mu \to P_\mu$ (\lean{Density.mixture}), with the product
-  topology. They follow by fixing $\lambda = \tfrac12$.
+  topology. They follow by fixing $\lambda = \tfrac12$ and the second argument.
 \item The brief asks for ``the appropriate'' topology on $P_\mu$; which properties make a
   topology appropriate is a modelling choice and is not formalized. The mathematical part is:
   admissible topologies exist, there is a coarsest one, and it is Hausdorff on $L^1$ classes.

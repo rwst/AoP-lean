@@ -17,9 +17,9 @@ EntropyTopology.entropy_not_l1_continuous  # Theorem 21
 EntropyTopology.not_tendsto_entropy  # Theorem 21: entropy is not L^1-continuous
 EntropyTopology.tendsto_entropy_mix_atTop  # second remark after Theorem 21, eqs. (40)-(45)
 EntropyTopology.isDensity_mixture  # P_mu is closed under mixing
-EntropyTopology.eventually_jsd_lt  # Theorem 46 from equal mixing, JSD form
-EntropyTopology.eventually_l1dist_lt  # Theorem 46 from equal mixing, L^1 form
-EntropyTopology.eventually_tvDist_lt  # Theorem 46 from equal mixing, total variation form
+EntropyTopology.eventually_jsd_lt  # Theorem 46 from continuity at rho only, JSD form
+EntropyTopology.eventually_l1dist_lt  # Theorem 46 from continuity at rho only, L^1 form
+EntropyTopology.eventually_tvDist_lt  # Theorem 46 from continuity at rho only, total variation form
 EntropyTopology.eventually_jsd_lt_of_mixture  # Theorem 46 as stated, JSD form
 EntropyTopology.eventually_l1dist_lt_of_mixture  # Theorem 46 as stated, L^1 form
 EntropyTopology.eventually_tvDist_lt_of_mixture  # Theorem 46 as stated, total variation form
