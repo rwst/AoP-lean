@@ -13,4 +13,5 @@ NonLinearQuantum.born_eq_cos_sq_fsDist  # Theorem 4, proof: the Born rule is cos
 NonLinearQuantum.born_nlMap  # Theorem 4, proof: m preserves the Born rule
 NonLinearQuantum.not_map_add_transport_projOp  # Theorem 4, proof: |v⟩⟨v| moved over is not additive
 NonLinearQuantum.exists_second_linear_structure  # Theorem 4, proof: m(H), same rays and Born rule
+NonLinearQuantum.theorem4  # Theorem 4: QMLIN is false
 NonLinearQuantum.inner_nlMap_ne  # Conclusion: m does not preserve the inner product

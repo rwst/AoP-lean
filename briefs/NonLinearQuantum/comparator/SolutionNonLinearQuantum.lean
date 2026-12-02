@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import NonLinearQuantum
+public import NonLinearQuantum.Theorem4
 
 /-!
 # Non-linear representations in quantum mechanics, re-exported for `lake comparator`

@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,tabularx}
+\usepackage{booktabs,tabularx,xltabular}
 \usepackage{braket}
 \usepackage[hidelinks]{hyperref}
 
@@ -59,11 +59,18 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   \lean{Mathlib.Analysis.InnerProductSpace.Calculus},\newline
   \lean{Mathlib.Analysis.SpecialFunctions.ExpDeriv},\newline
   \lean{Mathlib.LinearAlgebra.Projectivization.Basic}
-\item File: \lean{briefs/NonLinearQuantum/NonLinearQuantum/DensityOperators.lean}\newline
-  Density operators and entropy on $m(H)$, in a module of its own, so that the comparator lane
-  for the main file is unchanged.
+\item File: \lean{briefs/NonLinearQuantum/NonLinearQuantum/Theorem4.lean}\newline
+  Representations, QMLIN and Theorem~4.
 \item Imports: \lean{NonLinearQuantum},\newline
   \lean{ForPhyslib.QuantumMechanics.UnitaryEquivalence}
+\item File: \lean{briefs/NonLinearQuantum/NonLinearQuantum/DensityOperators.lean}\newline
+  Density operators and entropy on $m(H)$.
+\item Imports: \lean{NonLinearQuantum.Theorem4}
+\item File: \lean{briefs/NonLinearQuantum/NonLinearQuantum/PhaseMaps.lean}\newline
+  The maps $x \mapsto \psi([x])\,x$, of which $m$ is one.
+\item Imports: \lean{NonLinearQuantum.Theorem4},\newline
+  \lean{ForPhyslib.QuantumMechanics.Wigner.Theorem}
+\item The comparator lane certifies the main file and \lean{theorem4}.
 \end{itemize}
 
 \paragraph{Setting.} $E$ is any complex inner product space, $v, w \in E$ are orthonormal
@@ -79,11 +86,11 @@ $d(x, y) = \arccos\bigl(|\braket{x|y}| / (\|x\|\,\|y\|)\bigr)$ (\lean{fsDist}), 
 $[x]$ of $x \ne 0$ is its point \lean{Projectivization.mk}~$\mathbb{C}$~$x$~\texttt{hx} of the projective space.
 
 \paragraph{Results.}
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}BL@{}}
+\begin{xltabular}{\textwidth}{@{}BL@{}}
 \toprule
 Brief & Lean \\
 \midrule
+\endhead
 Prop.~1, eq.~(2) & \lean{nlMap_smul_add_smul}; in dimension two it determines $m$:
   \lean{eq_nlMap} \\
 Prop.~1, $m$ bijective, inverse for $-\theta$ & \lean{nlHomeomorph} (a homeomorphism),
@@ -100,8 +107,9 @@ Cor.~3, the values of $\tilde A$ & \lean{transport_swapOp_left}, \lean{transport
 Cor.~3, $\tilde A$ not additive & \lean{not_map_add_transport_swapOp} \\
 Thm.~4, proof: Born rule $= \cos^2 d$ & \lean{born_eq_cos_sq_fsDist} \\
 Thm.~4, proof: Born rule preserved & \lean{born_nlMap} \\
-(correction) density operators & \lean{not_map_add_transport_projOp}: $m \ket{v}\bra{v} m^{-1}$
-  is not additive \\
+Thm.~4, proof: density operators unchanged & \lean{proj_nlMap}: $\ket{m x}\bra{m x} =
+  \ket{x}\bra{x}$; moved over by conjugation instead, $m \ket{v}\bra{v} m^{-1}$ is not additive
+  (\lean{not_map_add_transport_projOp}) \\
 Thm.~4, proof: $m(H)$ & \lean{Twisted}, \lean{toTwisted} (identity of the carrier) \\
 \quad same scalars, hence same rays & \lean{toTwisted_smul} \\
 \quad same Born rule & \lean{born_toTwisted} \\
@@ -119,15 +127,30 @@ Thm.~4, proof: $m(H)$ & \lean{Twisted}, \lean{toTwisted} (identity of the carrie
 \quad on the carrier, not additive & \lean{transportOp_toTwisted},
   \lean{not_map_add_transportOp_projOp} \\
 \quad QST:H on $m(H)$, together & \lean{qst_twisted} \\
+\quad QMLIN holds for $m(H)$ & \lean{isLinearRep_twistedIsometry}, from
+  \lean{isQuantumRep_of_unitary}, \lean{isLinearRep_of_unitary} \\
+Thm.~4, representation, QMLIN & \lean{IsQuantumRep}, \lean{IsLinearRep}, \lean{QMLIN},
+  \lean{SameState} \\
+Thm.~4, $m$ is a representation & \lean{isQuantumRep_nlMap}, any $v$, $\theta$ \\
+Thm.~4, $m$ is not linear & \lean{not_superposition_nlMap}, \lean{not_observable_nlMap},
+  \lean{not_evolution_nlMap}; together \lean{not_isLinearRep_nlMap} (dimension two) \\
+Thm.~4, QMLIN is false & \lean{theorem4} \\
 Conclusion, inner product not conserved & \lean{inner_nlMap_ne} \\
-(extra) smoothness & \lean{contDiffAt_nlMap}: smooth at every $x \ne 0$;
+(extra) smoothness & \lean{contDiffAt_nlMap}: $C^\omega$ (analytic) at every $x \ne 0$;
   \lean{not_differentiableAt_nlMap_zero}: not differentiable at $0$ \\
 (extra) Born rule depends only on rays & \lean{born_smul}: $p(cx\mid dy) = p(x\mid y)$ for
   $c, d \ne 0$ \\
 (extra) dimension one & \lean{map_add_of_map_smul}: maps commuting with scalars are additive \\
+(extra) phase maps & \lean{born_of_smul}, \lean{fsDist_of_smul}: every $x \mapsto c(x)\,x$,
+  $c(x) \ne 0$, keeps the Born rule and the distance; \lean{phaseMap}~$\psi$: $x \mapsto
+  \psi([x])\,x$; \lean{bijective_phaseMap_iff}: bijective iff $\psi$ vanishes nowhere, inverse
+  \lean{phaseMap_inv_phaseMap}; \lean{nlMap_eq_phaseMap} \\
+(extra) all such maps & \lean{exists_eq_phaseMap_iff}: the maps commuting with scalars and
+  keeping every ray are the phase maps; \lean{isQuantumRep_phaseMap} for $|\psi| = 1$ \\
+(extra) all representations & \lean{IsQuantumRep.exists_unitary_or_antiunitary}: in finite
+  dimension, a phase times a unitary or anti-unitary, by Wigner's theorem \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{xltabular}
 
 \paragraph{Differences from the brief.}
 \begin{itemize}
@@ -142,17 +165,25 @@ Conclusion, inner product not conserved & \lean{inner_nlMap_ne} \\
 \item \emph{Fubini--Study distance.} \lean{fsDist} is defined for all $x, y$; for $x = 0$ or
   $y = 0$ it is $\arccos 0$. Preservation holds for all $x, y$, so the brief's restriction to
   $x, y \ne 0$ is not needed.
-\item \emph{Theorem~4.} The brief now separates mathematical prerequisites (Sec.~2) from the
-  physical conditions and Theorem~4. Following that split, Theorem~4 is not stated in Lean; it
-  is checked by reading, against the Lean results above. The argument is valid under the
-  premise, stated in the abstract, that a map which preserves the Born rule preserves ``all
-  the physics'', so that moving every physical object over through $m$ gives a valid
-  representation. Each step that is mathematical is checked: the states (\lean{mk_nlMap}),
-  the Born rule as $\cos^2$ of the Fubini--Study distance (\lean{born_eq_cos_sq_fsDist},
-  \lean{fsDist_nlMap}), that superposition does not move over to vector addition
-  (\lean{nlMap_not_add}), and that self-adjoint and unitary operators move over to non-linear
-  maps (Corollary~3). See the problems below for the two places where the wording needs a
-  correction.
+\item \emph{Theorem~4.} The brief does not define a representation, so Lean defines one.
+  \lean{IsQuantumRep}~$f$, for a map $f\colon H \to K$ between complex Hilbert spaces, is QST:H
+  carried over by $f$: $f$ is bijective, keeps the states (\lean{SameState}: one vector is a
+  nonzero multiple of the other), norms and the Born rule, and comes with a real-linear
+  bijection $D$ of the bounded operators that maps density operators exactly onto density
+  operators, sends $\ket{x}\bra{x}$ to $\ket{f x}\bra{f x}$ for unit $x$, and keeps the von
+  Neumann entropy. \lean{IsLinearRep}~$f$ is QMLIN for $f$: $f(x + y)$ is a nonzero multiple of
+  $f(x) + f(y)$, and for every self-adjoint $A$ and unitary $U$ on $H$ there are a self-adjoint
+  $B$ and a unitary $V$ on $K$ with $f \circ A = B \circ f$ and $f \circ U = V \circ f$.
+  \lean{QMLIN} says that every representation between separable Hilbert spaces is linear, and
+  \lean{theorem4} that QMLIN is false, with the brief's counterexample on $\mathbb{C}^2$,
+  $\theta = \pi$. Three choices are made. Superposition is asked only up to the state, which
+  makes the theorem stronger: $m(v + w)$ is not even a multiple of $m(v) + m(w)$. The density
+  operators are carried over through the pure states; for $m$ that is the identity, since $m$
+  keeps every ray (\lean{proj_nlMap}), which is the brief's ``left unchanged''. ``That Hilbert
+  space'' is $K$ with its own operations, so $m(H)$ with the structure carried over is a
+  different space, for which QMLIN holds (\lean{isLinearRep_twistedIsometry}). The premise that
+  keeping the Born rule keeps ``all the physics'' is not a mathematical claim; it enters as the
+  choice of what \lean{IsQuantumRep} asks.
 \item Literature on Proposition~1. The brief cites no sources. Proposition~1 is the easy
   direction of Wigner's theorem in its form for vectors. R\"atz (Aequationes Math.\ 52 (1996) 1,
   Corollary~8) calls maps $R, S$ \emph{phase-equivalent} if $Sx = \tau(x)\,Rx$ with
@@ -213,23 +244,25 @@ Conclusion, inner product not conserved & \lean{inner_nlMap_ne} \\
 \paragraph{Problems found in the brief.}
 \begin{itemize}
 \item The proof of Theorem~4 says that density operators ``will be left unchanged together
-  with their entropy''. As operators they are not: moving $\ket{v}\bra{v}$ over through $m$
-  gives $\tilde\rho = m\ket{v}\bra{v}m^{-1}$ with $\tilde\rho(v) = v$, $\tilde\rho(w) = 0$ and
-  $\tilde\rho(v + w) = e^{\imath\theta/2}v$, which is not additive
-  (\lean{not_map_add_transport_projOp}). Keeping the original $\rho$ instead would not fit
-  with the moved-over observables, since $\operatorname{tr}(\rho\tilde A)$ is not defined for a
-  non-linear $\tilde A$. What is true is that pure states, as rays, are unchanged
-  (\lean{mk_twistedIsometry}), and that $\rho \mapsto m\rho m^{-1}$ is a bijection from the
-  density operators of $H$ onto those of $m(H)$ (\lean{densityEquiv}) that keeps spectra and
-  entropy (\lean{spectrum_transportOp}, \lean{vonNeumannEntropy_densityEquiv}); $m(H)$ is a
-  separable Hilbert space like $H$ (\lean{qst_twisted}). QMLIN does not mention density
-  operators, so the conclusion is not affected; only the step ``QST:H remains valid on
-  $m(H)$'' needs rewording.
+  with their entropy''. This is true when they are carried over through the pure states:
+  $\ket{m x}\bra{m x} = \ket{x}\bra{x}$ (\lean{proj_nlMap}), so the identity of the density
+  operators fits $m$, and Lean's \lean{theorem4} uses it. It is false when they are moved over
+  as operators, like the brief's $\tilde A$: $\tilde\rho = m\ket{v}\bra{v}m^{-1}$ has
+  $\tilde\rho(v) = v$, $\tilde\rho(w) = 0$ and $\tilde\rho(v + w) = e^{\imath\theta/2}v$, which
+  is not additive (\lean{not_map_add_transport_projOp}). In that reading what holds is that
+  $\rho \mapsto m\rho m^{-1}$ is a bijection from the density operators of $H$ onto those of
+  $m(H)$ (\lean{densityEquiv}) that keeps spectra and entropy (\lean{spectrum_transportOp},
+  \lean{vonNeumannEntropy_densityEquiv}), and $m(H)$ is a separable Hilbert space like $H$
+  (\lean{qst_twisted}). The two readings differ in how expectation values are computed: with
+  $\rho$ unchanged, the expectation of the moved-over observable $\tilde A$ is
+  $\operatorname{tr}(\rho A)$, not $\operatorname{tr}(\rho\tilde A)$, which is not defined. A
+  sentence saying which reading is meant would settle it; the conclusion is not affected.
 \item QMLIN asks that superpositions, observables and evolution use ``the ordinary linear
   structure of that Hilbert space''. The ordinary structure of $H$ and the structure carried
   over along $m$ have exactly the same rays and Born rule (\lean{toTwisted_smul},
   \lean{born_toTwisted}), and with the carried-over structure QMLIN holds: superposition is
-  its addition, and $\tilde A$ is linear for it (\lean{twistedIsometry}). So Theorem~4 needs
+  its addition, and $\tilde A$ is linear for it (\lean{isLinearRep_twistedIsometry}). So
+  Theorem~4 needs
   ``that Hilbert space'' to mean $H$ with its given operations. The proof reads it so, but a
   sentence saying it would answer the objection that $m(H)$ is a linear representation in
   disguise.
@@ -237,9 +270,11 @@ Conclusion, inner product not conserved & \lean{inner_nlMap_ne} \\
   numbered equation is~(2). The proof of Theorem~4 refers to ``$m$ as defined by 1'' and ``by 1
   and 3''.
 \item The Fubini--Study distance, and so the Born rule, is preserved by every map that sends
-  each vector into its own ray (\lean{born_smul}); any $x \mapsto \varphi([x])\,x$ with
-  $\varphi \colon P(H) \to \mathbb{C}\setminus\{0\}$ would do. What the proof needs from the
-  particular $m$ is that it is not additive.
+  each vector into its own ray (\lean{born_of_smul}, \lean{fsDist_of_smul}); any
+  $x \mapsto \varphi([x])\,x$ with $\varphi \colon P(H) \to \mathbb{C}\setminus\{0\}$ would do
+  (\lean{bijective_phaseMap_iff}), and these are all the maps that commute with scalars and keep
+  every ray (\lean{exists_eq_phaseMap_iff}). What the proof needs from the particular $m$ is
+  that it is not additive.
 \end{itemize}
 
 \end{document}

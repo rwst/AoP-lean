@@ -31,7 +31,6 @@
 \newcommand{\gen}{\textsf{[Generalization]}\ }
 \newcommand{\gap}{\textsf{[Not in the brief]}\ }
 \newcommand{\beyond}{\textsf{[Beyond the brief]}\ }
-\newcommand{\corr}{\textsf{[Correction]}\ }
 
 \newcommand{\R}{\mathbb R}
 \newcommand{\C}{\mathbb C}
@@ -56,13 +55,13 @@
   (Corollary~3). The note also makes precise what the proof of Theorem~4 uses without proof:
   the space $m(H)$, with the structure carried over along $m$, is a separable Hilbert space with
   the same rays and Born rule as $H$, and $\rho \mapsto m\rho m^{-1}$ is a bijection of the
-  density operators that keeps spectra and entropy. The statements and proofs are those checked
-  in Lean, written out in prose; Theorem~4 itself is a statement about representations and is
-  checked by reading. Four kinds of places are marked. \gen marks where the statement or the
-  argument is more general than in the brief. \gap marks a step that the brief's demonstration
-  leaves out. \beyond marks results that the brief does not state. \corr marks a sentence of the
-  brief that is false as worded, together with what holds instead. Each omitted step holds, and
-  the two corrections do not affect the conclusion of Theorem~4.
+  density operators that keeps spectra and entropy. The brief does not define a representation;
+  with the definition given here, Theorem~4 (QMLIN is false) is proved as well. The statements
+  and proofs are those checked in Lean, written out in prose. Three kinds of places are marked.
+  \gen marks where the statement or the argument is more general than in the brief. \gap marks
+  a step or a definition that the brief leaves out. \beyond marks results that the brief does
+  not state. Each omitted step holds; two sentences of the brief's proof of Theorem~4 need to
+  say which of two readings they mean, and in the reading used here they hold.
 \end{abstract}
 
 \tableofcontents
@@ -185,15 +184,41 @@ $m$ invertible.
 The brief proves (2), (3), (4), (5) and (6) as here. Its proof of bijectivity also uses that
 $r(e^{\imath t}x) = r(x)$, the case $|k| = 1$ of Lemma~\ref{lem:phase}(2).
 
-\begin{remark}\label{rem:anyphase}
-  \beyond The proof of (5) uses only that $m$ multiplies each vector by a nonzero scalar. Any
-  map $x \mapsto \psi(x)\,x$ with $\psi(x) \ne 0$ keeps the Born rule, by
-  Lemma~\ref{lem:born}(1), and so keeps the Fubini--Study distance, since $d(x,y) =
-  \arccos\sqrt{p(x\mid y)}$. In particular any $x \mapsto \psi([x])\,x$ with
-  $\psi\colon P(E) \to \C\setminus\{0\}$ does, and is invertible. What the brief needs from the
-  particular $m$ is that it is not additive (Proposition~\ref{prop:eq2}(3)). (Lean checks the
-  first statement, Lemma~\ref{lem:born}(1); the rest is the computation just given.)
-\end{remark}
+\begin{proposition}[phase maps]\label{prop:phasemaps}
+  \beyond Let $E$ be any complex inner product space.
+  \begin{enumerate}
+  \item Every map $f\colon E \to E$ with $f(x) = c(x)\,x$, $c(x) \ne 0$, keeps the Born rule,
+    the Fubini--Study distance and the states: $p(fx \mid fy) = p(x \mid y)$,
+    $d(fx, fy) = d(x, y)$, and $f(y)$ is a nonzero multiple of $f(x)$ exactly when $y$ is one of
+    $x$.
+  \item For $\psi\colon P(E) \to \C$ let $f_\psi(x) = \psi([x])\,x$ for $x \ne 0$ and
+    $f_\psi(0) = 0$. Then $f_\psi(kx) = k\,f_\psi(x)$ for all $k \in \C$, and $f_\psi$ is
+    bijective if and only if $\psi$ vanishes nowhere; its inverse is then $f_{1/\psi}$.
+  \item The maps $f\colon E \to E$ that commute with scalars and send every $x \ne 0$ into its
+    own ray are exactly the $f_\psi$ with $\psi$ nowhere zero.
+  \item $m = f_\psi$ for $\psi([x]) = e^{\imath\theta p(v \mid x)}$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) The Born rule is Lemma~\ref{lem:born}(1). For the distance,
+  $|\ip{cx}{dy}| / (\|cx\|\,\|dy\|) = |c||d|\,|\ip xy| / (|c||d|\,\|x\|\,\|y\|)$. For the states,
+  let $c = c(x)$, $d = c(y)$: if $f(y) = a f(x)$, then $y = d^{-1}ac\,x$; if $y = ax$, then
+  $f(y) = dac^{-1} f(x)$. (2) For $k \ne 0$ and $x \ne 0$, $[kx] = [x]$, so
+  $f_\psi(kx) = \psi([x])\,kx$; the cases $k = 0$ and $x = 0$ are clear. If $\psi([x]) = 0$ for
+  some $x \ne 0$, then $f_\psi(x) = 0 = f_\psi(0)$, so $f_\psi$ is not injective. If $\psi$
+  vanishes nowhere, $f_\psi(x)$ is a nonzero vector of the ray $[x]$, so
+  $f_{1/\psi}(f_\psi(x)) = \psi([x])^{-1}\psi([x])\,x = x$, and the same holds with $\psi$ and
+  $1/\psi$ exchanged. (3) $f_\psi$ has both properties by (2). Conversely, choose a
+  representative $r_q$ of each ray $q$ and write $f(r_q) = \psi(q)\,r_q$ with $\psi(q) \ne 0$.
+  For $x \ne 0$, $r_{[x]} = ax$ with $a \ne 0$, so $a f(x) = f(ax) = \psi([x])\,ax$ and
+  $f(x) = \psi([x])\,x$; and $f(0) = f(0 \cdot 0) = 0$. (4) By Lemma~\ref{lem:phase}(2),
+  $\varphi(x)$ depends only on $[x]$.
+\end{proof}
+
+The proof of Proposition~\ref{prop:m}(5) uses only part~(1). What the brief needs from the particular $m$ is that
+it is not additive (Proposition~\ref{prop:eq2}(3)). Up to unitaries and anti-unitaries, the
+phase maps are all the maps that keep norms and the Born rule (Remark~\ref{rem:wigner}).
 
 \section{Proposition 1}\label{sec:prop1}
 
@@ -328,7 +353,7 @@ This is the brief's proof. \gen (3) and (4) hold in every dimension $\ge 2$.
 \end{proof}
 
 $P = \ket v\bra v$ is the pure density operator of the state $v$. Proposition~\ref{prop:proj}
-bears on the first correction in Section~\ref{sec:thm4}.
+bears on how density operators are carried over (Section~\ref{sec:thm4}).
 
 \section{The space \texorpdfstring{$m(E)$}{m(E)}}\label{sec:twisted}
 
@@ -385,10 +410,12 @@ $\Tw$ is a type synonym of $E$, and $\iota\colon E \to \Tw$ denotes the identity
 
 So, relative to its own structure, $\Tw$ satisfies QMLIN: superposition in $\Tw$ is $\oplus$,
 and $\tilde A$ is linear for $\oplus$ and $\odot$, being $m A m^{-1}$ with $m$ linear from $E$
-to $\Tw$. The brief's conclusion that QMLIN fails concerns $\Tw$ read with the addition of $E$
-(Section~\ref{sec:thm4}).
+to $\Tw$ (Proposition~\ref{prop:unitaryrep}). The brief's conclusion that QMLIN fails concerns
+$\Tw$ read with the addition of $E$ (Section~\ref{sec:thm4}).
 
-\section{Theorem 4: QST:H on \texorpdfstring{$m(H)$}{m(H)}}\label{sec:thm4}
+\section{Theorem 4}\label{sec:thm4}
+
+\subsection{QST:H on \texorpdfstring{$m(H)$}{m(H)}}
 
 In this section $E$ is a Hilbert space. The general fact behind the brief's claim is that a
 unitary carries the whole quantum model across.
@@ -443,7 +470,91 @@ and entropy are taken in $[0, \infty]$, so they need no trace-class hypothesis.
   conjugation, with $m^{-1}$ read on the carrier.
 \end{proof}
 
-\paragraph{The proof of Theorem~4, read against these results.} The brief argues: $m$ is a
+\subsection{Representations and QMLIN}
+
+\gap The brief does not define a representation. The following definition takes QST:H and
+QMLIN as the brief states them. Write $x \sim y$ if $y$ is a nonzero multiple of $x$: $x$ and $y$
+represent the same state.
+
+\begin{definition}\label{def:rep}
+  Let $H$, $K$ be complex Hilbert spaces and $f\colon H \to K$ a map.
+  \begin{enumerate}
+  \item $f$ is a \emph{representation} if it is bijective, $f(x) \sim f(y) \iff x \sim y$,
+    $\|f(x)\| = \|x\|$ and $p(fx \mid fy) = p(x \mid y)$ for all $x, y$, and there is a
+    real-linear bijection $D$ from the bounded operators on $H$ onto those on $K$ such that
+    $D\rho$ is a density operator exactly when $\rho$ is, $D\ket x\bra x = \ket{fx}\bra{fx}$ for
+    every unit vector $x$, and $S(D\rho) = S(\rho)$ for every density operator $\rho$.
+  \item $f$ is \emph{linear} if $f(x + y) \sim f(x) + f(y)$ for all $x, y$; for every
+    self-adjoint $A$ on $H$ there is a self-adjoint $B$ on $K$ with $f \circ A = B \circ f$; and
+    for every unitary $U$ on $H$ there is a unitary $V$ on $K$ with $f \circ U = V \circ f$.
+  \item \emph{QMLIN} is the statement that every representation between separable complex
+    Hilbert spaces is linear.
+  \end{enumerate}
+\end{definition}
+
+Three choices are made here. Superposition is asked only up to the state, which makes
+Theorem~\ref{thm:four} stronger. The density operators are carried over through the pure
+states, by a map $D$ that is real-linear, so that it respects mixtures. ``That Hilbert space''
+is $K$ with its own operations. The premise that keeping the Born rule keeps ``all the
+physics'' is not a mathematical claim; it enters as the choice of what part~(1) asks.
+
+\begin{theorem}[Theorem~4 of the brief]\label{thm:four}
+  Let $E$ be a complex Hilbert space, $v \in E$ and $\theta \in \R$.
+  \begin{enumerate}
+  \item $m$ is a representation of $E$ on $E$, with $D$ the identity.
+  \item If $v, w$ are orthonormal and $\theta \in (0, 2\pi)$, then $m(v + w) \not\sim m(v) +
+    m(w)$, and there is no additive $B$ with $m \circ A = B \circ m$ for the swap $A$, which is
+    self-adjoint; so there is no such self-adjoint and no such unitary $B$. If $\dim E = 2$, $A$
+    is also unitary. So $m$ is not linear, in each of the three clauses of
+    Definition~\ref{def:rep}(2).
+  \item QMLIN is false.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) $m$ is bijective and keeps norms and the Born rule by Proposition~\ref{prop:m}, and keeps
+  the states by Proposition~\ref{prop:phasemaps}(1). For the density operators,
+  $\ket{mx}\bra{mx} = |\varphi(x)|^2\ket x\bra x = \ket x\bra x$ by Lemma~\ref{lem:phase}(1), so
+  the identity $D$ has the three properties. (2) If $m(v + w) = c\,(m(v) + m(w))$, then
+  $e^{\imath\theta/2}(v + w) = c\,(e^{\imath\theta}v + w)$ (Proposition~\ref{prop:eq2}). The
+  inner product with $w$ gives $c = e^{\imath\theta/2}$, and the one with $v$ gives
+  $e^{\imath\theta/2} = c\,e^{\imath\theta}$, so $e^{\imath\theta} = 1$, which is false. If
+  $m \circ A = B \circ m$, then $B = mAm^{-1} = \tilde A$, which is not additive
+  (Theorem~\ref{thm:swap}(4)). $A$ is self-adjoint, and unitary in dimension two
+  (Theorem~\ref{thm:swap}(1), (2)). (3) Take $E = \C^2$, $v, w$ its standard basis and
+  $\theta = \pi$: by (1) and (2), $m$ is a representation between separable Hilbert spaces
+  that is not linear.
+\end{proof}
+
+\gen Part~(1) holds for every Hilbert space $E$ and all $v$, $\theta$, and part~(2) for every
+Hilbert space with an orthonormal pair; only the unitarity of $A$ needs $\dim E = 2$.
+
+\begin{proposition}\label{prop:unitaryrep}
+  \beyond Every unitary $e\colon H \to K$ is a linear representation, with $D\rho = e\rho
+  e^{-1}$. In particular $m\colon E \to \Tw$ is one: QMLIN holds for $m(H)$ with its own
+  structure.
+\end{proposition}
+
+\begin{proof}
+  $e$ keeps states, norms and the Born rule since it is linear and isometric. $D$ is
+  Lemma~\ref{lem:unitary}(1)--(4), and $e\ket x\bra x e^{-1} = \ket{ex}\bra{ex}$ since
+  $\ip x{e^{-1}y} = \ip{ex}y$. $e$ is additive, and $B = eAe^{-1}$ and $V = eUe^{-1}$ are
+  self-adjoint and unitary by Lemma~\ref{lem:unitary}(1). By Definition~\ref{def:twisted},
+  $m\colon E \to \Tw$ is unitary.
+\end{proof}
+
+\begin{remark}\label{rem:wigner}
+  \beyond Conversely, every representation $f$ of a finite-dimensional $E$ on itself is a phase
+  map composed with a unitary or an anti-unitary: there is a unitary or anti-unitary $U$ such
+  that for every unit vector $x$, $f(x) = c(x)\,Ux$ with $|c(x)| = 1$. Indeed
+  $|\ip{fx}{fy}|^2 = p(fx \mid fy) = p(x \mid y) = |\ip xy|^2$ for unit $x, y$, and Wigner's
+  theorem in its form for vectors~\cite[Cor.~8]{Ratz} applies. So the freedom the brief uses is
+  the only one there is; $m$ is the case $U = \mathrm{id}$.
+\end{remark}
+
+\subsection{The brief's proof}
+
+\paragraph{Read against these results.} The brief argues: $m$ is a
 bijection, so physical objects on $H$ moved over through $m$ are physical objects on $m(H)$;
 rays are kept, so the states are unchanged; the Born rule is kept, being $\cos^2 d$; so QST:H
 holds on $m(H)$. But linear combinations and linear operators do not move over to linear
@@ -453,24 +564,28 @@ so QMLIN fails. Each mathematical step is one of the results above: states
 (Lemma~\ref{lem:born}(2), Proposition~\ref{prop:m}(5)), superposition
 (Proposition~\ref{prop:eq2}(3)), observables and evolution (Theorem~\ref{thm:swap}). The step
 from ``the Born rule is kept'' to ``all the physics is kept'' is the brief's premise, stated in
-its abstract, and is not a mathematical claim. Theorem~4 itself is not stated in Lean.
+its abstract, and is not a mathematical claim; in Theorem~\ref{thm:four} it is
+Definition~\ref{def:rep}(1).
 
-\paragraph{\corr Density operators.} The brief says that ``density operators will be left
-unchanged together with their entropy''. As operators on the carrier they are not: the pure
-state $P = \ket v\bra v$ becomes $\tilde P$, with $\tilde P(v + w) = e^{\imath\theta/2}v \ne
-\tilde P(v) + \tilde P(w)$ (Proposition~\ref{prop:proj}); so $\tilde P$ is not even additive for
-the addition of $E$. Keeping the original $\rho$ instead would not fit the moved-over
-observables, since $\operatorname{tr}(\rho\tilde A)$ is not defined for a non-additive
-$\tilde A$. What holds is Theorem~\ref{thm:qst}: pure states, as rays, are unchanged, and
-$\rho \mapsto m\rho m^{-1}$ is a bijection of the density operators that keeps spectra and
-entropy. QMLIN does not mention density operators, so the conclusion is not affected; only the
-sentence needs rewording.
+\paragraph{\gap Density operators.} The brief says that ``density operators will be left
+unchanged together with their entropy'', without saying how they are carried over. Carried over
+through the pure states, as in Definition~\ref{def:rep}, they are unchanged:
+$\ket{mx}\bra{mx} = \ket x\bra x$, so $D$ is the identity (Theorem~\ref{thm:four}(1)). Moved
+over as operators, like $\tilde A$, they change: $\tilde P$ has $\tilde P(v + w) =
+e^{\imath\theta/2}v \ne \tilde P(v) + \tilde P(w)$ (Proposition~\ref{prop:proj}), so it is not
+even additive for the addition of $E$, and what holds is Theorem~\ref{thm:qst}: $\rho \mapsto
+m\rho m^{-1}$ is a bijection onto the density operators of $\Tw$ that keeps spectra and
+entropy. The two readings differ in how expectation values are computed: with $\rho$
+unchanged, the expectation of the observable that $\tilde A$ represents is
+$\operatorname{tr}(\rho A)$, not $\operatorname{tr}(\rho\tilde A)$, which is not defined. A
+sentence saying which reading is meant would settle it; the conclusion holds in both.
 
-\paragraph{\corr ``That Hilbert space''.} QMLIN asks that superpositions, observables and
+\paragraph{\gap ``That Hilbert space''.} QMLIN asks that superpositions, observables and
 evolution use ``the ordinary linear structure of that Hilbert space''. By
-Corollary~\ref{cor:second}, the carrier with the structure carried over along $m$ has the same
-rays and the same Born rule as $H$, and QMLIN holds for it. So Theorem~4 holds when ``that
-Hilbert space'' means $H$ with its given addition, which is how its proof reads it; read as
+Corollary~\ref{cor:second} and Proposition~\ref{prop:unitaryrep}, the carrier with the structure
+carried over along $m$ has the same rays and the same Born rule as $H$, and $m$ into it is a
+linear representation. So Theorem~4 holds when ``that Hilbert space'' means $H$ with its given
+addition, which is how its proof reads it and how Definition~\ref{def:rep} takes it; read as
 $m(H)$ with its own structure, the space is a linear representation in disguise. A sentence
 saying which reading is meant would answer that objection.
 
@@ -481,14 +596,17 @@ product'' is Proposition~\ref{prop:eq2}(4).
 
 \section{Lean}
 
-Everything above except Theorem~4 itself is checked in Lean~4 with Mathlib, in the repository
+Everything above is checked in Lean~4 with Mathlib, in the repository
 \url{https://github.com/rwst/AoP-lean}: the file
-\lean{briefs/NonLinearQuantum/NonLinearQuantum.lean} and the module
-\lean{NonLinearQuantum.DensityOperators} (namespace \lean{NonLinearQuantum}), with
-Lemma~\ref{lem:unitary} from the library \lean{ForPhyslib}
-(\lean{ForPhyslib.QuantumMechanics.UnitaryEquivalence}, namespace \lean{QuantumMechanics}). The
+\lean{briefs/NonLinearQuantum/NonLinearQuantum.lean} and the modules
+\lean{NonLinearQuantum.Theorem4}, \lean{NonLinearQuantum.DensityOperators} and
+\lean{NonLinearQuantum.PhaseMaps} (namespace \lean{NonLinearQuantum}), with
+Lemma~\ref{lem:unitary} and Wigner's theorem from the library \lean{ForPhyslib}
+(\lean{ForPhyslib.QuantumMechanics.UnitaryEquivalence},
+\lean{ForPhyslib.QuantumMechanics.Wigner.Theorem}, namespace \lean{QuantumMechanics}). The
 results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
-\lean{Quot.sound}. In Lean, $p$, $d$, $\varphi$ and $m$ are \lean{born}, \lean{fsDist},
+\lean{Quot.sound}. In Definition~\ref{def:rep}, $\sim$ is \lean{SameState}, (1) is
+\lean{IsQuantumRep}, (2) is \lean{IsLinearRep} and (3) is \lean{QMLIN}. In Lean, $p$, $d$, $\varphi$ and $m$ are \lean{born}, \lean{fsDist},
 \lean{phase} and \lean{nlMap}; $\Tw$ is \lean{Twisted}, with $\iota$ = \lean{toTwisted}; $A$
 and $P$ are \lean{swapOp} and \lean{projOp}; the orthonormal pair is the hypothesis
 \texttt{Orthonormal}~$\mathbb{C}$~\texttt{![v, w]}. The correspondence is:
@@ -511,7 +629,10 @@ Proposition~\ref{prop:m} & \lean{nlMap_smul}, \lean{nlMap_mem_ray}, \lean{norm_n
   \lean{nlMap_ne_zero}, \lean{mk_nlMap}, \lean{inner_nlMap}, \lean{fsDist_nlMap},
   \lean{born_nlMap}, \lean{nlMap_neg_nlMap}, \lean{nlMap_nlMap_neg}, \lean{nlHomeomorph},
   \lean{continuous_nlMap}, \lean{born_contDiffAt}, \lean{contDiffAt_nlMap} \\
-Remark~\ref{rem:anyphase} & \lean{born_smul} \\
+Proposition~\ref{prop:phasemaps} & \lean{born_smul}, \lean{born_of_smul}, \lean{fsDist_smul},
+  \lean{fsDist_of_smul}, \lean{sameState_iff_of_smul}, \lean{phaseMap}, \lean{mk_smul},
+  \lean{phaseMap_smul}, \lean{phaseMap_inv_phaseMap}, \lean{bijective_phaseMap_iff},
+  \lean{exists_eq_phaseMap_iff}, \lean{nlMap_eq_phaseMap} \\
 Proposition~\ref{prop:eq2} & \lean{born_smul_add_smul}, \lean{nlMap_smul_add_smul},
   \lean{nlMap_left}, \lean{nlMap_right}, \lean{nlMap_add},
   \lean{eq_inner_smul_add_inner_smul}, \lean{eq_nlMap}, \lean{exp_mul_I_ne_one},
@@ -538,8 +659,18 @@ Lemma~\ref{lem:unitary} & \lean{QuantumMechanics.conjStarAlgEquiv_nonneg},
 Theorem~\ref{thm:qst} & \lean{transportOp}, \lean{transportOp_toTwisted},
   \lean{spectrum_transportOp}, \lean{isDensityOperator_transportOp_iff}, \lean{densityEquiv},
   \lean{vonNeumannEntropy_densityEquiv}, \lean{qst_twisted} \\
-Correction, density operators & \lean{not_map_add_transport_projOp},
-  \lean{not_map_add_transportOp_projOp} \\
+Definition~\ref{def:rep} & \lean{SameState}, \lean{IsQuantumRep}, \lean{IsLinearRep},
+  \lean{QMLIN} \\
+Theorem~\ref{thm:four} & \lean{proj_nlMap}, \lean{sameState_nlMap_iff},
+  \lean{isQuantumRep_nlMap}, \lean{not_superposition_nlMap}, \lean{not_observable_nlMap},
+  \lean{not_evolution_nlMap}, \lean{not_isLinearRep_nlMap}, \lean{theorem4} \\
+Proposition~\ref{prop:unitaryrep} & \lean{conjStarAlgEquiv_proj}, \lean{isQuantumRep_of_unitary},
+  \lean{isLinearRep_of_unitary}, \lean{isLinearRep_twistedIsometry} \\
+Remark~\ref{rem:wigner} & \lean{QuantumMechanics.Wigner.wigner},
+  \lean{exists_unitary_or_antiunitary_of_born}, \lean{IsQuantumRep.exists_unitary_or_antiunitary};
+  phase maps as representations: \lean{proj_smul}, \lean{isQuantumRep_phaseMap} \\
+Density operators, Section~\ref{sec:thm4} & \lean{proj_nlMap},
+  \lean{not_map_add_transport_projOp}, \lean{not_map_add_transportOp_projOp} \\
 \end{xltabular}
 
 In Lean the dimension in Theorem~\ref{thm:twisted}(5) is \lean{Module.finrank}, which is $0$ for
@@ -552,7 +683,8 @@ The brief cites no sources. Proposition~1 is the easy direction of Wigner's theo
 for vectors: a map $S$ keeps $|\ip xz|$ for all $x, z$ if and only if $Sx = \tau(x)\,Ux$ with
 $|\tau(x)| = 1$ and $U$ a linear or conjugate-linear isometry~\cite[Cor.~8]{Ratz}; such
 phase-equivalent maps need not be additive~\cite[Lemma~6]{Ratz}. Our $m$ is phase-equivalent to
-the identity, and Remark~\ref{rem:anyphase} is the same observation. That ``any significant
+the identity, and Proposition~\ref{prop:phasemaps} and Remark~\ref{rem:wigner} are the same
+observation. That ``any significant
 statement in quantum theory is \ldots\ a statement about unit rays'' is Bargmann's starting
 point~\cite{Bargmann}. That non-linear evolutions on $H$ which agree on the projective space are
 physically equivalent is noted by Ashtekar and Schilling~\cite[Sec.~III.A]{AS}, who also restate
@@ -560,14 +692,14 @@ quantum mechanics on the projective space without the linear structure. Doebner,
 Nattermann~\cite{DGN} obtain nonlinear Schrödinger equations physically equivalent to the linear
 one by nonlinear gauge transformations, which keep the position densities only; Czachor~\cite{Cz}
 concludes that ``both linearity of evolution and Hermiticity of density matrices are gauge
-dependent properties'', matching the first correction above. The same literature also states
+dependent properties'', matching the discussion of density operators above. The same literature also states
 linearity on the projective space alone, where $m$ does not change it: a function there is the
 expectation of a self-adjoint operator exactly when its Hamiltonian vector field is Killing for
 the Fubini--Study metric~\cite[Cor.~1]{AS}; a map keeping $|\ip xy|$ is phase-equivalent to a
 unitary or antiunitary, so $mUm^{-1}$ is phase-equivalent to $U$~\cite{Ratz,Jordan}; and for
 $\dim H \ge 3$ a symplectic bijection of the projective space that maps projective lines onto
 lines comes from a unitary~\cite[Thm.~3]{Corichi}. Read this way, superposition, self-adjointness
-and unitarity are unchanged by $m$, which is the second correction above. For the brief's
+and unitarity are unchanged by $m$, which is the point about ``that Hilbert space'' above. For the brief's
 Conclusion: on wave functions without zeros, the Madelung transform is a non-linear map that
 keeps the Fubini--Study geometry~\cite{KMM}.
 

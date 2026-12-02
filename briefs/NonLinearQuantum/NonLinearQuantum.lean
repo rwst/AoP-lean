@@ -12,7 +12,8 @@ https://assumptionsofphysics.org/resources/briefs
 
 The brief exhibits a non-linear bijection `m` of a two-dimensional Hilbert space that sends every
 ray to itself and preserves the Fubini–Study distance, hence the Born rule, and argues from it
-that linearity is a choice of representation (Theorem 4, checked by reading).
+that linearity is a choice of representation (Theorem 4, `theorem4` in the module
+`NonLinearQuantum.Theorem4`).
 
 Formalized here, on any complex inner product space `E` with an orthonormal pair `v, w` (the
 brief's `H` is the case `dim E = 2`); `m = nlMap v θ`, `m x = exp (iθ p(v | x)) • x`:
@@ -26,8 +27,9 @@ brief's `H` is the case `dim E = 2`); `m = nlMap v θ`, `m x = exp (iθ p(v | x)
 * `born_eq_cos_sq_fsDist`   the Born rule is the squared cosine of the Fubini–Study distance
   (Theorem 4, proof);
 * `inner_nlMap_ne`   `m` does not preserve the inner product (Conclusion);
-* `not_map_add_transport_projOp`   the projector `|v⟩⟨v|` moved over through `m` is not
-  additive either, so density operators are not literally "left unchanged" (Theorem 4, proof).
+* `not_map_add_transport_projOp`   the projector `|v⟩⟨v|` moved over through `m` by conjugation
+  is not additive either (Theorem 4, proof); carried over through the pure states, the density
+  operators are unchanged (`proj_nlMap`, module `NonLinearQuantum.Theorem4`).
 
 The structure of `E` carried over along `m` (the brief's `m(H)`):
 * `toTwisted_smul`, `born_toTwisted`   the same scalar multiplication, so the same rays, and the
@@ -38,11 +40,18 @@ The structure of `E` carried over along `m` (the brief's `m(H)`):
 * `map_add_of_map_smul`   in dimension one every map that commutes with scalars is additive, so
   an orthonormal pair, i.e. `dim E ≥ 2`, is needed.
 
-Also: `nlHomeomorph` (`m` is a homeomorphism), `contDiffAt_nlMap` (smooth away from `0`) and
-`not_differentiableAt_nlMap_zero` (not differentiable at `0`).
+Also: `nlHomeomorph` (`m` is a homeomorphism), `contDiffAt_nlMap` (`C^ω`, i.e. analytic, away
+from `0`) and `not_differentiableAt_nlMap_zero` (not differentiable at `0`).
 
-The density operators and their entropy on `m(E)` (`ρ ↦ m ρ m⁻¹` is a bijection of the density
-operators that keeps spectra and entropy) are in the module `NonLinearQuantum.DensityOperators`.
+Further modules:
+* `NonLinearQuantum.Theorem4`  representations and QMLIN defined; `m` is a representation that is
+  not linear, so QMLIN is false (`theorem4`);
+* `NonLinearQuantum.DensityOperators`  the density operators and their entropy on `m(E)`
+  (`ρ ↦ m ρ m⁻¹` is a bijection of the density operators that keeps spectra and entropy);
+* `NonLinearQuantum.PhaseMaps`  every map `x ↦ ψ([x]) x` with `ψ` nowhere zero keeps the Born
+  rule and is bijective; these are exactly the maps that commute with scalars and keep every ray;
+  `m` is one; by Wigner's theorem every representation of `E` on itself is such a phase times a
+  unitary or an anti-unitary.
 -/
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Calculus

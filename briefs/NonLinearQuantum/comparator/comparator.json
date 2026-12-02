@@ -12,6 +12,7 @@
     "NonLinearQuantum.born_nlMap",
     "NonLinearQuantum.not_map_add_transport_projOp",
     "NonLinearQuantum.exists_second_linear_structure",
+    "NonLinearQuantum.theorem4",
     "NonLinearQuantum.inner_nlMap_ne"
   ],
   "permitted_axioms": [

@@ -9,6 +9,14 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.LinearAlgebra.Projectivization.Basic
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 
 /-!
 # NonLinearQuantum: the statements of record
@@ -20,9 +28,64 @@ with `sorry`. Each part opens by clearing Lean's auxiliary-proof cache, as a mod
 See `COMPARATOR.md`.
 -/
 
+-- ForMathlib.Analysis.InnerProductSpace.PositiveTrace
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+@[expose] public noncomputable section
+open scoped InnerProductSpace ENNReal ComplexOrder
+open InnerProductSpace
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+namespace ContinuousLinearMap
+variable [CompleteSpace E] {ι κ : Type*}
+def posTraceBasis (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] :
+    HilbertBasis (exists_hilbertBasis ℂ E).choose ℂ E :=
+  (exists_hilbertBasis ℂ E).choose_spec.choose
+def posTrace (T : E →L[ℂ] E) : ℝ≥0∞ :=
+  ∑' i, ENNReal.ofReal (⟪posTraceBasis E i, T (posTraceBasis E i)⟫_ℂ).re
+end ContinuousLinearMap
+end
+-- ForPhyslib.QuantumMechanics.Wigner.Density
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+section
+attribute [-instance] instCommCStarAlgebraComplex
+@[expose] public noncomputable section
+open scoped InnerProductSpace ComplexOrder
+open InnerProductSpace
+namespace QuantumMechanics.Wigner
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+abbrev proj (ψ : E) : E →L[ℂ] E := rankOne ℂ ψ ψ
+end QuantumMechanics.Wigner
+end
+end
+-- ForPhyslib.QuantumMechanics.DensityOperator
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+@[expose] public noncomputable section
+open scoped InnerProductSpace ENNReal ComplexOrder
+open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
+namespace QuantumMechanics
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+structure IsDensityOperator (ρ : E →L[ℂ] E) : Prop where
+  nonneg : 0 ≤ ρ
+  isTraceClass : IsTraceClass ρ
+  trace_eq_one : trace ρ isTraceClass = 1
+end QuantumMechanics
+end
+-- ForPhyslib.QuantumMechanics.VonNeumannEntropy
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+@[expose] public noncomputable section
+open scoped InnerProductSpace ENNReal ComplexOrder
+open InnerProductSpace Real QuantumMechanics.Wigner
+open ContinuousLinearMap (posTrace)
+namespace QuantumMechanics
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+  {ρ : E →L[ℂ] E}
+def vonNeumannEntropy (ρ : E →L[ℂ] E) : ℝ≥0∞ := posTrace (cfc negMulLog ρ)
+end QuantumMechanics
+end
 -- NonLinearQuantum
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 section
+attribute [-instance] instCommCStarAlgebraComplex
 open Complex ComplexConjugate
 @[expose] public noncomputable section
 namespace NonLinearQuantum
@@ -173,6 +236,44 @@ theorem exists_second_linear_structure (hvw : Orthonormal ℂ ![v, w]) {θ : ℝ
     (∀ x y : E, born (toTwisted v θ x) (toTwisted v θ y) = born x y) ∧
     ¬ (∀ x y : E, toTwisted v θ (x + y) = toTwisted v θ x + toTwisted v θ y) ∧
     Nonempty (E ≃ₗᵢ[ℂ] Twisted v θ) := by
+  sorry
+end NonLinearQuantum
+end
+end
+-- NonLinearQuantum.Theorem4
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+section
+open scoped InnerProductSpace
+open QuantumMechanics QuantumMechanics.Wigner Complex
+@[expose] public noncomputable section
+namespace NonLinearQuantum
+section Defs
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+def SameState (x y : E) : Prop := ∃ c : ℂ, c ≠ 0 ∧ y = c • x
+variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+structure IsQuantumRep (f : H → K) : Prop where
+  bijective : Function.Bijective f
+  sameState_iff : ∀ x y, SameState (f x) (f y) ↔ SameState x y
+  norm_map : ∀ x, ‖f x‖ = ‖x‖
+  born_map : ∀ x y, born (f x) (f y) = born x y
+  ensembles : ∃ D : (H →L[ℂ] H) ≃ₗ[ℝ] (K →L[ℂ] K),
+    (∀ ρ, IsDensityOperator (D ρ) ↔ IsDensityOperator ρ) ∧
+    (∀ x, ‖x‖ = 1 → D (proj x) = proj (f x)) ∧
+    ∀ ρ, IsDensityOperator ρ → vonNeumannEntropy (D ρ) = vonNeumannEntropy ρ
+structure IsLinearRep (f : H → K) : Prop where
+  superposition : ∀ x y, SameState (f x + f y) (f (x + y))
+  observables : ∀ A : H →L[ℂ] H, IsSelfAdjoint A →
+    ∃ B : K →L[ℂ] K, IsSelfAdjoint B ∧ ∀ x, f (A x) = B (f x)
+  evolution : ∀ U ∈ unitary (H →L[ℂ] H),
+    ∃ V ∈ unitary (K →L[ℂ] K), ∀ x, f (U x) = V (f x)
+end Defs
+def QMLIN : Prop :=
+  ∀ (H K : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [TopologicalSpace.SeparableSpace H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    [CompleteSpace K] [TopologicalSpace.SeparableSpace K] (f : H → K),
+    IsQuantumRep f → IsLinearRep f
+theorem theorem4 : ¬ QMLIN := by
   sorry
 end NonLinearQuantum
 end

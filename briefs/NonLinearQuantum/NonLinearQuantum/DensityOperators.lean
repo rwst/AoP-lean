@@ -5,17 +5,19 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
-public import NonLinearQuantum
-public import ForPhyslib.QuantumMechanics.UnitaryEquivalence
+public import NonLinearQuantum.Theorem4
 
 /-!
 # Non-linear representations: density operators and entropy on `m(H)`
 
 The proof of Theorem 4 of the brief says that QST:H "remains valid on `m(H)`": the states are
-unchanged, and "density operators will be left unchanged together with their entropy". As
-operators on the common carrier they change: the pure state `|v⟩⟨v|` moved over through `m` is not
-even additive for the addition of `E` (`not_map_add_transport_projOp`, main file). This module
-proves what holds, for the space `Twisted v θ` with the structure carried over along `m`:
+unchanged, and "density operators will be left unchanged together with their entropy". Carried
+over through the pure states, they are: `m` does not move any ray, so the identity of the density
+operators sends `|x⟩⟨x|` to `|m x⟩⟨m x|` (`proj_nlMap`, `isQuantumRep_nlMap`, module
+`NonLinearQuantum.Theorem4`). Moved over as operators, `ρ ↦ m ρ m⁻¹`, they change: the pure state
+`|v⟩⟨v|` moved over through `m` is not even additive for the addition of `E`
+(`not_map_add_transport_projOp`, main file). This module proves what holds for that second
+reading, for the space `Twisted v θ` with the structure carried over along `m`:
 
 * `Twisted v θ` is a Hilbert space when `E` is (`instCompleteSpaceTwisted`), separable when `E`
   is (`instSeparableSpaceTwisted`), and of the same dimension (`finrank_twisted`). So QST:H, which
@@ -26,10 +28,11 @@ proves what holds, for the space `Twisted v θ` with the structure carried over 
   entropy (`vonNeumannEntropy_densityEquiv`).
 * On the common carrier, `transportOp ρ` is `x ↦ m (ρ (m⁻¹ x))` (`transportOp_toTwisted`), which
   for `ρ = |v⟩⟨v|` is not additive for the addition of `E` (`not_map_add_transportOp_projOp`).
-  So the density operators are not "left unchanged"; they are carried over, with their entropy.
+* `isLinearRep_twistedIsometry`  `m`, read as a map into `m(E)`, is a linear representation in
+  the sense of Theorem 4: QMLIN holds for `m(H)` with its own addition.
 
-This module is separate from the main file of the brief, so that the comparator lane, which
-certifies the main file, is unchanged. No certified statement depends on it.
+This module is not imported by the comparator lane, which certifies the main file and
+`NonLinearQuantum.Theorem4`. No certified statement depends on it.
 -/
 
 open scoped InnerProductSpace
@@ -134,10 +137,16 @@ theorem qst_twisted :
   ⟨finrank_twisted v θ, born_toTwisted v θ, fun _ hx => mk_twistedIsometry v θ hx,
     fun ρ => ⟨spectrum_transportOp v θ ρ, vonNeumannEntropy_densityEquiv v θ ρ⟩⟩
 
+/-- `m`, read as a map into `m(E)` with the structure carried over along it, is a linear
+representation: QMLIN holds for `m(H)` with its own addition. -/
+theorem isLinearRep_twistedIsometry :
+    IsQuantumRep (twistedIsometry v θ) ∧ IsLinearRep (twistedIsometry v θ) :=
+  ⟨isQuantumRep_of_unitary _, isLinearRep_of_unitary _⟩
+
 variable {v} {w : E}
 
-/-- The pure state `|v⟩⟨v|` moved over to `m(E)`, read on the common carrier, is not additive for
-the addition of `E`: the density operators are carried over, not "left unchanged". -/
+/-- The pure state `|v⟩⟨v|` moved over to `m(E)` by conjugation, read on the common carrier, is not
+additive for the addition of `E`. -/
 theorem not_map_add_transportOp_projOp (hvw : Orthonormal ℂ ![v, w]) {θ : ℝ}
     (hθ : θ ∈ Set.Ioo 0 (2 * Real.pi)) :
     ¬ ∀ x y : E, (toTwisted v θ).symm (transportOp v θ (projOp v) (toTwisted v θ (x + y))) =

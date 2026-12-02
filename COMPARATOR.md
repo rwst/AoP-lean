@@ -49,7 +49,7 @@ be unique across the project.
 | Multiple equivalent characterizations of the Schrödinger equation | Proposition 1, also for maps preserving only equal mixtures, and the remark after it (injective suffices in finite dimension), Theorem 3 with each of its implications, in finite dimension and in any dimension, and in finite dimension as the brief states it (two-parameter evolution, DR-SCEQ with H(t)) | 25 theorems, see `theorems.txt` | 452 lines, 24 KiB |
 | Equivalence of sup-norm, L¹, and L² seminorms on the Schwartz space | Steps 1–3 (eqs. 6, 7 and 9, with the hypothesis eq. 9 needs), Theorem 5 (the finiteness conditions, the space (4) and its sup seminorms as Mathlib's, the three seminorm families generate one topology), eq. (10), the Remark "General Lᵖ" (every `Lᵖ` family, `1 ≤ p ≤ ∞`, generates the same topology), the converse of eq. (10) (a tempered distribution is Schwartz iff every `x^α ∂^β u` is in `L²`) | 24 theorems, see `theorems.txt` | 370 lines, 19 KiB |
 | Non-uniqueness of the moment problem for Schwartz functions | eq. (3), also for disjoint supports that are not compact, the states `ψ_θ` as distinct rays, the bumps of Fig. 1, Theorem 1, the conclusion (polynomials of `X` and `P` are local operators and do not detect the phase), other state spaces (any space and domain, translation-invariant spaces, Theorem 1 on `ℝⁿ`), the Remark on seminorms (the moments determine the `L²` seminorms but not the distances between states) | 23 theorems, see `theorems.txt` | 517 lines, 28 KiB |
-| Non-linear representations in quantum mechanics | eq. (2), Proposition 1, Corollary 3, the mathematical steps of the proof of Theorem 4 (Born rule as cos² of the Fubini–Study distance, `m(H)` with the same rays and Born rule, the moved-over `\|v⟩⟨v\|` not additive), the Conclusion's `m` not preserving the inner product | 11 theorems, see `theorems.txt` | 179 lines, 9 KiB |
+| Non-linear representations in quantum mechanics | eq. (2), Proposition 1, Corollary 3, Theorem 4 (QMLIN is false, for the representations and QMLIN defined in `NonLinearQuantum.Theorem4`) and the mathematical steps of its proof (Born rule as cos² of the Fubini–Study distance, `m(H)` with the same rays and Born rule, the moved-over `\|v⟩⟨v\|` not additive), the Conclusion's `m` not preserving the inner product | 12 theorems, see `theorems.txt` | 280 lines, 14 KiB |
 | Schrödinger equation is equivalent to information conservation | Corollary 1 (the entropy of the equal mixture, strictly decreasing in `p`, the iff), Theorem 2 in both directions, in finite dimension, at every time for a two-parameter evolution, in any dimension, and with an unbounded `H` for a time-independent evolution | 11 theorems, see `theorems.txt` | 357 lines, 19 KiB |
 
 Lanes are meant for the briefs whose `open-problems.tex` has no item marked
@@ -236,8 +236,10 @@ turning `swapOp` into the identity `⟨v, x⟩ v + ⟨w, x⟩ w` (still self-adj
 projector `x ↦ ⟨v, x⟩ v` of `projOp` to `x ↦ ⟨v, x⟩ (2 • v)` with `Const does not match between
 challenge and target 'NonLinearQuantum.projOp'`, and dropping the hypothesis `hE` of
 `swapOp_mem_unitary` with `Challenge and solution theorem statement do not match:
-'NonLinearQuantum.swapOp_mem_unitary'`. Each control ran with a configuration naming only the
-theorem it touches.
+'NonLinearQuantum.swapOp_mem_unitary'`, and weakening the superposition clause of `IsLinearRep`
+to `SameState (f x + f y) (f (x + y)) ∨ True` (which would make QMLIN easier to refute) with
+`Const does not match between challenge and target 'NonLinearQuantum.IsLinearRep.mk'`. Each control
+ran with a configuration naming only the theorem it touches.
 
 On the UnitaryEntropy lane, changing `‖⟪ψ, ϕ⟫_ℂ‖ ^ 2` to `^ 3` in the challenge's `born` is
 rejected with `Const does not match between challenge and target 'UnitaryEntropy.born'`, changing
