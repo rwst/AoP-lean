@@ -561,9 +561,7 @@ infinite-dimensional spaces''. This section gives the exact condition.
   $n \in \mathbb N$, with $0 < \mu(A_n) < \infty$.
 \end{definition}
 
-Equivalently, $L^1(\mu)$ is infinite-dimensional: the indicators $\mathbf 1_{A_n}$ are linearly
-independent, and conversely, by Lemma~\ref{lem:no-seq} below, without a disjoint sequence the
-finite part of $\mu$ consists of finitely many atoms. This equivalence is not formalized.
+By Proposition~\ref{prop:findim} below, this means that $L^1(\mu)$ is infinite-dimensional.
 
 \subsection{Spreading and concentration}
 
@@ -672,6 +670,51 @@ otherwise $\mu(A \cap B)$ would equal both $\mu(A)$ and $\mu(B)$.
   Lemma~\ref{lem:no-seq}(3).
 \end{proof}
 
+\begin{lemma}\label{lem:atom-const}
+  A measurable $f \colon X \to \mathbb R$ is a.e.\ constant on every atom set $A$.
+\end{lemma}
+
+\begin{proof}
+  For a Borel set $U$, $A \cap f^{-1}(U)$ has measure $0$ or $\mu(A)$, so a.e.\ on $A$ either
+  $f \in U$ or $f \notin U$. Apply this to the countably many half-lines $(-\infty, q]$,
+  $q \in \mathbb Q$, which separate the points of $\mathbb R$. Outside a null set, every
+  $x \in A$ then has the same answers to ``$f(x) \le q$?'', so $f$ takes a single value there.
+\end{proof}
+
+\begin{lemma}\label{lem:atoms}
+  If $\mu$ has no disjoint sequence, there are finitely many pairwise disjoint atom sets
+  $A_1, \dots, A_k$ with $\mu\bigl(E \setminus (A_1 \cup \dots \cup A_k)\bigr) = 0$ for every
+  measurable $E$ of finite measure.
+\end{lemma}
+
+\begin{proof}
+  Otherwise apply Lemma~\ref{lem:construct} to $P(V)$: ``$V$ is the union of finitely many
+  pairwise disjoint atom sets''. For such $V$ there is a measurable $E$ of finite measure with
+  $\mu(E \setminus V) > 0$, and by Lemma~\ref{lem:no-seq}(2) $E \setminus V$ contains an atom set
+  $D$. It is disjoint from $V$, and $P(V \cup D)$. This gives a disjoint sequence, a
+  contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:findim}
+  $\mu$ has a disjoint sequence iff $L^1(\mu)$, as a real vector space, is
+  infinite-dimensional.
+\end{proposition}
+
+\begin{proof}
+  Let $(A_n)$ be a disjoint sequence. The classes $[\mathbf 1_{A_n}]$ are linearly independent:
+  if $\sum_{i \in F} g_i[\mathbf 1_{A_i}] = 0$ for a finite $F$, then
+  $\sum_{i \in F} g_i\mathbf 1_{A_i} = 0$ a.e. Since $\mu(A_j) > 0$, some $x \in A_j$ satisfies
+  this, and there the sum is $g_j$ by disjointness; so $g_j = 0$ for every $j \in F$.
+
+  Conversely, suppose there is no disjoint sequence, and take $A_1, \dots, A_k$ from
+  Lemma~\ref{lem:atoms}. Let $f \in L^1(\mu)$, represented by a measurable function. By
+  Markov's inequality the sets $\{|f| \ge \frac1{n+1}\}$ have finite measure, so each lies in
+  $A_1 \cup \dots \cup A_k$ up to a null set, and so does their union $\{f \ne 0\}$. By
+  Lemma~\ref{lem:atom-const}, $f = c_i$ a.e.\ on $A_i$. Hence
+  $f = \sum_i c_i\mathbf 1_{A_i}$ a.e., and the $k$ classes $[\mathbf 1_{A_i}]$ span
+  $L^1(\mu)$.
+\end{proof}
+
 \begin{lemma}\label{lem:bounded}
   If $\mu$ has no disjoint sequence, there are a measurable $U$ with $\mu(U) < \infty$ and
   $M \ge 0$ such that $\rho \le M\mathbf 1_U$ a.e.\ for every $\rho \in P_\mu$.
@@ -711,8 +754,8 @@ otherwise $\mu(A \cap B)$ would equal both $\mu(A)$ and $\mu(B)$.
 \end{proof}
 
 \begin{corollary}\label{cor:dichotomy}
-  $S$ is $L^1$-continuous on $P_\mu$ iff $\mu$ has no disjoint sequence; it is continuous
-  everywhere or nowhere. The hypothesis of Theorem~21 gives a disjoint sequence, through sets of
+  $S$ is $L^1$-continuous on $P_\mu$ iff $\mu$ has no disjoint sequence, that is, iff
+  $L^1(\mu)$ is finite-dimensional; it is continuous everywhere or nowhere. The hypothesis of Theorem~21 gives a disjoint sequence, through sets of
   arbitrarily large finite measure. Lebesgue measure on $[0, 1]$ has one, through the sets
   $[0, r]$ of arbitrarily small positive measure, so there $S$ is discontinuous at every point.
 \end{corollary}
@@ -720,7 +763,8 @@ otherwise $\mu(A \cap B)$ would equal both $\mu(A)$ and $\mu(B)$.
 \begin{proof}
   The first two statements combine Theorems~\ref{thm:cont} and~\ref{thm:discont}; for the
   ``only if'', a disjoint sequence gives some $u_{A_0} \in P_\mu$, at which $S$ is
-  discontinuous. The rest is Proposition~\ref{prop:large-small}.
+  discontinuous. Proposition~\ref{prop:findim} gives the restatement with dimension, and the
+  rest is Proposition~\ref{prop:large-small}.
 \end{proof}
 
 \begin{remark}[an understatement in the brief]
@@ -804,7 +848,7 @@ entropy topology is Hausdorff on $L^1$ classes.
 
 \begin{corollary}\label{cor:entropy-top}
   The entropy topology is finer than the $L^1$ topology, and equal to it iff $\mu$ has no
-  disjoint sequence. Under the hypothesis of Theorem~21 it is strictly finer.
+  disjoint sequence, that is, iff $L^1(\mu)$ is finite-dimensional. Under the hypothesis of Theorem~21 it is strictly finer.
 \end{corollary}
 
 \begin{proof}
@@ -817,8 +861,7 @@ entropy topology is Hausdorff on $L^1$ classes.
 
 \section{Lean}
 
-Everything above, except the remark on the equivalence with infinite dimension of $L^1(\mu)$
-in Section~\ref{sec:dichotomy}, is checked in Lean~4 with Mathlib, in the repository
+Everything above is checked in Lean~4 with Mathlib, in the repository
 \url{https://github.com/rwst/AoP-lean}, file
 \lean{briefs/EntropyTopology/EntropyTopology.lean} (namespace \lean{EntropyTopology}), and in
 four files of the library \lean{ForMathlib}. The results depend on no axioms beyond
@@ -890,10 +933,18 @@ Lemmas~\ref{lem:construct}, \ref{lem:no-seq}, Proposition~\ref{prop:large-small}
   \lean{Measure.exists_isAtomSet_subset}, \lean{Measure.IsAtomSet.measure_inter_eq_zero},
   \lean{Measure.exists_le_measure}, \lean{Measure.HasDisjointSeq.large_or_small},
   \lean{Measure.hasDisjointSeq_iff} \\
+Lemmas~\ref{lem:atom-const}, \ref{lem:atoms}, Proposition~\ref{prop:findim} (in
+  \lean{ForMathlib}) & \lean{Measure.IsAtomSet.exists_ae_eq_const},
+  \lean{Measure.exists_finset_isAtomSet},
+  \lean{Measure.ae_eq_zero_of_forall_measure_sdiff_eq_zero},
+  \lean{Measure.finiteDimensional_of_not_hasDisjointSeq},
+  \lean{Measure.hasDisjointSeq_iff_not_finiteDimensional} \\
 Lemma~\ref{lem:bounded}, Theorems~\ref{thm:cont}, \ref{thm:discont} &
   \lean{exists_le_indicator_of_not_hasDisjointSeq},
   \lean{tendsto_entropy_of_not_hasDisjointSeq}, \lean{not_continuousAt_entropy} \\
 Corollary~\ref{cor:dichotomy} & \lean{continuous_entropy_iff},
+  \lean{continuous_entropy_iff_finiteDimensional},
+  \lean{not_continuousAt_entropy_of_not_finiteDimensional},
   \lean{continuous_entropy_or_forall_not_continuousAt}, \lean{Thm21Hyp.hasDisjointSeq},
   \lean{not_continuousAt_entropy_Icc} \\
 Lemma~\ref{lem:skew} & \lean{skewDensity}, \lean{skewJsd}, \lean{abs_skewDensity_le},
@@ -904,7 +955,8 @@ Theorem~\ref{thm:coarsest} & \lean{Admissible}, \lean{Density.toL1_mixture},
   \lean{continuous_mixture_entropyDensity}, \lean{admissible_entropyTopology},
   \lean{le_entropyTopology}, \lean{isGreatest_entropyTopology} \\
 Corollary~\ref{cor:entropy-top} & \lean{entropyTopology_le_l1Topology},
-  \lean{entropyTopology_eq_l1Topology_iff}, \lean{entropyTopology_lt_l1Topology} \\
+  \lean{entropyTopology_eq_l1Topology_iff},
+  \lean{entropyTopology_eq_l1Topology_iff_finiteDimensional}, \lean{entropyTopology_lt_l1Topology} \\
 \end{xltabular}
 
 \section*{Related literature}

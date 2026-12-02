@@ -45,6 +45,10 @@ Formalized here:
   (`Measure.HasDisjointSeq`), and otherwise discontinuous at every point, by spreading
   (`exists_tendsto_entropy_atTop`, `S → +∞`) or concentration (`exists_tendsto_entropy_atBot`,
   `S → -∞`);
+* `continuous_entropy_iff_finiteDimensional`,
+  `not_continuousAt_entropy_of_not_finiteDimensional`  the same in the brief's terms: the
+  entropy is `L¹`-continuous iff `L¹(μ)` is finite-dimensional, and otherwise discontinuous at
+  every point;
 * `not_continuousAt_entropy_Icc`  Lebesgue measure on `[0, 1]`, left open by the brief, is a
   concentration case;
 * `isGreatest_entropyTopology`  beyond the brief: the entropy topology, induced by
@@ -69,7 +73,7 @@ public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import ForMathlib.MeasureTheory.Integral.DominatedConvergence
-public import ForMathlib.MeasureTheory.Measure.DisjointSeq
+public import ForMathlib.MeasureTheory.Function.L1Space.FiniteDimensional
 public import ForMathlib.MeasureTheory.Measure.TotalVariation.Basic
 
 open Real MeasureTheory Filter Topology Set
@@ -1464,6 +1468,19 @@ theorem continuous_entropy_or_forall_not_continuousAt :
   by_cases (fun h => Or.inr (not_continuousAt_entropy h))
     fun h => Or.inl (continuous_entropy_iff.2 h)
 
+/-- The brief's conclusion, made exact: if `L¹(μ)` is infinite-dimensional, the entropy is
+`L¹`-discontinuous at every point of `P_μ`. -/
+theorem not_continuousAt_entropy_of_not_finiteDimensional
+    (h : ¬ FiniteDimensional ℝ (X →₁[μ] ℝ)) (ρ : Density μ) :
+    ¬ @ContinuousAt _ _ (l1Topology μ) _ (fun σ : Density μ => entropy μ σ.1) ρ :=
+  not_continuousAt_entropy (Measure.hasDisjointSeq_iff_not_finiteDimensional.2 h) ρ
+
+/-- The entropy is `L¹`-continuous on `P_μ` iff `L¹(μ)` is finite-dimensional. -/
+theorem continuous_entropy_iff_finiteDimensional :
+    Continuous[l1Topology μ, _] (fun ρ : Density μ => entropy μ ρ.1) ↔
+      FiniteDimensional ℝ (X →₁[μ] ℝ) := by
+  rw [continuous_entropy_iff, Measure.hasDisjointSeq_iff_not_finiteDimensional, not_not]
+
 /-- Lebesgue measure on `[0, 1]`, which the brief leaves open, has sets of arbitrarily small
 positive measure; so the entropy is `L¹`-discontinuous at every point. -/
 theorem not_continuousAt_entropy_Icc (ρ : Density (volume.restrict (Icc (0 : ℝ) 1))) :
@@ -1710,6 +1727,12 @@ theorem entropyTopology_eq_l1Topology_iff :
     have hL : Continuous[l1Topology μ, _] fun ρ : Density μ => Density.toL1 ρ :=
       continuous_induced_dom
     exact continuous_iff_le_induced.1 (@Continuous.prodMk _ _ _ _ _ (l1Topology μ) _ _ hL h)
+
+/-- The entropy topology is the `L¹` topology iff `L¹(μ)` is finite-dimensional. -/
+theorem entropyTopology_eq_l1Topology_iff_finiteDimensional :
+    entropyTopology μ = l1Topology μ ↔ FiniteDimensional ℝ (X →₁[μ] ℝ) := by
+  rw [entropyTopology_eq_l1Topology_iff, Measure.hasDisjointSeq_iff_not_finiteDimensional,
+    not_not]
 
 /-- Under Thm. 21's hypothesis, the entropy topology is strictly finer than the `L¹`
 topology. -/

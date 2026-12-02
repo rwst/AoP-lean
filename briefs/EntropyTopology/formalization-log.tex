@@ -59,7 +59,7 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   \lean{Mathlib.Analysis.SpecialFunctions.Log.Base},\newline
   \lean{ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog},\newline
   \lean{ForMathlib.MeasureTheory.Integral.DominatedConvergence},\newline
-  \lean{ForMathlib.MeasureTheory.Measure.DisjointSeq},\newline
+  \lean{ForMathlib.MeasureTheory.Function.L1Space.FiniteDimensional},\newline
   \lean{ForMathlib.MeasureTheory.Measure.TotalVariation.Basic}
 \end{itemize}
 
@@ -165,6 +165,16 @@ without one, every density is $\le M\,1_U$ a.e., for one set $U$ of finite measu
   \lean{Measure.exists_measure_sdiff_eq_zero} and \lean{Measure.exists_le_measure}
   (ForMathlib) \\
 $S$ is $L^1$-continuous iff there is no disjoint sequence & \lean{continuous_entropy_iff} \\
+a disjoint sequence exists iff $L^1(\mu)$ is infinite-dimensional &
+  \lean{Measure.hasDisjointSeq_iff_not_finiteDimensional} (ForMathlib): the indicators of a
+  disjoint sequence are linearly independent; without one, finitely many disjoint atom sets
+  contain almost all of every set of finite measure
+  (\lean{Measure.exists_finset_isAtomSet}), and integrable functions are a.e.\ constant on
+  each (\lean{Measure.IsAtomSet.exists_ae_eq_const}) and a.e.\ zero off their union
+  (\lean{Measure.ae_eq_zero_of_forall_measure_sdiff_eq_zero}), so their indicators span \\
+the conclusion, made exact: $S$ is $L^1$-continuous iff $L^1(\mu)$ is finite-dimensional, and
+  otherwise discontinuous at every point & \lean{continuous_entropy_iff_finiteDimensional},
+  \lean{not_continuousAt_entropy_of_not_finiteDimensional} \\
 $S$ is $L^1$-continuous everywhere or nowhere &
   \lean{continuous_entropy_or_forall_not_continuousAt} \\
 Lebesgue measure on $[0, 1]$ (not treated in the brief): $S$ is discontinuous at every point
@@ -187,6 +197,8 @@ its pseudometric vanishes exactly on densities equal a.e. &
 it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer under
   Theorem~21's hypothesis & \lean{entropyTopology_eq_l1Topology_iff},
   \lean{entropyTopology_lt_l1Topology} \\
+it is the $L^1$ topology iff $L^1(\mu)$ is finite-dimensional &
+  \lean{entropyTopology_eq_l1Topology_iff_finiteDimensional} \\
 \end{xltabular}
 
 \paragraph{Differences from the brief.}
@@ -231,10 +243,9 @@ it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer un
   topology appropriate is a modelling choice and is not formalized. The mathematical part is:
   admissible topologies exist, there is a coarsest one, and it is Hausdorff on $L^1$ classes.
   Its pseudometric uses $\max$; the sum $d_1 + |\Delta S|$ gives the same topology.
-\item The characterization of $L^1$-continuity is stated with disjoint sequences rather than
-  with dimension. A disjoint sequence exists iff $L^1(\mu)$ is infinite-dimensional (the
-  indicators $1_{A_n}$ are linearly independent; conversely, without a disjoint sequence the
-  finite part of $\mu$ consists of finitely many atoms). This equivalence is not formalized.
+\item The characterization of $L^1$-continuity is proved with disjoint sequences and then
+  restated with dimension: a disjoint sequence exists iff $L^1(\mu)$, as a real vector space,
+  is infinite-dimensional (\lean{Measure.hasDisjointSeq_iff_not_finiteDimensional}).
 \item Literature on Lemma~4 and Prop.~10. The brief cites no sources; the results are
   known for discrete distributions, and the proofs carry over to densities unchanged. Lin
   (``Divergence measures based on the Shannon entropy'', IEEE Trans.\ Inf.\ Theory 37 (1991)
@@ -319,9 +330,9 @@ one understatement:
   Nothing downstream depends on the constant, since only convergence is used.
 \item The conclusion extends the failure of $L^1$-continuity to ``typical infinite-dimensional
   spaces''. In fact it fails at every point of every $P_\mu$ for which $\mu$ has a
-  disjoint sequence, i.e.\ $L^1(\mu)$ is infinite-dimensional (\lean{not_continuousAt_entropy}),
-  and holds otherwise
-  (\lean{continuous_entropy_iff}). Theorem~21 covers only spreading. Lebesgue measure on
+  disjoint sequence, i.e.\ $L^1(\mu)$ is infinite-dimensional
+  (\lean{not_continuousAt_entropy_of_not_finiteDimensional}), and holds otherwise
+  (\lean{continuous_entropy_iff_finiteDimensional}). Theorem~21 covers only spreading. Lebesgue measure on
   $[0, 1]$, where every set has finite measure, is a concentration case: mixing in a little of
   the uniform density on a short interval sends $S$ to $-\infty$.
 \end{itemize}
