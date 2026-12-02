@@ -1,0 +1,600 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\beyond}{\textsf{[Beyond the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Tw}{E_m}
+\newcommand{\ip}[2]{\langle #1, #2\rangle}
+
+\title{Complete proofs for the brief\\
+  \emph{Non-linear representations in quantum mechanics}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the mathematical results of the technical brief
+  \emph{Non-linear representations in quantum mechanics}~\cite{brief}. The brief's map
+  $m(x) = e^{\imath\theta\,p(v\mid x)}\,x$ on a two-dimensional Hilbert space is a bijection that
+  sends every ray to itself and keeps the Fubini--Study distance, but is not additive
+  (Proposition~1); a self-adjoint unitary operator moved over through $m$ is not additive
+  (Corollary~3). The note also makes precise what the proof of Theorem~4 uses without proof:
+  the space $m(H)$, with the structure carried over along $m$, is a separable Hilbert space with
+  the same rays and Born rule as $H$, and $\rho \mapsto m\rho m^{-1}$ is a bijection of the
+  density operators that keeps spectra and entropy. The statements and proofs are those checked
+  in Lean, written out in prose; Theorem~4 itself is a statement about representations and is
+  checked by reading. Four kinds of places are marked. \gen marks where the statement or the
+  argument is more general than in the brief. \gap marks a step that the brief's demonstration
+  leaves out. \beyond marks results that the brief does not state. \corr marks a sentence of the
+  brief that is false as worded, together with what holds instead. Each omitted step holds, and
+  the two corrections do not affect the conclusion of Theorem~4.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}\label{sec:setting}
+
+Throughout, $E$ is a complex inner product space, with inner product $\ip xy$ linear in $y$ and
+$\|x\|^2 = \ip xx$. Fractions with denominator $0$ are read as $0$; this is the convention of
+Lean, and it lets every definition below be stated for all vectors.
+
+\gen The brief's $H$ is a two-dimensional complex Hilbert space. Here $E$ may have any dimension
+and need not be complete. Completeness is assumed only where operators are compared through
+their adjoints (Sections~\ref{sec:cor3} and~\ref{sec:thm4}), and dimension two only where the
+brief's formulas need it (Proposition~\ref{prop:eq2}(2) and Theorem~\ref{thm:swap}(2)).
+
+\begin{definition}\label{def:born}
+  For $x, y \in E$, the \emph{Born rule} and the \emph{Fubini--Study distance} are
+  \[
+    p(x \mid y) = \frac{|\ip xy|^2}{\|x\|^2\,\|y\|^2}, \qquad
+    d(x, y) = \arccos\frac{|\ip xy|}{\|x\|\,\|y\|} .
+  \]
+  For $x \ne 0$, the \emph{ray} $[x]$ is the point of the projective space $P(E)$ given by the
+  line $\C x$.
+\end{definition}
+
+The brief's Born rule $\ip\phi\psi\ip\psi\phi / (\ip\psi\psi\ip\phi\phi)$ is $p(\psi\mid\phi)$,
+and $p$ is symmetric. \gen The brief states the preservation of $d$ for $x, y \ne 0$; with the
+convention above, $p$ and $d$ are defined for all $x, y$ ($p = 0$ and $d = \arccos 0 = \pi/2$ if
+$x = 0$ or $y = 0$), and every statement below holds for all $x, y$.
+
+\begin{lemma}\label{lem:born}
+  Let $x, y \in E$.
+  \begin{enumerate}
+  \item $p(cx \mid dy) = p(x \mid y)$ for all $c, d \in \C \setminus \{0\}$.
+  \item $p(x \mid y) = \cos^2 d(x, y)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $|\ip{cx}{dy}|^2 = |c|^2|d|^2|\ip xy|^2$ and $\|cx\|^2\|dy\|^2 =
+  |c|^2|d|^2\|x\|^2\|y\|^2$; cancel the nonzero factor $|c|^2|d|^2$. (If $x = 0$ or $y = 0$, both
+  sides are $0$.) (2) Let $t = |\ip xy|/(\|x\|\|y\|)$. Then $0 \le t \le 1$ by the
+  Cauchy--Schwarz inequality, so $\cos\arccos t = t$, and $t^2 = p(x \mid y)$.
+\end{proof}
+
+\gap Part~(2) is the brief's sentence in the proof of Theorem~4 that the Born rule ``is the
+cosine square of the Fubini--Study distance'', which the brief does not prove.
+
+\section{The map \texorpdfstring{$m$}{m}}\label{sec:map}
+
+Fix a vector $v \in E$ and a real number $\theta$.
+
+\begin{definition}\label{def:m}
+  For $x \in E$ let $r(x) = p(v \mid x)$, $\varphi(x) = e^{\imath\theta r(x)}$, and
+  \[
+    m(x) = \varphi(x)\,x .
+  \]
+  Write $m_\theta$ when the dependence on $\theta$ matters.
+\end{definition}
+
+The brief defines $m$ by its eq.~(2) in coordinates $x = av + bw$ for an orthonormal basis
+$v, w$, with $m(0) = 0$ as a separate case. Here $m$ is defined without coordinates, and
+$m(0) = 0$ needs no case split, since $r(0) = 0$. That the two definitions agree is
+Proposition~\ref{prop:eq2}. \gen In this section $v$ is any vector, not necessarily of norm one
+(for $v = 0$, $m$ is the identity), $\theta$ is any real number, and $E$ is arbitrary.
+
+\begin{lemma}[the phase]\label{lem:phase}
+  For all $x \in E$:
+  \begin{enumerate}
+  \item $|\varphi(x)| = 1$; in particular $\varphi(x) \ne 0$.
+  \item $\varphi(kx) = \varphi(x)$ for every $k \in \C \setminus \{0\}$.
+  \item $\varphi_{\theta'}(m_\theta(x)) = \varphi_{\theta'}(x)$ for all $\theta, \theta'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $\theta r(x)$ is real. (2) $r(kx) = p(v \mid kx) = p(v \mid x)$ by
+  Lemma~\ref{lem:born}(1). (3) is (2) with $k = \varphi_\theta(x)$.
+\end{proof}
+
+So $\varphi$ depends on $x$ only through its ray: it is a function on $P(E)$. This is what makes
+$m$ invertible.
+
+\begin{proposition}\label{prop:m}
+  For all $x, y \in E$ and $k \in \C$:
+  \begin{enumerate}
+  \item $m(kx) = k\,m(x)$.
+  \item $m(x) = c\,x$ with $|c| = 1$; in particular $\|m(x)\| = \|x\|$, and $m(x) \ne 0$ if
+    $x \ne 0$.
+  \item $[m(x)] = [x]$ for $x \ne 0$.
+  \item $\ip{m(x)}{m(y)} = \overline{\varphi(x)}\,\varphi(y)\,\ip xy$.
+  \item $d(m(x), m(y)) = d(x, y)$ and $p(m(x) \mid m(y)) = p(x \mid y)$.
+  \item $m_{-\theta}(m_\theta(x)) = x$ and $m_\theta(m_{-\theta}(x)) = x$. So $m$ is bijective,
+    with inverse $m^{-1} = m_{-\theta}$.
+  \item \beyond $m$ is a homeomorphism of $E$, and it is real-analytic, as a map of real normed
+    spaces, on $E \setminus \{0\}$ (of class $C^\omega$ in Mathlib's sense, which includes
+    $C^\infty$).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) For $k = 0$ both sides are $0$. For $k \ne 0$, $m(kx) = \varphi(kx)\,kx = k\,\varphi(x)x$
+  by Lemma~\ref{lem:phase}(2). (2) Take $c = \varphi(x)$. (3) $m(x)$ and $x$ differ by the
+  nonzero factor $\varphi(x)$. (4) The inner product is conjugate-linear in the first argument.
+  (5) By (4) and (2), $|\ip{m(x)}{m(y)}| = |\ip xy|$ and the norms are unchanged, so the
+  argument of $\arccos$ is unchanged; the Born rule is unchanged by Lemma~\ref{lem:born}(1) (or
+  by~(2) of that lemma). (6) By Lemma~\ref{lem:phase}(3),
+  \[
+    m_{-\theta}(m_\theta(x)) = \varphi_{-\theta}(x)\,\varphi_\theta(x)\,x
+      = e^{-\imath\theta r(x)}e^{\imath\theta r(x)}\,x = x ,
+  \]
+  and the second identity is the first with $-\theta$ for $\theta$.
+  (7) If $v = 0$, $r$ is constant. Otherwise $x \mapsto |\ip vx|^2$ is the square of the norm of
+  a continuous real-linear map, and $x \mapsto \|v\|^2\|x\|^2$ is a continuous real quadratic
+  form, nonzero on $E \setminus \{0\}$; both are analytic, so $r$ is analytic there, and so are
+  $\varphi = \exp(\imath\theta r)$ and $m = \varphi \cdot \mathrm{id}$. At $0$, $\|m(x)\| = \|x\| \to 0$, so $m$ is continuous at $0$.
+  The inverse $m_{-\theta}$ is of the same form, so it is continuous too.
+\end{proof}
+
+The brief proves (2), (3), (4), (5) and (6) as here. Its proof of bijectivity also uses that
+$r(e^{\imath t}x) = r(x)$, the case $|k| = 1$ of Lemma~\ref{lem:phase}(2).
+
+\begin{remark}\label{rem:anyphase}
+  \beyond The proof of (5) uses only that $m$ multiplies each vector by a nonzero scalar. Any
+  map $x \mapsto \psi(x)\,x$ with $\psi(x) \ne 0$ keeps the Born rule, by
+  Lemma~\ref{lem:born}(1), and so keeps the Fubini--Study distance, since $d(x,y) =
+  \arccos\sqrt{p(x\mid y)}$. In particular any $x \mapsto \psi([x])\,x$ with
+  $\psi\colon P(E) \to \C\setminus\{0\}$ does, and is invertible. What the brief needs from the
+  particular $m$ is that it is not additive (Proposition~\ref{prop:eq2}(3)). (Lean checks the
+  first statement, Lemma~\ref{lem:born}(1); the rest is the computation just given.)
+\end{remark}
+
+\section{Proposition 1}\label{sec:prop1}
+
+From now on $v, w \in E$ are orthonormal: $\|v\| = \|w\| = 1$ and $\ip vw = 0$. They need not
+span $E$.
+
+\begin{proposition}\label{prop:eq2}
+  Let $v, w$ be orthonormal and $\theta \in \R$.
+  \begin{enumerate}
+  \item (eq.~(2)) For all $a, b \in \C$,
+    \[
+      r(av + bw) = \frac{|a|^2}{|a|^2 + |b|^2}, \qquad
+      m(av + bw) = e^{\imath\theta\frac{|a|^2}{|a|^2 + |b|^2}}\,(av + bw).
+    \]
+    In particular $m(v) = e^{\imath\theta}v$, $m(w) = w$ and $m(v + w) = e^{\imath\theta/2}(v + w)$.
+  \item If $\dim E = 2$, eq.~(2) determines $m$: every map $E \to E$ that satisfies the formula
+    of~(1) for all $a, b$ equals $m$.
+  \item If $\theta \in (0, 2\pi)$, then $m(v + w) \ne m(v) + m(w)$; so $m$ is not additive and
+    not linear.
+  \item \beyond If $\theta \in (0, 2\pi)$, then $\ip{m(w)}{m(v + w)} \ne \ip{w}{v + w}$: $m$ does
+    not keep the inner product.
+  \item \beyond If $\theta \in (0, 2\pi)$, then $m$ is not differentiable at $0$, as a map of
+    real normed spaces.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $\ip v{av + bw} = a$, and $\|av + bw\|^2 = |a|^2 + |b|^2$ by Pythagoras, so
+  $r(av + bw) = |a|^2/(|a|^2 + |b|^2)$ (both sides $0$ if $a = b = 0$). The special cases are
+  $(a, b) = (1, 0), (0, 1), (1, 1)$.
+
+  (2) \gap The brief defines $m$ on vectors of the form $av + bw$; this step shows that these
+  are all vectors. In dimension two the orthonormal pair is a basis, and
+  $x = \ip vx\,v + \ip wx\,w$ for every $x$. So a map with the formula of~(1) agrees with $m$ at
+  every $x$.
+
+  (3) By~(1), $m(v + w) = m(v) + m(w)$ reads $e^{\imath\theta/2}(v + w) = e^{\imath\theta}v + w$.
+  Taking the inner product with $w$ gives $e^{\imath\theta/2} = 1$. But $e^{\imath t} = 1$ only
+  for $t \in 2\pi\Z$, and $0 < \theta/2 < \pi$. This is the brief's argument, with the
+  coefficient of $w$ read off by the inner product instead of linear independence.
+
+  (4) $\ip{m(w)}{m(v + w)} = \ip w{e^{\imath\theta/2}(v + w)} = e^{\imath\theta/2}$, while
+  $\ip w{v + w} = 1$.
+
+  (5) Suppose $m$ has a real derivative $D$ at $0$. For $x \in E$ and real $t$,
+  $m(tx) = t\,m(x)$ by Proposition~\ref{prop:m}(1). So the curve $t \mapsto m(tx)$ has
+  derivative $m(x)$ at $t = 0$, and by the chain rule this derivative is $Dx$. Hence $D = m$ on
+  all of $E$; but $D$ is linear and $m$ is not additive by~(3).
+\end{proof}
+
+\gen (1), (3), (4) and (5) hold in every dimension $\ge 2$, finite or not, for every orthonormal
+pair. Proposition~\ref{prop:m}(7) and~(5) above together say that $m$ is analytic away from the
+origin and not even differentiable at it.
+
+\begin{theorem}[Proposition~1 of the brief]\label{thm:prop1}
+  Let $v, w \in E$ be orthonormal and $\theta \in (0, 2\pi)$. Then $m$ is bijective, with inverse
+  $m_{-\theta}$; $m(v + w) \ne m(v) + m(w)$; $[m(x)] = [x]$ for every $x \ne 0$; and
+  $d(m(x), m(y)) = d(x, y)$ for all $x, y$.
+\end{theorem}
+
+\begin{proof}
+  Proposition~\ref{prop:m}(3), (5), (6) and Proposition~\ref{prop:eq2}(3).
+\end{proof}
+
+\begin{remark}[dimension one]\label{rem:dim1}
+  \beyond An orthonormal pair, that is $\dim E \ge 2$, is needed. Let $F$ be a complex vector
+  space of dimension one and $f\colon F \to F$ a map with $f(kx) = k f(x)$ for all $k, x$. Then
+  $f$ is additive: with $b \ne 0$, write $x = cb$ and $y = db$; then
+  $f(x + y) = (c + d) f(b) = f(x) + f(y)$. Every map that sends each vector into its own ray
+  through a phase depending only on the ray, like $m$, commutes with scalars, so in dimension
+  one it is linear.
+\end{remark}
+
+\section{Corollary 3: operators moved over through \texorpdfstring{$m$}{m}}\label{sec:cor3}
+
+\begin{definition}\label{def:swap}
+  For $v, w \in E$ let $A x = \ip wx\,v + \ip vx\,w$, and let $P x = \ip vx\,v$ be the
+  projector $\ket v\bra v$. Both are bounded linear operators on $E$. For an operator $T$, the
+  operator moved over through $m$ is $\tilde T = m \circ T \circ m^{-1}$.
+\end{definition}
+
+The brief defines $A(av + bw) = bv + aw$; in dimension two the two definitions agree, and in
+general $A$ swaps $v$ and $w$ and vanishes on the orthogonal complement of $\{v, w\}$.
+
+\begin{theorem}\label{thm:swap}
+  Let $v, w$ be orthonormal.
+  \begin{enumerate}
+  \item $A$ is symmetric: $\ip{Ax}y = \ip x{Ay}$ for all $x, y$. If $E$ is a Hilbert space, $A$
+    is self-adjoint.
+  \item If $E$ is a Hilbert space of dimension two, $A^2 = 1$ and $A$ is unitary.
+  \item For every $\theta$, $\tilde A(v) = e^{-\imath\theta}w$, $\tilde A(w) = e^{\imath\theta}v$
+    and $\tilde A(v + w) = v + w$.
+  \item If $\theta \in (0, 2\pi)$, then $\tilde A(v + w) \ne \tilde A(v) + \tilde A(w)$; so
+    $\tilde A$ is not additive.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) Both sides equal $\overline{\ip wx}\ip vy + \overline{\ip vx}\ip wy$. \gen This uses
+  neither orthonormality nor completeness; completeness enters only because self-adjointness is
+  stated in the C$^*$-algebra of bounded operators, whose adjoint needs it.
+
+  (2) $Av = w$ and $Aw = v$, so $A^2x = \ip vx\,v + \ip wx\,w = x$, since $v, w$ is a basis
+  (proof of Proposition~\ref{prop:eq2}(2)). With $A^* = A$ by~(1), $A^*A = AA^* = 1$.
+
+  (3) By Proposition~\ref{prop:m}(1) and Proposition~\ref{prop:eq2}(1), with
+  $m^{-1} = m_{-\theta}$:
+  \begin{align*}
+    \tilde A(v) &= m(A(e^{-\imath\theta}v)) = m(e^{-\imath\theta}w) = e^{-\imath\theta}w, \\
+    \tilde A(w) &= m(A w) = m(v) = e^{\imath\theta}v, \\
+    \tilde A(v + w) &= m(A(e^{-\imath\theta/2}(v + w))) = e^{-\imath\theta/2}\,m(w + v)
+      = e^{-\imath\theta/2}e^{\imath\theta/2}(v + w) = v + w .
+  \end{align*}
+
+  (4) Additivity would give $v + w = e^{\imath\theta}v + e^{-\imath\theta}w$. Taking the inner
+  product with $v$ gives $e^{\imath\theta} = 1$, impossible for $0 < \theta < 2\pi$.
+\end{proof}
+
+This is the brief's proof. \gen (3) and (4) hold in every dimension $\ge 2$.
+
+\begin{proposition}[the projector]\label{prop:proj}
+  \beyond Let $v, w$ be orthonormal. Then $\tilde P(v) = v$, $\tilde P(w) = 0$ and
+  $\tilde P(v + w) = e^{\imath\theta/2}v$. If $\theta \in (0, 2\pi)$, $\tilde P$ is not additive.
+\end{proposition}
+
+\begin{proof}
+  $\tilde P(v) = m(P(e^{-\imath\theta}v)) = e^{-\imath\theta}m(v) = v$;
+  $\tilde P(w) = m(Pw) = m(0) = 0$;
+  $\tilde P(v + w) = m(P(e^{-\imath\theta/2}(v + w))) = e^{-\imath\theta/2}m(v)
+  = e^{\imath\theta/2}v$. Additivity would give $e^{\imath\theta/2}v = v$, so
+  $e^{\imath\theta/2} = 1$.
+\end{proof}
+
+$P = \ket v\bra v$ is the pure density operator of the state $v$. Proposition~\ref{prop:proj}
+bears on the first correction in Section~\ref{sec:thm4}.
+
+\section{The space \texorpdfstring{$m(E)$}{m(E)}}\label{sec:twisted}
+
+The proof of Theorem~4 speaks of ``physical representatives on $m(H)$'' and says that QST:H
+``remains valid on $m(H)$'', without defining $m(H)$. \gap As a set, $m(H) = H$, since $m$ is a
+bijection. What changes is the structure: everything is carried over along $m$. This section
+defines that structure and proves its properties.
+
+\begin{definition}\label{def:twisted}
+  Let $\Tw$ be the set $E$ with the operations
+  \[
+    a \oplus b = m(m^{-1}a + m^{-1}b), \qquad k \odot a = m(k\,m^{-1}a), \qquad
+    \ip ab_m = \ip{m^{-1}a}{m^{-1}b}
+  \]
+  for $a, b \in \Tw$ and $k \in \C$.
+\end{definition}
+
+By construction (transport of structure along the bijection $m^{-1}\colon \Tw \to E$), $\Tw$ is
+a complex inner product space and $m\colon E \to \Tw$ is a linear isometric isomorphism. In Lean,
+$\Tw$ is a type synonym of $E$, and $\iota\colon E \to \Tw$ denotes the identity of the carrier.
+
+\begin{theorem}\label{thm:twisted}
+  Let $\theta \in \R$ and $a, b \in E$.
+  \begin{enumerate}
+  \item $k \odot a = k a$: scalar multiplication on $\Tw$ is that of $E$. So $\Tw$ and $E$ have
+    the same rays, as subsets of the carrier.
+  \item $\|a\|_m = \|a\|$, and $p_m(a \mid b) = p(a \mid b)$: the Born rule of $\Tw$, computed
+    with $\ip\cdot\cdot_m$, is that of $E$.
+  \item For $x \ne 0$, the ray of $m(x)$ in $\Tw$ is the ray of $x$: $m$ keeps every state.
+  \item If $v, w$ are orthonormal and $\theta \in (0, 2\pi)$, then $\oplus \ne +$: there are
+    $a, b$ with $a \oplus b \ne a + b$.
+  \item $\Tw$ is complete if $E$ is, separable if $E$ is, finite-dimensional if $E$ is, and
+    $\dim \Tw = \dim E$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) By Proposition~\ref{prop:m}(1) and (6), $m(k\,m^{-1}a) = k\,m(m^{-1}a) = ka$.
+  (2) $\|a\|_m = \|m^{-1}a\| = \|a\|$ by Proposition~\ref{prop:m}(2), and
+  $p_m(a \mid b) = p(m^{-1}a \mid m^{-1}b) = p(a \mid b)$ by Proposition~\ref{prop:m}(5) for
+  $m_{-\theta}$. (3) $m(x) = \varphi(x)\,x = \varphi(x) \odot x$ by~(1), with
+  $\varphi(x) \ne 0$. (4) Take $a = m(v)$, $b = m(w)$: then $a \oplus b = m(v + w)$, while
+  $a + b = m(v) + m(w)$; these differ by Proposition~\ref{prop:eq2}(3). (5) $m\colon E \to \Tw$
+  is a surjective linear isometry: it carries Cauchy sequences to Cauchy sequences and a dense
+  countable set to a dense countable set, and it is a linear isomorphism.
+\end{proof}
+
+\begin{corollary}[a second linear structure]\label{cor:second}
+  \beyond If $v, w$ are orthonormal and $\theta \in (0, 2\pi)$, the carrier of $E$ has a second
+  complex inner product space structure, $\Tw$, with the same scalar multiplication (so the same
+  rays) and the same Born rule as $E$, but a different addition; and $E \cong \Tw$ as inner
+  product spaces, through $m$.
+\end{corollary}
+
+So, relative to its own structure, $\Tw$ satisfies QMLIN: superposition in $\Tw$ is $\oplus$,
+and $\tilde A$ is linear for $\oplus$ and $\odot$, being $m A m^{-1}$ with $m$ linear from $E$
+to $\Tw$. The brief's conclusion that QMLIN fails concerns $\Tw$ read with the addition of $E$
+(Section~\ref{sec:thm4}).
+
+\section{Theorem 4: QST:H on \texorpdfstring{$m(H)$}{m(H)}}\label{sec:thm4}
+
+In this section $E$ is a Hilbert space. The general fact behind the brief's claim is that a
+unitary carries the whole quantum model across.
+
+\begin{lemma}[unitary equivalence]\label{lem:unitary}
+  Let $e\colon E \to F$ be a unitary (a surjective linear isometry) between complex Hilbert
+  spaces, and $T \mapsto eTe^{-1}$ conjugation of bounded operators.
+  \begin{enumerate}
+  \item Conjugation is an isomorphism of C$^*$-algebras from the bounded operators on $E$ to
+    those on $F$. It keeps the spectrum, and the real spectrum, of every bounded operator.
+  \item It keeps positivity, and for $T \ge 0$ it keeps the trace
+    $\operatorname{tr} T = \sum_i \ip{b_i}{Tb_i} \in [0, \infty]$, for any Hilbert basis $(b_i)$.
+  \item $\rho$ is a density operator (positive, trace class, of trace one) if and only if
+    $e\rho e^{-1}$ is.
+  \item For a density operator $\rho$, $S(e\rho e^{-1}) = S(\rho)$, where
+    $S(\rho) = \operatorname{tr}\eta(\rho) \in [0, \infty]$ with $\eta(t) = -t\log t$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $(eTe^{-1})^* = eT^*e^{-1}$ since $e^* = e^{-1}$, and conjugation is multiplicative and
+  bijective, with inverse conjugation by $e^{-1}$. An algebra isomorphism keeps invertibility of
+  $T - \lambda$, hence the spectrum; the real spectrum is its preimage under $\R \to \C$.
+  (2) $\ip y{eTe^{-1}y} = \ip{e^{-1}y}{T e^{-1}y} \ge 0$. For the trace, the sum of
+  $\ip{b_i}{Tb_i}$ over a Hilbert basis does not depend on the basis when $T \ge 0$; compute
+  $\operatorname{tr}(eTe^{-1})$ in the basis $(eb_i)$ of $F$, where
+  $\ip{eb_i}{eTe^{-1}eb_i} = \ip{b_i}{Tb_i}$. (3) A positive operator is trace class exactly
+  when its trace is finite, so (2) gives ``if''; ``only if'' is ``if'' for $e^{-1}$.
+  (4) The spectrum of a density operator lies in $[0, 1]$, where $\eta \ge 0$, so
+  $\eta(\rho) \ge 0$. The continuous functional calculus commutes with the continuous
+  C$^*$-isomorphism of~(1): $\eta(e\rho e^{-1}) = e\,\eta(\rho)\,e^{-1}$. Apply~(2).
+\end{proof}
+
+\gen The lemma holds for every unitary between Hilbert spaces of any dimension, and the trace
+and entropy are taken in $[0, \infty]$, so they need no trace-class hypothesis.
+
+\begin{theorem}[QST:H on $m(E)$]\label{thm:qst}
+  Let $E$ be a Hilbert space, $v \in E$ and $\theta \in \R$. Then:
+  \begin{enumerate}
+  \item $\Tw$ is a Hilbert space, separable if $E$ is, with $\dim\Tw = \dim E$
+    (Theorem~\ref{thm:twisted}(5)).
+  \item $m$ keeps every state (Theorem~\ref{thm:twisted}(3)) and the Born rule
+    (Theorem~\ref{thm:twisted}(2)).
+  \item $\rho \mapsto \tilde\rho = m\rho m^{-1}$ is a bijection from the density operators of $E$
+    onto those of $\Tw$ that keeps the spectrum and the von Neumann entropy.
+  \item On the carrier, $\tilde\rho(x) = m(\rho(m^{-1}x))$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (3) is Lemma~\ref{lem:unitary} for the unitary $m\colon E \to \Tw$. (4) is the definition of
+  conjugation, with $m^{-1}$ read on the carrier.
+\end{proof}
+
+\paragraph{The proof of Theorem~4, read against these results.} The brief argues: $m$ is a
+bijection, so physical objects on $H$ moved over through $m$ are physical objects on $m(H)$;
+rays are kept, so the states are unchanged; the Born rule is kept, being $\cos^2 d$; so QST:H
+holds on $m(H)$. But linear combinations and linear operators do not move over to linear
+combinations and linear operators (Proposition~\ref{prop:eq2}(3), Theorem~\ref{thm:swap}(4)),
+so QMLIN fails. Each mathematical step is one of the results above: states
+(Proposition~\ref{prop:m}(3), Theorem~\ref{thm:twisted}(3)), the Born rule
+(Lemma~\ref{lem:born}(2), Proposition~\ref{prop:m}(5)), superposition
+(Proposition~\ref{prop:eq2}(3)), observables and evolution (Theorem~\ref{thm:swap}). The step
+from ``the Born rule is kept'' to ``all the physics is kept'' is the brief's premise, stated in
+its abstract, and is not a mathematical claim. Theorem~4 itself is not stated in Lean.
+
+\paragraph{\corr Density operators.} The brief says that ``density operators will be left
+unchanged together with their entropy''. As operators on the carrier they are not: the pure
+state $P = \ket v\bra v$ becomes $\tilde P$, with $\tilde P(v + w) = e^{\imath\theta/2}v \ne
+\tilde P(v) + \tilde P(w)$ (Proposition~\ref{prop:proj}); so $\tilde P$ is not even additive for
+the addition of $E$. Keeping the original $\rho$ instead would not fit the moved-over
+observables, since $\operatorname{tr}(\rho\tilde A)$ is not defined for a non-additive
+$\tilde A$. What holds is Theorem~\ref{thm:qst}: pure states, as rays, are unchanged, and
+$\rho \mapsto m\rho m^{-1}$ is a bijection of the density operators that keeps spectra and
+entropy. QMLIN does not mention density operators, so the conclusion is not affected; only the
+sentence needs rewording.
+
+\paragraph{\corr ``That Hilbert space''.} QMLIN asks that superpositions, observables and
+evolution use ``the ordinary linear structure of that Hilbert space''. By
+Corollary~\ref{cor:second}, the carrier with the structure carried over along $m$ has the same
+rays and the same Born rule as $H$, and QMLIN holds for it. So Theorem~4 holds when ``that
+Hilbert space'' means $H$ with its given addition, which is how its proof reads it; read as
+$m(H)$ with its own structure, the space is a linear representation in disguise. A sentence
+saying which reading is meant would answer that objection.
+
+\paragraph{Smaller points.} The brief's numbering: the results are Proposition~1, Corollary~3
+and Theorem~4, and the only numbered equation is~(2); the proof of Theorem~4 refers to ``$m$ as
+defined by 1'' and ``by 1 and 3''. The Conclusion's ``maps that do not conserve the inner
+product'' is Proposition~\ref{prop:eq2}(4).
+
+\section{Lean}
+
+Everything above except Theorem~4 itself is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}: the file
+\lean{briefs/NonLinearQuantum/NonLinearQuantum.lean} and the module
+\lean{NonLinearQuantum.DensityOperators} (namespace \lean{NonLinearQuantum}), with
+Lemma~\ref{lem:unitary} from the library \lean{ForPhyslib}
+(\lean{ForPhyslib.QuantumMechanics.UnitaryEquivalence}, namespace \lean{QuantumMechanics}). The
+results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. In Lean, $p$, $d$, $\varphi$ and $m$ are \lean{born}, \lean{fsDist},
+\lean{phase} and \lean{nlMap}; $\Tw$ is \lean{Twisted}, with $\iota$ = \lean{toTwisted}; $A$
+and $P$ are \lean{swapOp} and \lean{projOp}; the orthonormal pair is the hypothesis
+\texttt{Orthonormal}~$\mathbb{C}$~\texttt{![v, w]}. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Lemma~\ref{lem:born} & \lean{born_smul}, \lean{born_smul_right}, \lean{born_eq_cos_sq_fsDist} \\
+Lemma~\ref{lem:phase} & \lean{norm_phase}, \lean{phase_ne_zero}, \lean{phase_smul},
+  \lean{phase_phase_smul} \\
+Proposition~\ref{prop:m} & \lean{nlMap_smul}, \lean{nlMap_mem_ray}, \lean{norm_nlMap},
+  \lean{nlMap_ne_zero}, \lean{mk_nlMap}, \lean{inner_nlMap}, \lean{fsDist_nlMap},
+  \lean{born_nlMap}, \lean{nlMap_neg_nlMap}, \lean{nlMap_nlMap_neg}, \lean{nlHomeomorph},
+  \lean{continuous_nlMap}, \lean{born_contDiffAt}, \lean{contDiffAt_nlMap} \\
+Remark~\ref{rem:anyphase} & \lean{born_smul} \\
+Proposition~\ref{prop:eq2} & \lean{born_smul_add_smul}, \lean{nlMap_smul_add_smul},
+  \lean{nlMap_left}, \lean{nlMap_right}, \lean{nlMap_add},
+  \lean{eq_inner_smul_add_inner_smul}, \lean{eq_nlMap}, \lean{exp_mul_I_ne_one},
+  \lean{nlMap_not_add}, \lean{not_isLinearMap_nlMap}, \lean{inner_nlMap_ne},
+  \lean{not_differentiableAt_nlMap_zero} \\
+Theorem~\ref{thm:prop1} & \lean{nlMap_spec} \\
+Remark~\ref{rem:dim1} & \lean{map_add_of_map_smul} \\
+Theorem~\ref{thm:swap} & \lean{swapOp}, \lean{swapOp_apply}, \lean{isSelfAdjoint_swapOp},
+  \lean{swapOp_mem_unitary}, \lean{transport_swapOp_left}, \lean{transport_swapOp_right},
+  \lean{transport_swapOp_add}, \lean{not_map_add_transport_swapOp} \\
+Proposition~\ref{prop:proj} & \lean{projOp}, \lean{not_map_add_transport_projOp} \\
+Definition~\ref{def:twisted} & \lean{Twisted}, \lean{toTwisted}, \lean{twistedEquiv},
+  \lean{toTwisted_add}, \lean{inner_toTwisted}, \lean{twistedIsometry},
+  \lean{twistedIsometry_apply} \\
+Theorem~\ref{thm:twisted} & \lean{toTwisted_smul}, \lean{norm_toTwisted},
+  \lean{born_toTwisted}, \lean{mk_twistedIsometry}, \lean{not_map_add_toTwisted},
+  \lean{instCompleteSpaceTwisted}, \lean{instSeparableSpaceTwisted}, \lean{finrank_twisted} \\
+Corollary~\ref{cor:second} & \lean{exists_second_linear_structure} \\
+Lemma~\ref{lem:unitary} & \lean{QuantumMechanics.conjStarAlgEquiv_nonneg},
+  \lean{QuantumMechanics.posTrace_conjStarAlgEquiv},
+  \lean{QuantumMechanics.isDensityOperator_conjStarAlgEquiv_iff},
+  \lean{QuantumMechanics.IsDensityOperator.vonNeumannEntropy_conjStarAlgEquiv};
+  the spectrum: \lean{spectrum_transportOp} \\
+Theorem~\ref{thm:qst} & \lean{transportOp}, \lean{transportOp_toTwisted},
+  \lean{spectrum_transportOp}, \lean{isDensityOperator_transportOp_iff}, \lean{densityEquiv},
+  \lean{vonNeumannEntropy_densityEquiv}, \lean{qst_twisted} \\
+Correction, density operators & \lean{not_map_add_transport_projOp},
+  \lean{not_map_add_transportOp_projOp} \\
+\end{xltabular}
+
+In Lean the dimension in Theorem~\ref{thm:twisted}(5) is \lean{Module.finrank}, which is $0$ for
+infinite-dimensional spaces; equality of the Hilbert dimensions in general follows from the
+linear isometry \lean{twistedIsometry}.
+
+\section*{Related literature}
+
+The brief cites no sources. Proposition~1 is the easy direction of Wigner's theorem in its form
+for vectors: a map $S$ keeps $|\ip xz|$ for all $x, z$ if and only if $Sx = \tau(x)\,Ux$ with
+$|\tau(x)| = 1$ and $U$ a linear or conjugate-linear isometry~\cite[Cor.~8]{Ratz}; such
+phase-equivalent maps need not be additive~\cite[Lemma~6]{Ratz}. Our $m$ is phase-equivalent to
+the identity, and Remark~\ref{rem:anyphase} is the same observation. That ``any significant
+statement in quantum theory is \ldots\ a statement about unit rays'' is Bargmann's starting
+point~\cite{Bargmann}. That non-linear evolutions on $H$ which agree on the projective space are
+physically equivalent is noted by Ashtekar and Schilling~\cite[Sec.~III.A]{AS}, who also restate
+quantum mechanics on the projective space without the linear structure. Doebner, Goldin and
+Nattermann~\cite{DGN} obtain nonlinear Schrödinger equations physically equivalent to the linear
+one by nonlinear gauge transformations, which keep the position densities only; Czachor~\cite{Cz}
+concludes that ``both linearity of evolution and Hermiticity of density matrices are gauge
+dependent properties'', matching the first correction above. The same literature also states
+linearity on the projective space alone, where $m$ does not change it: a function there is the
+expectation of a self-adjoint operator exactly when its Hamiltonian vector field is Killing for
+the Fubini--Study metric~\cite[Cor.~1]{AS}; a map keeping $|\ip xy|$ is phase-equivalent to a
+unitary or antiunitary, so $mUm^{-1}$ is phase-equivalent to $U$~\cite{Ratz,Jordan}; and for
+$\dim H \ge 3$ a symplectic bijection of the projective space that maps projective lines onto
+lines comes from a unitary~\cite[Thm.~3]{Corichi}. Read this way, superposition, self-adjointness
+and unitarity are unchanged by $m$, which is the second correction above. For the brief's
+Conclusion: on wave functions without zeros, the Madelung transform is a non-linear map that
+keeps the Fubini--Study geometry~\cite{KMM}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{brief} G.~Carcassi, \emph{Non-linear representations in quantum mechanics}, technical
+  brief, Assumptions of Physics, \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{AS} A.~Ashtekar, T.~A.~Schilling, \emph{Geometrical formulation of quantum mechanics},
+  in: A.~Harvey (ed.), \emph{On Einstein's Path}, Springer (1999) 23--65, arXiv:gr-qc/9706069.
+\bibitem{Bargmann} V.~Bargmann, \emph{Note on Wigner's theorem on symmetry operations}, J.\
+  Math.\ Phys.\ \textbf{5} (1964) 862--868.
+\bibitem{Corichi} A.~Corichi, \emph{Quantum superposition principle and geometry}, Gen.\ Rel.\
+  Grav.\ \textbf{38} (2006) 677--687; revised as arXiv:quant-ph/0407242v4 (2026).
+\bibitem{Cz} M.~Czachor, \emph{Structure of nonlinear gauge transformations}, Phys.\ Rev.\ A
+  \textbf{57} (1998) R2263.
+\bibitem{DGN} H.-D.~Doebner, G.~A.~Goldin, P.~Nattermann, \emph{Gauge transformations in quantum
+  mechanics and the unification of nonlinear Schrödinger equations}, J.\ Math.\ Phys.\
+  \textbf{40} (1999) 49--63.
+\bibitem{Jordan} T.~F.~Jordan, \emph{Why quantum dynamics is linear}, J.\ Phys.\ Conf.\ Ser.\
+  \textbf{196} (2009) 012010.
+\bibitem{KMM} B.~Khesin, G.~Misio\l{}ek, K.~Modin, \emph{Geometric hydrodynamics via Madelung
+  transform}, PNAS \textbf{115} (2018) 6165--6170.
+\bibitem{Ratz} J.~R\"atz, \emph{On Wigner's theorem: remarks, complements, comments, and
+  corollaries}, Aequationes Math.\ \textbf{52} (1996) 1--9.
+\end{thebibliography}
+
+\end{document}
