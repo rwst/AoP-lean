@@ -289,6 +289,50 @@ and is not continuous in its domain & \lean{not_continuousAt_inner_positionOp},
   determines $\braket{x|A|y}$ by polarization. The position is that of the oscillator in
   $\ell^2$; under the Hermite unitary $U$ it is multiplication by $x$ in $L^2(\mathbb{R})$,
   which is not formalized here.
+\item Literature on Sections~1--2. The brief cites no sources; its steps are textbook
+  material. Reed and Simon (\emph{Methods of Modern Mathematical Physics I}, rev.\ ed.\ 1980)
+  prove the Hellinger--Toeplitz theorem as a corollary of the closed graph theorem (Sec.~III.5),
+  with the remark that it ``is the cause of much technical pain because in quantum mechanics
+  there are operators (like the energy) which are unbounded'', and the extension of a bounded
+  operator from a dense subspace (Theorem~I.7). $S(\mathbb{N})$ is their space $s$ of rapidly
+  decreasing sequences (Sec.~III.1), and their Theorem~V.13 makes the Hermite expansion a
+  topological isomorphism $S(\mathbb{R}^k) \to s$, which is why $S(\mathbb{N})$ carries the
+  Schwartz topology. Heathcote (Philos.\ Sci.\ 57 (1990) 523) reads Hellinger--Toeplitz
+  physically: some states have infinite expected position or energy, so ``$L^2$ spaces are
+  strictly too large''. He discusses domains, not continuity.
+\item Literature on Section~3. The construction is in Fewster and Roman (Phys.\ Rev.\ D 67
+  (2003) 044003, Sec.~II.C): $\phi_n = \ket{0} + n^{-1/4}\ket{n}$ converges to the ground state
+  in norm, while $\langle H\rangle_{\phi_n} = (n^{1/2} - \tfrac12 + O(n^{-1/2}))\hbar\omega$
+  diverges, because the energy ``is an unbounded quadratic form, so the convergence of a
+  sequence of states in the Hilbert space norm does not imply the convergence of the
+  corresponding expectation values''. They use it to explain Fock-space states that converge to
+  the vacuum while an averaged energy density diverges, not against Hilbert spaces. The brief's
+  weight $1/j$ keeps the energy at $1$; we found no earlier statement of that sequence. That
+  the jump can only go up is the lower semicontinuity of closed semibounded forms (Schm\"udgen,
+  \emph{Unbounded Self-adjoint Operators on Hilbert Space}, Prop.~10.1; Simon,
+  arXiv:1711.00528, Thm.~10.14). The classical counterpart is that convergence in distribution
+  gives convergence of the means only under uniform integrability (Billingsley,
+  \emph{Probability and Measure}, 3rd ed., Thm.~25.12; not read).
+\item Literature on the Schwartz topology as the remedy. B\"ohm (\emph{The Rigged Hilbert Space
+  and Quantum Mechanics}, Lecture Notes in Physics~78, 1978) develops it for the oscillator in
+  the number basis. He completes the finite combinations of the $\ket{n}$ in the scalar products
+  $(\phi, (N+1)^p\psi)$, $p = 0, 1, \dots$, and obtains the sequences with
+  $\sum_i (i+1)^p|h_i|^2 < \infty$ for all $p$ (p.~20), which is $S(\mathbb{N})$. This space
+  ``describes states with arbitrarily high but finite energy'', while the Hilbert space
+  ``contains the `infinite energy' state'' (p.~21). He shows that $a$ and $a^\dagger$ are
+  continuous for this topology and not for the Hilbert space topology (pp.~22--24), and takes as
+  basic assumption the weakest nuclear topology that makes the algebra of observables continuous
+  (p.~5). Unlike the brief, he holds that the choice of topology ``will always be a mathematical
+  generalization'', made for convenience (p.~4). De la Madrid (Eur.\ J.\ Phys.\ 26 (2005) 287,
+  Sec.~4.1) states that $P$, $Q$ and $H$, ``which are not continuous with respect to the
+  topology of the Hilbert space $L^2$, are now continuous'' in the topology of the norms
+  $\|P^nQ^mH^l\phi\|$. Carcassi, Calder\'on and Aidala (Quantum Stud.: Math.\ Found.\ 12 (2025)
+  13, Sec.~VIII) argue that convergence of all expectations of polynomials in position and
+  momentum, which is convergence in the Schwartz space, is ``a lot more physically sound''; the
+  brief condenses this. Lemos (Found.\ Phys.\ 55 (2025) 46) grants that states with infinite
+  expectation values are unavoidable in a Hilbert space but calls them ``physically
+  innocuous''; Lu (arXiv:2603.10601) adds that Schwartz spaces would exclude meaningful
+  Hamiltonian evolutions. Neither discusses the continuity of expectations.
 \end{itemize}
 
 \paragraph{Problems found in the brief.} No mathematical problems. Minor: the distance is

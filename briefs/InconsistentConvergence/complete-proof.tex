@@ -1,0 +1,726 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\beyond}{\textsf{[Beyond the brief]}\ }
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\SN}{S(\N)}
+\newcommand{\Sch}{\mathcal S}
+\newcommand{\dom}{D}
+
+\title{Complete proofs for the brief\\
+  \emph{Inconsistent convergence in Hilbert space}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the results of the technical brief \emph{Inconsistent
+  convergence in Hilbert space}~\cite{brief}. The brief's states
+  $\ket{e^j} = \sqrt{(j-1)/j}\,\ket0 + \sqrt{1/j}\,\ket j$ of the harmonic oscillator converge to
+  the ground state in $\ell^2$, while the expected number of quanta stays at $1$ and a
+  seminorm of the Schwartz sequence space $\SN$ diverges (Proposition~1, eqs.~(2)--(5)). The note
+  also proves what the brief asserts without proof: that the number operator is self-adjoint
+  and equal to $a^\dagger a$; that $\SN$, with its topology, is the Schwartz space of the
+  oscillator; that $e^j$ has no limit in $\SN$; that the expected number, and every
+  polynomial in $a$ and $a^\dagger$, has a continuous expectation on $\SN$; and, for
+  Section~1, that the expectation of every densely defined unbounded operator is discontinuous
+  at every point of its domain. The statements and proofs are those checked in Lean, written out
+  in prose. Three kinds of places are marked. \gen marks where the statement or the argument is
+  more general than in the brief. \gap marks a step that the brief's demonstration leaves out.
+  \beyond marks results that the brief does not state. Each omitted step holds, so the brief's
+  results stand as stated.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}
+
+Throughout, $H = \ell^2(\N)$ is the complex Hilbert space of square-summable sequences
+$x = (x_n)_{n \ge 0}$, with $\braket{x|y} = \sum_n \overline{x_n}\,y_n$, linear in the second
+argument. Indices start at $0$. The vector $\ket n$ is the sequence with $1$ at $n$ and $0$
+elsewhere; read as the oscillator, it is the energy eigenstate with $n$ quanta
+(Section~\ref{sec:oscillator}). For $j \ge 1$ let
+\[
+  \ket{e^j} = \sqrt{\tfrac{j-1}{j}}\,\ket0 + \sqrt{\tfrac1j}\,\ket j ,
+\]
+so $e^j_0 = \sqrt{(j-1)/j}$, $e^j_j = \sqrt{1/j}$ and $e^j_n = 0$ otherwise. The brief's
+Proposition~1 indexes sequences from~$1$, with the ground term at $i = 1$, and starts at $j = 2$;
+Section~3 uses the oscillator's indexing from~$0$ and $j \ge 1$. This note uses the latter
+throughout. For $j = 1$, $e^1 = \ket1$.
+
+Two functions of a state are used before any operator is defined:
+\[
+  \langle N\rangle(x) = \sum_n n\,|x_n|^2 \in [0, \infty], \qquad
+  M_2(x) = \sum_n n^2\,|x_n|^2 \in [0, \infty].
+\]
+In Lean both are real-valued sums, with the value $0$ for a divergent series; they are evaluated
+only on finitely supported sequences in Section~\ref{sec:prop1}, and on $\SN$ and $\dom(N)$ later,
+where they converge. Section~\ref{sec:number} shows that $\langle N\rangle(x) = \braket{x|N|x}$
+on the domain of the number operator.
+
+\section{Proposition 1 and equations (2)--(5)}\label{sec:prop1}
+
+\begin{proposition}[eqs.~(2) and~(3)]\label{prop:eq23}
+  For $j \ge 1$,
+  \[
+    \|e^j - \ket0\|^2 = \Bigl(\sqrt{\tfrac{j-1}{j}} - 1\Bigr)^2 + \frac1j, \qquad
+    M_2(e^j) = j .
+  \]
+  Hence $e^j \to \ket0$ in $\ell^2$, and $M_2(e^j) \to \infty$.
+\end{proposition}
+
+\begin{proof}
+  $e^j - \ket0$ has the entry $\sqrt{(j-1)/j} - 1$ at $0$, the entry $\sqrt{1/j}$ at $j \ne 0$,
+  and $0$ elsewhere, so the sum $\|e^j - \ket0\|^2 = \sum_n |e^j_n - \delta_{n0}|^2$ has two
+  terms. In $M_2(e^j)$ the term $n = 0$ vanishes and the term $n = j$ is $j^2 \cdot \frac1j = j$.
+  Since $(j-1)/j \to 1$ and the square root is continuous, the right side of the first identity
+  tends to $0$.
+\end{proof}
+
+With the brief's indexing from $1$ the second sum is $\frac{j-1}{j} + j$; the divergence is the
+same.
+
+\begin{proposition}\label{prop:levels}
+  $\|\ket j - \ket k\|^2 = 2$ for $j \ne k$. So $(\ket j)_j$ is not a Cauchy sequence and has no
+  limit in $\ell^2$.
+\end{proposition}
+
+\begin{proof}
+  The difference has two nonzero entries, $1$ and $-1$. If the sequence were Cauchy, some $N$
+  would give $\|\ket{N+1} - \ket N\| < 1$.
+\end{proof}
+
+\gap The brief asserts that ``the sequence has no limit in either $\SN$ or $\ell^2$''; this is
+the $\ell^2$ half, and Theorem~\ref{thm:noLimit} gives the other.
+
+\begin{proposition}[eqs.~(4) and~(5)]\label{prop:eq45}
+  $\langle N\rangle(\ket0) = 0$ and $\langle N\rangle(e^j) = 1$ for every $j \ge 1$. Hence
+  $\langle N\rangle$ is not continuous at $\ket0$ for the $\ell^2$ topology, even restricted to
+  the finitely supported sequences.
+\end{proposition}
+
+\begin{proof}
+  The only nonzero term of $\langle N\rangle(e^j)$ is $j \cdot \frac1j$. If $\langle N\rangle$ were
+  continuous at $\ket0$, then by Proposition~\ref{prop:eq23} $\langle N\rangle(e^j) \to 0$, while
+  the sequence is constantly $1$.
+\end{proof}
+
+The brief computes eq.~(4) for the operator $N$, ``recalling that the cross terms vanish since $N$
+is diagonal''. \gap That $\braket{x|N|x} = \langle N\rangle(x)$, for the self-adjoint operator
+$N = a^\dagger a$, is Theorem~\ref{thm:number}; in particular $\braket{e^j|N|e^j} = 1$.
+
+\section{The Schwartz sequence space}\label{sec:SN}
+
+The brief defines $\SN \subset \ell^2$ by the finiteness of $\sum_i |i^n x_i|^2$ for all $n$,
+and uses its convergence. \gap The brief does not give the topology; the following makes it
+precise. \gen Everything in this section holds for sequences with values in $\R$ or $\C$.
+
+\begin{definition}\label{def:SN}
+  For $k \in \N$ and $x \in \ell^2$ let $w_k x = ((n+1)^k x_n)_n$. The \emph{Schwartz sequence
+  space} $\SN$ is the set of $x \in \ell^2$ with $w_k x \in \ell^2$ for every $k$; it is a linear
+  subspace. Its topology is the one generated by the seminorms
+  \[
+    p_k(x) = \|w_k x\| = \Bigl(\sum_n (n+1)^{2k}|x_n|^2\Bigr)^{1/2}, \qquad k \in \N .
+  \]
+\end{definition}
+
+These are the brief's seminorms, shifted by one index: $p_k(x)^2$ is the brief's
+$\sum_i |i^k x_i|^2$ for the sequence indexed from $1$. With this topology $\SN$ is a locally
+convex topological vector space, and $p_0$ is the $\ell^2$ norm, so the inclusion
+$\SN \to \ell^2$ is continuous.
+
+\begin{lemma}\label{lem:SNsup}
+  Let $Z = \sum_{n \ge 0}(n+1)^{-2}$, which is finite.
+  \begin{enumerate}
+  \item $(n+1)^k |x_n| \le p_k(x)$ for $x \in \SN$ and all $n, k$.
+  \item If $x \in \ell^2$ and $(n+1)^{k+1}|x_n| \le M$ for all $n$, then $w_k x \in \ell^2$ and
+    $\|w_k x\| \le M\sqrt Z$.
+  \item $x \in \ell^2$ lies in $\SN$ iff for every $k$ the numbers $(n+1)^k|x_n|$ are bounded.
+  \item A family $u_\alpha$ in $\SN$ converges to $y$ iff for every $k$ and $\varepsilon > 0$,
+    eventually $(n+1)^k|(u_\alpha - y)_n| \le \varepsilon$ for all $n$.
+  \end{enumerate}
+  So the seminorms $\sup_n (n+1)^k|x_n|$ define the same space and the same topology.
+\end{lemma}
+
+\begin{proof}
+  (1) An entry of a sequence is bounded by its $\ell^2$ norm. (2) $|(n+1)^k x_n| \le M/(n+1)$,
+  and $\sum_n M^2/(n+1)^2 = M^2 Z$. (3) One direction is (1); the other is (2) with the bound for
+  $k+1$. (4) Convergence in a topology given by seminorms is convergence in each seminorm. By (1)
+  $p_k$-convergence gives the uniform bound. Conversely, a uniform bound $\varepsilon/(\sqrt Z + 1)$
+  for the index $k+1$ gives $p_k(u_\alpha - y) \le \varepsilon\sqrt Z/(\sqrt Z+1) < \varepsilon$
+  by (2).
+\end{proof}
+
+\begin{theorem}[Proposition~1 in $\SN$]\label{thm:noLimit}
+  \begin{enumerate}
+  \item $e^j \in \SN$ and $p_1(e^j) \ge \sqrt j$. So $e^j \to \ket0$ in $\ell^2$, but $e^j$ has
+    no limit in $\SN$.
+  \item $\ket j \in \SN$, and $(\ket j)_j$ has no limit in $\SN$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Finitely supported sequences lie in $\SN$. (1) By Lemma~\ref{lem:SNsup}(1) at $n = j$,
+  $p_1(e^j) \ge (j+1)\sqrt{1/j} \ge \sqrt j$. A seminorm $p_k$ is continuous, so along a
+  convergent family it converges; $p_1(e^j) \to \infty$ excludes a limit. (2) A limit in $\SN$
+  would be a limit in $\ell^2$, since the inclusion is continuous; Proposition~\ref{prop:levels}
+  excludes that.
+\end{proof}
+
+\gap The brief shows that the seminorm diverges and concludes that $e^j$ ``does not converge in
+$\SN$''. The step from one to the other is the continuity of the seminorm. A second proof, the one
+the brief gives in Section~3 in terms of the energy, is Corollary~\ref{cor:prop1energy}.
+
+\section{The oscillator, and \texorpdfstring{$\SN$}{S(N)} as the Schwartz space}
+\label{sec:oscillator}
+
+The brief reads $\ell^2$ as the state space of the oscillator and $\SN$ as ``like the Schwartz
+topology''. \gap This section proves the reading: under the Hermite basis, $\SN$ with its
+topology is the Schwartz space $\Sch(\R)$.
+
+Let $\psi_n$ be the Hermite functions, the normalized eigenfunctions of the oscillator with
+$m = \omega = \hbar = 1$. They satisfy
+\[
+  -\tfrac12\psi_n'' + \tfrac12 x^2\psi_n = (n + \tfrac12)\psi_n
+\]
+and form a Hilbert basis of $L^2(\R)$; both facts are imported from TauCeti. Let
+$U \colon \ell^2 \to L^2(\R)$ be the unitary with $U\ket n = \psi_n$. Then
+$(U^{-1}g)_n = \braket{\psi_n|g}$ are the Hermite coefficients of $g$. So $U\ket n$ is the
+oscillator eigenstate with $n$ quanta.
+
+The identification of $\Sch$ with rapidly decreasing Hermite coefficients is proved in several
+variables. \gen On $\R^d$, $d \ge 1$, let $h_\alpha(x) = \prod_i \psi_{\alpha_i}(x_i)$ for
+multi-indices $\alpha \in \N^d$, let $|\alpha| = \sum_i\alpha_i$, let
+$c_\alpha(f) = \braket{h_\alpha|f}$, and let
+\[
+  \|f\|_K = \sup_\alpha (1+|\alpha|)^K |c_\alpha(f)| \in [0, \infty].
+\]
+The $h_\alpha$ are Schwartz functions and form a Hilbert basis of $L^2(\R^d)$ (TauCeti). The
+Schwartz seminorms are $p_{k,m}(f) = \sup_x \|x\|^k\|D^m f(x)\|$.
+
+\begin{lemma}[ladder relations]\label{lem:ladder}
+  For $f \in \Sch(\R^d)$, with $c_{\alpha - e_i} = 0$ when $\alpha_i = 0$,
+  \begin{align*}
+    c_\alpha(x_i f) &= \sqrt{\tfrac{\alpha_i+1}{2}}\,c_{\alpha+e_i}(f)
+      + \sqrt{\tfrac{\alpha_i}{2}}\,c_{\alpha-e_i}(f), \\
+    c_\alpha(\partial_i f) &= \sqrt{\tfrac{\alpha_i+1}{2}}\,c_{\alpha+e_i}(f)
+      - \sqrt{\tfrac{\alpha_i}{2}}\,c_{\alpha-e_i}(f).
+  \end{align*}
+  Consequently $\|x_i g\|_K \le 2^{K+2}\|g\|_{K+1}$ and $\|\partial_i g\|_K \le 2^{K+2}\|g\|_{K+1}$.
+  The operator $\mathcal N = \sum_i (x_i + \partial_i)(x_i - \partial_i) + 2$ satisfies
+  $c_\alpha(\mathcal N f) = 2(1 + |\alpha| + d)\,c_\alpha(f)$.
+\end{lemma}
+
+\begin{proof}
+  The one-variable relations $x\psi_n = \sqrt{(n+1)/2}\,\psi_{n+1} + \sqrt{n/2}\,\psi_{n-1}$ and
+  $\psi_n' = \sqrt{n/2}\,\psi_{n-1} - \sqrt{(n+1)/2}\,\psi_{n+1}$, applied in the variable $x_i$,
+  give the first two identities after moving $x_i$, respectively $\partial_i$ (by integration by
+  parts, with a sign), onto $h_\alpha$. For the shift bounds, $\sqrt{(\alpha_i+1)/2} \le
+  1+|\alpha|$ and $1 + |\alpha| \le 2(1+|\beta|)$ for $\beta = \alpha \pm e_i$, so each of the two
+  terms, weighted by $(1+|\alpha|)^K$, is at most $2^{K+1}\|g\|_{K+1}$. Applying the two
+  identities twice, $(x_i + \partial_i)(x_i - \partial_i)$ multiplies $c_\alpha$ by
+  $2\alpha_i + 2$; summing over $i$ and adding $2$ gives the factor $2(1+|\alpha|+d)$.
+\end{proof}
+
+\begin{theorem}[Schwartz functions and Hermite coefficients]\label{thm:hermite}
+  Let $d \ge 1$.
+  \begin{enumerate}
+  \item For every $K$ there are finitely many Schwartz seminorms whose maximum, times a constant,
+    bounds $\|f\|_K$ for every $f \in \Sch(\R^d)$.
+  \item For all $k, m$ there is $C$ with $p_{k,m}(f) \le C\|f\|_{2d+k+m}$ for every
+    $f \in \Sch(\R^d)$.
+  \item If $(c_\alpha)$ satisfies $\sup_\alpha (1+|\alpha|)^K|c_\alpha| < \infty$ for every $K$,
+    then $\sum_\alpha c_\alpha h_\alpha$ converges, with all derivatives, to a Schwartz function
+    whose Hermite coefficients are the $c_\alpha$.
+  \item Hence a family $F_\beta$ converges to $G$ in $\Sch(\R^d)$ iff
+    $\|F_\beta - G\|_K \to 0$ for every $K$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) By Lemma~\ref{lem:ladder}, $c_\alpha(\mathcal N^K f) = (2(1+|\alpha|+d))^K c_\alpha(f)$, so
+  $(1+|\alpha|)^K|c_\alpha(f)| \le |c_\alpha(\mathcal N^K f)| \le \|\mathcal N^K f\|_{L^2}$ by
+  Bessel's inequality. The map $f \mapsto \mathcal N^K f \mapsto \mathcal N^K f \in L^2$ is a
+  continuous linear map from $\Sch(\R^d)$ to a normed space, hence bounded by finitely many
+  Schwartz seminorms.
+
+  (2) Four steps. First, $\|x\|^k\|D^m f(x)\|$ is bounded by a constant times a finite sum of
+  values $|x_j^k\,\partial^I f(x)|$ with $|I| = m$. Second, by Parseval and
+  $(1+|\alpha|)^d \ge \prod_i(\alpha_i+1)$,
+  $\|g\|_{L^2}^2 = \sum_\alpha|c_\alpha(g)|^2 \le \|g\|_d^2\,Z_d$ with
+  $Z_d = \sum_\alpha\prod_i(\alpha_i+1)^{-2} < \infty$. Third, a Sobolev bound: for $2N > d$
+  there is $C$ with $|g(x)| \le C(\|g\|_{L^2} + \sum_i\|\partial_i^N g\|_{L^2})$ for all
+  Schwartz $g$ and all $x$; it is proved by writing $g$ as the Fourier transform of its inverse
+  Fourier transform and bounding $\int|\mathcal F^{-1}g|$ by the weighted Plancherel identity
+  (TauCeti). With $N = d$, the second step and $d$ shift bounds, $|g(x)| \le C\|g\|_{2d}$. Fourth,
+  $\|x_j^k\partial^I f\|_{2d} \le C\|f\|_{2d+k+m}$ by $k + m$ shift bounds.
+
+  (3) Applied to $f = h_\beta$, whose only nonzero coefficient is $c_\beta = 1$, (2) gives
+  $p_{k,m}(h_\beta) \le C(1+|\beta|)^{2d+k+m}$. So $\sum_\alpha |c_\alpha|\,p_{k,m}(h_\alpha)$
+  converges for all $k, m$: with $L = 2d+k+m$,
+  $(1+|\alpha|)^L|c_\alpha| \le \sup_\beta(1+|\beta|)^{L+2d}|c_\beta| \cdot \prod_i(\alpha_i+1)^{-2}$,
+  and $Z_d < \infty$. The series and all its derivatives converge
+  uniformly, so the sum is smooth, and the same bound shows that it is a Schwartz function. Its
+  coefficients are computed termwise, the exchange of sum and integral being justified by the
+  same summability, and orthonormality gives $c_\beta$.
+
+  (4) By (1), convergence in $\Sch$ gives $\|F_\beta - G\|_K \to 0$; by (2), the converse.
+\end{proof}
+
+Transferring the case $d = 1$ to $\R$ along the measure-preserving isomorphism $\R^1 \cong \R$
+gives the statements for the oscillator.
+
+\begin{theorem}[$\SN$ is the Schwartz space]\label{thm:SNschwartz}
+  \begin{enumerate}
+  \item For $x \in \ell^2$, $Ux$ is (the class of) a Schwartz function iff
+    $\sup_n (n+1)^K|x_n| < \infty$ for every $K$, that is, iff $x \in \SN$.
+  \item Schwartz functions $f_\beta$ converge to $g$ in $\Sch(\R)$ iff $U^{-1}f_\beta \to
+    U^{-1}g$ in $\SN$.
+  \item $U$ restricts to an isomorphism of topological vector spaces $\SN \cong \Sch(\R)$, with
+    $\ket n \mapsto \psi_n$.
+  \item $Ue^j \in \Sch(\R)$ and $Ue^j \to \psi_0$ in $L^2(\R)$, but $(Ue^j)_j$ has no limit in
+    $\Sch(\R)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) If $Ux = f$ is Schwartz, its coefficients $x_n = c_n(f)$ satisfy the bound by
+  Theorem~\ref{thm:hermite}(1). Conversely, if they do, Theorem~\ref{thm:hermite}(3) gives a
+  Schwartz function with the same coefficients as $Ux$; two vectors of $L^2$ with the same
+  coefficients in a Hilbert basis are equal. The last equivalence is Lemma~\ref{lem:SNsup}(3).
+  (2) is Theorem~\ref{thm:hermite}(4) with $d = 1$, combined with Lemma~\ref{lem:SNsup}(4).
+  (3) By (1), $f \mapsto U^{-1}f$ is a linear bijection $\Sch(\R) \to \SN$; injective because the
+  map from Schwartz functions to $L^2$ classes is, and surjective by (1). By (2) it and its
+  inverse are continuous. (4) $e^j \in \SN$, so $Ue^j$ is Schwartz by (1); $U$ is continuous on
+  $\ell^2$, so $Ue^j \to U\ket0 = \psi_0$. A limit in $\Sch(\R)$ would correspond under (3) to a
+  limit of $e^j$ in $\SN$, which Theorem~\ref{thm:noLimit} excludes. (The Lean proof argues
+  directly: the limit would be $\psi_0$, and the coefficient bound of (2) at $n = j$, $K = 1$
+  fails.)
+\end{proof}
+
+\begin{remark}
+  This is the $N$-representation theorem of Reed and Simon~\cite[Thm.~V.13]{RS1}, whose proof
+  uses the same operator $\mathcal N$ for one direction. Böhm~\cite[Sec.~II]{Bohm} constructs
+  $\SN$ for the oscillator in the same way, by completing the finite combinations of the $\ket n$
+  in the scalar products $\braket{\phi|(N+1)^p\psi}$.
+\end{remark}
+
+\section{The number operator}\label{sec:number}
+
+\gap The brief uses the number operator $N = a^\dagger a$ with $N\ket n = n\ket n$ without
+constructing it. This section constructs $a$, $a^\dagger$ and $N$ as unbounded operators on their
+maximal domains and proves the facts the brief uses.
+
+\subsection{Diagonal operators}
+
+\gen The construction works for any diagonal operator with real entries, on $\ell^2(\iota)$ over
+any index set and over $\R$ or $\C$. For a real family $(\lambda_i)_{i \in \iota}$ let
+\[
+  \dom(T_\lambda) = \{x \in \ell^2(\iota) \mid (\lambda_i x_i)_i \in \ell^2\}, \qquad
+  (T_\lambda x)_i = \lambda_i x_i .
+\]
+
+\begin{proposition}\label{prop:diagonal}
+  \begin{enumerate}
+  \item $\dom(T_\lambda)$ is dense: it contains the finitely supported vectors.
+  \item $T_\lambda$ is self-adjoint.
+  \item \beyond Every symmetric operator $T$ with each basis vector $\delta_i$ in its domain and
+    $T\delta_i = \lambda_i\delta_i$ is a restriction of $T_\lambda$; every self-adjoint one equals
+    $T_\lambda$.
+  \item If $(|\lambda_i|)_i$ is unbounded, so is $T_\lambda$: for every $C$ some
+    $x \in \dom(T_\lambda)$ has $\|T_\lambda x\| > C\|x\|$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) The finite partial sums of $x \in \ell^2$ converge to $x$. (2) Since the $\lambda_i$ are
+  real, $\braket{T_\lambda x|y} = \sum_i \lambda_i\overline{x_i}y_i = \braket{x|T_\lambda y}$, so
+  $T_\lambda \subseteq T_\lambda^*$. Conversely let $y \in \dom(T_\lambda^*)$. Testing the adjoint
+  against $\delta_i \in \dom(T_\lambda)$ gives $(T_\lambda^* y)_i = \braket{\delta_i|T_\lambda^*y}
+  = \braket{T_\lambda\delta_i|y} = \lambda_i y_i$. As $T_\lambda^* y \in \ell^2$, $y \in
+  \dom(T_\lambda)$ and $T_\lambda^*y = T_\lambda y$. (3) The same test, with $T$ in place of
+  $T_\lambda^*$, shows $T \subseteq T_\lambda$; a self-adjoint operator has no proper symmetric
+  extension. (4) $\|T_\lambda\delta_i\| = |\lambda_i|$ and $\|\delta_i\| = 1$.
+\end{proof}
+
+\subsection{Ladder operators and \texorpdfstring{$N = a^\dagger a$}{N = a*a}}
+
+On $\ell^2 = \ell^2(\N)$ let $N = T_\lambda$ with $\lambda_n = n$, so
+$\dom(N) = \{x \mid (n x_n)_n \in \ell^2\}$. Let
+\begin{align*}
+  (ax)_n &= \sqrt{n+1}\,x_{n+1}, & \dom(a) &= \{x \mid (\sqrt n\,x_n)_n \in \ell^2\}, \\
+  (a^\dagger y)_0 &= 0,\quad (a^\dagger y)_{n+1} = \sqrt{n+1}\,y_n, &
+    \dom(a^\dagger) &= \{y \mid (\sqrt{n+1}\,y_n)_n \in \ell^2\},
+\end{align*}
+the maximal domains. A sequence lies in $\ell^2$ iff its shift does, so these maps take values in
+$\ell^2$. For unbounded operators $A$, $B$ the product $BA$ is taken on its natural domain
+$\{x \in \dom(A) \mid Ax \in \dom(B)\}$.
+
+\begin{theorem}\label{thm:number}
+  \begin{enumerate}
+  \item $a\ket{n+1} = \sqrt{n+1}\,\ket n$, $a\ket0 = 0$, $a^\dagger\ket n = \sqrt{n+1}\,\ket{n+1}$,
+    and $N\ket n = n\ket n$.
+  \item $a^\dagger$ is the adjoint of $a$.
+  \item $N$ is self-adjoint, and $N = a^\dagger a$, domains included.
+  \item On $\dom(N)$, $\braket{x|N|x} = \langle N\rangle(x) = \sum_n n|x_n|^2$; on $\dom(a)$,
+    $\langle N\rangle(x) = \|ax\|^2$.
+  \item $e^j \in \dom(N)$ and $\braket{e^j|N|e^j} = 1$ for $j \ge 1$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) Direct from the definitions. (2) First, $\braket{ax|y} = \sum_n \sqrt{n+1}\,
+  \overline{x_{n+1}}\,y_n = \sum_m \overline{x_m}(a^\dagger y)_m$ for $x \in \dom(a)$,
+  $y \in \dom(a^\dagger)$, since $(a^\dagger y)_0 = 0$; so $a^\dagger \subseteq a^*$, as
+  $\dom(a)$ is dense. Conversely, for $y \in \dom(a^*)$, testing against $\ket0$ and
+  $\ket{n+1}$, which lie in $\dom(a)$, gives $(a^*y)_0 = \braket{a\ket0|y} = 0$ and
+  $(a^*y)_{n+1} = \braket{a\ket{n+1}|y} = \sqrt{n+1}\,y_n$. As $a^*y \in \ell^2$, its shift
+  $(\sqrt{n+1}\,y_n)_n$ is in $\ell^2$, so $y \in \dom(a^\dagger)$ and $a^*y = a^\dagger y$.
+
+  (3) Self-adjointness is Proposition~\ref{prop:diagonal}(2). For the domains: $x \in \dom(a)$
+  and $ax \in \dom(a^\dagger)$ mean $(\sqrt n x_n) \in \ell^2$ and
+  $(\sqrt{n+1}\sqrt{n+1}\,x_{n+1})_n = ((n+1)x_{n+1})_n \in \ell^2$. The second condition is
+  $(nx_n)_n \in \ell^2$, which implies the first because $\sqrt n \le n$. On this domain
+  $(a^\dagger ax)_0 = 0 = 0\cdot x_0$ and $(a^\dagger ax)_{n+1} = (n+1)x_{n+1}$.
+
+  (4) $\braket{x|Nx} = \sum_n\overline{x_n}\,n\,x_n$. On $\dom(a)$,
+  $\|ax\|^2 = \sum_n (n+1)|x_{n+1}|^2 = \sum_n n|x_n|^2$, the term $n = 0$ being zero.
+  (5) Finitely supported vectors lie in $\dom(N)$; then (4) and
+  Proposition~\ref{prop:eq45}.
+\end{proof}
+
+So eq.~(4) of the brief holds for the operator, and Proposition~\ref{prop:eq45} reads:
+$e^j \to \ket0$ in $\ell^2$ within $\dom(N)$, while $\braket{e^j|N|e^j} = 1 \ne 0 =
+\braket{0|N|0}$.
+
+\section{Unbounded observables (Section 1 of the brief)}\label{sec:unbounded}
+
+The brief's introduction states that the domain of an unbounded self-adjoint operator cannot be
+the whole space, that a continuous linear operator is bounded, and that an unbounded operator
+``is not continuous in its own domain (i.e.\ small state changes can correspond to big average
+position changes)''. \gap The brief proves none of these. A linear map between normed spaces is
+continuous iff it is bounded; this is standard and is used directly. The brief's argument for it,
+by extension from a dense subspace, is not needed. The statement about averages is proved below
+in a strong form.
+
+\gen In this section $E$ is any complex inner product space, not necessarily complete, and $A$ is
+a linear operator with dense domain $\dom(A) \subseteq E$; $A$ need not be symmetric. $A$ is
+\emph{unbounded} if for every $C$ some $x \in \dom(A)$ has $\|Ax\| > C\|x\|$. Let
+$q(x) = \braket{x|Ax}$ on $\dom(A)$, with the norm topology of $E$.
+
+\begin{theorem}\label{thm:bound}
+  If $q$ is continuous at one point of $\dom(A)$, then $\|Ax\| \le C\|x\|$ on $\dom(A)$ for some
+  $C$.
+\end{theorem}
+
+\begin{proof}
+  \emph{Step 1: continuity at $0$.} The parallelogram identity
+  $q(x+h) + q(x-h) = 2q(x) + 2q(h)$ gives $q(h) = \frac12\bigl(q(x_0+h) + q(x_0-h)\bigr) -
+  q(x_0)$, which tends to $q(0) = 0$ as $h \to 0$ if $q$ is continuous at $x_0$.
+
+  \emph{Step 2: a quadratic bound.} Take $\delta > 0$ with $|q(z)| < 1$ for $\|z\| < \delta$.
+  For $x \ne 0$ put $c = \delta/(2\|x\|)$; then $\|cx\| < \delta$ and $c^2|q(x)| = |q(cx)| < 1$,
+  so $|q(x)| \le C_0\|x\|^2$ with $C_0 = 4/\delta^2$.
+
+  \emph{Step 3: polarization.} Over $\C$,
+  \[
+    4\braket{\phi|A\psi} = q(\phi+\psi) - q(\phi-\psi) - i\,q(\phi+i\psi) + i\,q(\phi-i\psi)
+  \]
+  for $\phi, \psi \in \dom(A)$. Each argument has norm at most $\|\phi\| + \|\psi\|$, so
+  $|\braket{\phi|A\psi}| \le C_0(\|\phi\| + \|\psi\|)^2$.
+
+  \emph{Step 4: density.} For fixed $\psi$, both sides are continuous in $\phi \in E$, and
+  $\dom(A)$ is dense, so the inequality holds for every $\phi \in E$.
+
+  \emph{Step 5.} If $A\psi \ne 0$, take $\phi = (\|\psi\|/\|A\psi\|)\,A\psi$, of norm $\|\psi\|$.
+  Then $\|\psi\|\,\|A\psi\| = |\braket{\phi|A\psi}| \le 4C_0\|\psi\|^2$, so
+  $\|A\psi\| \le 4C_0\|\psi\|$ (for $\psi = 0$ there is nothing to show).
+\end{proof}
+
+\begin{corollary}\label{cor:discont}
+  Let $A$ be densely defined and unbounded.
+  \begin{enumerate}
+  \item $x \mapsto \braket{x|Ax}$ is discontinuous at every point of $\dom(A)$.
+  \item $x \mapsto \braket{x|Ax}/\|x\|^2$ is discontinuous at every nonzero point of $\dom(A)$.
+  \item (Hellinger--Toeplitz) If $E$ is complete and $A$ is symmetric, $\dom(A) \ne E$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  (1) Theorem~\ref{thm:bound}. (2) Near $x_0 \ne 0$, $\braket{x|Ax}$ is the product of the
+  continuous function $\|x\|^2$ and the normalized expectation, so continuity of the latter at
+  $x_0$ would give continuity of the former. (3) If $\dom(A) = E$, $A$ is an everywhere-defined
+  symmetric operator on a Hilbert space, hence continuous by the closed graph theorem (Mathlib),
+  hence bounded.
+\end{proof}
+
+\gen The brief's statement concerns self-adjoint operators. Corollary~\ref{cor:discont}(1)--(2)
+needs neither symmetry nor completeness, and gives discontinuity at every point, not only at
+some. Over $\C$ symmetry is not needed because polarization recovers $\braket{\phi|A\psi}$ from
+the diagonal values $q$.
+
+\begin{corollary}[the number operator and the position]\label{cor:instances}
+  \begin{enumerate}
+  \item $N$ is unbounded, so $\braket{x|N|x}$, equivalently $\langle N\rangle(x)$, is
+    discontinuous at every point of $\dom(N)$.
+  \item Let $\hat x = (a + a^\dagger)/\sqrt2$ on $\dom(a) \cap \dom(a^\dagger) = \dom(a^\dagger)$,
+    the position of the oscillator. It is symmetric and unbounded:
+    $|(\hat x\ket n)_{n+1}| = \sqrt{(n+1)/2}$. So $\dom(\hat x) \ne \ell^2$ (``the average
+    position is not defined for all states''), and the average position $\braket{x|\hat x|x}$, as
+    well as $\braket{x|\hat x|x}/\|x\|^2$ for $x \ne 0$, is discontinuous at every point of its
+    domain.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  (1) Proposition~\ref{prop:diagonal}(4) and Corollary~\ref{cor:discont}(1); the two forms agree
+  by Theorem~\ref{thm:number}(4). (2) $\dom(a^\dagger) \subseteq \dom(a)$ since
+  $\sqrt n \le \sqrt{n+1}$, and it is dense. Symmetry: $\braket{\hat x\phi|\psi} =
+  \frac1{\sqrt2}(\braket{a\phi|\psi} + \braket{a^\dagger\phi|\psi}) = \frac1{\sqrt2}
+  (\braket{\phi|a^\dagger\psi} + \braket{\phi|a\psi})$, by Theorem~\ref{thm:number}(2) and its
+  symmetric form. The entry $n+1$ of $\hat x\ket n$ is $\sqrt{(n+1)/2}$ and $\|\ket n\| = 1$, so
+  $\|\hat x\ket n\| \ge \sqrt{(n+1)/2}$ exceeds any $C$ for large $n$. Then
+  Corollary~\ref{cor:discont}.
+\end{proof}
+
+Under $U$, $\hat x$ is multiplication by $x$ on $L^2(\R)$; this identification is not used and
+not formalized here.
+
+\section{The Schwartz topology keeps track of all moments}\label{sec:continuity}
+
+The brief closes Section~3 with: ``A topology that keeps track of all moments, like the Schwartz
+topology, would not allow this kind of convergence.'' \gap This section proves it: $a$,
+$a^\dagger$, $N$ and every polynomial in them act continuously on $\SN$, so their expectations
+are continuous there.
+
+\begin{lemma}\label{lem:mkCLM}
+  Let $f \colon \SN \to \ell^2$ be linear, and suppose that for every $k$ there are $m$ and $C$
+  with $(n+1)^k|(fx)_n| \le C\,p_m(x)$ for all $x \in \SN$ and all $n$. Then $f$ maps $\SN$ into
+  $\SN$ and is continuous for the topology of $\SN$.
+\end{lemma}
+
+\begin{proof}
+  $fx \in \SN$ by Lemma~\ref{lem:SNsup}(3). For continuity at $g$, use Lemma~\ref{lem:SNsup}(4):
+  given $k$ and $\varepsilon$, $(n+1)^k|(f(y-g))_n| \le C\,p_m(y-g) \le \varepsilon$ for all $n$
+  once $p_m(y-g) \le \varepsilon/(|C|+1)$, which holds for $y$ near $g$.
+\end{proof}
+
+\gen Lemma~\ref{lem:mkCLM} holds for sequences over $\R$ or $\C$ and any linear map with such
+bounds.
+
+\begin{theorem}\label{thm:SNops}
+  \begin{enumerate}
+  \item $\SN \subseteq \dom(a) \cap \dom(a^\dagger) \cap \dom(N)$, and $a$, $a^\dagger$, $N$ map
+    $\SN$ continuously into itself, with
+    \[
+      (n+1)^k|(ax)_n| \le p_{k+1}(x), \quad (n+1)^k|(a^\dagger x)_n| \le 2^k p_{k+1}(x), \quad
+      (n+1)^k|(Nx)_n| \le p_{k+1}(x).
+    \]
+  \item $N = a^\dagger a$ on $\SN$.
+  \item For every continuous linear map $T \colon \SN \to \SN$, $x \mapsto \braket{x|Tx}$ is
+    continuous on $\SN$. In particular $\braket{x|N|x} = \langle N\rangle(x)$ is continuous on
+    $\SN$, and so is the expectation of every element of the algebra generated by $a$ and
+    $a^\dagger$: every polynomial in them, among them the position
+    $\hat x = (a+a^\dagger)/\sqrt2$, the momentum $\hat p = i(a^\dagger - a)/\sqrt2$, the energy
+    $N + \frac12$, and all their powers.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) By Lemma~\ref{lem:SNsup}(1) at index $n+1$: $(n+1)^k\sqrt{n+1}\,|x_{n+1}| \le
+  (n+2)^{k+1}|x_{n+1}| \le p_{k+1}(x)$. For $a^\dagger$ the entry $0$ vanishes, and
+  $(n+2)^k\sqrt{n+1}\,|x_n| \le 2^k(n+1)^{k+1}|x_n| \le 2^kp_{k+1}(x)$, using $n+2 \le 2(n+1)$ and
+  $\sqrt{n+1} \le n+1$. For $N$, $(n+1)^k n|x_n| \le (n+1)^{k+1}|x_n|$. The case $k = 0$ with
+  Lemma~\ref{lem:SNsup}(2) gives the domain inclusions, and Lemma~\ref{lem:mkCLM} the
+  continuity. (2) Theorem~\ref{thm:number}(3), or the entrywise computation in its proof.
+  (3) $x \mapsto (x, Tx)$ is continuous $\SN \to \SN \times \SN$, the inclusion
+  $\SN \to \ell^2$ is continuous, and so is the inner product of $\ell^2$. The continuous linear
+  maps of $\SN$ form an algebra under composition, so every polynomial in $a$ and $a^\dagger$ is
+  one; $N + \frac12 = a^\dagger a + \frac12$ is such a polynomial.
+\end{proof}
+
+The brief's ``all moments'' are read here as the expectations of the polynomials in $a$ and
+$a^\dagger$, which include the moments $\braket{x|N^k|x}$ of the energy and the moments of
+position and momentum. \gen The proof covers every continuous linear map of $\SN$, not only
+polynomials.
+
+\begin{corollary}[Proposition~1, by the energy]\label{cor:prop1energy}
+  $e^j$ has no limit in $\SN$.
+\end{corollary}
+
+\begin{proof}
+  A limit $g$ in $\SN$ is a limit in $\ell^2$, so $g = \ket0$ by Proposition~\ref{prop:eq23}.
+  By Theorem~\ref{thm:SNops}(3), $\langle N\rangle(e^j) \to \langle N\rangle(\ket0) = 0$, while
+  $\langle N\rangle(e^j) = 1$.
+\end{proof}
+
+This is the argument of the brief's Section~3: the limit of the states and the limit of the
+expectation are inconsistent in $\ell^2$, and in $\SN$ the sequence has no limit at all.
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}: the file
+\lean{briefs/InconsistentConvergence/InconsistentConvergence.lean} and the five modules
+\lean{InconsistentConvergence.Oscillator}, \lean{InconsistentConvergence.NumberOperator},
+\lean{InconsistentConvergence.SchwartzSequences},
+\lean{InconsistentConvergence.SchwartzObservables} and
+\lean{InconsistentConvergence.UnboundedObservables} (namespace
+\lean{InconsistentConvergence}), together with files of the library \lean{ForMathlib}. The
+Hermite functions, their Hilbert basis and their oscillator equation are imported from TauCeti.
+The results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. In Lean, $\langle N\rangle$ and $M_2$ are \lean{numberExp} and
+\lean{secondMoment}, $\SN$ is the type \lean{SchwartzSeq}~$\C$ with inclusion
+\lean{SchwartzSeq.toLp}, and the unitary $U$ is \lean{hermiteUnitary}. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$\ket n$, $e^j$, $\ket0$ & \lean{level}, \lean{e}, \lean{ground} \\
+Proposition~\ref{prop:eq23} & \lean{norm_sub_ground_sq}, \lean{tendsto_e}, \lean{secondMoment_e},
+  \lean{tendsto_secondMoment_e} \\
+Proposition~\ref{prop:levels} & \lean{not_cauchySeq_level} \\
+Proposition~\ref{prop:eq45} & \lean{numberExp_e}, \lean{numberExp_ground},
+  \lean{not_continuousAt_numberExp} \\
+Definition~\ref{def:SN} & \lean{SchwartzSeq.submodule}, \lean{SchwartzSeq},
+  \lean{SchwartzSeq.seminormFamily}, \lean{SchwartzSeq.withSeminorms},
+  \lean{SchwartzSeq.continuous_toLp} \\
+Lemma~\ref{lem:SNsup} & \lean{SchwartzSeq.mul_norm_le_seminorm}, \lean{SchwartzSeq.norm_le_of_bound},
+  \lean{SchwartzSeq.mem_submodule_iff}, \lean{SchwartzSeq.tendsto_iff} \\
+Theorem~\ref{thm:noLimit} & \lean{eS}, \lean{levelS}, \lean{tendsto_toLp_eS},
+  \lean{sqrt_le_seminorm_eS}, \lean{tendsto_seminorm_eS}, \lean{not_tendsto_eS},
+  \lean{not_tendsto_levelS}, \lean{SchwartzSeq.not_tendsto_of_tendsto_atTop} \\
+$U$, the oscillator & \lean{hermiteUnitary}, \lean{hermiteUnitary_level},
+  \lean{hermiteUnitary_symm_apply}, \lean{oscillator_level} \\
+Lemma~\ref{lem:ladder} & \lean{SchwartzMap.hermiteCoeff_coordMulCLM},
+  \lean{SchwartzMap.hermiteCoeff_coordDerivCLM}, \lean{SchwartzMap.hermiteNorm_coordMulCLM_le},
+  \lean{SchwartzMap.hermiteNorm_coordDerivCLM_le}, \lean{SchwartzMap.hermiteCoeff_numberCLM} \\
+Theorem~\ref{thm:hermite} & \lean{SchwartzMap.exists_hermiteNorm_le_seminorm},
+  \lean{SchwartzMap.exists_norm_le_toLp_two}, \lean{SchwartzMap.enorm_toLp_le_hermiteNorm},
+  \lean{SchwartzMap.exists_enorm_apply_le_hermiteNorm},
+  \lean{SchwartzMap.exists_seminorm_le_hermiteNorm}, \lean{SchwartzMap.hermiteSeries},
+  \lean{SchwartzMap.hermiteCoeff_hermiteSeries}, \lean{SchwartzMap.tendsto_iff_hermiteNorm} \\
+Theorem~\ref{thm:SNschwartz} & \lean{SchwartzMap.exists_toLp_eq_iff},
+  \lean{SchwartzMap.tendsto_iff_inner_hermiteFunctionLp}, \lean{exists_schwartz_iff},
+  \lean{tendsto_schwartz_iff}, \lean{hermiteSchwartzEquiv}, \lean{toLp_hermiteSchwartzEquiv},
+  \lean{toLp_hermiteSchwartzEquiv_levelS}, \lean{exists_schwartz_e},
+  \lean{tendsto_hermiteUnitary_e}, \lean{not_tendsto_schwartz_e} \\
+Proposition~\ref{prop:diagonal} & \lean{lp.diagonal}, \lean{lp.dense_diagonalDomain},
+  \lean{lp.isSelfAdjoint_diagonal}, \lean{lp.le_diagonal}, \lean{lp.eq_diagonal},
+  \lean{lp.exists_lt_norm_diagonal} \\
+products on the natural domain & \lean{LinearPMap.compMax}, \lean{LinearPMap.mem_domain_compMax} \\
+Theorem~\ref{thm:number} & \lean{annihilation}, \lean{creation}, \lean{numberOp},
+  \lean{annihilation_level_succ}, \lean{annihilation_level_zero}, \lean{creation_level},
+  \lean{numberOp_level}, \lean{isFormalAdjoint_annihilation_creation},
+  \lean{adjoint_annihilation}, \lean{isSelfAdjoint_numberOp}, \lean{numberOp_eq_compMax},
+  \lean{numberOp_eq_adjoint_compMax}, \lean{inner_numberOp}, \lean{numberExp_eq_norm_sq},
+  \lean{inner_numberOp_e} \\
+Theorem~\ref{thm:bound} & \lean{LinearPMap.continuousAt_zero_of_continuousAt_inner},
+  \lean{LinearPMap.exists_bound_inner_of_continuousAt_zero},
+  \lean{LinearPMap.four_mul_inner_apply}, \lean{LinearPMap.exists_bound_of_continuousAt_inner} \\
+Corollary~\ref{cor:discont} & \lean{LinearPMap.not_continuousAt_inner},
+  \lean{LinearPMap.not_continuousAt_inner_div},
+  \lean{LinearPMap.domain_ne_top_of_isFormalAdjoint} \\
+Corollary~\ref{cor:instances} & \lean{exists_lt_norm_numberOp},
+  \lean{not_continuousAt_inner_numberOp}, \lean{not_continuousAt_numberExp_domain},
+  \lean{positionOp}, \lean{domain_positionOp}, \lean{isFormalAdjoint_positionOp},
+  \lean{exists_lt_norm_positionOp}, \lean{domain_positionOp_ne_top},
+  \lean{not_continuousAt_inner_positionOp}, \lean{not_continuousAt_inner_div_positionOp} \\
+Lemma~\ref{lem:mkCLM} & \lean{SchwartzSeq.mkCLM}, \lean{SchwartzSeq.continuous_mkLM} \\
+Theorem~\ref{thm:SNops} & \lean{annihilationS}, \lean{creationS}, \lean{numberOpS},
+  \lean{toLp_numberOpS}, \lean{numberOpS_eq_comp}, \lean{SchwartzSeq.continuous_inner_apply},
+  \lean{continuous_inner_numberOpS}, \lean{continuous_numberExp}, \lean{positionS},
+  \lean{momentumS}, \lean{hamiltonianS}, \lean{continuous_inner_of_mem_adjoin} \\
+Corollary~\ref{cor:prop1energy} & \lean{not_tendsto_eS_of_numberExp} \\
+\end{xltabular}
+
+\section*{Related literature}
+
+The brief cites no sources; its steps are textbook material. Hellinger--Toeplitz and the
+extension of bounded operators from dense subspaces are in Reed and Simon~\cite[Sec.~III.5,
+Thm.~I.7]{RS1}; $\SN$ is their space $s$, and Theorem~\ref{thm:SNschwartz} is their
+$N$-representation theorem~\cite[Thm.~V.13]{RS1}. Böhm~\cite{Bohm} develops the rigged Hilbert
+space for the oscillator in the number basis, with $\SN$ as the space of states of ``arbitrarily
+high but finite energy'' and $a$, $a^\dagger$ continuous for its topology and not for that of
+$\ell^2$; de la Madrid~\cite{dlM} states the same for $P$, $Q$, $H$ on a Schwartz-type space.
+Roberts~\cite{Roberts} and Antoine~\cite{Antoine} characterize such spaces as those with the
+coarsest topology making a given set of observables continuous, and Carcassi, Calderón and
+Aidala~\cite[Sec.~VIII]{CCA} propose convergence of all expectations as the physical criterion.
+Sequences of the kind of Proposition~\ref{prop:eq45} appear in Fewster and
+Roman~\cite[Sec.~II.C]{FR}: $\ket0 + n^{-1/4}\ket n$ converges to the ground state while the
+energy diverges, which they attribute to the energy being an unbounded quadratic form. We found
+no earlier statement of the brief's sequence, with weight $1/j$ and expected energy fixed at $1$,
+and no statement of Theorem~\ref{thm:bound} in this form. That the jump in
+Proposition~\ref{prop:eq45} can only go up is the lower semicontinuity of closed semibounded
+forms~\cite[Prop.~10.1]{Schmudgen}; it is checked in Lean in the further results of the brief
+\emph{Unphysicality of Hilbert spaces for quantum mechanics}
+(\lean{HilbertUnphysicality.FurtherResults.le_liminf_numberExpectation}).
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{brief} G.~Carcassi, \emph{Inconsistent convergence in Hilbert space}, technical brief,
+  Assumptions of Physics, \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{Antoine} J.-P.~Antoine, \emph{Dirac formalism and symmetry problems in quantum
+  mechanics.~I}, J.\ Math.\ Phys.\ \textbf{10} (1969) 53--69.
+\bibitem{Bohm} A.~B\"ohm, \emph{The Rigged Hilbert Space and Quantum Mechanics}, Lecture Notes in
+  Physics~78, Springer (1978).
+\bibitem{CCA} G.~Carcassi, F.~Calderón, C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, Quantum Stud.: Math.\ Found.\ \textbf{12} (2025) 13, arXiv:2308.06669.
+\bibitem{dlM} R.~de~la~Madrid, \emph{The role of the rigged Hilbert space in quantum mechanics},
+  Eur.\ J.\ Phys.\ \textbf{26} (2005) 287--312.
+\bibitem{FR} C.~J.~Fewster, T.~A.~Roman, \emph{Null energy conditions in quantum field theory},
+  Phys.\ Rev.\ D \textbf{67} (2003) 044003.
+\bibitem{RS1} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics~I: Functional
+  Analysis}, rev.\ ed., Academic Press (1980).
+\bibitem{Roberts} J.~E.~Roberts, \emph{The Dirac bra and ket formalism}, J.\ Math.\ Phys.\
+  \textbf{7} (1966) 1097--1104.
+\bibitem{Schmudgen} K.~Schm\"udgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space},
+  Graduate Texts in Mathematics~265, Springer (2012).
+\end{thebibliography}
+
+\end{document}

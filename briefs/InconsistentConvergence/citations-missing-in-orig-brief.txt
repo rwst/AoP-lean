@@ -4,7 +4,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 
 Citations missing in the original brief
 Brief: Inconsistent convergence in Hilbert space
-Compiled 2026-11-14 from a literature search.
+Compiled 2026-11-14 from a literature search; extended 2026-12-02.
 
 The brief has no reference list. Each entry below gives the work, the place in the brief it
 bears on, what it says, and how well this was checked:
@@ -15,17 +15,21 @@ PDF names refer to ~/physics/papers/. Entries marked (in Lean) are cited in the 
 this directory.
 
 1. G. Carcassi, F. Calderón, C. A. Aidala, The unphysicality of Hilbert spaces, Quantum Stud.:
-   Math. Found. 12, 13 (2025), arXiv:2308.06669. [agent] (in Lean)
-   Bears on: the whole brief.
+   Math. Found. 12, 13 (2025), arXiv:2308.06669. [read: Sec. VIII and the conclusion] (in Lean)
+   Bears on: the whole brief; Sec. 3 last sentence and Sec. 4. Sec. VIII argues that the
+   expectations of the polynomials in position and momentum give the Schwartz topology, that
+   "if we have a sequence of states for which all expectations converge, we are guaranteed to
+   converge to another state", and calls this criterion of convergence "a lot more physically
+   sound". The brief condenses this.
    PDF: CarcassiCalderonAidala2023-2308.06669.pdf
 
 2. K. Schmüdgen, Unbounded Self-adjoint Operators on Hilbert Space, GTM 265 (2012),
-   Proposition 10.1; B. Simon, arXiv:1711.00528, Theorem 10.14 (Davies-Kato). [agent]
+   Proposition 10.1; B. Simon, arXiv:1711.00528, Theorem 10.14 (Davies-Kato). [read]
    (Schmüdgen in Lean)
    Bears on: Sec. 3, eq. (4)-(5). A lower semibounded form is closed iff it is lower
    semicontinuous. So the expected number can jump up in the limit, as in the brief, but
    never down.
-   PDF: Schmüdgen-Book.pdf, Simon2018-1711.00528.pdf
+   PDF: Schmüdgen-Book-unbounded-operators.pdf, Simon2018-1711.00528.pdf
 
 3. A. Wehrl, General properties of entropy, Rev. Mod. Phys. 50 (1978) 221-260, Sec. II.D.
    [read] (in Lean)
@@ -55,6 +59,85 @@ this directory.
    Bears on: Sec. 4. Convergence with an energy constraint.
    PDF: Winter2017-1712.10267.pdf, Shirokov2020-1806.05668.pdf
 
-8. Z. Lu, arXiv:2603.10601. [agent]
-   Bears on: Sec. 1, Sec. 4. Argues the discontinuity is not a physical problem.
+8. Z. Lu, Is the existence of unbounded operators a problem for quantum mechanics? In
+   response to Carcassi, Calderón, and Aidala, arXiv:2603.10601. [read: abstract, Sec. 1]
+   Bears on: Sec. 1, Sec. 4. Argues that infinite expectation values cause no problems, and
+   that replacing Hilbert spaces by Schwartz spaces would exclude meaningful Hamiltonian
+   evolutions. Continuity of expectations is not discussed.
    PDF: Lu2026-2603.10601.pdf
+
+9. C. J. Fewster, T. A. Roman, Null energy conditions in quantum field theory, Phys. Rev. D 67,
+   044003 (2003), arXiv:gr-qc/0209036, Sec. II.C, eqs. (II.33)-(II.34). [read]
+   Bears on: Sec. 3, eqs. (4)-(5). The brief's construction for the oscillator:
+   phi_n = |0> + n^(-1/4)|n> converges in norm to the ground state, while <H> =
+   (n^(1/2) - 1/2 + O(n^(-1/2))) hbar omega diverges. The same diagnosis: the energy "is an
+   unbounded quadratic form, so the convergence of a sequence of states in the Hilbert space
+   norm does not imply the convergence of the corresponding expectation values". It explains
+   why Fock-space states that converge to the vacuum can have a diverging averaged energy
+   density; it is not used against Hilbert spaces. The brief's weight 1/j instead of n^(-1/2)
+   keeps the limit of the energy finite.
+   PDF: FewsterRoman2003-gr-qc0209036.pdf
+
+10. A. Böhm, The Rigged Hilbert Space and Quantum Mechanics, Lecture Notes in Physics 78,
+    Springer (1978), ed. A. Böhm and J. D. Dollard. [read: Sec. 0, Sec. II pp. 17-24]
+    Bears on: Sec. 2, Sec. 3 last sentence, Sec. 4. The whole construction for the harmonic
+    oscillator in the number basis. Sec. II defines the scalar products (phi, (N+1)^p psi),
+    p = 0, 1, 2, ..., and completes the finite combinations of the |n> in their topology;
+    the result is the space of sequences with sum_i (i+1)^p |h_i|^2 < oo for every p (p. 20),
+    which is the brief's S(N). It "describes states with arbitrarily high but finite energy",
+    while the Hilbert space "contains the 'infinite energy' state" (p. 21). a and a^dagger are
+    continuous in this topology and, as is "well known", not in the Hilbert space topology
+    (pp. 22-24). Sec. 0 (pp. 3-5) argues that vectors outside the domain of an unbounded
+    observable, "e.g. the vector which would correspond to the state of infinite energy", are
+    not physically realizable, and takes as basic assumption the weakest nuclear topology
+    that makes the algebra of observables continuous. Unlike the brief, Böhm holds that the
+    choice of topology "will always be a mathematical generalization" and should be made for
+    convenience (p. 4).
+    PDF: BöhmBöhmDollard.djv
+
+11. M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis, rev. ed.,
+    Academic Press (1980): Theorem I.7 (B.L.T. theorem); Sec. III.5, Corollary (Hellinger-
+    Toeplitz theorem), p. 84; Sec. III.1, the space s; Appendix to V.3, Theorem V.13
+    (N-representation theorem). [read]
+    Bears on: Sec. 1 (an everywhere-defined symmetric operator is bounded; a bounded operator
+    on a dense subspace extends to the whole space) and Sec. 2-3 (S(N) is the space s of
+    rapidly decreasing sequences; the Hermite expansion is a topological isomorphism
+    S(R^k) -> s, so S(N) carries the Schwartz topology). On Hellinger-Toeplitz: "this theorem
+    is the cause of much technical pain because in quantum mechanics there are operators
+    (like the energy) which are unbounded".
+    PDF: ReedSimonI.djvu
+
+12. A. Heathcote, Unbounded operators and the incompleteness of quantum mechanics, Philos.
+    Sci. 57 (1990) 523-534. [read]
+    Bears on: Sec. 1. Hellinger-Toeplitz read physically: unbounded self-adjoint observables
+    are defined only on a dense subspace, so some states have infinite or undefined expected
+    position and energy, and "L2 spaces are strictly too large". About domains, not
+    continuity.
+    PDF: heathcote1990.pdf
+
+13. R. de la Madrid, The role of the rigged Hilbert space in quantum mechanics, Eur. J. Phys. 26
+    (2005) 287-312, arXiv:quant-ph/0502053, Sec. 4.1. [read]
+    Bears on: Sec. 3 last sentence, Sec. 4. The space of states on which all powers of P, Q
+    and H stay square integrable, with the topology of the norms ||P^n Q^m H^l phi||; "P, Q
+    and H, which are not continuous with respect to the topology of the Hilbert space L2, are
+    now continuous" in it.
+    PDF: delaMadrid2005-quant-ph0502053.pdf
+
+14. N. A. Lemos, Are Hilbert spaces unphysical? Hardly, my dear!, Found. Phys. 55, 46 (2025),
+    arXiv:2501.03294; G. Carcassi, R. Rozite, C. A. Aidala, Response to "Are Hilbert spaces
+    unphysical? Hardly, my dear!", arXiv:2507.09738. [read: abstracts, searched]
+    Bears on: Sec. 4. Lemos grants that states with infinite expectation values are
+    unavoidable in Hilbert space, an issue "without a fully satisfactory solution", but
+    "physically innocuous". Neither paper discusses the continuity of expectations.
+    PDF: Lemos2025-2501.03294.pdf, CarcassiRoziteAidala2025-2507.09738.pdf
+
+15. P. Billingsley, Probability and Measure, 3rd ed., Wiley (1995), Theorem 25.12. [bib]
+    Bears on: Sec. 3, "ℓ2 convergence ... is insensitive to how the state is distributed
+    across high energy levels". The classical counterpart: convergence in distribution gives
+    convergence of the means only under uniform integrability.
+    Not downloaded.
+
+Not checked: J. P. Antoine's and A. Böhm's earlier papers (1966-1969) beyond entry 5;
+T. Kristensen, L. Mejlbo, E. Thue Poulsen (1964), whose local PDF
+(KristensenMejlboPoulsen1964-II.pdf) is a scan without a text layer. We found no earlier
+statement of the brief's exact sequence, with weight 1/j and expected energy fixed at 1.
