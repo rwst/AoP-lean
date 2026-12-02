@@ -14,9 +14,8 @@ bears on, what it says, and how well this was checked:
 PDF names refer to ~/physics/papers/. Entries marked (in Lean) are cited in the Lean files of
 this directory.
 
-The search was aimed at the quantum briefs, so only the quantum counterparts were found. The
-classical literature on continuity of the Shannon and differential entropy in total variation
-was not searched.
+The first search was aimed at the quantum briefs, so it found only the quantum counterparts
+(entries 1-4). A second search, on 2026-12-02, covered the classical literature (entries 5-16).
 
 1. A. Wehrl, General properties of entropy, Rev. Mod. Phys. 50 (1978) 221-260, Sec. II.D.
    [read] (in Lean)
@@ -45,3 +44,134 @@ was not searched.
    Commun. Math. Phys. (2020), arXiv:1810.00863. [agent, abstract / bib]
    Bears on: Theorem 46. Continuity bounds under an energy constraint.
    PDF: Winter2017-1712.10267.pdf, BeckerDatta2020-1810.00863.pdf
+
+5. J. Lin, Divergence measures based on the Shannon entropy, IEEE Trans. Inf. Theory 37
+   (1991) 145-151, Theorems 2 and 3, eqs. (3.9), (3.14). [read]
+   Bears on: Lemma 4, Prop. 10, eqs. (16)-(20). Lin's L divergence is 2 JSD (eq. 3.14).
+   - Theorem 3, L <= V, is the upper bound JSD <= ||rho - sigma||_1 / 2. The proof is the
+     brief's: L = sum (p1+p2)(1 - H(p1/(p1+p2))) (eq. 3.9, the brief's eq. 16 with
+     f(u) = 1 - H((1+u)/2)), and 1 - H(a, 1-a) <= |2a - 1| (the upper half of Lemma 4).
+   - Theorem 2 applies the Pinsker/Toussaint bound to K(p1, p2) = I(p1, m); its leading term
+     gives the lower bound JSD >= V^2/(8 ln 2) bits.
+   Discrete distributions only.
+   PDF: Lin1991.pdf
+
+6. J. Briet, P. Harremoes, Properties of classical and quantum Jensen-Shannon divergence,
+   Phys. Rev. A 79 (2009) 052311, arXiv:0806.4472, Theorem 9, eq. (24), Proposition 11. [read]
+   Bears on: Prop. 10. Eq. (24) at alpha = 1 is eq. (11): V^2/8 <= JSD <= (ln 2/2) V, in nats.
+   Proposition 11: the topology induced by sqrt(JSD) is that of convergence in total
+   variation; they credit the case alpha = 1 to Topsoe 2000 (entry 9). Discrete distributions.
+   PDF: BrietHarremoes2009-0806.4472.pdf
+
+7. R. Sibson, Information radius, Z. Wahrsch. Verw. Geb. 14 (1969) 149-160,
+   doi:10.1007/BF00537520, Definition 1.6, Theorems 2.2 and 2.7. [read]
+   Bears on: Prop. 10, last sentence. Probability measures on an arbitrary measurable space,
+   as in the brief. The information radius of order 1 is the weighted JSD: by Theorem 2.2 the
+   infimum over v of sum w_i D(mu_i || v) is attained at the weighted mean. Theorem 2.7: for
+   fixed weights, the neighbourhoods {mu_2 : K(mu_1, mu_2) < eps} form a basis for the
+   variation-distance topology. The proof reduces to Csiszar, On topological properties of
+   f-divergences, Studia Sci. Math. Hungar. 2 (1967) 329-339, Theorems 1-2 [bib]. The earliest
+   statement found that JSD generates the total variation topology.
+   PDF: sibson1969.pdf
+
+8. J. Corander, U. Remes, T. Koski, On the Jensen-Shannon divergence and the variation
+   distance for categorical probability distributions, Kybernetika 57 (2021) 879-907,
+   Proposition 2.5, Sections 3-4. [read]
+   Bears on: Prop. 10. States Sibson's Theorem 2.7 (entry 7), and bounds JSD above and below by
+   the squared variation distance (Pinsker and reverse Pinsker). Finite alphabets.
+   PDF: CoranderRemesKoski2021-Kybernetika.pdf
+
+9. F. Topsoe, Some inequalities for information divergence and related measures of
+   discrimination, IEEE Trans. Inf. Theory 46 (2000) 1602-1609, doi:10.1109/18.850703,
+   eqs. (1), (2), (11), Theorem 2, Sec. VI. [read, author's preprint]
+   Bears on: Lemma 4, Prop. 10, eqs. (17)-(20). Natural logarithms, finite alphabets.
+   C = D(P||M) + D(Q||M) = 2H(M) - H(P) - H(Q) is 2 JSD (in nats), and
+   Delta = sum (p-q)^2/(p+q) is the triangular discrimination.
+   - Eq. (11): V^2/2 <= Delta <= V, the lower half "by writing Delta as the square of an
+     l2-norm w.r.t. (P+Q)/2", i.e. the brief's Cauchy-Schwarz step (18)-(19).
+   - Theorem 2: Delta/2 <= C <= ln 2 Delta. The lower bound is the first term of a series for C,
+     the same content as the lower half of Lemma 4 integrated (eq. 17).
+   - Chain after Theorem 2: V^2/8 <= Delta/4 <= C/2 <= ... <= C <= ln 2 Delta <= ln 2 V, which
+     with JSD = C/2 is eq. (11) in nats.
+   - Sec. VI: C(P, Q) = log 4 - sum (p+q) H(p/(p+q), q/(p+q)), the brief's eq. (16); the
+     generalization to general measure spaces is said to be routine.
+   Entry 6 credits this paper for the topology statement; no topology statement is in it.
+   PDF: Topsoe2000.pdf
+
+10. F. Topsoe, Information-theoretical optimization techniques, Kybernetika 15 (1979) 8-27,
+    Lemma 4, Theorem 1, and the end of Sec. 2. [read]
+    Bears on: Theorem 46; the second remark after Theorem 21.
+    - Lemma 4, the compensation identity H(sum p_v mu_v) = sum p_v H(mu_v)
+      + sum p_v D(mu_v || sum p_j mu_j), is the brief's JSD decomposition for equal weights.
+    - Theorem 1: in a convex set, a sequence whose entropy tends to the maximum is Cauchy in
+      total variation, because H(mu_n/2 + mu_m/2) - H(mu_n)/2 - H(mu_m)/2 >= ||mu_n - mu_m||^2/8
+      (Pinsker). This is Theorem 46's mechanism (entropy at midpoints controls total variation),
+      used for maximum-entropy problems, not to compare topologies.
+    - On a countably infinite alphabet the distributions of infinite entropy are dense in total
+      variation, and the finite-entropy ones form a set that is not a Baire space: every
+      distribution is arbitrarily close to one of infinite entropy.
+    PDF: Topsoe1979-Kybernetika.pdf
+
+11. S.-W. Ho, R. W. Yeung, On the discontinuity of the Shannon information measures, IEEE
+    Trans. Inf. Theory 55 (2009) 5362-5374, Sec. III, eqs. (6)-(8), Proposition 1,
+    Theorem 2. [read] (in Lean)
+    Bears on: Theorem 21 and both remarks after it.
+    - Eq. (6): D_n = {1 - a/log n, a/(n log n), ...} with n masses, H(D_n) -> a. This is the
+      proof of Theorem 21 for counting measure, with B = {1}, |A_n| = n, eps_n = a/log n.
+    - Eq. (8) uses eps_n = 1/sqrt(log n), the brief's second remark (eqs. 40-45).
+    - Proposition 1 and Theorem 2: discontinuity at every distribution of finite entropy, in
+      chi^2, hence in total variation, with any prescribed jump c in (0, infinity].
+    - Sec. VI (Theorems 9-10): a metric whose topology is the entropy topology (see the log).
+    PDF: HoYeung2009.pdf
+
+12. S.-W. Ho, R. W. Yeung, The interplay between entropy and variational distance, IEEE Trans.
+    Inf. Theory 56 (2010) 5906-5929, doi:10.1109/TIT.2010.2080452; conference version ISIT
+    2007, 491-495. Theorem 1, Theorems 2-3. [read]
+    Bears on: Theorem 21, second remark. Theorem 1: for every P with L masses and all
+    eps, delta > 0 there is Q with M masses, V(P, Q) < eps and H(Q) - H(P) > delta. The proof
+    moves mass p_1/sqrt(log M) from the first point uniformly onto M points, the brief's
+    eps_n = 1/sqrt(log mu(A_n)). Theorems 2-3 give the maximum (for bounded alphabet size) and
+    the minimum entropy within a variational ball in closed form.
+    PDF: HoYeung2010.pdf
+
+13. P. Harremoes, Information topologies with applications, in: Entropy, Search, Complexity,
+    Springer 2007, Theorem 21. [read]
+    Bears on: Theorem 46 (finer topologies). Under convergence in information divergence,
+    which is finer than total variation, the discrete entropy is continuous at power-dominated
+    distributions and discontinuous at hyperbolic ones. Also defines information topologies
+    finer than total variation.
+    PDF: Harremoes2007.pdf (text layer shifted by 3 letters; decode before searching)
+
+14. F. J. Piera, P. Parada, On convergence properties of Shannon entropy, arXiv:0710.1275. [agent]
+    Bears on: Theorem 21 for densities. Weak convergence does not give convergence of
+    differential entropy; convergence in variation does, under a boundedness condition on the
+    densities.
+    PDF: PieraParada2007-0710.1275.pdf
+
+15. H. Ghourchian, A. Gohari, A. Amini, Existence and continuity of differential entropy for a
+    class of distributions, IEEE Commun. Lett. 21 (2017) 1469-1472, arXiv:1703.09518.
+    [agent, abstract]
+    Bears on: Theorem 21 for densities. A class of densities on which the differential entropy
+    is uniformly continuous in total variation. No discontinuity example.
+
+16. M. Godavarti, A. Hero, Convergence of differential entropies, IEEE Trans. Inf. Theory 50
+    (2004) 171-176, Examples 2-3, Theorems 1-4. [read]
+    Bears on: Theorem 21 for densities on R; the log's remark on concentration.
+    - Example 2: f_n = (1 - 1/n) on [0, 1] plus mass 1/n spread uniformly on an interval of
+      length L^n. Then f_n -> 1_[0,1] and H(f_n) -> log L, not 0. This is Theorem 21 (spreading)
+      for Lebesgue measure, with eps_n log mu(A_n) = log L in place of 1.
+    - Example 3: the same with the mass 1/n on an interval of length 1/L^n, H(f_n) -> -log L.
+      A concentration example, not covered by Theorem 21.
+    They state convergence pointwise (a.e.); here it is also in L1, with d1 = 2/n.
+    - Sufficient conditions for convergence: Theorem 1, pointwise convergence with densities
+      and a moment of order k > 1 uniformly bounded; Theorem 4, per the introduction, a uniform
+      bound on the integral of f_n |log f_n|^k for some k > 1 (Theorem 4 not read in detail).
+    PDF: GodavartiHero2004.pdf
+    M. Godavarti, Convergence of differential entropies -- II, arXiv:2602.13493 (2026).
+    [agent, abstract] Convergence in measure plus uniform integrability and tightness of
+    f_n |log f_n| suffice.
+
+Not found: a statement of Theorem 21 for densities on a general measure space (entries 11, 12
+and 16 cover counting measure and Lebesgue measure on R), and a statement of Theorem 46 itself
+(that continuity of mixing and entropy forces a topology finer than total variation). Entry 10
+contains its key step.

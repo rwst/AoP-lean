@@ -229,8 +229,42 @@ it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer un
   with dimension. A disjoint sequence exists iff $L^1(\mu)$ is infinite-dimensional (the
   indicators $1_{A_n}$ are linearly independent; conversely, without a disjoint sequence the
   finite part of $\mu$ consists of finitely many atoms). This equivalence is not formalized.
+\item Literature on Lemma~4 and Prop.~10. The brief cites no sources; the results are
+  known for discrete distributions, and the proofs carry over to densities unchanged. Lin
+  (``Divergence measures based on the Shannon entropy'', IEEE Trans.\ Inf.\ Theory 37 (1991)
+  145) writes $2\,\mathrm{JSD}$ as $\sum (p_1+p_2)\bigl(1 - H(\tfrac{p_1}{p_1+p_2})\bigr)$, which
+  is eq.~(16) with $f(u) = 1 - H_2(\tfrac{1+u}{2})$. He then bounds $1 - H(a, 1-a) \le |2a-1|$,
+  the upper half of Lemma~4, to get $\mathrm{JSD} \le \tfrac12 d_1$ (his Theorem~3). His
+  Theorem~2, Pinsker's inequality applied to $\mathrm{KL}(p_1 \,\|\, m)$, gives the lower bound
+  $d_1^2/(8\ln 2)$. The lower half of Lemma~4 is Pinsker's inequality for two points. Eq.~(11)
+  in nats is eq.~(24) of Bri\"et and Harremo\"es (Phys.\ Rev.\ A 79 (2009) 052311), whose
+  Proposition~11 says that $\sqrt{\mathrm{JSD}}$ induces the total variation topology. They
+  credit this to Tops{\o}e (IEEE Trans.\ Inf.\ Theory 46 (2000) 1602), which however states
+  only the bounds. Tops{\o}e's route is the brief's route for the lower bound. With
+  $C = 2\,\mathrm{JSD}$ in nats and the triangular discrimination
+  $\Delta = \sum (p-q)^2/(p+q)$, his Theorem~2 gives $\tfrac12\Delta \le C \le \ln 2\cdot\Delta$,
+  which is eq.~(17). His eq.~(11), $\tfrac12 V^2 \le \Delta$, is proved by reading $\Delta$ as a
+  squared $\ell^2$ norm for the measure $\tfrac12(P+Q)$, which is eqs.~(18)--(19). Together
+  they give $\tfrac18 V^2 \le \tfrac12 C \le \tfrac{\ln 2}{2} V$, which is eq.~(11).
+  Earlier, Sibson (``Information radius'', Z.\ Wahrsch.\ Verw.\ Geb.\ 14 (1969) 149) works with
+  probability measures on an arbitrary measurable space. His information radius of order~1 is
+  the weighted JSD (Theorem~2.2), and his Theorem~2.7 says that its neighbourhoods form a
+  basis of the variation-distance topology. This is the last sentence of Prop.~10 in the
+  brief's generality, proved via Csisz\'ar's topological results on $f$-divergences (Studia
+  Sci.\ Math.\ Hungar.\ 2 (1967) 329).
 \item Literature on discontinuity. Ho and Yeung (``On the discontinuity of the Shannon
-  information measures'', IEEE Trans.\ Inf.\ Theory 55 (2009) 5362, Theorem~2) show that for
+  information measures'', IEEE Trans.\ Inf.\ Theory 55 (2009) 5362) use the construction of
+  Theorem~21 for counting measure: their eq.~(6) puts mass $\alpha/\log n$ uniformly on $n$
+  points, so that the entropy tends to $\alpha$, and their eq.~(8) uses $1/\sqrt{\log n}$, the
+  brief's second remark. The latter is also the proof of Theorem~1 of Ho and Yeung (``The
+  interplay between entropy and variational distance'', IEEE Trans.\ Inf.\ Theory 56 (2010)
+  5906). For Lebesgue measure on $\mathbb{R}$, Godavarti and Hero (``Convergence of
+  differential entropies'', IEEE Trans.\ Inf.\ Theory 50 (2004) 171, Examples~2--3) mix mass
+  $1/n$ into the uniform density on $[0, 1]$, spread uniformly over an interval of length
+  $L^n$, or concentrated on one of length $L^{-n}$. The densities converge, and in $L^1$ too,
+  but the entropy tends to $\log L$ or $-\log L$ instead of $0$. These are the spreading
+  construction of Theorem~21 and the concentration construction of
+  \lean{exists_tendsto_entropy_atBot}. Ho and Yeung (2009), Theorem~2, show that for
   every distribution $P^0$ of finite entropy on a countably infinite alphabet, including finitely
   supported ones, and every $c \in (0, \infty]$, there are $P_n$ with
   $\chi^2(P^0 \,\|\, P_n) \to 0$ and $H(P_n) \to H(P^0) + c$. This is the counting-measure case of
@@ -244,7 +278,11 @@ it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer un
   entropy is continuous at power-dominated distributions and discontinuous at hyperbolic ones;
   so finer topologies do have continuity points. Piera and Parada (arXiv:0710.1275) give
   sufficient conditions, such as bounded densities, for convergence of differential entropy; the
-  continuous case here is of this kind, with a uniform bound.
+  continuous case here is of this kind, with a uniform bound. Tops{\o}e
+  (``Information-theoretical optimization techniques'', Kybernetika 15 (1979) 8, end of Sec.~2)
+  notes that on a countably infinite alphabet the distributions of infinite entropy are dense in
+  total variation. We found no statement of Theorem~21 for densities on a general measure
+  space.
 \item Literature on the entropy topology. For discrete distributions it already appears in Ho
   and Yeung (Sec.~VI). With $\Psi(P, Q) = H(\tfrac12 P + \tfrac12 Q) - \sqrt{H(P) H(Q)}$,
   $\sqrt\Psi$ is a metric (their Theorem~10), and $\Psi(P_n, Q) \to 0$ iff $H(P_n) \to H(Q)$ and
@@ -252,7 +290,14 @@ it is the $L^1$ topology iff there is no disjoint sequence, so strictly finer un
   alphabet the topology of $\sqrt\Psi$ is the entropy topology. They also use
   $D(Q \,\|\, P) + |H(Q) - H(P)|$. Their motivation is typicality, not mixing, and $\Psi$ needs
   $H \ge 0$, so it does not extend to densities. The pseudometric
-  $\max(d_1, |\Delta S|)$ works for every $\mu$. We found no prior characterization of the
+  $\max(d_1, |\Delta S|)$ works for every $\mu$. The mechanism of Theorem~46 appears in
+  Tops{\o}e (Kybernetika 15 (1979) 8). His Lemma~4 is the decomposition
+  $H(\sum_v p_v\mu_v) = \sum_v p_v H(\mu_v) + \sum_v p_v D(\mu_v \,\|\, \sum_j p_j\mu_j)$. His
+  Theorem~1 bounds $H(\tfrac12\mu_n + \tfrac12\mu_m) - \tfrac12 H(\mu_n) - \tfrac12 H(\mu_m)$
+  below by $\tfrac18\|\mu_n - \mu_m\|^2$, and concludes that a sequence in a convex set whose
+  entropy tends to the maximum converges in total variation. He uses it for maximum entropy,
+  not to compare topologies; we found no statement of Theorem~46 itself. We found no prior
+  characterization of the
   entropy topology as the coarsest topology making mixing and entropy continuous
   (\lean{isGreatest_entropyTopology}).
 \end{itemize}
