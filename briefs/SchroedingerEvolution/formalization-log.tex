@@ -505,4 +505,109 @@ The past clauses of DR-PROB and DR-INFO are needed & \lean{shift_semigroup_count
   no problems beyond those of the finite-dimensional part.
 \end{itemize}
 
+%======================================================================
+
+\section*{Related literature}
+
+Every step of the brief's argument has appeared before. As far as we know, the brief is the first
+to combine all five conditions; its theorem is restated in~\cite{CTA}, Section~7, without
+references for these steps.
+
+\paragraph{Proposition 1.} The implication from an affine bijection of the density operators to
+a unitary or anti-unitary is Kadison's theorem~\cite{Kadison}. It is Theorem~5.4.2 in
+Landsman's book~\cite{Landsman} and Theorem~2.2 in Simon's paper~\cite{Simon}. The ``standard linear rank-one preserver result'' that the brief invokes is Theorem~A.1
+of Molnár's book~\cite{Molnar}, after Hou~\cite{Hou}; see also Omladi\v{c} and
+\v{S}emrl~\cite{OS}. Its degenerate case is the one the brief excludes by bijectivity. The shift
+$\ket{n} \mapsto \ket{n+1}$ of the Remark is the standard example for the non-bijective Wigner
+theorem, which gives a linear or anti-linear isometry~\cite{Geher}. We have not found the
+finite-dimensional argument by two-state decomposition and Parseval averaging, or the
+injectivity argument for the Remark, in the literature.
+
+\paragraph{DR-EV and DR-PROB to DR-UNIT and DR-SCEQ.} The whole chain from a one-parameter
+group of Wigner or Kadison automorphisms to a self-adjoint Hamiltonian, unique up to an additive
+constant, is Simon's Theorem~2.4~\cite{Simon}. Simon assumes only measurability in $t$, which is
+weaker than the brief's continuity. The exclusion of anti-unitaries by $\Phi_t =
+\Phi_{t/2}^2$ is his Lemma~7.4. The choice of phases is his Section~8, on multipliers on
+$\mathbb{R}$. He credits the continuous case to Wigner~\cite{Wigner39} and
+Bargmann~\cite{Bargmann54}. Simon proves the multiplier theorem for Borel multipliers through
+$\omega$-representations and the Krein--Milman theorem. The Lean proof instead integrates a
+continuous local cocycle on a one-sided interval. Simon also remarks that his notions of
+automorphism stop being equivalent when bijectivity is dropped. The formalization meets this as
+the need for the reconstructed past clauses in infinite dimension. DR-PROB alone is Wigner's
+theorem~\cite{Wigner31,Bargmann64}. Without surjectivity it yields only an
+isometry~\cite{Geher}.
+
+\paragraph{DR-INFO.} Hulpke, Poulsen, Sanpera, Sen(De), Sen and
+Lewenstein~\cite{Hulpke} derive unitarity from entropy preservation and linearity on
+mixtures. Their route is the formalization's, not the brief's. Zero entropy forces pure states to
+pure states, and the entropy of a mixture of two pure states forces preservation of
+$|\braket{\psi|\phi}|$. Wigner's theorem then gives a unitary or anti-unitary, and anti-unitaries are
+excluded by composition. Dimension and surjectivity are not discussed there.
+
+In finite dimension the same route appears in the work on preservers. He, Yuan and
+Hou~\cite{HYH} treat surjective maps that preserve the von Neumann entropy of all convex
+combinations, using Uhlhorn's theorem. We know their result only from~\cite{KP}. Karder and
+Petek~\cite{KP} drop surjectivity and allow any strictly convex entropy-like functional, over the
+real, complex and quaternionic numbers; the conclusion is $\rho \mapsto U\rho U^*$ with $U$ a
+real-linear isometry. Gaál and Nagy~\cite{GN} need the preservation only for one fixed
+weight. Their Lemmas~2.1--2.3 are the computation in
+\lean{pure_and_born_of_preserves}. For an affine map, preserving the entropy of every
+density operator implies their hypothesis. Gaál~\cite{Gaal} treats the analogous problem for
+invertible density elements of a C*-algebra with a faithful normalized trace. That setting
+contains no pure states.
+
+Underwood and Hance~\cite{UH} state the finite-dimensional theorem in the brief's form: an
+affine map that preserves the von Neumann entropy is unitary or anti-unitary. They also argue
+that entropy conservation can replace reversibility. Their proof is a coordinate argument through
+the invariance of the maximally mixed state. Their theorem is a special case of~\cite{KP,GN}.
+
+In infinite dimension, Li and Busch~\cite{LB} show that a quantum channel preserves the
+entropy of every state if and only if it is conjugation by an isometry. This is the phenomenon
+behind \lean{shift_semigroup_counterexample}, although they assume complete positivity.
+
+\begin{thebibliography}{99}
+\bibitem{Bargmann54} V.~Bargmann, \emph{On unitary ray representations of continuous groups},
+  Ann.\ of Math.\ \textbf{59} (1954), 1--46.
+\bibitem{Bargmann64} V.~Bargmann, \emph{Note on Wigner's theorem on symmetry operations},
+  J.~Math.\ Phys.\ \textbf{5} (1964), 862--868.
+\bibitem{CTA} G.~Carcassi, T.~Thrien and C.~A.~Aidala, \emph{Reverse physics for quantum
+  mechanics}, arXiv:2608.27543 (2026).
+\bibitem{Gaal} M.~Gaál, \emph{Maps on quantum states in C*-algebras preserving von Neumann
+  entropy or Schatten $p$-norm of convex combinations}, Canad.\ Math.\ Bull.\ \textbf{62} (2019),
+  75--80.
+\bibitem{GN} M.~Gaál and G.~Nagy, \emph{Transformations on density operators preserving
+  generalised entropy of a convex combination}, Bull.\ Aust.\ Math.\ Soc.\ \textbf{98} (2018),
+  102--108.
+\bibitem{Geher} Gy.~P.~Gehér, \emph{An elementary proof for the non-bijective version of
+  Wigner's theorem}, Phys.\ Lett.\ A \textbf{378} (2014), 2054--2057.
+\bibitem{HYH} K.~He, Q.~Yuan and J.~Hou, \emph{Entropy-preserving maps on quantum states},
+  Linear Algebra Appl.\ \textbf{467} (2015), 243--253.
+\bibitem{Hou} J.~Hou, \emph{Rank-preserving linear maps on $B(X)$}, Sci.\ China Ser.~A
+  \textbf{32} (1989), 929--940.
+\bibitem{Hulpke} F.~Hulpke, U.~V.~Poulsen, A.~Sanpera, A.~Sen(De), U.~Sen and M.~Lewenstein,
+  \emph{Unitarity as preservation of entropy and entanglement in quantum systems}, Found.\
+  Phys.\ \textbf{36} (2006), 477--499.
+\bibitem{Kadison} R.~V.~Kadison, \emph{Transformations of states in operator theory and
+  dynamics}, Topology \textbf{3}, suppl.~2 (1965), 177--198.
+\bibitem{KP} M.~Karder and T.~Petek, \emph{Maps on states preserving generalized entropy of
+  convex combinations}, Linear Algebra Appl.\ \textbf{532} (2017), 86--98.
+\bibitem{Landsman} K.~Landsman, \emph{Foundations of Quantum Theory}, Fundamental Theories of
+  Physics~188, Springer (2017).
+\bibitem{LB} Y.~Li and P.~Busch, \emph{Von Neumann entropy and majorization}, J.~Math.\ Anal.\
+  Appl.\ \textbf{408} (2013), 384--393.
+\bibitem{Molnar} L.~Molnár, \emph{Selected Preserver Problems on Algebraic Structures of Linear
+  Operators and on Function Spaces}, Lecture Notes in Math.~1895, Springer (2007).
+\bibitem{OS} M.~Omladi\v{c} and P.~\v{S}emrl, \emph{Additive mappings preserving operators of
+  rank one}, Linear Algebra Appl.\ \textbf{182} (1993), 239--256.
+\bibitem{Simon} B.~Simon, \emph{Quantum dynamics: from automorphism to Hamiltonian}, in
+  \emph{Studies in Mathematical Physics. Essays in Honor of Valentine Bargmann}, E.~H.~Lieb,
+  B.~Simon and A.~S.~Wightman (eds.), Princeton University Press (1976), 327--349.
+\bibitem{UH} N.~G.~Underwood and J.~R.~Hance, \emph{Convex conservation of von Neumann entropy
+  implies unitarity or antiunitarity}, arXiv:2608.29373 (2026).
+\bibitem{Wigner31} E.~P.~Wigner, \emph{Gruppentheorie und ihre Anwendung auf die
+  Quantenmechanik der Atomspektren}, Vieweg (1931).
+\bibitem{Wigner39} E.~P.~Wigner, \emph{On unitary representations of the inhomogeneous Lorentz
+  group}, Ann.\ of Math.\ \textbf{40} (1939), 149--204.
+\end{thebibliography}
+
 \end{document}
