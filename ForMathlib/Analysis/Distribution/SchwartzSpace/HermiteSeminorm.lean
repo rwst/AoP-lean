@@ -178,7 +178,7 @@ theorem enorm_toLp_le_hermiteNorm (g : 𝓢(EuclideanSpace ℝ ι, ℂ)) :
     refine (tsum_pi_prod_le invSq).trans_eq ?_
     rw [Finset.prod_const, Finset.card_univ]
   have hpars : ‖g.toLp 2‖ₑ ^ 2 = ∑' α, ‖hermiteCoeff α g‖ₑ ^ 2 := by
-    have h := (hermitePiBasis (ι := ι)).tsum_enorm_sq_inner (g.toLp 2)
+    have h := (hermitePiBasis (ι := ι)).tsum_eNorm_inner_sq (g.toLp 2)
     rw [← h]
     exact tsum_congr fun α => by rw [hermiteCoeff_apply]
   have h1 : ∑' α, ‖hermiteCoeff α g‖ₑ ^ 2 ≤

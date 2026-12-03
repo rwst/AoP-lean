@@ -43,7 +43,8 @@ namespace QuantumMechanics.Qubit
 lemma injective_toLin' (U : unitaryGroup (Fin 2) ℂ) :
     Function.Injective (toLin' (U : Matrix (Fin 2) (Fin 2) ℂ)) := fun x y h ↦ by
   have h' := congrArg (mulVec (star (U : Matrix (Fin 2) (Fin 2) ℂ))) h
-  simpa only [toLin'_apply, mulVec_mulVec, Unitary.star_mul_self_of_mem U.2, one_mulVec] using h'
+  simpa only [toLin'_apply', mulVecLin_apply, mulVec_mulVec, Unitary.star_mul_self_of_mem U.2,
+    one_mulVec] using h'
 
 /-- The action of a unitary matrix on the rays of `ℂ²`. -/
 def unitaryAction (U : unitaryGroup (Fin 2) ℂ) : ℙ ℂ (Fin 2 → ℂ) → ℙ ℂ (Fin 2 → ℂ) :=
@@ -60,7 +61,8 @@ theorem hermitianProjector_unitaryAction (U : unitaryGroup (Fin 2) ℂ) (p : ℙ
     rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, ← star_eq_conjTranspose,
       Unitary.star_mul_self_of_mem U.2, one_mulVec]
   rw [unitaryAction, Projectivization.map_mk, hermitianProjector_mk, hermitianProjector_mk,
-    toLin'_apply, rankOneHermitianProjector_def, rankOneHermitianProjector_def, hd]
+    toLin'_apply', mulVecLin_apply, rankOneHermitianProjector_def, rankOneHermitianProjector_def,
+    hd]
   rw [Matrix.mul_smul, Matrix.smul_mul, mul_vecMulVec, vecMulVec_mul, star_mulVec,
     star_eq_conjTranspose]
 

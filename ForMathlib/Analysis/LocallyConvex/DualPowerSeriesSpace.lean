@@ -353,7 +353,7 @@ theorem exists_le_mul_add_of_isStepBounded (ha : Monotone a) (hb : Monotone b)
     intro z hz
     obtain ⟨w, hw, hwz⟩ := h₂ ⟨z, hz, rfl⟩
     refine ⟨T w, ⟨w, hw, rfl⟩, ?_⟩
-    simp only [LinearEquiv.coe_coe] at hwz ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at hwz ⊢
     rw [← map_smul, hwz, LinearEquiv.apply_symm_apply]
   have hσ2 : σ / 2 < σ := by linarith
   refine ⟨(1 - γ') / (σ - σ / 2), div_pos (sub_pos.mpr hγ') (sub_pos.mpr hσ2),
@@ -439,7 +439,7 @@ theorem map_union (e : κ ≃ ι) :
         simp only [Function.comp_apply, weight, Equiv.symm_apply_apply]
       rw [this]
       exact hx
-    · rw [LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
+    · rw [LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
       exact congrArg x (e.symm_apply_apply j)
 
 variable (𝕜 α) in

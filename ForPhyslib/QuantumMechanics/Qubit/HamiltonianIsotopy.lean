@@ -322,7 +322,8 @@ theorem mpullback_timeDependentFlowOf_fubiniStudyForm
       fubiniStudyForm.1 :=
   SmoothTwoForm.mpullback_timeDependentFlowOf_of_isHamiltonianVectorField hXH
     isSymplectic_fubiniStudyForm.isClosed hH
-    (isCompleteVectorField_timeDependentSuspensionField_onePoint (hX.of_le one_le_two)) hX s t
+    (isCompleteVectorField_timeDependentSuspensionField_onePoint (hX.of_le one_le_two))
+    (hX.of_le one_le_two) s t
 
 /-- **Complex conjugation is not a time-dependent Hamiltonian evolution.** No time map of the
 time-dependent flow of `C²` Hamiltonians on the Riemann sphere is complex conjugation, although

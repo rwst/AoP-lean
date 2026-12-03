@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.LocallyConvex.Barrelled
+public import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-!
 # Strong derivatives of operator families

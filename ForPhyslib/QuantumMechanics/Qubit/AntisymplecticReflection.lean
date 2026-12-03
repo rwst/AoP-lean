@@ -156,7 +156,7 @@ theorem ne_conjSphere_of_mpullback_eq {φ : OnePoint ℂ → OnePoint ℂ}
     (SmoothBundleForm.eval₂_apply _ _ _ _).symm.trans
       ((eval₂_fubiniStudyForm_infty 1 I).trans (by simp))
   have h3 := congrArg (fun α ↦ α OnePoint.infty ![(1 : ℂ), I]) hφ
-  simp only [Pi.neg_apply, ContinuousAlternatingMap.neg_apply, h2] at h3
+  simp only [Pi.neg_apply, neg_apply, h2] at h3
   have hπ : 0 < Real.pi⁻¹ := inv_pos.mpr Real.pi_pos
   linarith
 
@@ -172,7 +172,7 @@ theorem globalFlow_ne_conjSphere {f : OnePoint ℂ → ℝ}
     globalFlow X (hv.of_le one_le_two)
       (isCompleteVectorField_of_compactSpace (hv.of_le one_le_two)) t ≠ conjSphere :=
   ne_conjSphere_of_mpullback_eq (hX.mpullback_globalFlow isSymplectic_fubiniStudyForm.isClosed hf
-    (isCompleteVectorField_of_compactSpace (hv.of_le one_le_two)) hv t)
+    (isCompleteVectorField_of_compactSpace (hv.of_le one_le_two)) (hv.of_le one_le_two) t)
 
 /-- Under the identification `OnePoint ℂ ≃ ℙ ℂ (Fin 2 → ℂ)`, `z ↦ [z : 1]`, complex conjugation
 of the sphere is the antiunitary complex conjugation of rays. -/

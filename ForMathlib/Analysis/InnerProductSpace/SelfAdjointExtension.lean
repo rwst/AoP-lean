@@ -224,7 +224,7 @@ theorem surjective_smul_sub_of_ker (hd : Dense (S.domain : Set E)) (hS : S.IsFor
       (Submodule.topologicalClosure_eq_top_iff.mpr ((Submodule.eq_bot_iff _).mpr fun y hy => ?_))
     have hortho : ∀ x : S.domain, inner ℂ y (c • (x : E) - S x) = 0 := fun x =>
       (Submodule.mem_orthogonal' _ y).mp hy _ (LinearMap.mem_range.mpr ⟨x, S.smulSub_apply c x⟩)
-    obtain ⟨hy, hSy⟩ := exists_adjoint_apply_eq_of_inner_smul_sub_eq_zero hd hortho
+    obtain ⟨hy, hSy⟩ := (forall_inner_smul_sub_eq_zero_iff_exists_adjoint_apply_eq hd).1 hortho
     exact hker ⟨y, hy⟩ hSy
   have hrange := hS.isClosed_range_smul_sub hcl (c := c) hc
   have : φ ∈ Set.range (fun x : S.domain => c • (x : E) - S x) := by

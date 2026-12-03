@@ -25,13 +25,13 @@ rev = "a1fe45e4e544eb7059e56de9919a847d67c72236"
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "b608709b45f23ccda55703d572b0adb1fdec30fd"
+rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 
-# Same Mathlib commit as TauCeti (b608709); lake-manifest.json carries the exact pin.
+# Same Mathlib commit as TauCeti (c1cbf6a); lake-manifest.json carries the exact pin.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
 
 # Material that belongs in Mathlib, in Mathlib's directory layout.
 [[lean_lib]]

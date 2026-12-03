@@ -219,7 +219,7 @@ theorem eq_or_eq_neg_of_measure_eq [I.Boundaryless] {φ ψ : RoughForm I M ℝ k
     change ψ x = (-φ) x
     rw [← inChartAt_chart_eq_iff (mem_extChartAt_source x), hneg]
     ext v
-    rw [ContinuousAlternatingMap.apply_eq_det_mul _ b, ContinuousAlternatingMap.neg_apply,
+    rw [ContinuousAlternatingMap.apply_eq_det_mul _ b, neg_apply,
       ContinuousAlternatingMap.apply_eq_det_mul _ b v, h1]
     ring
 

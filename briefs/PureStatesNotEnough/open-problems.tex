@@ -45,7 +45,8 @@ Liouville measure is the solid angle up to the factor $\frac14$, quantum evoluti
 rotations, and they are the flows of linear Hamiltonians. Hamiltonian evolution is verified for
 evolutions, also with the volume as the brief states it, with one jointly smooth Hamiltonian, and
 it conserves the entropy; single maps need the correction of the item ``Hamiltonian evolution on
-the classical qubit''. Theorem~1 is verified with its Liouville measure, for $1 \le \dim V < \infty$ when $P(V)$
+the classical qubit'', and are verified when they preserve the area form and are isotopic to the
+identity. Theorem~1 is verified with its Liouville measure, for $1 \le \dim V < \infty$ when $P(V)$
 keeps its quotient topology and the empty space is excluded; which range the brief means is the
 item marked below.
 
@@ -115,28 +116,25 @@ item marked below.
   Hamiltonian (\lean{isotopy_preserves_area_iff_hamiltonian}), and it then conserves the entropy
   (\lean{hamiltonian_isotopy_conserves_entropy}). No flux homomorphism
   is needed: the obstruction is a class in $H^1_{dR}(S^2)$, which vanishes because the sphere is
-  simply connected. Open is the
-  statement for single maps, that every orientation-preserving, area-preserving diffeomorphism of
-  the sphere is the end of a Hamiltonian evolution. Two steps are missing.
-  \begin{itemize}
-  \item \emph{Smale's theorem} $\mathrm{Diff}^+(S^2) \simeq SO(3)$, or at least that
-    $\mathrm{Diff}^+(S^2)$ is connected through smooth isotopies. The reduction to
-    diffeomorphisms of the disc fixing its boundary follows from the disc theorem, which TauCeti
-    has. The core, that these form a connected group, is missing. It needs a smooth Schoenflies
-    theorem for arcs in the disc, or uniformization with parameters, and TauCeti has neither.
-  \item \emph{Moser's argument with a parameter.} Moser's theorem for a single family of forms,
-    applied to $\varphi_t^*\omega$ along an isotopy $\varphi_t$ from the identity to $f$, gives
-    an area-form-preserving isotopy that ends at $f \circ \psi$ for some $\psi$ preserving the area
-    form, not at $f$. What is needed instead is Moser's deformation along the linear paths from
-    $\omega$ to $\varphi_t^*\omega$, smoothly in $t$. The primitives
-    $\int_0^t \varphi_u^*\iota_{X_u}\omega\,du$ are corrected by an exact term, using
-    $H^1_{dR}(S^2) = 0$, so that they vanish at both ends. TauCeti has Moser's theorem for one
-    family; the time-dependent flow that depends smoothly on a second parameter is missing.
-  \end{itemize}
-  The isotopy obtained is then Hamiltonian by
-  \lean{isotopy_preserves_areaForm_iff_hamiltonian}. That quantum evolutions are
-  exactly the rotations is checked (\lean{exists_unitaryAction_eq_iff}). (Log, ``Problems
-  found'', Example~2 item.)
+  simply connected. For single maps the Moser step is checked as well: a map that preserves the
+  area form and is the end of some smooth isotopy from the identity, which need not preserve
+  anything, is the end of a Hamiltonian evolution with one jointly smooth Hamiltonian
+  (\lean{exists_hamiltonian_isotopy_of_preserves_areaForm}). It is Moser's argument with a
+  parameter (\lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy}), built on
+  TauCeti's jointly smooth flows of families of time-dependent vector fields. Open is only that
+  every orientation-preserving diffeomorphism of the sphere is isotopic to the identity, the
+  $\pi_0$ part of Smale's theorem $\mathrm{Diff}^+(S^2) \simeq SO(3)$. TauCeti has the
+  surrounding steps: the orthogonal retraction splits $\mathrm{Diff}(S^n)$ as $O(n+1)$ times the
+  diffeomorphisms fixing a point with normalized frame (\lean{TauCeti.diffSphereHomeomorphProd}),
+  and the path components of $\mathrm{Diff}(S^n)$ are its diffeotopy classes
+  (\lean{TauCeti.joined_iff_exists_diffeotopy_mul_final_eq}). Missing are the reduction of the
+  second factor to the diffeomorphisms of the disc fixing its boundary, for which TauCeti's
+  relative disc theorem is the tool, and the core, that these form a connected group. It needs a
+  smooth
+  Schoenflies theorem for arcs in the disc, or uniformization with parameters; TauCeti has the
+  topological Schoenflies theorem and the Riemann mapping theorem, but neither of these. That
+  quantum evolutions are exactly the rotations is checked (\lean{exists_unitaryAction_eq_iff}).
+  (Log, ``Problems found'', Example~2 item.)
 \end{enumerate}
 
 \end{document}

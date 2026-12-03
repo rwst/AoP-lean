@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import ForMathlib.MeasureTheory.Integral.MeanInequalities
-public import TauCeti.Analysis.BoundedVariation.Isoperimetric
+public import TauCeti.Analysis.BoundedVariation.Isoperimetric.Basic
 public import TauCeti.Analysis.BoundedVariation.LevelSurface
 public import TauCeti.Analysis.InnerProductSpace.NormDet
 public import TauCeti.MeasureTheory.Function.Coarea.DistributionFunction
@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 /-!
 # Level sets of a function with `Δ log u = -4π`
@@ -417,7 +418,7 @@ theorem lintegral_ofReal_mul_inv_mul_setLIntegral_fiber_eq (hu : ContDiff ℝ 2 
     hR.nullMeasurableSet (fun z _ ↦ hd z) (fun z hz ↦ by
       rw [← ContinuousLinearMap.coe_coe, LinearMap.surjective_iff_ne_zero, Ne,
         ← ContinuousLinearMap.toLinearMap_zero, ContinuousLinearMap.coe_inj]
-      exact hz) hgm
+      exact hz) hgm.aemeasurable
   simp only [ContinuousLinearMap.normDet_adjoint_eq_norm, finrank_real_complex, finrank_self,
     Nat.reduceSub] at hco
   have hleft : ∫⁻ z in R, ENNReal.ofReal ‖fderiv ℝ u z‖ *
@@ -493,7 +494,7 @@ theorem ae_setLIntegral_enorm_fderiv_eq (hu : ContDiff ℝ 2 u) (h0 : ∀ z, 0 �
   have hLm : AEMeasurable L := by
     have := aemeasurable_setLIntegral_fiber_of_hasFDerivWithinAt (F := ℝ) (f := u) volume
       hR.nullMeasurableSet (fun z _ ↦ (hd z).hasFDerivAt.hasFDerivWithinAt)
-      (measurable_fderiv ℝ u).eNorm
+      (measurable_fderiv ℝ u).eNorm.aemeasurable
     simpa only [finrank_real_complex, finrank_self, Nat.reduceSub] using this
   have hAm : AEMeasurable A := measurable_inv.ennreal_ofReal.aemeasurable.mul hLm
   have hBm : Measurable B := measurable_const.mul (Antitone.measurable fun s t hst ↦

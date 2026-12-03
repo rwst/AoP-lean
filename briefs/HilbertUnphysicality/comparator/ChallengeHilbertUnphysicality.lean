@@ -6,13 +6,14 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import TauCeti.Analysis.Distribution.TemperedDistribution.SmulLeft
+public import Mathlib.LinearAlgebra.LinearPMap
 public import Mathlib.Analysis.Distribution.Sobolev
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.Normed.Group.Tannery
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.HilbertBasis
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Oscillator
-public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz
+public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz.Basic
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.GeneralIdeal

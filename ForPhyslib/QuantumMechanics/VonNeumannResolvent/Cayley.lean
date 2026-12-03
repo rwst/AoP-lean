@@ -92,15 +92,15 @@ def vonNeumannCayley (τ : ℝ) : (E →L[ℂ] E) →ₗ[ℂ] E →L[ℂ] E :=
 /-- `C τ ((1 - τ L) σ) = (1 + τ L) σ`. -/
 lemma vonNeumannCayley_vonNeumannStep (τ : ℝ) (σ : E →L[ℂ] E) :
     vonNeumannCayley V τ (vonNeumannStep V.generator τ σ) = vonNeumannStep V.generator (-τ) σ := by
-  rw [vonNeumannCayley, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [vonNeumannCayley, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     vonNeumannResolvent_vonNeumannStep]
 
 /-- `C τ = 2 Ψ τ - 1`. -/
 lemma vonNeumannCayley_apply (τ : ℝ) (ρ : E →L[ℂ] E) :
     vonNeumannCayley V τ ρ = (2 : ℂ) • vonNeumannResolvent V τ ρ - ρ := by
   have h := vonNeumannResolvent_sub_self V τ ρ
-  rw [vonNeumannCayley, LinearMap.comp_apply, LinearEquiv.coe_coe, vonNeumannStep_apply, neg_smul,
-    sub_neg_eq_add, ← h, two_smul]
+  rw [vonNeumannCayley, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, vonNeumannStep_apply,
+    neg_smul, sub_neg_eq_add, ← h, two_smul]
   abel
 
 /-- **The resolvent is the midpoint** of the identity and the Cayley transform:
@@ -110,7 +110,7 @@ theorem vonNeumannResolvent_eq_midpoint (τ : ℝ) :
       (2⁻¹ : ℂ) • (LinearMap.id + vonNeumannCayley V τ) := by
   ext1 ρ
   rw [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.id_apply, vonNeumannCayley_apply,
-    LinearEquiv.coe_coe, add_sub_cancel, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
+    LinearEquiv.coe_toLinearMap, add_sub_cancel, smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
 
 /-- **The Cayley transform is unitary** for the Hilbert–Schmidt inner product:
 `tr ((C τ A)† (C τ B)) = tr (A† B)`. On self-adjoint operators it is orthogonal. -/
@@ -123,7 +123,7 @@ theorem trace_star_vonNeumannCayley_mul (τ : ℝ) (A B : E →L[ℂ] E) :
   have hB : vonNeumannStep V.generator τ (vonNeumannResolvent V τ B) = B :=
     vonNeumannResolvent_sub V τ B
   conv_rhs => rw [← hA, ← hB]
-  rw [vonNeumannCayley, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [vonNeumannCayley, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     trace_star_vonNeumannStep_mul hK, trace_star_vonNeumannStep_mul hK]
   push_cast
   ring

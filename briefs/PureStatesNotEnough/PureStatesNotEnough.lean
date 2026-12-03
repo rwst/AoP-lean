@@ -17,6 +17,7 @@ import ForMathlib.Analysis.InnerProductSpace.l2Space
 import ForMathlib.Geometry.Symplectic.Manifold.Sphere
 import ForMathlib.Topology.Algebra.Projectivization.LocallyCompact
 import ForPhyslib.QuantumMechanics.Kadison
+import ForPhyslib.QuantumMechanics.Qubit.IsotopicHamiltonian
 import ForPhyslib.QuantumMechanics.Qubit.Precession
 import Mathlib.Analysis.Convex.Integral
 import TauCeti.Geometry.Symplectic.Coadjoint.Sphere
@@ -173,6 +174,8 @@ operators of `ℂ` are both a single point. And as sets `P(ℓ²)` and `P(ℂ²)
   as isotopies.
 - `PureStatesNotEnough.isotopy_preserves_area_iff_hamiltonian`: the isotopies that conserve the
   volume are the Hamiltonian evolutions, with one jointly smooth Hamiltonian.
+- `PureStatesNotEnough.exists_hamiltonian_isotopy_of_preserves_areaForm`: a single map that
+  preserves the area form and is isotopic to the identity is the end of a Hamiltonian evolution.
 - `PureStatesNotEnough.hamiltonian_isotopy_conserves_entropy`: Hamiltonian evolution moves
   densities along the flow and conserves their entropy.
 - `PureStatesNotEnough.exists_unitaryAction_eq_iff`: the quantum evolutions of a qubit are exactly
@@ -1149,6 +1152,31 @@ theorem isotopy_preserves_area_iff_hamiltonian {_ : MeasurableSpace (OnePoint �
           ∀ t, fubiniStudyForm.IsHamiltonianVectorField (H t)
             (TauCeti.isotopyField 𝓘(ℝ, ℂ) φ ψ t) :=
   forall_measurePreserving_isotopy_iff_hamiltonian hφ hψ hφψ hψφ hφ0
+
+/-- **Single maps of the classical qubit: area-form-preserving and isotopic to the identity is
+Hamiltonian.** Let `f = φ 1` preserve the Fubini–Study form, where `φ t` is a smooth isotopy of
+the Riemann sphere from the identity, with jointly smooth inverses `ψ t`, which need not preserve
+the form. Then `f` is the end `χ 1` of a Hamiltonian evolution: a smooth isotopy `χ t` from the
+identity, with jointly smooth inverses `χ' t`, whose generating fields are the Hamiltonian vector
+fields of one jointly smooth Hamiltonian `H (t, x)`. This is Moser's argument with a parameter;
+that every orientation-preserving diffeomorphism of the sphere is isotopic to the identity
+(Smale) is not formalized. -/
+theorem exists_hamiltonian_isotopy_of_preserves_areaForm {φ ψ : ℝ → OnePoint ℂ → OnePoint ℂ}
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ φ p.1 p.2))
+    (hψ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ ψ p.1 p.2))
+    (hφψ : ∀ t y, φ t (ψ t y) = y) (hψφ : ∀ t x, ψ t (φ t x) = x) (hφ0 : ∀ x, φ 0 x = x)
+    (h1 : TauCeti.mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (φ 1) fubiniStudyForm.1 = fubiniStudyForm.1) :
+    ∃ χ χ' : ℝ → OnePoint ℂ → OnePoint ℂ,
+      ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ χ p.1 p.2) ∧
+      ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ χ' p.1 p.2) ∧
+      (∀ t y, χ t (χ' t y) = y) ∧ (∀ t x, χ' t (χ t x) = x) ∧ (∀ x, χ 0 x = x) ∧
+      (∀ x, χ 1 x = φ 1 x) ∧
+      ∃ H : ℝ → OnePoint ℂ → ℝ,
+        ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ) ∞ (fun p : ℝ × OnePoint ℂ ↦ H p.1 p.2) ∧
+        (∀ t, H t OnePoint.infty = 0) ∧
+        ∀ t, fubiniStudyForm.IsHamiltonianVectorField (H t)
+          (TauCeti.isotopyField 𝓘(ℝ, ℂ) χ χ' t) :=
+  exists_contMDiff_hamiltonian_isotopy_of_isotopy hφ hψ hφψ hψφ hφ0 h1
 
 /-- **Hamiltonian evolution of the classical qubit conserves the entropy.** A Hamiltonian
 evolution `φ t` of the Riemann sphere carries the ensemble with density `ρ` with respect to the

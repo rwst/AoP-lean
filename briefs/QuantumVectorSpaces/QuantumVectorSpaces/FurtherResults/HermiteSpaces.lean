@@ -297,7 +297,8 @@ def toPowerSeriesSpace :
   continuous_invFun := continuous_of_seminorm_le (PowerSeriesSpace.withSeminorms 𝕜 r _)
     (withSeminorms 𝕜 r f n) (toPowerSeriesSpaceₗ 𝕜 r f n).symm.toLinearMap
     fun t x => le_of_eq (by
-      rw [LinearEquiv.coe_coe, ← seminorm_toPowerSeriesSpaceₗ t, LinearEquiv.apply_symm_apply])
+      rw [LinearEquiv.coe_toLinearMap, ← seminorm_toPowerSeriesSpaceₗ t,
+        LinearEquiv.apply_symm_apply])
 
 /-! ### Classification -/
 

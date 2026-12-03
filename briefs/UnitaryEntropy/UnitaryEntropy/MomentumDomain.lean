@@ -113,13 +113,15 @@ def planeWaveMul (γ : ℝ) : L² ≃ₗᵢ[ℂ] L² where
   norm_map' := norm_mulL_planeWaveFun γ
 
 /-- The eigenbasis `e^{i(γ + 2πn)x}`, `n ∈ ℤ`, of the twisted translations `U_γ`. -/
-def twistedBasis (γ : ℝ) : HilbertBasis ℤ ℂ L² := (fourierBasis (T := 1)).map (planeWaveMul γ)
+def twistedBasis (γ : ℝ) : HilbertBasis ℤ ℂ L² :=
+  (AddCircle.fourierBasis (T := 1)).map (planeWaveMul γ)
 
 lemma twistedBasis_apply (γ : ℝ) (n : ℤ) : twistedBasis γ n = planeWave (γ + 2 * π * n) := by
-  rw [twistedBasis, HilbertBasis.map_apply, coe_fourierBasis]
-  change Lp.mulL (planeWaveFun γ) (fourierLp 2 n) = _
+  rw [twistedBasis, HilbertBasis.map_apply, AddCircle.coe_fourierBasis]
+  change Lp.mulL (planeWaveFun γ) (AddCircle.fourierLp 2 n) = _
   refine Lp.ext ?_
-  filter_upwards [Lp.coeFn_mulL (memLp_top_planeWaveFun γ) (fourierLp 2 n), coeFn_fourierLp 2 n,
+  filter_upwards [Lp.coeFn_mulL (memLp_top_planeWaveFun γ) (AddCircle.fourierLp 2 n),
+    AddCircle.coeFn_fourierLp 2 n,
     (memLp_planeWaveFun (γ + 2 * π * n)).coeFn_toLp] with x h₁ h₂ h₃
   rw [h₁, h₂, planeWave, h₃, fourier_eq, planeWaveFun, planeWaveFun, ← Complex.exp_add]
   congr 1

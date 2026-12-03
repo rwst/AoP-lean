@@ -14,6 +14,7 @@ import TauCeti.Analysis.InnerProductSpace.Euclidean.CrossProduct
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
 import TauCeti.Geometry.Symplectic.Manifold.DuistermaatHeckman.Sphere
+import TauCeti.Geometry.Symplectic.Manifold.Sphere.Area
 
 /-!
 # The Fubini–Study form of the projective line
@@ -97,7 +98,7 @@ theorem TauCeti.SmoothTwoForm.eval₂_smul {E H M : Type*} [NormedAddCommGroup E
     [IsManifold I ∞ M] (c : ℝ) (φ : SmoothTwoForm I M) (x : M) (v w : TangentSpace I x) :
     SmoothBundleForm.eval₂ (c • φ) x v w = c * SmoothBundleForm.eval₂ φ x v w := by
   simp only [SmoothBundleForm.eval₂_apply, Submodule.coe_smul, Pi.smul_apply,
-    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
 
 /-- The map `t ↦ [t : 1]`, `∞ ↦ [1 : 0]` is smooth as a map of real manifolds. -/
 theorem OnePoint.contMDiff_equivProjectivization_real :
@@ -444,7 +445,8 @@ theorem map_fubiniStudyMeasure_sphereDiffeomorph :
 /-- **`ℂP¹` has area `π`** for the Liouville measure of its Fubini–Study form. -/
 theorem fubiniStudyMeasure_univ : fubiniStudyMeasure 1 Set.univ = ENNReal.ofReal Real.pi := by
   have h := congrArg (fun μ : Measure S² ↦ μ Set.univ) map_fubiniStudyMeasure_sphereDiffeomorph
-  simp only [smul_apply, liouvilleMeasure_sphereAreaForm_univ, smul_eq_mul] at h
+  simp only [smul_apply, sphereAreaForm_eq_sphereVolumeForm,
+    Orientation.liouvilleMeasure_sphereVolumeForm_univ, smul_eq_mul] at h
   rw [Measure.map_apply sphereDiffeomorph.continuous.measurable MeasurableSet.univ,
     Set.preimage_univ] at h
   rw [h, ← ENNReal.ofReal_inv_of_pos (by norm_num), ← ENNReal.ofReal_mul (by norm_num)]

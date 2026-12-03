@@ -16,6 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.LocallyConvex.Barrelled
+public import Mathlib.Topology.Baire.CompleteMetrizable
 public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.GeneralIdeal
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach

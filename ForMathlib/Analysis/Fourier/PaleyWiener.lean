@@ -161,14 +161,14 @@ theorem ae_eq_zero_of_fourier_eqOn_zero (hab : a < b) (hf : MemLp f 2 (volume.re
     exact h2.frequently h1.frequently
   have hG0 := hGa.eqOn_zero_of_preconnected_of_frequently_eq_zero isPreconnected_univ
     (mem_univ _) hfreq
-  have hc : ∀ n : ℤ, fourierCoeffOn hab f n = 0 := by
+  have hc : ∀ n : ℤ, AddCircle.fourierCoeffOn hab f n = 0 := by
     intro n
     have : Fact (0 < b - a) := ⟨sub_pos.2 hab⟩
-    rw [fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le hab.le]
-    have : ∫ x in Ioc a b, fourier (-n) (x : AddCircle (b - a)) • f x
+    rw [AddCircle.fourierCoeffOn_eq_integral, intervalIntegral.integral_of_le hab.le]
+    have : ∫ x in Ioc a b, AddCircle.fourier (-n) (x : AddCircle (b - a)) • f x
         = G ((n / (b - a) : ℝ) : ℂ) := by
       refine setIntegral_congr_fun measurableSet_Ioc fun x _ => ?_
-      rw [fourier_coe_apply, smul_eq_mul]
+      rw [AddCircle.fourier_coe_apply, smul_eq_mul]
       have hba : (b : ℂ) - a ≠ 0 := by exact_mod_cast (sub_pos.2 hab).ne'
       congr 2
       push_cast

@@ -11,6 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Group.Integral
 
 /-!
 # Switching between two self-adjoint momenta: the derived Hamiltonian is not self-adjoint
@@ -285,17 +286,18 @@ lemma inner_planeWave_planeWave {α β : ℝ}
 /-! ### A dense set of differentiable vectors -/
 
 /-- `e^{2πinx} - 1`, which vanishes at both ends of `[0, 1]`. -/
-def fourierDiff (n : ℤ) : L² := fourierLp 2 n - fourierLp 2 0
+def fourierDiff (n : ℤ) : L² := AddCircle.fourierLp 2 n - AddCircle.fourierLp 2 0
 
-lemma coeFn_fourierDiff (n : ℤ) : fourierDiff n =ᵐ[μc] fun x => fourier n x - 1 := by
-  filter_upwards [Lp.coeFn_sub (fourierLp 2 n) (fourierLp 2 0), coeFn_fourierLp 2 n,
-    coeFn_fourierLp 2 0] with x h h₁ h₀
-  rw [fourierDiff, h, Pi.sub_apply, h₁, h₀, fourier_zero]
+lemma coeFn_fourierDiff (n : ℤ) : fourierDiff n =ᵐ[μc] fun x => AddCircle.fourier n x - 1 := by
+  filter_upwards [Lp.coeFn_sub (AddCircle.fourierLp 2 n) (AddCircle.fourierLp 2 0),
+    AddCircle.coeFn_fourierLp 2 n,
+    AddCircle.coeFn_fourierLp 2 0] with x h h₁ h₀
+  rw [fourierDiff, h, Pi.sub_apply, h₁, h₀, AddCircle.fourier_zero]
 
 lemma fourier_eq (n : ℤ) (x : 𝕋) :
-    fourier n x = Complex.exp (Complex.I * ((2 * π * n * circleRep x : ℝ) : ℂ)) := by
+    AddCircle.fourier n x = Complex.exp (Complex.I * ((2 * π * n * circleRep x : ℝ) : ℂ)) := by
   conv_lhs => rw [← coe_circleRep x]
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   ring
@@ -382,7 +384,8 @@ lemma norm_quasiWave_sub_le (γ : ℝ) (n : ℤ) {r : ℝ} (hr : r ∈ Ico (0 : 
 
 /-- The derivative `-(2πn/ħ) i e^{2πinx}` of `t ↦ U_γ(t) (e^{2πinx} - 1)` at `0`, for every
 `γ`. -/
-def fourierDeriv (ħ : ℝ) (n : ℤ) : L² := (-(Complex.I * ((2 * π * n / ħ : ℝ) : ℂ))) • fourierLp 2 n
+def fourierDeriv (ħ : ℝ) (n : ℤ) : L² :=
+  (-(Complex.I * ((2 * π * n / ħ : ℝ) : ℂ))) • AddCircle.fourierLp 2 n
 
 lemma hasDerivAt_quasiWave (γ ħ : ℝ) (n : ℤ) {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun t => quasiWave γ n (r - t / ħ))
@@ -451,8 +454,8 @@ theorem hasDerivAt_twistedTranslation_fourierDiff (γ ħ : ℝ) (n : ℤ) :
       Lp.coeFn_sub (twistedTranslation γ (t / ħ) (fourierDiff n))
         (twistedTranslation γ (0 / ħ) (fourierDiff n)),
       twistedTranslation_fourierDiff γ (t / ħ) n, twistedTranslation_fourierDiff γ (0 / ħ) n,
-      Lp.coeFn_smul (-(Complex.I * ((2 * π * n / ħ : ℝ) : ℂ))) (fourierLp 2 n),
-      coeFn_fourierLp 2 n] with x h₁ h₂ h₃ h₄ h₅ h₆
+      Lp.coeFn_smul (-(Complex.I * ((2 * π * n / ħ : ℝ) : ℂ))) (AddCircle.fourierLp 2 n),
+      AddCircle.coeFn_fourierLp 2 n] with x h₁ h₂ h₃ h₄ h₅ h₆
     simp only [G]
     rw [Pi.sub_apply, h₁, Pi.smul_apply, h₂, Pi.sub_apply, h₃, h₄, fourierDeriv, h₅,
       Pi.smul_apply, h₆, fourier_eq, smul_eq_mul, zero_div, sub_zero]
@@ -552,18 +555,18 @@ vector orthogonal to all of them has all Fourier coefficients equal. -/
 theorem dense_switchedDomain : Dense (switchedDomain ħ α β : Set L²) := by
   have hS : (Submodule.span ℂ (range fourierDiff))ᗮ = ⊥ := by
     refine (Submodule.eq_bot_iff _).mpr fun φ hφ => ?_
-    have h0 : ∀ n, ⟪fourierLp 2 n, φ⟫_ℂ = ⟪fourierLp 2 0, φ⟫_ℂ := fun n => by
+    have h0 : ∀ n, ⟪AddCircle.fourierLp 2 n, φ⟫_ℂ = ⟪AddCircle.fourierLp 2 0, φ⟫_ℂ := fun n => by
       have := (Submodule.mem_orthogonal _ φ).mp hφ (fourierDiff n)
         (Submodule.subset_span ⟨n, rfl⟩)
       rwa [fourierDiff, inner_sub_left, sub_eq_zero] at this
-    have hc : ∀ n, fourierBasis.repr φ n = ⟪fourierLp 2 0, φ⟫_ℂ := fun n => by
-      rw [fourierBasis.repr_apply_apply, coe_fourierBasis, h0]
-    have hsum := (lp.memℓp (fourierBasis.repr φ)).summable
+    have hc : ∀ n, AddCircle.fourierBasis.repr φ n = ⟪AddCircle.fourierLp 2 0, φ⟫_ℂ := fun n => by
+      rw [AddCircle.fourierBasis.repr_apply_apply, AddCircle.coe_fourierBasis, h0]
+    have hsum := (lp.memℓp (AddCircle.fourierBasis.repr φ)).summable
       (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
     simp only [hc] at hsum
-    have hc0 : ⟪fourierLp 2 0, φ⟫_ℂ = 0 := by
+    have hc0 : ⟪AddCircle.fourierLp 2 0, φ⟫_ℂ = 0 := by
       simpa using (summable_const_iff _).mp hsum
-    have hr : fourierBasis.repr φ = 0 := by
+    have hr : AddCircle.fourierBasis.repr φ = 0 := by
       ext n
       simp [hc, hc0]
     simpa using hr

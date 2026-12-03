@@ -204,7 +204,7 @@ public import ForMathlib.MeasureTheory.Function.L2Space
 public import ForMathlib.MeasureTheory.Function.LpSpace.ChangeOfVariables
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.HilbertBasis
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Oscillator
-public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz
+public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz.Basic
 public import ForMathlib.Analysis.InnerProductSpace.Subspace
 public import ForPhyslib.QuantumMechanics.Stone
 public import ForPhyslib.QuantumMechanics.UnitaryEquivalence
