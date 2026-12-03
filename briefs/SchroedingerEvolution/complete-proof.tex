@@ -1,0 +1,828 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Dens}{\mathcal{D}}
+\newcommand{\Span}{\operatorname{span}}
+\renewcommand{\Re}{\operatorname{Re}}
+
+\title{Complete proofs for the brief\\
+  \emph{Multiple equivalent characterizations of the Schr\"odinger equation}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Multiple equivalent
+  characterizations of the Schr\"odinger equation}~\cite{brief}: Proposition~1, the Remark after
+  it, and Theorem~3. The statements and proofs are those checked in Lean, written out in prose
+  and stated in the generality in which they are checked. Standard results are cited, not proved
+  again. Three kinds of places are marked. \gen marks where the statement or the argument is more
+  general than in the brief. \gap marks a step that the brief leaves out. \corr marks where the
+  brief's argument fails as written, together with the repair. In short: Proposition~1 holds in
+  every dimension and without continuity. Theorem~3 holds in every dimension, with an unbounded
+  Hamiltonian, once the ``reconstructed past'' clauses of DR-PROB and DR-INFO are read as part of
+  the conditions, as the brief writes them; without them it fails in infinite dimension. The
+  Remark holds in finite dimension, but not for the reason the brief gives. The step ``the
+  phases can be chosen'' is Bargmann's theorem for $\mathbb R$, proved here in full.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}
+\label{sec:setting}
+
+Throughout, $E$ is a complex Hilbert space, with inner product $\braket{x|y}$ linear in $y$.
+
+\gen $E$ may have any dimension, and separability is never used; the brief asks for a separable
+Hilbert space. Results that need finite dimension say so.
+
+For $\psi \in E$ the operator $P_\psi = \ket\psi\bra\psi$ is $x \mapsto \braket{\psi|x}\,\psi$. A
+\emph{pure state} is $P_\psi$ with $\|\psi\| = 1$; $P_\psi = P_\phi$ for unit vectors exactly
+when $\phi = c\psi$ with $|c| = 1$. A \emph{density operator} is a positive trace-class operator
+of trace one; $\Dens$ is the set of them. For a positive operator $A$ the trace
+$\tr A = \sum_i \braket{e_i|Ae_i} \in [0,\infty]$ does not depend on the Hilbert basis $(e_i)$.
+Density operators have operator norm at most one.
+
+The \emph{Born rule} is $p(\psi|\phi) = |\braket{\psi|\phi}|^2/(\|\psi\|^2\|\phi\|^2)$; for unit
+vectors it is $\tr(P_\psi P_\phi)$. The \emph{von Neumann entropy} of $\rho \in \Dens$ is
+$S(\rho) = \tr\eta(\rho) \in [0,\infty]$, with $\eta(x) = -x\log x$, $\eta(0) = 0$, and $\eta(\rho)$
+defined by the continuous functional calculus; $\eta(\rho) \ge 0$ because the spectrum of $\rho$
+lies in $[0,1]$. If $\rho = \sum_i \mu_i P_{b_i}$ is the canonical expansion of $\rho$ (an
+orthonormal eigenbasis $(b_i)$ with eigenvalues $\mu_i \ge 0$, $\sum_i\mu_i = 1$; Hilbert--Schmidt
+theorem~\cite[Thm.~VI.16]{RS}), then $S(\rho) = \sum_i\eta(\mu_i)$. \gen The entropy may be
+infinite; the brief does not discuss this.
+
+\paragraph{Maps of density operators.} The maps $T$ below are maps from the bounded operators to
+themselves; only their values on $\Dens$ matter. $T$ is \emph{affine on $\Dens$} if
+$T(t\rho + (1-t)\sigma) = tT\rho + (1-t)T\sigma$ for $\rho, \sigma \in \Dens$ and $t \in [0,1]$;
+then $T$ also preserves finite convex combinations. $T$ is a \emph{bijection of the pure states}
+if it maps the set of pure states bijectively onto itself. $T$ is \emph{implemented} if there is
+a unitary or an anti-unitary $W$ with $T\rho = W\rho W^{-1}$ for every $\rho \in \Dens$.
+
+\paragraph{Evolutions.} An \emph{evolution} is a family of maps $\Phi_t$, $t \ge 0$, such that
+\begin{enumerate}
+\item[(E1)] each $\Phi_t$ maps $\Dens$ into $\Dens$ and is affine on $\Dens$;
+\item[(E2)] $\Phi_0\rho = \rho$ and $\Phi_{s+t}\rho = \Phi_s(\Phi_t\rho)$ for $s, t \ge 0$ and
+  $\rho \in \Dens$;
+\item[(E3)] for each $\rho \in \Dens$, $t \mapsto \Phi_t\rho$ is continuous at $0^+$ in operator
+  norm.
+\end{enumerate}
+This is the brief's QST:H + [B]EVMIX + EVTI. \gen The brief asks for joint continuity of
+$(\rho, t_0, t_1) \mapsto \Phi_{t_0\to t_1}(\rho)$; that implies~(E3), and so does continuity in the
+trace norm. Only continuity on pure states is used. The brief's two-parameter form is treated in
+Section~\ref{sec:two-parameter}.
+
+\begin{definition}[the five conditions]\label{def:conditions}
+  Let $\Phi$ be an evolution and $\hbar \ne 0$ real.
+  \begin{itemize}
+  \item DR-SCEQ: there are a self-adjoint, possibly unbounded, operator $H$ and bounded operators
+    $U_t$, $t \in \mathbb R$, with $U_0 = 1$, such that for every $\psi$ in the domain $D(H)$ and
+    every $t \in \mathbb R$, $U_t\psi \in D(H)$ and $\frac{d}{dt}U_t\psi = (i\hbar)^{-1}HU_t\psi$; and
+    $\Phi_t\rho = U_t\rho U_t^\dagger$ for $t \ge 0$, $\rho \in \Dens$.
+  \item DR-UNIT: there is a strongly continuous unitary group $U$ ($U_t$ unitary, $U_0 = 1$,
+    $U_{s+t} = U_sU_t$ for $s, t \in \mathbb R$, $t \mapsto U_tx$ continuous for every $x$) with
+    $\Phi_t\rho = U_t\rho U_t^\dagger$ for $t \ge 0$, $\rho \in \Dens$.
+  \item DR-EV: every $\Phi_t$ is a bijection of the pure states.
+  \item DR-PROB: every $\Phi_t$ maps pure states to pure states; it preserves the Born rule, that
+    is, $\Phi_tP_\psi = P_{\psi'}$ and $\Phi_tP_\phi = P_{\phi'}$ imply $p(\psi'|\phi') = p(\psi|\phi)$;
+    and every pure state is $\Phi_t$ of a pure state.
+  \item DR-INFO: $S(\Phi_t\rho) = S(\rho)$ for every $\rho \in \Dens$, and every $\rho \in \Dens$
+    is $\Phi_t\sigma$ for some $\sigma \in \Dens$.
+  \end{itemize}
+  DR-PROB$^0$ and DR-INFO$^0$ are the same conditions without their last clause.
+\end{definition}
+
+The brief's ``reconstructed past state'' of a future state is a state that evolves into it. The
+brief's equalities for past states then follow from those for initial states, and what remains is
+the existence of a past: surjectivity. In DR-EV the brief's two equivalences are injectivity and
+surjectivity on the pure states. \gap For unbounded $H$, the Schr\"odinger equation in DR-SCEQ can
+hold only for initial vectors in $D(H)$; the brief leaves this implicit (see
+Remark~\ref{rem:domain}).
+
+\section{Pure states and their mixtures}
+\label{sec:pure}
+
+\begin{lemma}[two-state decomposition]\label{lem:two-state}
+  Let $\psi, \phi$ be unit vectors with $c = |\braket{\psi|\phi}| < 1$. There are orthonormal
+  $r, s \in \Span\{\psi,\phi\}$ with
+  \[
+    \tfrac12(P_\psi + P_\phi) = \lambda P_r + (1-\lambda)P_s, \qquad \lambda = \tfrac{1+c}{2}.
+  \]
+  Every operator that fixes $\psi$ and $\phi$ fixes $r$ and $s$.
+\end{lemma}
+
+\begin{proof}
+  Multiplying $\phi$ by a phase changes neither side, so let $\braket{\psi|\phi} = c$. Then
+  $\|\psi \pm \phi\|^2 = 2(1 \pm c) > 0$, $\braket{\psi+\phi|\psi-\phi} = 0$, and
+  $P_{\psi+\phi} + P_{\psi-\phi} = 2(P_\psi + P_\phi)$. With $r = (\psi+\phi)/\|\psi+\phi\|$ and
+  $s = (\psi-\phi)/\|\psi-\phi\|$ this reads $P_\psi + P_\phi = (1+c)P_r + (1-c)P_s$.
+\end{proof}
+
+So $\tfrac12(P_\psi + P_\phi)$ has the eigenvalues $(1 \pm |\braket{\psi|\phi}|)/2$, and for every
+unit $u$, $|\braket{\psi|u}|^2 + |\braket{\phi|u}|^2 \le 1 + |\braket{\psi|\phi}|$.
+
+\begin{lemma}\label{lem:hs}
+  If $c_1P_{x_1} + c_2P_{x_2} = d_1P_{y_1} + d_2P_{y_2}$ with real coefficients and unit vectors,
+  then $c_1^2 + c_2^2 + 2c_1c_2|\braket{x_1|x_2}|^2 = d_1^2 + d_2^2 + 2d_1d_2|\braket{y_1|y_2}|^2$.
+  In particular $P_x + P_y = P_a + P_b$ implies $|\braket{x|y}| = |\braket{a|b}|$.
+\end{lemma}
+
+\begin{proof}
+  Both sides are the trace of the square of the operator, by $\tr(P_xP_y) = |\braket{x|y}|^2$.
+\end{proof}
+
+\begin{lemma}[pure states are the extreme points]\label{lem:extreme}
+  $\rho \in \Dens$ is pure if and only if every proper mixture $\rho = t\sigma + (1-t)\tau$ of
+  density operators, $0 < t < 1$, has $\sigma = \rho$.
+\end{lemma}
+
+\begin{proof}
+  Let $\rho = P_\psi = t\sigma + (1-t)\tau$. For $x \perp \psi$,
+  $0 = \braket{x|P_\psi x} \ge t\braket{x|\sigma x} \ge 0$, and a positive operator kills every
+  vector on which its quadratic form vanishes; so $\sigma$ vanishes on $\psi^\perp$, and
+  $\tr\sigma = 1$ gives $\sigma = P_\psi$. Conversely, let $\rho = \sum_i\mu_iP_{b_i}$ be the
+  canonical expansion. If some $\mu_i \in (0,1)$, then
+  $\rho = \mu_iP_{b_i} + (1-\mu_i)\sigma$ with $\sigma = (\rho - \mu_iP_{b_i})/(1-\mu_i) \in \Dens$,
+  and $P_{b_i} \ne \rho$. Otherwise all $\mu_i \in \{0,1\}$ and $\sum_i\mu_i = 1$, so $\rho$ is pure.
+\end{proof}
+
+\begin{lemma}[entropy]\label{lem:entropy}
+  \begin{enumerate}
+  \item $S(\rho) = 0$ if and only if $\rho$ is pure.
+  \item For unit $\psi, \phi$, $S\bigl(\tfrac12(P_\psi + P_\phi)\bigr) = h\bigl((1+\sqrt p)/2\bigr)$
+    with $p = p(\psi|\phi)$ and $h(x) = \eta(x) + \eta(1-x)$; this is strictly decreasing in
+    $p \in [0,1]$.
+  \item $S(V\rho V^\dagger) = S(\rho)$ for every isometry $V$ ($V^\dagger V = 1$) and
+    $\rho \in \Dens$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $S(\rho) = \sum_i\eta(\mu_i)$, and $\eta > 0$ on $(0,1)$; then argue as in
+  Lemma~\ref{lem:extreme}. (2) The eigenvalues are $(1 \pm \sqrt p)/2$ by
+  Lemma~\ref{lem:two-state} (for $p = 1$ the state is pure and both sides vanish); $h$ is strictly
+  decreasing on $[\tfrac12, 1]$. (3) $f(V\rho V^\dagger) = Vf(\rho)V^\dagger$ for continuous $f$
+  with $f(0) = 0$, and $\tr(VAV^\dagger) = \tr A$ for $A \ge 0$.
+\end{proof}
+
+These facts are from the formalization of the brief \emph{Schr\"odinger equation is equivalent to
+information conservation}~\cite{info}.
+
+\begin{lemma}[phases]\label{lem:phase}
+  If $u, v$ are unitaries with $P_{u\psi} = P_{v\psi}$ for every unit $\psi$, then $v = cu$ with
+  $|c| = 1$.
+\end{lemma}
+
+\begin{proof}
+  $z = u^\dagger v$ satisfies $zP_\psi z^\dagger = P_\psi$, so $z$ commutes with every $P_\psi$.
+  Applied to $\psi$, $zP_\psi\psi = P_\psi z\psi$ says that $z\psi$ is a multiple of $\psi$ for
+  every $\psi$, so $z$ is a scalar, of modulus one.
+\end{proof}
+
+\section{Proposition 1: Kadison's theorem}
+\label{sec:kadison}
+
+\begin{proposition}[Proposition~1 of the brief]\label{prop:kadison}
+  Let $T$ map $\Dens$ into $\Dens$ and be affine on $\Dens$. The following are equivalent:
+  \begin{enumerate}
+  \item[(i)] $T$ is a bijection of the pure states;
+  \item[(ii)] $T$ is a bijection of $\Dens$;
+  \item[(iii)] $T$ is implemented by a unitary or an anti-unitary.
+  \end{enumerate}
+\end{proposition}
+
+\gen No continuity is assumed; the brief asks for trace-norm continuity. $E$ has any dimension.
+
+\begin{proposition}\label{prop:midpoint}
+  The same holds if ``affine on $\Dens$'' is weakened to
+  $T(\tfrac12(\rho+\sigma)) = \tfrac12(T\rho + T\sigma)$ for $\rho, \sigma \in \Dens$.
+\end{proposition}
+
+\begin{proof}
+  Such a $T$ is affine on $\Dens$. On a segment let $f(t) = T(t\rho + (1-t)\sigma)$; $f$ is bounded
+  by one on $[0,1]$, since density operators have norm at most one, and preserves midpoints.
+  $g(t) = f(t) - (1-t)f(0) - tf(1)$ is bounded, preserves midpoints and vanishes at $0$ and $1$.
+  Hence $g(t) = \tfrac12 g(2t)$ on $[0,\tfrac12]$ and $g(t) = \tfrac12 g(2t-1)$ on $[\tfrac12,1]$, so
+  $\sup\|g\| \le \tfrac12\sup\|g\|$ and $g = 0$.
+\end{proof}
+
+\gen The brief ``Schr\"odinger equation is equivalent to information conservation'' assumes only
+equal mixtures; Proposition~\ref{prop:midpoint} shows this is the same hypothesis, without
+continuity.
+
+The proof of Proposition~\ref{prop:kadison} occupies the rest of this section. \gap The brief's
+implication (i)$\Rightarrow$(iii) rests on ``the standard linear rank-one preserver result''
+without a reference (it is Theorem~A.1 of~\cite{Molnar}). The proof below avoids it: it shows that
+overlaps are preserved and then applies Wigner's theorem.
+
+\begin{lemma}[orthogonality is preserved]\label{lem:orth}
+  Let $T$ be affine on $\Dens$, map pure states to pure states and be injective on them. If
+  $r \perp s$ are unit vectors with $TP_r = P_a$ and $TP_s = P_b$, then $a \perp b$.
+\end{lemma}
+
+\begin{proof}
+  Suppose not. $|\braket{a|b}| = 1$ would give $P_a = P_b$, against injectivity, since
+  $P_r \ne P_s$. Multiplying $b$ by a phase, let $\braket{a|b} = \delta \in (0,1)$. As in
+  Lemma~\ref{lem:two-state}, $f_\pm = (a \pm b)/\|a \pm b\|$ are orthonormal and
+  $P_a + P_b = (1+\delta)P_{f_+} + (1-\delta)P_{f_-}$. Let $M = \Span\{r,s\}$ and
+  $g(x) = \braket{f_-|T(P_x)f_+}$ for unit $x \in M$.
+
+  \emph{Step 1.} Let $x, y \in M$ be orthonormal, with $TP_x = P_{x'}$, $TP_y = P_{y'}$. Then
+  $P_x + P_y = P_r + P_s$ (both are the projection onto $M$), so by affinity
+  $P_{x'} + P_{y'} = P_a + P_b = (1+\delta)P_{f_+} + (1-\delta)P_{f_-}$. Applying
+  $\braket{f_-|\,\cdot\,f_+}$ gives $g(y) = -g(x)$. Lemma~\ref{lem:hs} gives
+  $|\braket{x'|y'}| = \delta$. Comparing the quadratic forms of the two sides at $f_+$, $f_-$ and
+  $x'$, with Bessel's inequality, gives $|\braket{f_+|x'}|^2 = (1+\delta)/2$ and
+  $|\braket{f_-|x'}|^2 = (1-\delta)/2$. Since $g(x) = \braket{f_-|x'}\braket{x'|f_+}$,
+  \[
+    |g(x)|^2 = k := (1-\delta^2)/4 > 0.
+  \]
+
+  \emph{Step 2.} Let $\chi, \eta \in M$ be unit vectors with $|\braket{\chi|\eta}|^2 = \tfrac12$.
+  Lemma~\ref{lem:two-state} with $c = 1/\sqrt2$ gives orthonormal $r_0, s_0 \in M$ with
+  $\tfrac12(P_\chi + P_\eta) = \lambda P_{r_0} + (1-\lambda)P_{s_0}$. Apply $T$ and then the
+  linear functional $\braket{f_-|\,\cdot\,f_+}$; by Step~1, $g(s_0) = -g(r_0)$, so
+  $g(\chi) + g(\eta) = 2(2\lambda - 1)g(r_0) = 2c\,g(r_0)$. Taking squared moduli,
+  $2k + 2\Re\bigl(g(\chi)\overline{g(\eta)}\bigr) = 4c^2k = 2k$, so $g(\chi)$ and $g(\eta)$ are
+  perpendicular in $\mathbb C = \mathbb R^2$.
+
+  \emph{Step 3.} The unit vectors $r$, $(r+s)/\sqrt2$ and $(r+is)/\sqrt2$ of $M$ are pairwise at
+  $|\braket{\cdot|\cdot}|^2 = \tfrac12$, and each has an orthonormal partner in $M$. Their values
+  under $g$ are three pairwise perpendicular complex numbers of modulus $\sqrt k > 0$, which do not
+  exist.
+\end{proof}
+
+\begin{lemma}[overlaps are preserved]\label{lem:overlap}
+  Under the hypotheses of Lemma~\ref{lem:orth}, $TP_\psi = P_{\psi'}$ and $TP_\phi = P_{\phi'}$
+  imply $|\braket{\psi'|\phi'}| = |\braket{\psi|\phi}|$.
+\end{lemma}
+
+\begin{proof}
+  If $|\braket{\psi|\phi}| = 1$, then $P_\psi = P_\phi$ and so $P_{\psi'} = P_{\phi'}$. Otherwise
+  write $\tfrac12(P_\psi + P_\phi) = \lambda P_r + (1-\lambda)P_s$ by Lemma~\ref{lem:two-state}.
+  Applying $T$ gives $\tfrac12(P_{\psi'} + P_{\phi'}) = \lambda P_{r'} + (1-\lambda)P_{s'}$ with
+  $r' \perp s'$ by Lemma~\ref{lem:orth}. Lemma~\ref{lem:hs} applied to both identities gives
+  $\tfrac12 + \tfrac12|\braket{\psi'|\phi'}|^2 = \lambda^2 + (1-\lambda)^2 =
+  \tfrac12 + \tfrac12|\braket{\psi|\phi}|^2$.
+\end{proof}
+
+\begin{lemma}[mixed states follow from pure states]\label{lem:mixed}
+  Let $T$ map $\Dens$ into $\Dens$, be affine on $\Dens$, and let $W$ be a unitary or an
+  anti-unitary with $TP_\psi = P_{W\psi}$ for every unit $\psi$. Then $T\rho = W\rho W^{-1}$ for
+  every $\rho \in \Dens$.
+\end{lemma}
+
+\begin{proof}
+  Write $C(\rho) = W\rho W^{-1}$; $C$ is affine and maps $\Dens$ into $\Dens$
+  (Lemma~\ref{lem:conj}). Let $\rho = \sum_i\mu_iP_{b_i}$ be the canonical expansion and $F$ a
+  finite set of indices with $m = \sum_{i\in F}\mu_i \in (0,1)$. Then $\rho = m\rho_F + (1-m)\sigma_F$
+  with $\rho_F = m^{-1}\sum_{i\in F}\mu_iP_{b_i}$ and $\sigma_F = (1-m)^{-1}(\rho - m\rho_F) \in
+  \Dens$. $T$ and $C$ agree on the finite mixture $\rho_F$ of pure states, so
+  $T\rho - C\rho = (1-m)(T\sigma_F - C\sigma_F)$, of norm at most $2(1-m)$. As $F$ grows, $m \to 1$.
+  (If some $m = 1$, then $\rho = \rho_F$.)
+\end{proof}
+
+\gen No continuity of $T$ is used.
+
+\begin{lemma}\label{lem:conj}
+  Conjugation by a unitary or an anti-unitary $W$ maps $\Dens$ bijectively onto $\Dens$.
+\end{lemma}
+
+\begin{proof}
+  Positivity is clear. For unitary $W$ the trace is invariant under the change of basis. An
+  anti-unitary is a unitary times the complex conjugation $J$ in a Hilbert basis $(b_i)$, and
+  $\tr(J\rho J) = \sum_i\overline{\braket{b_i|\rho b_i}} = \tr\rho$. The inverse is conjugation by
+  $W^{-1}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:kadison}]
+  (i)$\Rightarrow$(iii): $T$ maps pure states to pure states and is injective on them, so by
+  Lemma~\ref{lem:overlap} the induced map of rays preserves $|\braket{\cdot|\cdot}|$, and it is
+  onto. Wigner's theorem~\cite{Wigner31,Bargmann64} gives a unitary or an anti-unitary $W$ with
+  $TP_\psi = P_{W\psi}$, and Lemma~\ref{lem:mixed} extends this to $\Dens$.
+  (iii)$\Rightarrow$(ii): Lemma~\ref{lem:conj}. (ii)$\Rightarrow$(i): the inverse of an affine
+  bijection of $\Dens$ is affine, so both map extreme points to extreme points; these are the
+  pure states (Lemma~\ref{lem:extreme}).
+\end{proof}
+
+\begin{remark}\label{rem:onto-needed}
+  Surjectivity onto the pure states cannot be dropped from (i) in general: the constant map
+  $\rho \mapsto P_e$ is affine and maps pure states to pure states. Nor can it be dropped in
+  infinite dimension when $T$ is injective on the pure states: conjugation by the shift
+  $S\ket{n} = \ket{n+1}$ on $\ell^2(\mathbb N)$ maps $\Dens$ into $\Dens$, is affine, maps pure states
+  to pure states injectively, and preserves the Born rule and the entropy, but $P_{\ket 0}$ is not
+  in its range. This is the brief's own example.
+\end{remark}
+
+\paragraph{Finite dimension.} Here half of (i) is enough.
+
+\begin{proposition}\label{prop:finite}
+  Let $E$ be finite-dimensional, and let $T$ map $\Dens$ into $\Dens$, be affine on $\Dens$ and
+  map pure states to pure states. If $T$ is onto the pure states, or injective on them, then $T$
+  is implemented, and so a bijection of the pure states.
+\end{proposition}
+
+\begin{proof}
+  In both cases it suffices to show that overlaps are preserved: Wigner's theorem without
+  surjectivity~\cite{Geher} then gives a linear or anti-linear isometry $W$ with
+  $TP_\psi = P_{W\psi}$, which is onto in finite dimension, and Lemma~\ref{lem:mixed} applies.
+
+  \emph{Injective.} Lemma~\ref{lem:overlap}.
+
+  \emph{Onto.} Let $TP_\psi = P_{\psi'}$ and $TP_\phi = P_{\phi'}$. First,
+  $|\braket{\psi|\phi}| \le |\braket{\psi'|\phi'}|$: if $|\braket{\psi|\phi}| < 1$, apply $T$ to
+  Lemma~\ref{lem:two-state}, $\tfrac12(P_{\psi'} + P_{\phi'}) = \lambda P_{r'} + (1-\lambda)P_{s'}$,
+  and evaluate at $r'$: $\lambda \le \tfrac12(|\braket{\psi'|r'}|^2 + |\braket{\phi'|r'}|^2) \le
+  \tfrac12(1 + |\braket{\psi'|\phi'}|)$. Next, let $(e_j)_{j=1}^n$ be an orthonormal basis with
+  $TP_{e_j} = P_{e_j'}$, and $\omega = T(\tfrac1n\mathbf 1) = \tfrac1n\sum_jP_{e_j'}$. Every unit
+  $u$ is some $\psi'$, so
+  $n\braket{u|\omega u} = \sum_j|\braket{\psi'|e_j'}|^2 \ge \sum_j|\braket{\psi|e_j}|^2 = 1$.
+  Since $\tr\omega = 1$, summing over an orthonormal basis that contains $u$ forces
+  $n\braket{u|\omega u} = 1$ for every $u$, and then equality holds term by term:
+  $|\braket{\psi'|e_j'}| = |\braket{\psi|e_j}|$. Every unit $\phi$ lies in some orthonormal basis.
+\end{proof}
+
+\gen The brief's Proposition~1 asks for bijectivity in (i). In finite dimension, onto suffices, as
+does injective; Remark~\ref{rem:onto-needed} shows that neither suffices in infinite dimension
+without the other.
+
+\begin{remark}[the Remark after Proposition~1]\label{rem:compactness}
+  The brief says that in finite dimension injectivity on the pure states suffices, ``as the
+  compactness of $P(H)$ will force $T$ to be bijective on $P(H)$''. The claim is true
+  (Proposition~\ref{prop:finite}). \corr The reason is not: compactness alone does not force a
+  continuous injective self-map to be onto, as $x \mapsto x/2$ on $[0,1]$ shows. Invariance of
+  domain on the manifold $P(\mathbb C^n)$ would. The proof above uses no topology.
+\end{remark}
+
+\begin{remark}[the Lean proof of the injective case]
+  Lemma~\ref{lem:orth} is checked in any dimension. The Lean proof of the injective case of
+  Proposition~\ref{prop:finite} uses instead an algebraic argument. For orthonormal $\psi, \phi$
+  with images $P_a, P_b$, let $L$ be the linear extension of $T$ and $N = L(\ket\phi\bra\psi)$.
+  Then $A(z) = L(P_{\psi+z\phi}) = P_a + |z|^2P_b + zN + \bar zN^\dagger$ is $1 + |z|^2$ times a pure
+  state, so $A(z)^2 = (1+|z|^2)A(z)$. Comparing coefficients of $z$ gives $P_aN + NP_a = N$,
+  $P_bN + NP_b = N$ and $N^2 = 0$. Such an $N$ is $\ket{Na}\bra a$ or $\ket a\bra{N^\dagger a}$, and
+  likewise for $b$, which forces $N = 0$ unless $a \perp b$ or $|\braket{a|b}| = 1$. The same holds
+  for $L(\ket\psi\bra\phi)$, and then $A(1) = P_a + P_b$ is twice a pure state only if
+  $|\braket{a|b}| = 1$, which injectivity excludes. With orthogonality preserved, Bessel's
+  inequality replaces surjectivity in the averaging argument above.
+\end{remark}
+
+\section{The phases can be chosen: Bargmann's theorem for $\mathbb R$}
+\label{sec:bargmann}
+
+The brief's proof of DR-EV $\Rightarrow$ DR-UNIT ends: ``The composition law gives a continuous
+projective unitary representation of elapsed time. The phases can be chosen so that $U_0 = I$ and
+$U_{t+s} = U_tU_s$. Joint continuity of $\Phi_t$ gives strong continuity of $U_t$.'' \gap This is
+Bargmann's lifting theorem for $\mathbb R$~\cite{Bargmann54}; the brief neither proves nor cites
+it. It is proved here in full, from continuous rather than measurable
+multipliers~\cite[Sect.~8]{Simon}.
+
+\begin{lemma}[continuous local cocycles]\label{lem:cocycle}
+  Let $\varepsilon > 0$ and let $\theta$ be a real continuous function on $[0,2\varepsilon]^2$
+  with $\theta(a,b) + \theta(a+b,c) = \theta(a,b+c) + \theta(b,c)$ for $a, b, c \in
+  [0,\varepsilon]$. Then there is a continuous $f$ with $\theta(a,b) = f(a) + f(b) - f(a+b)$ for
+  $a, b \in [0,\varepsilon]$.
+\end{lemma}
+
+\begin{proof}
+  Let $\Phi(x) = \int_0^\varepsilon\theta(x,c)\,dc$ and $K(x) = \int_0^x\theta(u,\varepsilon)\,du$.
+  Integrating the identity over $c \in [0,\varepsilon]$ gives
+  $\varepsilon\theta(a,b) + \Phi(a+b) = \int_b^{b+\varepsilon}\theta(a,v)\,dv + \Phi(b)$. Integrating
+  it at $(a,u,\varepsilon)$ over $u \in [0,b]$ gives
+  $\int_\varepsilon^{b+\varepsilon}\theta(a,v)\,dv - \int_0^b\theta(a,v)\,dv = K(a+b) - K(a) - K(b)$.
+  Together, $\varepsilon\theta(a,b) = \Phi(a) + \Phi(b) - \Phi(a+b) + K(a+b) - K(a) - K(b)$, and
+  $f = (\Phi - K)/\varepsilon$.
+\end{proof}
+
+\gen The interval is one-sided, which the lift needs, since $\Phi_t$ is given only for $t \ge 0$;
+no mollifier and no derivative is used.
+
+\begin{theorem}[Bargmann's theorem for $\mathbb R$]\label{thm:bargmann}
+  Let $\Phi_t$, $t \ge 0$, be maps such that each $\Phi_t$ is implemented by a unitary or an
+  anti-unitary, $\Phi_0P_\psi = P_\psi$, $\Phi_{s+t}\rho = \Phi_s\Phi_t\rho$ for $\rho \in \Dens$,
+  and $t \mapsto \Phi_tP_\psi$ is continuous at $0^+$ for every unit $\psi$. Then there is a
+  strongly continuous unitary group $V$ with $\Phi_t\rho = V_t\rho V_t^\dagger$ for $t \ge 0$ and
+  $\rho \in \Dens$.
+\end{theorem}
+
+\begin{proof}
+  \emph{Unitaries.} If $\Phi_{t/2}$ is conjugation by $W$, then $\Phi_t = \Phi_{t/2}\circ\Phi_{t/2}$
+  is conjugation by $W^2$, which is linear and unitary in either case. So each $\Phi_t$ is
+  conjugation by a unitary $u_t$, determined up to a phase by Lemma~\ref{lem:phase}.
+
+  \emph{Phase-free continuity.} $t \mapsto P_{u_t\psi}$ is continuous at every $t_0 \ge 0$: on the
+  right because $P_{u_{t_0+h}\psi} = u_{t_0}P_{u_h\psi}u_{t_0}^\dagger$, on the left because
+  $u_{t_0-h}$ is $u_h^\dagger u_{t_0}$ up to a phase, and conjugation by a unitary preserves the
+  operator norm. By polarization, $t \mapsto \ket{u_tx}\bra{u_ty}$ is continuous for all $x, y$.
+
+  \emph{A continuous section.} Fix a unit vector $e$. $t \mapsto |\braket{e|u_te}|^2 =
+  \braket{e|P_{u_te}e}$ is continuous and equals $1$ at $t = 0$. Where it is nonzero, let
+  $U_t = (\overline{z_t}/|z_t|)\,u_t$ with $z_t = \braket{e|u_te}$, so that $\braket{e|U_te} > 0$ and
+  $U_tx = |z_t|^{-1}\ket{u_tx}\braket{u_te|e}$. Then $U_t$ is strongly continuous where $z_t \ne 0$,
+  and $U_0 = 1$, since $u_0$ is a scalar.
+
+  \emph{The multiplier.} $U_aU_b$ and $U_{a+b}$ implement $\Phi_{a+b}$ on pure states, so
+  $U_aU_b = \omega(a,b)U_{a+b}$ with $|\omega(a,b)| = 1$, and
+  $\omega(a,b) = \braket{e|U_aU_be}/\braket{e|U_{a+b}e}$. This is continuous, and
+  $\omega(0,0) = 1$. Choose $\varepsilon > 0$ with $z_t \ne 0$ on $[0,4\varepsilon]$ and
+  $\Re\omega > 0$ on $[0,2\varepsilon]^2$. Associativity of $U_aU_bU_c$ gives
+  $\omega(a,b)\omega(a+b,c) = \omega(a,b+c)\omega(b,c)$. With $\theta = \arg\omega \in
+  (-\pi/2,\pi/2)$, continuous, the same identity holds additively, since both sides lie in
+  $(-\pi,\pi)$. Lemma~\ref{lem:cocycle} gives $\omega(a,b) = e^{i(f(a)+f(b)-f(a+b))}$ on
+  $[0,\varepsilon]^2$, with $f(0) = 0$ because $\omega(0,0) = 1$.
+
+  \emph{The group.} $V_t = e^{-if(t)}U_t$ satisfies $V_{a+b} = V_aV_b$ for $a, b \in
+  [0,\varepsilon]$ and $V_0 = 1$. Set $V_t = V_{t/n}^n$ for $t \ge 0$ and any $n$ with
+  $t/n \le \varepsilon$. This does not depend on $n$, because $V_{t/n} = V_{t/(nm)}^m$. It is a
+  homomorphism on $[0,\infty)$, because $V_{s/n}$ and $V_{t/n}$ commute (their product is
+  $V_{(s+t)/n}$ either way). Set $V_{-t} = V_t^\dagger$. Then $V$ is a unitary group on
+  $\mathbb R$, strongly continuous at $0$ from both sides, and hence everywhere by the group law.
+  $V_t = V_{t/n}^n$ implements $\Phi_{t/n}^n = \Phi_t$ on pure states. Finally $\Phi_t$ is affine
+  (conjugation by $W$ is), so Lemma~\ref{lem:mixed} extends the agreement to $\Dens$.
+\end{proof}
+
+\gen Continuity is needed only at $0^+$ and only on pure states. $E$ has any dimension.
+
+\begin{remark}[the finite-dimensional proof in Lean]\label{rem:derivation}
+  In finite dimension the formalization avoids the multiplier. The maps
+  $A_t = u_t(\cdot)u_t^\dagger$ on $\mathrm{End}(E)$ do not depend on the phases. They form a group on
+  $\mathbb R$ ($A_{-t} = A_t^{-1}$), norm-continuous because the pure states span $\mathrm{End}(E)$.
+  Hence $A_t = \exp(tL)$ in $\mathrm{End}(\mathrm{End}(E))$. $L$ is a derivation that commutes with
+  the adjoint, and every derivation of $\mathrm{End}(E)$ is inner, $L = [K,\cdot\,]$. The skew part
+  $K_0 = \tfrac12(K - K^\dagger)$ has the same commutator, and $V_t = \exp(tK_0)$ is the required
+  unitary group. The freedom $K \mapsto K + c$ is the brief's phase freedom: the real part of $c$
+  is removed by taking the skew part, and the imaginary part is the additive constant in $H$.
+  This proof uses continuity on all density operators.
+\end{remark}
+
+\section{DR-UNIT and DR-SCEQ: Stone's theorem}
+\label{sec:stone}
+
+\begin{proposition}\label{prop:stone}
+  Let $\hbar \ne 0$.
+  \begin{enumerate}
+  \item If $U$ is a strongly continuous unitary group, there is a self-adjoint $H$ such that $U$
+    solves the Schr\"odinger equation of DR-SCEQ for $H$.
+  \item If bounded operators $U_t$ with $U_0 = 1$ solve it for a self-adjoint $H$, then
+    $U_t = e^{-itH/\hbar}$, and $U$ is a strongly continuous unitary group.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) By Stone's theorem~\cite[Thm.~VIII.8]{RS}, \cite[Thm.~6.2]{Schmudgen}, $U_t = e^{itA}$ with
+  $A$ self-adjoint. For $\psi \in D(A)$, $U_t\psi \in D(A)$ and
+  $\frac{d}{dt}U_t\psi = iAU_t\psi$~\cite[Prop.~6.1]{Schmudgen}. Take $H = -\hbar A$; then
+  $(i\hbar)^{-1}H = iA$.
+
+  (2) Let $T = -H/\hbar$ and $V_t = e^{itT}$, defined by the spectral theorem. For $\psi \in D(H)$,
+  $w_1(t) = U_t\psi$ and $w_2(t) = V_t\psi$ both solve $w' = iTw$ with $w(0) = \psi$. Then
+  $\frac{d}{dt}\|w_1 - w_2\|^2 = 2\Re\braket{w_1 - w_2|iT(w_1 - w_2)} = 0$, because $T$ is
+  symmetric, so $w_1 = w_2$. $D(H)$ is dense and $U_t, V_t$ are bounded, so $U_t = V_t$.
+\end{proof}
+
+\gen DR-SCEQ allows an unbounded $H$, and asks only for bounded $U_t$ with $U_0 = 1$; unitarity and
+the group law follow. In finite dimension $H$ is bounded and the proof is shorter: if
+$U' = (i\hbar)^{-1}HU$ and $U_0 = 1$, then $e^{-t(i\hbar)^{-1}H}U_t$ has derivative zero, so
+$U_t = e^{t(i\hbar)^{-1}H}$. This direction needs no $\hbar \ne 0$ (with $(i\hbar)^{-1} = 0$ for
+$\hbar = 0$, as in Lean); the converse, $H = \hbar\cdot$ the generator, does.
+
+\begin{remark}[the Hamiltonian domain]\label{rem:domain}
+  The brief's first additional remark is checked: $t \mapsto e^{-itH/\hbar}\psi$ is differentiable
+  exactly when $\psi \in D(H)$. So for unbounded $H$ the group formulation is the more general one.
+\end{remark}
+
+\section{Theorem 3}
+\label{sec:theorem3}
+
+\subsection{Any dimension}
+
+\begin{theorem}[Theorem~3 of the brief]\label{thm:main}
+  Let $\Phi$ be an evolution on a complex Hilbert space $E$ of any dimension, and $\hbar \ne 0$.
+  Then DR-SCEQ, DR-UNIT, DR-EV, DR-PROB and DR-INFO are equivalent.
+\end{theorem}
+
+\begin{proof}
+  \emph{DR-UNIT $\Rightarrow$ DR-EV, DR-PROB, DR-INFO.} Each $\Phi_t$ is conjugation by the
+  unitary $U_t$, so a bijection of the pure states (Proposition~\ref{prop:kadison}). It maps
+  $P_\psi$ to $P_{U_t\psi}$, preserves $|\braket{\psi|\phi}|$, and $P_{U_t^\dagger\phi}$ is a pure
+  past of $P_\phi$. It preserves the entropy (Lemma~\ref{lem:entropy}(3)), and
+  $U_t^\dagger\rho U_t$ is a past of $\rho$.
+
+  \emph{DR-EV $\Rightarrow$ DR-UNIT.} By Proposition~\ref{prop:kadison} each $\Phi_t$ is
+  implemented by a unitary or an anti-unitary. (E2) and (E3) give the remaining hypotheses of
+  Theorem~\ref{thm:bargmann}, which gives DR-UNIT.
+
+  \emph{DR-PROB $\Rightarrow$ DR-EV.} If $\Phi_tP_\psi = \Phi_tP_\phi = P_{\psi'}$, then
+  $p(\psi|\phi) = p(\psi'|\psi') = 1$, so $P_\psi = P_\phi$: $\Phi_t$ is injective on the pure
+  states. The pure past makes it onto.
+
+  \emph{DR-INFO $\Rightarrow$ DR-PROB.} By Lemma~\ref{lem:entropy}(1) a pure state, of entropy
+  zero, goes to a state of entropy zero, which is pure. If $\Phi_tP_\psi = P_{\psi'}$ and
+  $\Phi_tP_\phi = P_{\phi'}$, affinity gives
+  $\Phi_t\tfrac12(P_\psi + P_\phi) = \tfrac12(P_{\psi'} + P_{\phi'})$. The two have the same entropy,
+  and by Lemma~\ref{lem:entropy}(2) the same Born probability. A past $\sigma$ of $P_\phi$ has
+  $S(\sigma) = S(P_\phi) = 0$, so it is pure.
+
+  \emph{DR-UNIT $\Leftrightarrow$ DR-SCEQ.} Proposition~\ref{prop:stone}.
+\end{proof}
+
+\gap DR-PROB $\Rightarrow$ DR-EV: the brief's ``two states are the same if and only if their
+conditional probability is one'' gives only injectivity; surjectivity comes from the past
+states. DR-INFO $\Rightarrow$ DR-UNIT: zero entropy shows that pure states, and only pure states,
+map to pure states. Bijectivity, which Proposition~\ref{prop:kadison} needs, does not follow from
+this alone; injectivity comes from the entropy of mixtures, surjectivity from the past states. No
+continuity is used in either step.
+
+\gen Separability is not used, and $H$ may be unbounded.
+
+\subsection{Finite dimension: the past is not needed}
+
+\begin{theorem}\label{thm:finite}
+  Let $E$ be finite-dimensional, $\Phi$ an evolution and $\hbar \ne 0$. Then DR-SCEQ, DR-UNIT,
+  DR-EV, DR-PROB$^0$ and DR-INFO$^0$ are equivalent.
+\end{theorem}
+
+\begin{proof}
+  As for Theorem~\ref{thm:main}, with two changes. DR-PROB$^0$ $\Rightarrow$ DR-UNIT: Wigner's
+  theorem without surjectivity~\cite{Geher} gives a linear or anti-linear isometry $W$ with
+  $\Phi_tP_\psi = P_{W\psi}$. In finite dimension $W$ is onto, Lemma~\ref{lem:mixed} shows that
+  $\Phi_t$ is implemented, and Theorem~\ref{thm:bargmann} gives DR-UNIT (in Lean, the argument of
+  Remark~\ref{rem:derivation}). DR-INFO$^0$
+  $\Rightarrow$ DR-PROB$^0$ is the argument above without its last sentence.
+\end{proof}
+
+\gen In finite dimension the past clauses of DR-PROB and DR-INFO can be dropped. In infinite
+dimension they cannot (Section~\ref{sec:shift}).
+
+\subsection{The brief's two-parameter form}
+\label{sec:two-parameter}
+
+The brief states [B]EVMIX for maps $\Phi_{t_0\to t_1}$, $t_0 \le t_1$, and DR-SCEQ with a
+time-dependent $H(t)$. In finite dimension this form is checked as well.
+
+A \emph{two-parameter evolution} is a family $\Psi_{t_0t_1}$, $t_0 \le t_1$, that maps $\Dens$
+into $\Dens$ affinely, with $\Psi_{tt} = \mathrm{id}$,
+$\Psi_{t_1t_2}\circ\Psi_{t_0t_1} = \Psi_{t_0t_2}$ on $\Dens$, and
+$(\rho, t_0, t_1) \mapsto \Psi_{t_0t_1}\rho$ jointly continuous on $\Dens \times \{t_0 \le t_1\}$.
+EVTI says $\Psi_{t_0t_1} = \Phi_{t_1-t_0}$ on $\Dens$. DR-SCEQ$(t)$ says that there are self-adjoint
+$H(t)$, $t \in \mathbb R$, and a differentiable $U$ with $U(0) = 1$ and
+$U'(t) = (i\hbar)^{-1}H(t)U(t)$, such that $\Psi_{t_0t_1}$ is conjugation by $U(t_1)U(t_0)^\dagger$
+on $\Dens$.
+
+\begin{theorem}\label{thm:two-parameter}
+  Let $E$ be finite-dimensional, $\Psi$ a two-parameter evolution with EVTI for $\Phi$, and
+  $\hbar \ne 0$. Then DR-SCEQ$(t)$ for $\Psi$ and DR-UNIT, DR-EV, DR-PROB$^0$, DR-INFO$^0$ for
+  $\Phi$ are equivalent.
+\end{theorem}
+
+\begin{proof}
+  $\Phi$ is an evolution: $\Phi_0 = \Psi_{00} = \mathrm{id}$,
+  $\Phi_{s+t} = \Psi_{t,s+t}\circ\Psi_{0t} = \Phi_s\circ\Phi_t$, and (E3) is joint continuity along
+  $t \mapsto (\rho, 0, t)$. So Theorem~\ref{thm:finite} applies to the last four conditions.
+  DR-SCEQ$(t)$ $\Rightarrow$ DR-UNIT: $\frac{d}{dt}(U^\dagger U) =
+  U^\dagger\bigl(\overline{(i\hbar)^{-1}} + (i\hbar)^{-1}\bigr)H(t)U = 0$, so $U(t)^\dagger U(t) = 1$;
+  in finite dimension $U(t)$ is unitary. No continuity of $H$ is needed. Then
+  $\Phi_t = \Psi_{0t}$ is conjugation by $U(t)$, and Theorem~\ref{thm:bargmann} (in Lean,
+  Remark~\ref{rem:derivation}) gives DR-UNIT.
+  DR-UNIT $\Rightarrow$ DR-SCEQ$(t)$: take the constant $H(t) = H$ of
+  Proposition~\ref{prop:stone}; the propagator is $V_{t_1}V_{t_0}^\dagger = V_{t_1-t_0}$, and EVTI
+  gives $\Psi_{t_0t_1} = \Phi_{t_1-t_0}$.
+\end{proof}
+
+Joint continuity is used only at $t_0 = t_1 = 0$. That $H(t)$ is then $H + c(t)$ with real $c(t)$
+is not checked; Theorem~3 does not need it.
+
+\section{The past is needed in infinite dimension}
+\label{sec:shift}
+
+\begin{proposition}\label{prop:shift}
+  On $L^2(0,\infty)$ let $(V_tf)(x) = f(x-t)$ for $x > t$ and $0$ otherwise, and
+  $\Phi_t\rho = V_t\rho V_t^\dagger$. Then $\Phi$ is an evolution, each $\Phi_t$ maps pure states to
+  pure states and preserves the Born rule and the entropy, but $\Phi$ satisfies neither DR-EV nor
+  DR-UNIT.
+\end{proposition}
+
+\begin{proof}
+  The $V_t$ are isometries with $V_0 = 1$ and $V_{s+t} = V_sV_t$, strongly continuous because
+  translation is continuous on $L^2(\mathbb R)$. Conjugation by an isometry preserves positivity and
+  the trace, $\tr(V\rho V^\dagger) = \tr(\rho V^\dagger V)$, so (E1) and (E2) hold. For (E3),
+  $\|V_t\rho V_t^\dagger - \rho\| \le 2\|(V_t - 1)\rho\|$ for self-adjoint $\rho$. Density
+  operators are trace class, hence compact, and bounded operators that tend to $0$ strongly tend
+  to $0$ uniformly on the compact closure of the image of the unit ball. $\Phi_tP_\psi =
+  P_{V_t\psi}$, and $V_t$ preserves inner products; the entropy is preserved by
+  Lemma~\ref{lem:entropy}(3). For $t > 0$ the normalized indicator $e$ of $(0,t)$ is orthogonal to
+  the range of $V_t$, so $P_e$ is $\Phi_t$ of no pure state, and DR-EV fails. DR-UNIT implies DR-EV.
+\end{proof}
+
+So DR-PROB$^0$ and DR-INFO$^0$ do not imply DR-UNIT in infinite dimension. The brief's abstract
+claims the infinite-dimensional case, and its definitions do contain past states, so
+Theorem~\ref{thm:main} is the brief's Theorem~3 as stated. In Lean, $L^2(0,\infty)$ is the closed
+subspace of $L^2(\mathbb R)$ orthogonal to the indicators of the sets of finite measure in
+$(-\infty,0)$, and $V_t$ is translation by $t$.
+
+\section{What is not proved}
+
+\begin{itemize}
+\item Theorem~3 without EVTI. The brief restricts to the time-independent case. In finite
+  dimension the question is answered in the companion note \emph{further-results} in the brief's
+  directory, which is not part of this note. In infinite dimension, with unbounded $H(t)$, it is
+  open.
+\item The two-parameter form (Theorem~\ref{thm:two-parameter}) in infinite dimension.
+\item That $H(t) = H + c(t)$ under EVTI, and that the generator of DR-UNIT is determined up to an
+  additive constant (the brief's remark on the phase of the unitary). Both follow from
+  Lemma~\ref{lem:phase} and the uniqueness in Stone's theorem but are not stated in Lean.
+\item The brief's conclusion that the conditions are ``equivalent to saying that the system is
+  isolated''. Isolation is not defined, so this is not a theorem.
+\end{itemize}
+
+\section{Lean}
+
+Everything above, except what the previous section lists, is checked in Lean~4 with Mathlib, in
+the repository \url{https://github.com/rwst/AoP-lean}. The brief's files are in
+\lean{briefs/SchroedingerEvolution/}: \lean{SchroedingerEvolution.lean} (finite dimension),
+\lean{SchroedingerEvolution/TwoParameter.lean}, \lean{SchroedingerEvolution/InfiniteDimensional.lean}
+and \lean{SchroedingerEvolution/ShiftSemigroup.lean}. The general material is in
+\lean{ForPhyslib/QuantumMechanics/} (\lean{Kadison}, \lean{EqualMixtures}, \lean{Bargmann},
+\lean{Stone}, and \lean{Wigner/} for finite dimension) and in \lean{ForMathlib}. The results depend
+on no axioms beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The
+correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+Setting & \lean{IsDensityOperator}, \lean{vonNeumannEntropy}, \lean{AffineOnDensityOperators},
+  \lean{BijOnPure}, \lean{ImplementedOnDensityOperators},
+  \lean{StronglyContinuousUnitaryGroup}, \lean{SolvesSchrodinger} \\
+Evolution, conditions & \lean{IsEvolution}, \lean{DrSceq}, \lean{DrUnit}, \lean{DrEv},
+  \lean{DrProb}, \lean{DrInfo}, \lean{HasPurePast} \\
+Lemma~\ref{lem:two-state} & \lean{exists_mix_proj_eq_of_norm_inner_lt_one} \\
+Lemma~\ref{lem:hs} & \lean{sq_add_sq_add_eq_of_smul_proj_add_smul_proj_eq},
+  \lean{norm_inner_eq_of_proj_add_proj_eq} \\
+Lemma~\ref{lem:extreme} & \lean{isPure_iff_isExtremeDensityOperator} \\
+Lemma~\ref{lem:entropy} & \lean{IsDensityOperator.vonNeumannEntropy_eq_zero_iff},
+  \lean{vonNeumannEntropy_mix_proj}, \lean{born_eq_iff_vonNeumannEntropy},
+  \lean{IsDensityOperator.vonNeumannEntropy_conj} \\
+Lemma~\ref{lem:phase} & \lean{exists_eq_smul_of_proj_eq} \\
+Proposition~\ref{prop:kadison} & \lean{affine_pure_state_correspondence}, from
+  \lean{AffineOnDensityOperators.tfae}, \lean{AffineOnDensityOperators.exists_unitary_or_antiunitary},
+  \lean{AffineOnDensityOperators.bijOnPure} \\
+Proposition~\ref{prop:midpoint} & \lean{affine_pure_state_correspondence_of_map_mix},
+  \lean{affineOnDensityOperators_of_map_mix}, \lean{Convex.map_add_of_map_midpoint},
+  \lean{eq_sub_smul_add_smul_of_map_midpoint} \\
+Lemma~\ref{lem:orth} & \lean{AffineOnDensityOperators.inner_eq_zero},
+  \lean{AffineOnDensityOperators.false_of_inner_eq_ofReal},
+  \lean{normSq_inner_proj_eq_of_proj_add_proj_eq}, \lean{proj_add_proj_eq_of_apply_eq} \\
+Lemma~\ref{lem:overlap} & \lean{AffineOnDensityOperators.norm_inner_eq} \\
+Lemma~\ref{lem:mixed} & \lean{AffineOnDensityOperators.eq_conjOp},
+  \lean{IsDensityOperator.exists_tail} \\
+Lemma~\ref{lem:conj} & \lean{IsDensityOperator.conjOp}, \lean{bijOn_of_eq_conjOp} \\
+Remark~\ref{rem:onto-needed} & \lean{shift_preserves_not_unitary} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+Proposition~\ref{prop:finite} & \lean{Wigner.kadison}, \lean{Wigner.AffineOnDensities.norm_inner_le},
+  \lean{Wigner.AffineOnDensities.sum_re_inner_eq_one}, \lean{Wigner.AffineOnDensities.norm_inner_eq}
+  (onto); \lean{bijOnPure_of_injOn}, from \lean{Wigner.AffineOnDensities.inner_eq_zero_of_injOn}
+  and \lean{Wigner.AffineOnDensities.implemented_of_injOn} (injective) \\
+Lemma~\ref{lem:cocycle} & \lean{Real.mul_eq_of_isLocalCocycle},
+  \lean{Real.exists_eq_of_continuousOn_localCocycle}, \lean{Real.exists_eq_exp_of_localCocycle} \\
+Theorem~\ref{thm:bargmann} & \lean{exists_stronglyContinuousUnitaryGroup}, from
+  \lean{exists_stronglyContinuousUnitaryGroup_of_proj}, \lean{continuousWithinAt_rankOne},
+  \lean{multiplier_spec}, \lean{multiplier_cocycle}, \lean{exists_map_add_of_local} \\
+Remark~\ref{rem:derivation} & \lean{Wigner.exists_unitary_of_map_add},
+  \lean{Wigner.exists_addChar_adL}, \lean{Wigner.exists_unitaryOneParameterGroup_of_addChar},
+  \lean{Wigner.exists_unitaryOneParameterGroup},
+  \lean{InnerProductSpace.exists_eq_mul_sub_mul_of_map_mul} \\
+Proposition~\ref{prop:stone} & \lean{StronglyContinuousUnitaryGroup.exists_solvesSchrodinger},
+  \lean{SolvesSchrodinger.eq_schrodingerPropagator},
+  \lean{exists_stronglyContinuousUnitaryGroup_of_solvesSchrodinger}; finite dimension
+  \lean{eq_exp_of_schrodinger}, \lean{hasDerivAt_unitaryOneParameterGroup} \\
+Remark~\ref{rem:domain} & \lean{differentiableAt_schrodingerPropagator_iff} \\
+Theorem~\ref{thm:main} & \lean{SchroedingerEvolution.InfiniteDimensional.schrodinger_tfae}, with
+  \lean{DrUnit.drEv}, \lean{DrUnit.drProb}, \lean{DrUnit.drInfo}, \lean{DrEv.drUnit},
+  \lean{DrProb.drEv}, \lean{DrInfo.drProb}, \lean{drUnit_iff_drSceq},
+  \lean{pure_and_born_of_preserves_vonNeumannEntropy}, \lean{exists_proj_of_past} \\
+Theorem~\ref{thm:finite} & \lean{SchroedingerEvolution.schrodinger_tfae}, with
+  \lean{implemented_of_mapsPure}, \lean{drUnit_of_implemented}, \lean{DrProb.drUnit},
+  \lean{pure_and_born_of_preserves} \\
+Theorem~\ref{thm:two-parameter} & \lean{TwoParameter.schrodinger_tfae}, with
+  \lean{TwoParameter.IsEvolution.isEvolution}, \lean{TwoParameter.star_mul_self_of_hasDerivAt},
+  \lean{TwoParameter.drSceq_iff} \\
+Proposition~\ref{prop:shift} & \lean{shift_semigroup_counterexample}, from
+  \lean{isEvolution_shiftEvolution}, \lean{not_drEv_shiftEvolution},
+  \lean{not_drUnit_shiftEvolution}, \lean{tendsto_mul_of_isCompactOperator},
+  \lean{not_bijOnPure_conj} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Related literature}
+
+Proposition~\ref{prop:kadison} is Kadison's theorem~\cite{Kadison}; see Simon~\cite{Simon},
+Theorem~2.2. The chain from a one-parameter group of Wigner or Kadison automorphisms to a
+self-adjoint Hamiltonian is Simon's Theorem~2.4~\cite{Simon}, under measurability in place of
+continuity. The exclusion of anti-unitaries by $\Phi_t = \Phi_{t/2}^2$ is his Lemma~7.4, and the
+choice of phases is his Section~8, after Wigner~\cite{Wigner39} and Bargmann~\cite{Bargmann54}.
+The route of Theorem~\ref{thm:main} from DR-INFO through the entropy of a mixture of two pure
+states and Wigner's theorem is that of Hulpke, Poulsen, Sanpera, Sen(De), Sen and
+Lewenstein~\cite{Hulpke}. In finite dimension, maps that preserve the entropy of convex
+combinations were characterized by He, Yuan and Hou~\cite{HYH}, for surjective maps and through
+orthogonality and Uhlhorn's theorem rather than transition probabilities, and by Karder and
+Petek~\cite{KP}, whose route is the one above. Gaál and Nagy~\cite{GN} need one fixed weight, and
+their Lemmas~2.1--2.3 are the computation of Lemma~\ref{lem:entropy}(2). Underwood and Hance~\cite{UH} state the
+finite-dimensional theorem in the brief's form. In infinite dimension, Li
+and Busch~\cite{LB} show that a quantum channel preserves the entropy of every state exactly when
+it is conjugation by an isometry, which is the phenomenon behind Proposition~\ref{prop:shift}.
+More details are in the formalization log.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Multiple equivalent characterizations of the Schr\"odinger
+  equation}, technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{info} G.~Carcassi, \emph{Schr\"odinger equation is equivalent to information
+  conservation}, technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{Bargmann54} V.~Bargmann, \emph{On unitary ray representations of continuous groups},
+  Ann.\ of Math.\ \textbf{59} (1954), 1--46.
+\bibitem{Bargmann64} V.~Bargmann, \emph{Note on Wigner's theorem on symmetry operations},
+  J.~Math.\ Phys.\ \textbf{5} (1964), 862--868.
+\bibitem{GN} M.~Gaál and G.~Nagy, \emph{Transformations on density operators preserving
+  generalised entropy of a convex combination}, Bull.\ Aust.\ Math.\ Soc.\ \textbf{98} (2018),
+  102--108.
+\bibitem{Geher} Gy.~P.~Gehér, \emph{An elementary proof for the non-bijective version of
+  Wigner's theorem}, Phys.\ Lett.\ A \textbf{378} (2014), 2054--2057.
+\bibitem{HYH} K.~He, Q.~Yuan and J.~Hou, \emph{Entropy-preserving maps on quantum states},
+  Linear Algebra Appl.\ \textbf{467} (2015), 243--253.
+\bibitem{Hulpke} F.~Hulpke, U.~V.~Poulsen, A.~Sanpera, A.~Sen(De), U.~Sen and M.~Lewenstein,
+  \emph{Unitarity as preservation of entropy and entanglement in quantum systems}, Found.\
+  Phys.\ \textbf{36} (2006), 477--499.
+\bibitem{Kadison} R.~V.~Kadison, \emph{Transformations of states in operator theory and
+  dynamics}, Topology \textbf{3}, suppl.~2 (1965), 177--198.
+\bibitem{KP} M.~Karder and T.~Petek, \emph{Maps on states preserving generalized entropy of
+  convex combinations}, Linear Algebra Appl.\ \textbf{532} (2017), 86--98.
+\bibitem{LB} Y.~Li and P.~Busch, \emph{Von Neumann entropy and majorization}, J.~Math.\ Anal.\
+  Appl.\ \textbf{408} (2013), 384--393.
+\bibitem{Molnar} L.~Molnár, \emph{Selected Preserver Problems on Algebraic Structures of Linear
+  Operators and on Function Spaces}, Lecture Notes in Math.~1895, Springer (2007).
+\bibitem{RS} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics~I: Functional
+  Analysis}, revised ed., Academic Press (1980).
+\bibitem{Schmudgen} K.~Schmüdgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space},
+  Graduate Texts in Math.~265, Springer (2012).
+\bibitem{Simon} B.~Simon, \emph{Quantum dynamics: from automorphism to Hamiltonian}, in
+  \emph{Studies in Mathematical Physics. Essays in Honor of Valentine Bargmann}, E.~H.~Lieb,
+  B.~Simon and A.~S.~Wightman (eds.), Princeton University Press (1976), 327--349.
+\bibitem{UH} N.~G.~Underwood and J.~R.~Hance, \emph{Convex conservation of von Neumann entropy
+  implies unitarity or antiunitarity}, arXiv:2608.29373 (2026).
+\bibitem{Wigner31} E.~P.~Wigner, \emph{Gruppentheorie und ihre Anwendung auf die
+  Quantenmechanik der Atomspektren}, Vieweg (1931).
+\bibitem{Wigner39} E.~P.~Wigner, \emph{On unitary representations of the inhomogeneous Lorentz
+  group}, Ann.\ of Math.\ \textbf{40} (1939), 149--204.
+\end{thebibliography}
+
+\end{document}
