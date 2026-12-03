@@ -43,6 +43,8 @@ So `χ_t = φ_t ∘ Θ_t` preserves `σ`, starts at the identity and ends at `f`
   of a smooth isotopy from the identity is at the end of a symplectic isotopy, if the segments
   between `σ` and the pullbacks `φ_t^* σ` are symplectic.
 * `TauCeti.SmoothTwoForm.isSymplectic_add_smul_mpullback_isotopy_sub`: on a surface they are.
+* `TauCeti.SmoothTwoForm.mpullback_isotopy_ne_neg`: on a surface, the end of an isotopy from the
+  identity does not reverse an area form.
 * `TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy_of_finrank_eq_two`: so on a
   compact surface with `H¹_dR = 0` every area-form-preserving diffeomorphism isotopic to the
   identity is isotopic to it through area-form-preserving diffeomorphisms.
@@ -401,6 +403,27 @@ theorem isSymplectic_add_smul_mpullback_isotopy_sub (hE : Module.finrank ℝ E =
   rcases eq_or_lt_of_le hs.2 with rfl | hlt
   · linarith
   · nlinarith [mul_nonneg hs.1 hpos.le]
+
+omit [T2Space M] in
+/-- **The end of an isotopy does not reverse an area form.** On a nonempty two-dimensional
+manifold, the end `φ_1` of a smooth isotopy from the identity does not pull an area form `σ` back
+to `-σ`: the midpoint `(σ + φ_1^* σ) / 2` of the segment, an area form by
+`TauCeti.SmoothTwoForm.isSymplectic_add_smul_mpullback_isotopy_sub`, would vanish. -/
+theorem mpullback_isotopy_ne_neg [Nonempty M] (hE : Module.finrank ℝ E = 2)
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) {φ ψ : ℝ → M → M}
+    (hφ : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ φ p.1 p.2))
+    (hψ : ContMDiff (𝓘(ℝ, ℝ).prod I) I ∞ (fun p : ℝ × M ↦ ψ p.1 p.2))
+    (hφψ : ∀ t y, φ t (ψ t y) = y) (hψφ : ∀ t x, ψ t (φ t x) = x) (hφ0 : ∀ x, φ 0 x = x) :
+    mpullback I I (φ 1) σ.val ≠ -σ.val := by
+  intro h
+  have hs := isSymplectic_add_smul_mpullback_isotopy_sub hE hσ hφ hψ hφψ hψφ hφ0 1
+    (s := 1 / 2) ⟨by norm_num, by norm_num⟩
+  have h' : SmoothForm.mpullback (φ 1) (hφ.comp (contMDiff_const.prodMk contMDiff_id)) σ = -σ :=
+    Subtype.ext (by rw [SmoothForm.coe_mpullback, h]; rfl)
+  have h0 : σ + (1 / 2 : ℝ) • (-σ - σ) = 0 := by module
+  rw [h', h0] at hs
+  obtain ⟨x⟩ := ‹Nonempty M›
+  exact (isSymplectic_iff_forall_ne_zero_of_finrank_eq_two hE).1 hs x rfl
 
 /-- **Area-form-preserving diffeomorphisms isotopic to the identity, on a surface.** On a compact
 boundaryless surface with `H¹_dR = 0`, an area-form-preserving diffeomorphism at the end of a

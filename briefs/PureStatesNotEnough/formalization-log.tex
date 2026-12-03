@@ -55,7 +55,7 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
 \begin{itemize}
 \item File: \lean{briefs/PureStatesNotEnough/PureStatesNotEnough.lean}
 \item Library: \lean{PureStatesNotEnough}
-\item Imports: fifteen new \lean{ForMathlib} files:\newline
+\item Imports: twenty-six new \lean{ForMathlib} files:\newline
   \lean{ForMathlib/Analysis/Convex/Combination.lean}: a map that preserves the convex combinations
   of two points of a convex set preserves all finite convex combinations
   (\lean{Convex.map_sum_of_map_add}), and a convex set contains them
@@ -152,7 +152,10 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   (\lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy}). On a surface they are:
   $\varphi_t^*\sigma = c(t)\sigma$ at each point with $c$ continuous, never zero and $c(0) = 1$
   (\lean{TauCeti.SmoothTwoForm.isSymplectic_add_smul_mpullback_isotopy_sub},
-  \lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy_of_finrank_eq_two}).\newline
+  \lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy_of_finrank_eq_two}). For the
+  same reason the end of an isotopy from the identity does not pull $\sigma$ back to $-\sigma$:
+  the midpoint of the segment would vanish
+  (\lean{TauCeti.SmoothTwoForm.mpullback_isotopy_ne_neg}).\newline
   \lean{ForMathlib/Geometry/Symplectic/Hamiltonian/Parametric.lean}: a jointly smooth
   time-dependent vector field that is Hamiltonian at each time has one jointly smooth Hamiltonian
   $H(t, x)$, normalized at a base point
@@ -184,6 +187,47 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   measure under $(z, \theta) \mapsto (\sqrt{1 - z^2}\cos\theta, \sqrt{1 - z^2}\sin\theta, z)$, on
   $\theta \in (0, 2\pi)$ and on $\theta \in (-\pi, \pi]$; the map is $2\pi$-periodic in
   $\theta$.\newline
+  Eleven files for the $\pi_0$ part of Smale's theorem: every diffeomorphism of $S^2$ is joined,
+  in the weak Whitney topology, to an orthogonal map
+  (\lean{TauCeti.exists_joined_orthogonalToDiffSphere_two}), so it is isotopic to the identity or
+  to a fixed reflection (\lean{TauCeti.joined_one_or_joined_orthogonalToDiffSphere_two}), and a
+  map joined to the identity is the end of a smooth isotopy with jointly smooth inverses
+  (\lean{TauCeti.exists_contMDiff_isotopy_of_joined_one}).\newline
+  \lean{ForMathlib/Geometry/Diffeomorphism/Sphere/FrameDeformation.lean}: after TauCeti's
+  orthogonal retraction, a deformation onto the diffeomorphisms that fix a point $p$ with
+  derivative the identity there (\lean{TauCeti.joined_diffSphereFrameRetraction}), taken from a
+  closed TauCeti pull request by the author.\newline
+  \lean{ForMathlib/Geometry/Manifold/Diffeomorph/Localize.lean}: such a diffeomorphism $g$ is
+  joined to one equal to the identity near $p$
+  (\lean{TauCeti.exists_contMDiff_family_comp_eventuallyEq_id}). In a chart, cut off the
+  displacement $u$ of $g^{-1}$ near $p$; its derivative is small, since $g^{-1} - \mathrm{id}$ is
+  small to first order, so the maps $x \mapsto x + s\,u(x)$ are diffeomorphisms.\newline
+  \lean{ForMathlib/Dynamics/Flow/Planar/FlowBox.lean}, \lean{BoundedOrbit.lean},
+  \lean{Escape.lean}: no orbit of a nowhere-vanishing, globally Lipschitz $C^1$ vector field on the
+  plane is bounded in forward or in backward time
+  (\lean{TauCeti.not_isBounded_image_Ici_flowOfLipschitz}). A bounded forward orbit that is not
+  periodic crosses a flow box twice; the orbit arc and the segment between the crossings form a
+  Jordan curve whose filled hull is invariant in one time direction, and Brouwer's fixed point
+  theorem gives a zero of the field (Bendixson's sack). A periodic orbit bounds an invariant disc
+  directly. So the orbits of a field equal to $1$ outside a disc reach every vertical line
+  (\lean{TauCeti.exists_le_re_flowOfLipschitz}).\newline
+  \lean{ForMathlib/Analysis/Complex/ContinuousLog/SmoothLift.lean}: a smooth logarithm of a
+  nowhere-zero smooth map of $\mathbb C$ equal to $1$ outside a disc, vanishing there, partly from
+  a closed TauCeti pull request by the author.\newline
+  \lean{ForMathlib/Analysis/Calculus/InverseFunctionTheorem/ParametricInverse.lean},
+  \lean{ForMathlib/Dynamics/Flow/Planar/Straighten.lean}, \lean{Isotopy.lean},
+  \lean{ForMathlib/Geometry/Diffeomorphism/Plane/Smale.lean}: Smale's theorem for the plane
+  (\lean{TauCeti.exists_smooth_isotopy_of_compactSupport}). A diffeomorphism $\varphi$ of
+  $\mathbb C$ equal to the identity outside a disc is joined to the identity by a jointly smooth
+  family with jointly smooth inverses and a fixed compact support. The field
+  $Y = \varphi_*\partial_x$ has a logarithm $L$, and $X_p = \exp(pL)$ interpolates between $1$
+  and $Y$. Straightening the flow of $X_p$ along the line $\operatorname{Re} = -R$ gives
+  diffeomorphisms $\Psi_p$ with $\Psi_0 = \mathrm{id}$ and $\Psi_1 = \varphi$, jointly smooth
+  with their inverses by the inverse function theorem, and a correction far to the right makes
+  them compactly supported.\newline
+  \lean{ForMathlib/Geometry/Diffeomorphism/Sphere/SmaleTwo.lean}: the assembly. A diffeomorphism
+  equal to the identity near $p$, read through stereographic projection from $p$, is a compactly
+  supported diffeomorphism of the plane (\lean{TauCeti.joined_one_of_eventuallyEq_id}).\newline
   Seven new \lean{ForPhyslib} files on the qubit, in \lean{ForPhyslib/QuantumMechanics/Qubit/}:\newline
   \lean{BlochSphere.lean}: the Bloch point of a ray (\lean{blochPoint}), injective, onto the unit
   sphere, and a homeomorphism \lean{blochSphere} $: P(\mathbb C^2) \simeq S^2$;
@@ -228,7 +272,10 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   \lean{IsotopicHamiltonian.lean}: on the Riemann sphere, a diffeomorphism that preserves the
   Fubini--Study form and is the end of some smooth isotopy from the identity is the end of an
   isotopy generated by one jointly smooth Hamiltonian
-  (\lean{exists_contMDiff_hamiltonian_isotopy_of_isotopy}).\newline
+  (\lean{exists_contMDiff_hamiltonian_isotopy_of_isotopy}); every diffeomorphism that preserves
+  the form is such an end, since by Smale's theorem it is isotopic to the identity or to complex
+  conjugation, which reverses the form
+  (\lean{exists_contMDiff_hamiltonian_isotopy_of_mpullback_eq}).\newline
   \lean{Precession.lean}: every Hermitian $H$ is $c + \frac12 n\cdot\sigma$
   (\lean{exists_eq_smul_one_add_pauli}); along a solution of $i\psi' = H\psi$ the Bloch vector
   satisfies $a' = n \times a$ (\lean{hasDerivAt_blochVector}), so by uniqueness of solutions of
@@ -251,7 +298,11 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   connectivity of spheres, vanishing of $H^1_{dR}$ on simply connected manifolds, symplectic
   vector fields and the class $[\iota_X\sigma]$, time-dependent flows with the Lie derivative
   of forms along them, smoothness of the slices of a form on a product, interior products, and
-  smooth selection of primitives for families of exact one-forms.\newline
+  smooth selection of primitives for families of exact one-forms, and, for Smale's theorem, the
+  orthogonal retraction of $\mathrm{Diff}(S^n)$, its path components as diffeotopy classes, the
+  extension of diffeomorphisms through charts, small Lipschitz perturbations of the identity,
+  global flows of Lipschitz vector fields, the Jordan curve theorem with filled hulls, and
+  Brouwer's fixed point theorem.\newline
   Existing files: \lean{ForMathlib/Analysis/InnerProductSpace/l2Space.lean}
   (\lean{Orthonormal.countable}), \lean{ForPhyslib/QuantumMechanics/DensityOperator.lean}
   (\lean{IsDensityOperator}, \lean{posTrace}), \lean{ForPhyslib/QuantumMechanics/Wigner/Density.lean}
@@ -391,7 +442,9 @@ Example~2, Hamiltonian evolutions are the volume-preserving diffeomorphisms &
   the identity that preserve the Liouville measure are exactly the Hamiltonian evolutions, with
   one jointly smooth Hamiltonian; for single maps,
   \lean{exists_hamiltonian_isotopy_of_preserves_areaForm}: a map that preserves the area form
-  and is isotopic to the identity is the end of a Hamiltonian evolution \\
+  and is isotopic to the identity is the end of a Hamiltonian evolution, and
+  \lean{exists_hamiltonian_isotopy_of_mpullback_eq}: by Smale's theorem every map that preserves
+  the area form is \\
 Example~2, and therefore the entropy is conserved &
   \lean{hamiltonian_isotopy_conserves_entropy}: a Hamiltonian evolution moves a density $\rho$ to
   $\rho \circ \varphi_t^{-1}$, with the same Gibbs entropy $\int -\rho\log\rho\,d\mu$ \\
@@ -483,10 +536,6 @@ Example~2, quantum evolution is the case of a linear Hamiltonian $h = n\cdot x$ 
 \item Not formalized:
   \begin{itemize}
   \item in Example~2: ensembles as densities $\rho(z,\theta)$ (Radon--Nikodym, not restated);
-    that every orientation-preserving diffeomorphism of the sphere is isotopic to the identity
-    (Smale's theorem $\mathrm{Diff}^+(S^2) \simeq SO(3)$, of which only $\pi_0$ is needed), the
-    one step missing for every orientation-preserving, area-preserving diffeomorphism to be the
-    end of a Hamiltonian evolution;
   \item Insight~4, which is informal.
   \end{itemize}
 \end{itemize}
@@ -554,9 +603,10 @@ quotient topology and the empty space is excluded.
   (\lean{forall_measurePreserving_isotopy_iff}, \lean{isotopy_preserves_area_iff_hamiltonian});
   only single maps tell them apart. For single maps, one that preserves the form and is isotopic
   to the identity, through any smooth isotopy, is the end of a Hamiltonian evolution, by Moser's
-  argument with a parameter (\lean{exists_hamiltonian_isotopy_of_preserves_areaForm}); that
-  every orientation-preserving diffeomorphism of the sphere is isotopic to the identity is Smale's
-  theorem, which is not formalized.
+  argument with a parameter (\lean{exists_hamiltonian_isotopy_of_preserves_areaForm}). By the
+  $\pi_0$ part of Smale's theorem every map that preserves the form is isotopic to the identity,
+  so it is the end of a Hamiltonian evolution
+  (\lean{exists_hamiltonian_isotopy_of_mpullback_eq}).
 \item CST says $p(\xi_1\mid\xi_2) = 0$ ``for all $\xi_1, \xi_2 \in X$'', which includes
   $p(\xi\mid\xi) = 0$. It should say $\xi_1 \ne \xi_2$, as the Remark after Example~2
   ($p(\psi\mid\phi) = \delta_{\psi\phi}$) has it.

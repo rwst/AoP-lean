@@ -84,9 +84,10 @@ evolution from the identity, conserving the volume, the Liouville measure, is th
 conserving the area form: a map conserving the area pulls the form back to `±` itself at each
 point, and the sign cannot jump. So the claim holds as stated, with the volume, for evolutions:
 the isotopies that conserve the volume are exactly the Hamiltonian evolutions. These move a
-density `ρ` to `ρ ∘ φ_t⁻¹` and conserve its Gibbs entropy. That every single
-orientation-preserving, area-preserving diffeomorphism is the end of a Hamiltonian evolution
-needs Smale's theorem `Diff⁺(S²) ≃ SO(3)` and is not formalized.
+density `ρ` to `ρ ∘ φ_t⁻¹` and conserve its Gibbs entropy. Every single diffeomorphism that
+preserves the area form is the end of a Hamiltonian evolution. This needs the `π₀` part of Smale's
+theorem: every diffeomorphism of the sphere is isotopic to the identity or to a reflection, and
+complex conjugation, which reverses the form, lies in the class of the reflection.
 
 **Theorem 1** (QP-RAY and CST are consistent if and only if `1 ≤ dim V < ∞`) is formalized for
 every Hausdorff complex topological vector space `V` whose continuous linear functionals separate
@@ -176,6 +177,9 @@ operators of `ℂ` are both a single point. And as sets `P(ℓ²)` and `P(ℂ²)
   volume are the Hamiltonian evolutions, with one jointly smooth Hamiltonian.
 - `PureStatesNotEnough.exists_hamiltonian_isotopy_of_preserves_areaForm`: a single map that
   preserves the area form and is isotopic to the identity is the end of a Hamiltonian evolution.
+- `PureStatesNotEnough.exists_hamiltonian_isotopy_of_mpullback_eq`: every single map that
+  preserves the area form is the end of a Hamiltonian evolution (with Smale's theorem,
+  `TauCeti.exists_joined_orthogonalToDiffSphere_two`).
 - `PureStatesNotEnough.hamiltonian_isotopy_conserves_entropy`: Hamiltonian evolution moves
   densities along the flow and conserves their entropy.
 - `PureStatesNotEnough.exists_unitaryAction_eq_iff`: the quantum evolutions of a qubit are exactly
@@ -1159,8 +1163,7 @@ the Riemann sphere from the identity, with jointly smooth inverses `ψ t`, which
 the form. Then `f` is the end `χ 1` of a Hamiltonian evolution: a smooth isotopy `χ t` from the
 identity, with jointly smooth inverses `χ' t`, whose generating fields are the Hamiltonian vector
 fields of one jointly smooth Hamiltonian `H (t, x)`. This is Moser's argument with a parameter;
-that every orientation-preserving diffeomorphism of the sphere is isotopic to the identity
-(Smale) is not formalized. -/
+`PureStatesNotEnough.exists_hamiltonian_isotopy_of_mpullback_eq` removes the isotopy. -/
 theorem exists_hamiltonian_isotopy_of_preserves_areaForm {φ ψ : ℝ → OnePoint ℂ → OnePoint ℂ}
     (hφ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ φ p.1 p.2))
     (hψ : ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ ψ p.1 p.2))
@@ -1177,6 +1180,29 @@ theorem exists_hamiltonian_isotopy_of_preserves_areaForm {φ ψ : ℝ → OnePoi
         ∀ t, fubiniStudyForm.IsHamiltonianVectorField (H t)
           (TauCeti.isotopyField 𝓘(ℝ, ℂ) χ χ' t) :=
   exists_contMDiff_hamiltonian_isotopy_of_isotopy hφ hψ hφψ hψφ hφ0 h1
+
+/-- **Single maps of the classical qubit: area-form-preserving is Hamiltonian.** Let `f` be a
+smooth map of the Riemann sphere with a smooth inverse `g` that preserves the Fubini–Study form.
+Then `f` is the end `χ 1` of a Hamiltonian evolution: a smooth isotopy `χ t` from the identity,
+with jointly smooth inverses `χ' t`, whose generating fields are the Hamiltonian vector fields of
+one jointly smooth Hamiltonian `H (t, x)`. By Smale's theorem `f` is isotopic to the identity or
+to complex conjugation; conjugation reverses the form, and the end of an isotopy from the identity
+cannot, so `f` is isotopic to the identity, and Moser's argument applies. -/
+theorem exists_hamiltonian_isotopy_of_mpullback_eq {f g : OnePoint ℂ → OnePoint ℂ}
+    (hf : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ f) (hg : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ g)
+    (hfg : ∀ y, f (g y) = y) (hgf : ∀ x, g (f x) = x)
+    (h1 : TauCeti.mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f fubiniStudyForm.1 = fubiniStudyForm.1) :
+    ∃ χ χ' : ℝ → OnePoint ℂ → OnePoint ℂ,
+      ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ χ p.1 p.2) ∧
+      ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℝ × OnePoint ℂ ↦ χ' p.1 p.2) ∧
+      (∀ t y, χ t (χ' t y) = y) ∧ (∀ t x, χ' t (χ t x) = x) ∧ (∀ x, χ 0 x = x) ∧
+      (∀ x, χ 1 x = f x) ∧
+      ∃ H : ℝ → OnePoint ℂ → ℝ,
+        ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ) ∞ (fun p : ℝ × OnePoint ℂ ↦ H p.1 p.2) ∧
+        (∀ t, H t OnePoint.infty = 0) ∧
+        ∀ t, fubiniStudyForm.IsHamiltonianVectorField (H t)
+          (TauCeti.isotopyField 𝓘(ℝ, ℂ) χ χ' t) :=
+  exists_contMDiff_hamiltonian_isotopy_of_mpullback_eq hf hg hfg hgf h1
 
 /-- **Hamiltonian evolution of the classical qubit conserves the entropy.** A Hamiltonian
 evolution `φ t` of the Riemann sphere carries the ensemble with density `ρ` with respect to the

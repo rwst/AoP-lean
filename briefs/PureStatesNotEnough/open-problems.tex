@@ -45,8 +45,7 @@ Liouville measure is the solid angle up to the factor $\frac14$, quantum evoluti
 rotations, and they are the flows of linear Hamiltonians. Hamiltonian evolution is verified for
 evolutions, also with the volume as the brief states it, with one jointly smooth Hamiltonian, and
 it conserves the entropy; single maps need the correction of the item ``Hamiltonian evolution on
-the classical qubit'', and are verified when they preserve the area form and are isotopic to the
-identity. Theorem~1 is verified with its Liouville measure, for $1 \le \dim V < \infty$ when $P(V)$
+the classical qubit'', and are verified when they preserve the area form. Theorem~1 is verified with its Liouville measure, for $1 \le \dim V < \infty$ when $P(V)$
 keeps its quotient topology and the empty space is excluded; which range the brief means is the
 item marked below.
 
@@ -98,7 +97,7 @@ item marked below.
   $\mathcal H$ with $\dim\mathcal H \ge 2$, also infinite-dimensional ones, without the ``only
   if'' of Theorem~1. The alternative is to compare the whole spaces as in Lean and keep
   $\dim\mathcal H < \infty$ from Theorem~1, which is checked.
-\item \textbf{Hamiltonian evolution on the classical qubit.} \emph{Formalization gap.} Example~2 identifies Hamiltonian
+\item \textbf{Hamiltonian evolution on the classical qubit.} \emph{Brief issue.} Example~2 identifies Hamiltonian
   evolution with the diffeomorphisms that conserve the volume. For single maps this is too broad:
   area-preserving reflections of the sphere are not Hamiltonian, so the area form should be
   meant. Lean checks this for complex
@@ -116,24 +115,21 @@ item marked below.
   Hamiltonian (\lean{isotopy_preserves_area_iff_hamiltonian}), and it then conserves the entropy
   (\lean{hamiltonian_isotopy_conserves_entropy}). No flux homomorphism
   is needed: the obstruction is a class in $H^1_{dR}(S^2)$, which vanishes because the sphere is
-  simply connected. For single maps the Moser step is checked as well: a map that preserves the
-  area form and is the end of some smooth isotopy from the identity, which need not preserve
-  anything, is the end of a Hamiltonian evolution with one jointly smooth Hamiltonian
-  (\lean{exists_hamiltonian_isotopy_of_preserves_areaForm}). It is Moser's argument with a
-  parameter (\lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy}), built on
-  TauCeti's jointly smooth flows of families of time-dependent vector fields. Open is only that
-  every orientation-preserving diffeomorphism of the sphere is isotopic to the identity, the
-  $\pi_0$ part of Smale's theorem $\mathrm{Diff}^+(S^2) \simeq SO(3)$. TauCeti has the
-  surrounding steps: the orthogonal retraction splits $\mathrm{Diff}(S^n)$ as $O(n+1)$ times the
-  diffeomorphisms fixing a point with normalized frame (\lean{TauCeti.diffSphereHomeomorphProd}),
-  and the path components of $\mathrm{Diff}(S^n)$ are its diffeotopy classes
-  (\lean{TauCeti.joined_iff_exists_diffeotopy_mul_final_eq}). Missing are the reduction of the
-  second factor to the diffeomorphisms of the disc fixing its boundary, for which TauCeti's
-  relative disc theorem is the tool, and the core, that these form a connected group. It needs a
-  smooth
-  Schoenflies theorem for arcs in the disc, or uniformization with parameters; TauCeti has the
-  topological Schoenflies theorem and the Riemann mapping theorem, but neither of these. That
-  quantum evolutions are exactly the rotations is checked (\lean{exists_unitaryAction_eq_iff}).
+  simply connected. For single maps the area form suffices as well: a map that preserves it is
+  the end of a Hamiltonian evolution with one jointly smooth Hamiltonian
+  (\lean{exists_hamiltonian_isotopy_of_mpullback_eq}). Two steps give this. Moser's argument with
+  a parameter (\lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy}), built on
+  TauCeti's jointly smooth flows of families of time-dependent vector fields, handles a map that
+  is the end of some smooth isotopy from the identity, which need not preserve anything
+  (\lean{exists_hamiltonian_isotopy_of_preserves_areaForm}). The $\pi_0$ part of Smale's theorem
+  supplies the isotopy: every diffeomorphism of $S^2$ is joined to an orthogonal map
+  (\lean{TauCeti.exists_joined_orthogonalToDiffSphere_two}), so it is isotopic to the identity or
+  to a fixed reflection. Complex conjugation reverses the area form, and the end of an isotopy
+  from the identity cannot (\lean{TauCeti.SmoothTwoForm.mpullback_isotopy_ne_neg}), so a map that
+  preserves the form lies in the class of the identity. The proof of Smale's theorem follows
+  Smale's route; a Bendixson-sack argument with Brouwer's fixed point theorem replaces the
+  Poincar\'e--Bendixson theory. That quantum evolutions are exactly the rotations is checked
+  (\lean{exists_unitaryAction_eq_iff}).
   (Log, ``Problems found'', Example~2 item.)
 \end{enumerate}
 
