@@ -1,0 +1,798 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Pin}{\mathcal{P}}
+\newcommand{\Hpp}{H_{\mathrm{pp}}}
+
+\title{Complete proof of Theorem~1 of the brief\\
+  \emph{Projective measurements are equilibration processes}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives the complete proof of Theorem~1 of the technical brief \emph{Projective
+  measurements are equilibration processes}~\cite{brief}. The nonselective projective measurement
+  $\rho \mapsto \sum_x P_x\rho P_x$ is characterized in three further ways: as the long-time limit
+  of the dephasing Lindblad equation with jump operator $X$, as the density operator commuting
+  with $X$ closest to $\rho$ in Hilbert--Schmidt distance, and, for ensembles of finite entropy,
+  closest in relative entropy. The proof covers Hilbert spaces of any dimension and observables
+  with pure point spectrum, bounded or not, together with the remarks of the brief on continuous
+  spectra and its conclusion on repeatability. The statements and proofs are those checked in
+  Lean, written out in prose; standard results are cited rather than reproved. Three kinds of
+  places are marked. \gen marks where the statement or the argument is more general than in the
+  brief. \gap marks a step that the brief leaves out. \corr marks a claim of the brief that is
+  false as stated, together with the corrected statement. Theorem~1 stands as stated; one remark
+  of the brief's Section~4 needs a hypothesis.
+\end{abstract}
+
+\section{Setting and conditions}\label{sec:setting}
+
+Throughout, $E$ is a complex Hilbert space, with inner product $\braket{u|v}$ linear in $v$.
+Operators are bounded unless said otherwise.
+
+\gen $E$ may have any dimension and need not be separable; the brief's QSTO:H takes a separable
+Hilbert space. Finite dimension is treated in Section~\ref{sec:finite}.
+
+A \emph{density operator} is a positive trace-class operator of trace one. Its entropy is
+$S(\rho) = \tr\eta(\rho) = \sum_i\eta(\lambda_i) \in [0, \infty]$, with $\eta(t) = -t\log t$ and
+$\lambda_i$ the eigenvalues of $\rho$ in an eigenbasis. For a positive operator $A$,
+$\tr A \in [0, \infty]$ is $\sum_k\braket{b_k|Ab_k}$ in any Hilbert basis $(b_k)$.
+
+\begin{definition}[observables with pure point spectrum]\label{def:obs}
+  A \emph{resolution of the identity} is a family $(P_i)_{i \in I}$ of orthogonal projections
+  with $P_iP_j = 0$ for $i \ne j$ and $\sum_i P_iv = v$ for every $v \in E$; the index set $I$ is
+  arbitrary. An \emph{eigendecomposition} $X = \sum_i x_iP_i$ of $X$ is a resolution of the
+  identity together with distinct reals $x_i$ such that $XP_i = x_iP_i$ for every $i$.
+\end{definition}
+
+Then $Xv = \sum_i x_iP_iv$ for every $v$, $X$ is self-adjoint, and $P_i$ is the projection onto
+the eigenspace $\ker(X - x_i)$ (Proposition~\ref{prop:spectral}).
+
+\gap The brief writes $X = \sum_x xP_x$ for a general self-adjoint $X$, without saying that this
+presupposes pure point spectrum; its remark on continuous spectra (Section~\ref{sec:continuous})
+shows that it is meant. Unbounded $X$ is treated in Section~\ref{sec:unbounded}.
+
+\begin{definition}[pinching, Lindblad generator]
+  For an eigendecomposition and any operator $\rho$, the \emph{pinching} is
+  $\Pin_X(\rho) = \sum_iP_i\rho P_i$, a strong sum (Lemma~\ref{lem:pinching}). The dephasing
+  Lindblad generator is $L(\rho) = X\rho X - \frac12(X^2\rho + \rho X^2)$, a bounded operator on
+  the space of bounded operators.
+\end{definition}
+
+A \emph{process} is a map $\Phi$ sending an observable $X$ and an incoming ensemble $\rho$ to
+$\Phi(X, \rho)$. The conditions quantify over every eigendecomposition $X = \sum_i x_iP_i$ and
+every density operator $\rho$.
+
+\begin{definition}[the conditions of the brief]\label{def:conditions}\leavevmode
+  \begin{itemize}
+  \item EQ-MEAS: $\Phi(X, \rho) = \Pin_X(\rho)$.
+  \item EQ-LIND: every $r : \mathbb{R} \to B(E)$ with $r(0) = \rho$, differentiable in operator
+    norm with $r'(t) = L(r(t))$ for $t > 0$, and continuous from the right at $0$, satisfies
+    $\|r(t) - \Phi(X, \rho)\|_1 \to 0$ as $t \to \infty$.
+  \item EQ-HS: $\Phi(X, \rho)$ is the unique minimizer of $\sigma \mapsto \|\rho - \sigma\|_{HS}$
+    over the density operators $\sigma$ commuting with $X$.
+  \item EQ-KL: if $S(\rho) < \infty$ and $S(\Pin_X(\rho)) < \infty$, then $\Phi(X, \rho)$ is the
+    unique minimizer of $\sigma \mapsto D(\rho\|\sigma)$ over the density operators $\sigma$ of
+    finite entropy commuting with $X$.
+  \item EQ-MEAS$_{\mathrm{fin}}$: EQ-MEAS for the same $\rho$ as in EQ-KL.
+  \end{itemize}
+  ``Unique minimizer'' means: $\Phi(X, \rho)$ belongs to the set, and every other element has a
+  strictly larger value. The relative entropy $D$ is defined in Section~\ref{sec:kl}.
+\end{definition}
+
+\gap The brief writes $\lim_{t\to\infty}\rho(t)$ without a topology and solves the equation
+without saying which solutions are meant. Here solutions are differentiable in operator norm for
+$t > 0$ only, with continuity from the right at $0$, and the limit is in trace norm, as the
+brief's eq.~(10) suggests. EQ-KL follows the brief's reading of ``QSTO:H constrained by
+[B]FINENT'': the infinite-dimensional case is kept, and ensembles of infinite entropy are removed.
+
+\section{Observables with pure point spectrum}\label{sec:observables}
+
+\begin{proposition}[eigendecompositions and the spectral theorem]\label{prop:spectral}
+  Let $X$ be self-adjoint, with spectral measure $\mu_S$, and let $E_a$ be the orthogonal
+  projection onto $\ker(X - a)$.
+  \begin{enumerate}
+  \item $\mu_S(\{a\}) = E_a$ for every $a \in \mathbb{R}$.
+  \item The following are equivalent: the eigenvectors of $X$ span a dense subspace (\emph{pure
+    point spectrum}); $\sum_aE_av = v$ for every $v$; $\mu_S$ is atomic, $\sum_a\mu_S(\{a\})v = v$
+    for every $v$. Then $X = \sum_a a\,E_a$ is an eigendecomposition.
+  \item In every eigendecomposition $X = \sum_ix_iP_i$, $P_i = E_{x_i}$, and $E_a = 0$ for $a$
+    not among the $x_i$. Hence $\Pin_X$ depends on $X$ only.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) is \cite[Prop.~5.10(ii)]{Schmuedgen}. (2) Eigenspaces of distinct eigenvalues are
+  orthogonal, so with pure point spectrum $E$ is their Hilbert sum; the rest follows from (1).
+  (3) If $Xu = au$ and $x_j \ne a$, then $XP_ju = P_jXu$ gives $x_jP_ju = aP_ju$, so $P_ju = 0$.
+  Hence $P_iu = u$ for an eigenvector $u$ of $x_i$, and $u = \sum_jP_ju = 0$ for an eigenvector of
+  $a \notin \{x_i\}$. Together with $XP_i = x_iP_i$ this gives $P_i = E_{x_i}$.
+\end{proof}
+
+\gen Part~(3) is what makes EQ-MEAS a condition on $X$, not on a choice of decomposition: the
+brief's $P_x$ are uniquely determined, and the pinching does not depend on how $X$ is indexed.
+
+\section{The pinching}
+
+\begin{lemma}[pinching]\label{lem:pinching}
+  Let $(P_i)$ be a resolution of the identity and $\rho, \sigma$ operators.
+  \begin{enumerate}
+  \item $\sum_i\|P_i\rho P_iv\|^2 \le \|\rho\|^2\|v\|^2$, so $\Pin(\rho)v = \sum_iP_i\rho P_iv$
+    converges, and $\|\Pin(\rho)\| \le \|\rho\|$.
+  \item An operator is determined by its blocks $P_i\rho P_j$ (eq.~(2) of the brief, read
+    blockwise), and $P_i\Pin(\rho)P_j = \delta_{ij}P_i\rho P_i$. In particular $\Pin$ is
+    idempotent.
+  \item $\Pin(\sigma) = \sigma$ iff $\sigma$ commutes with every $P_i$. For an eigendecomposition
+    of $X$, this holds iff $\sigma$ commutes with $X$.
+  \item If $\rho \ge 0$, then $\Pin(\rho) \ge 0$ and $\tr\Pin(\rho) = \tr\rho$ in $[0, \infty]$.
+    So $\Pin$ maps density operators to density operators.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) The vectors $P_i\rho P_iv$ are pairwise orthogonal, and
+  $\sum_i\|P_i\rho P_iv\|^2 \le \|\rho\|^2\sum_i\|P_iv\|^2 = \|\rho\|^2\|v\|^2$.
+  (2) $\braket{P_iu|\rho P_jv}$ for all $i, j$ determines $\braket{u|\rho v}$, since
+  $u = \sum_iP_iu$ and $v = \sum_jP_jv$.
+  (3) The first part follows from (2). If $\sigma$ commutes with $X$, then $\sigma$ maps
+  $\ker(X - x_i)$ into itself, so $P_j\sigma P_i = 0$ for $j \ne i$, and $\sigma$ is block
+  diagonal. Conversely, commuting with every $P_i$ gives commuting with $X = \sum_ix_iP_i$.
+  (4) $\braket{v|\Pin(\rho)v} = \sum_i\braket{P_iv|\rho P_iv} \ge 0$. For the trace, take a
+  Hilbert basis that is the union of Hilbert bases of the ranges of the $P_i$: in it, the
+  diagonal entries of $\Pin(\rho)$ and of $\rho$ agree.
+\end{proof}
+
+\gap The brief states (3) as ``$[\sigma, X] = 0$, $\sigma$ has no off-diagonal blocks and
+$P_X(\sigma) = \sigma$ are all equivalent statements'', and uses (4), ``$P_X$ is positive and
+trace preserving'', without proof. Both are standard for finitely many blocks~\cite{Hayashi}; in
+infinite dimension the sums are strong sums, which (1) and (2) handle.
+
+\section{EQ-LIND: equilibration under the dephasing equation}\label{sec:lind}
+
+Fix an eigendecomposition $X = \sum_ix_iP_i$.
+
+\begin{lemma}[eqs.~(3)--(4)]\label{lem:generator}
+  $P_iL(A)P_j = -\frac12(x_i - x_j)^2P_iAP_j$ for every operator $A$.
+\end{lemma}
+
+\begin{proof}
+  $P_iX = x_iP_i$ and $XP_j = x_jP_j$, so $P_iL(A)P_j = (x_ix_j - \frac12x_i^2 -
+  \frac12x_j^2)P_iAP_j$.
+\end{proof}
+
+\begin{proposition}[eq.~(5), every solution]\label{prop:blocks}
+  Let $r : \mathbb{R} \to B(E)$ satisfy $r'(t) = L(r(t))$ for $t > 0$ and be continuous from the
+  right at $0$. Then for $t \ge 0$
+  \[
+    P_ir(t)P_j = e^{-t(x_i - x_j)^2/2}P_ir(0)P_j .
+  \]
+  So $r(t)$ is determined by $r(0)$ (Lemma~\ref{lem:pinching}(2)). The flow $e^{tL}\rho$ is such
+  a solution.
+\end{proposition}
+
+\begin{proof}
+  By Lemma~\ref{lem:generator}, $f(t) = e^{t(x_i - x_j)^2/2}P_ir(t)P_j$ has derivative $0$ on
+  $(0, \infty)$ and is continuous from the right at $0$, hence constant on $[0, \infty)$ by the
+  mean value theorem. $L$ is bounded, so $e^{tL}$ is a norm-continuous group with derivative
+  $L e^{tL}$.
+\end{proof}
+
+\gap The brief solves eq.~(4) blockwise but does not say that the solution is unique; the
+proposition gives uniqueness among all solutions continuous from the right at $0$, with no
+assumption on $r(t)$ for $t > 0$ beyond the equation. No hypothesis on $r(0)$ is needed.
+
+\begin{proposition}[Gaussian representation]\label{prop:gauss}
+  Let $U_s = e^{isX}$ and, for $t \ge 0$,
+  $G_t(\rho) = \int U_s\rho U_s^*\,dN(0, t)(s)$, with $N(0, t)$ the centered Gaussian of
+  variance $t$.
+  \begin{enumerate}
+  \item $P_iG_t(\rho)P_j = e^{-t(x_i - x_j)^2/2}P_i\rho P_j$; hence every solution as in
+    Proposition~\ref{prop:blocks} is $r(t) = G_t(r(0))$.
+  \item $G_t$ maps positive operators to positive operators and density operators to density
+    operators.
+  \item $\|G_t(\rho) - G_t(\sigma)\|_1 \le \|\rho - \sigma\|_1$ for positive trace-class $\rho$,
+    $\sigma$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $P_iU_s = e^{isx_i}P_i$, so the block of $U_s\rho U_s^*$ is multiplied by
+  $e^{is(x_i - x_j)}$, whose Gaussian average is the characteristic function
+  $e^{-t(x_i - x_j)^2/2}$. The second statement follows from Proposition~\ref{prop:blocks} and
+  Lemma~\ref{lem:pinching}(2).
+  (2) An average of the positive operators $U_s\rho U_s^*$ is positive. By (1) the diagonal blocks
+  are unchanged, so $\Pin(G_t(\rho)) = \Pin(\rho)$, and the trace is preserved by
+  Lemma~\ref{lem:pinching}(4).
+  (3) For trace-class $\rho$ the integrand is continuous in trace norm, and the integral can be
+  computed in the trace class; conjugation by a unitary preserves the trace norm.
+\end{proof}
+
+\gap The brief asserts ``Both $\rho(t)$ and $P_X(\rho(0))$ are density operators''. That
+$\rho(t)$ is one follows from (1) and (2): every solution is an average of unitary conjugations of
+its initial value.
+
+\begin{theorem}[eqs.~(6)--(10), equilibration in trace norm]\label{thm:equilibration}
+  Every solution $r$ as in Proposition~\ref{prop:blocks} with $r(0) = \rho$ a density operator
+  satisfies $\|r(t) - \Pin_X(\rho)\|_1 \to 0$.
+\end{theorem}
+
+\begin{proof}
+  Let $\varepsilon > 0$ and $Q_F = \sum_{i \in F}P_i$ for finite $F$. Since $Q_F \to 1$ strongly
+  and $\rho$, $\Pin(\rho)$ are trace class, $Q_F\rho Q_F \to \rho$ and
+  $Q_F\Pin(\rho)Q_F \to \Pin(\rho)$ in trace norm~\cite[Ch.~2]{SimonTI}; fix $F$ with both errors
+  below $\varepsilon$, and put $\sigma = Q_F\rho Q_F$. Then $\Pin(\sigma) = Q_F\Pin(\rho)Q_F$, and
+  \[
+    G_t(\sigma) - \Pin(\sigma) = \sum_{i, j \in F,\, i \ne j}e^{-t(x_i - x_j)^2/2}P_i\rho P_j ,
+  \]
+  a finite sum whose trace norm tends to $0$, since the $x_i$ are distinct. By
+  Proposition~\ref{prop:gauss}(1),(3),
+  \[
+    \|r(t) - \Pin(\rho)\|_1 \le \|G_t(\rho) - G_t(\sigma)\|_1 + \|G_t(\sigma) - \Pin(\sigma)\|_1
+      + \|\Pin(\sigma) - \Pin(\rho)\|_1 < 3\varepsilon
+  \]
+  for large $t$.
+\end{proof}
+
+\gen The brief proves Hilbert--Schmidt convergence and then appeals to a non-commutative
+Scheff\'e lemma. The proof above needs neither; the truncation error is uniform in $t$ because
+$G_t$ contracts the trace norm. The brief's route is also checked:
+
+\begin{proposition}[the brief's route]\label{prop:route}
+  For $r$ as in Theorem~\ref{thm:equilibration},
+  \[
+    \|r(t) - \Pin_X(\rho)\|_{HS}^2 = \sum_{i \ne j}e^{-t(x_i - x_j)^2}\|P_i\rho P_j\|_{HS}^2
+    \xrightarrow[t \to \infty]{} 0 ,
+  \]
+  and Hilbert--Schmidt convergence of density operators to a density operator implies
+  trace-norm convergence.
+\end{proposition}
+
+\begin{proof}
+  The Hilbert--Schmidt energy of an operator is the sum of the energies of its blocks (Parseval
+  in a basis adapted to the $P_i$); the blocks of $r(t) - \Pin(\rho)$ are those of
+  Proposition~\ref{prop:blocks} off the diagonal and $0$ on it. Each term tends to $0$ and is
+  bounded by $\|P_i\rho P_j\|_{HS}^2$, whose sum is $\|\rho\|_{HS}^2 \le 1$; dominated convergence
+  (Tannery's theorem) gives eq.~(9). The last statement is the non-commutative Scheff\'e lemma of
+  Dell'Antonio~\cite{DellAntonio}, \cite[Thm.~2.20]{SimonTI}: density operators converging
+  weakly to a density operator converge in trace norm. It applies because every $r(t)$ is a
+  density operator (Proposition~\ref{prop:gauss}).
+\end{proof}
+
+\gap The brief cites the Scheff\'e step without reference or proof. The Lean proof truncates to a
+finite-dimensional subspace carrying most of the weight of the limit, with a variant of the
+gentle measurement bound~\cite[Lemma~9]{Winter}:
+$\|\sigma - Q\sigma Q\|_1 \le (1 - \tr(Q\sigma))/\eta + \eta$ for density operators $\sigma$,
+finite-rank projections $Q$ and $\eta > 0$.
+
+\begin{corollary}[EQ-LIND $\Leftrightarrow$ EQ-MEAS]\label{cor:lind}
+  A process satisfies EQ-LIND iff it satisfies EQ-MEAS.
+\end{corollary}
+
+\begin{proof}
+  EQ-MEAS $\Rightarrow$ EQ-LIND is Theorem~\ref{thm:equilibration}. Conversely, the flow
+  $e^{tL}\rho$ is a solution (Proposition~\ref{prop:blocks}); it tends to $\Phi(X, \rho)$ by
+  EQ-LIND and to $\Pin_X(\rho)$ by Theorem~\ref{thm:equilibration}, and trace-norm limits are
+  unique.
+\end{proof}
+
+\section{EQ-HS: closest commuting ensemble in Hilbert--Schmidt distance}
+
+\begin{proposition}[eq.~(11)]\label{prop:hs}
+  Let $(P_i)$ be a resolution of the identity, $\rho$ any operator and $\sigma$ an operator
+  commuting with every $P_i$. Then, in $[0, \infty]$,
+  \[
+    \|\rho - \sigma\|_{HS}^2 = \|\rho - \Pin(\rho)\|_{HS}^2 + \|\Pin(\rho) - \sigma\|_{HS}^2 .
+  \]
+  If $\rho$ and $\sigma \ne \Pin(\rho)$ are density operators, then
+  $\|\rho - \Pin(\rho)\|_{HS} < \|\rho - \sigma\|_{HS}$.
+\end{proposition}
+
+\begin{proof}
+  As in Proposition~\ref{prop:route}, the energy splits over the blocks. The off-diagonal blocks
+  of $\rho - \sigma$ are those of $\rho - \Pin(\rho)$, and its diagonal blocks are those of
+  $\Pin(\rho) - \sigma$. For the inequality, all terms are finite, because a density operator has
+  $\|\rho\|_{HS} \le \|\rho\|_1 = 1$; the second term is positive since $\sigma \ne \Pin(\rho)$.
+\end{proof}
+
+This is Herbut's derivation of the nonselective L\"uders rule~\cite[eqs.~(11), (14)]{Herbut}.
+\gen The identity holds for every bounded $\rho$ and every $\sigma$ commuting with $X$, as an
+identity in $[0, \infty]$; the constraint $\sigma \in D(H)$ is used only for the strict
+inequality, through finiteness.
+
+\begin{corollary}[EQ-HS $\Leftrightarrow$ EQ-MEAS]
+  A process satisfies EQ-HS iff it satisfies EQ-MEAS.
+\end{corollary}
+
+\begin{proof}
+  $\Pin_X(\rho)$ is a density operator commuting with $X$ (Lemma~\ref{lem:pinching}), and by
+  Proposition~\ref{prop:hs} it is the unique minimizer. Unique minimizers are unique.
+\end{proof}
+
+\section{EQ-KL: closest commuting ensemble in relative entropy}\label{sec:kl}
+
+\begin{definition}[relative entropy]
+  For density operators $\rho = \sum_i\lambda_i\ket{e_i}\bra{e_i}$ and
+  $\sigma = \sum_j\mu_j\ket{f_j}\bra{f_j}$ in eigenbases (Hilbert bases of eigenvectors), let
+  \[
+    D(\rho\|\sigma) = \sum_{i,j}|\braket{e_i|f_j}|^2\,K(\lambda_i, \mu_j) \in [0, \infty],
+    \qquad K(a, b) = a\log a - a\log b + b - a ,
+  \]
+  with $K(a, 0) = \infty$ for $a > 0$ (Lindblad's formula~\cite{Lindblad}). Every term is
+  $\ge 0$, since $K(a, b) = b\,k(a/b)$ with $k(u) = u\log u - u + 1 \ge 0$.
+\end{definition}
+
+\gap The brief writes $D(\rho\|\sigma) = \tr(\rho\log\rho) - \tr(\rho\log\sigma)$, which in
+infinite dimension is undefined when both traces are infinite, and adds that for non-faithful
+$\sigma$ ``the identity is understood on its support''. Lindblad's formula needs neither
+convention.
+
+\begin{proposition}[basis independence]\label{prop:basis}
+  With $P_a$ and $Q_b$ the projections onto the eigenspaces of $\rho$ and $\sigma$,
+  $D(\rho\|\sigma) = \sum_{a,b}\tr(Q_bP_aQ_b)\,K(a, b)$. In particular $D$ does not depend on the
+  eigenbases.
+\end{proposition}
+
+\begin{proof}
+  $P_ae_i = e_i$ if $\lambda_i = a$ and $0$ otherwise, and likewise for $Q_b$. Group the sum by
+  the values $\lambda_i = a$, $\mu_j = b$, all terms being in $[0, \infty]$, and use Parseval in
+  each eigenspace.
+\end{proof}
+
+\gap Eigenbases are not unique when eigenvalues are degenerate, in particular on an
+infinite-dimensional kernel. The proposition removes the choice with no assumption on the
+entropy.
+
+\begin{proposition}[cross term, Klein's inequality]\label{prop:cross}
+  Define $-\tr(\rho\log\sigma) \in [0, \infty]$ without bases, as
+  $\sup_n\tr(g_n(\sigma)\rho\,g_n(\sigma))$ for continuous $g_n \ge 0$ with
+  $g_n^2 \uparrow -\log$ on $[0, 1]$.
+  \begin{enumerate}
+  \item $-\tr(\rho\log\sigma) = D(\rho\|\sigma) + S(\rho)$ in $[0, \infty]$.
+  \item $D(\rho\|\sigma) \ge 0$, and $D(\rho\|\sigma) = 0$ iff $\rho = \sigma$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) In an eigenbasis of $\sigma$, monotone convergence gives
+  $-\tr(\rho\log\sigma) = \sum_j(-\log\mu_j)\braket{f_j|\rho f_j}$. Expand
+  $\braket{f_j|\rho f_j} = \sum_i\lambda_i|\braket{e_i|f_j}|^2$ and use, for $a, b \in [0, 1]$,
+  the scalar identity $a(-\log b) + b = K(a, b) + \eta(a) + a$ in $[0, \infty]$, weighted by the
+  doubly stochastic $|\braket{e_i|f_j}|^2$. The terms $b$ and $a$ sum to $1$ on both sides.
+  (2) Non-negativity is termwise. If $D = 0$, every term with $\braket{e_i|f_j} \ne 0$ has
+  $K(\lambda_i, \mu_j) = 0$, that is $\lambda_i = \mu_j$; so
+  $\braket{e_i|\rho f_j} = \lambda_i\braket{e_i|f_j} = \mu_j\braket{e_i|f_j} =
+  \braket{e_i|\sigma f_j}$ for all $i, j$, and $\rho = \sigma$.
+\end{proof}
+
+Part~(2) is Klein's inequality with its equality case~\cite{Wehrl}, \cite[Ch.~5]{OhyaPetz},
+which the brief uses without reference.
+
+\begin{theorem}[eqs.~(12)--(13)]\label{thm:kl}
+  Let $(P_i)$ be a resolution of the identity, $\rho$ a density operator, and $\sigma$ a density
+  operator commuting with every $P_i$.
+  \begin{enumerate}
+  \item $-\tr(\Pin(\rho)\log\sigma) = -\tr(\rho\log\sigma)$.
+  \item $S(\Pin(\rho)) \le D(\rho\|\sigma) + S(\rho)$.
+  \item If $S(\Pin(\rho)) < \infty$, then $S(\rho) < \infty$,
+    $D(\rho\|\Pin(\rho)) = S(\Pin(\rho)) - S(\rho)$ (eq.~(13)), and
+    $D(\rho\|\sigma) = D(\rho\|\Pin(\rho)) + D(\Pin(\rho)\|\sigma)$ (eq.~(12)).
+  \item If $S(\Pin(\rho)) < \infty$ and $\sigma \ne \Pin(\rho)$, then
+    $D(\rho\|\Pin(\rho)) < D(\rho\|\sigma)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) Each $g_n(\sigma)$ commutes with every $P_i$, so
+  $\Pin(g_n(\sigma)\rho\,g_n(\sigma)) = g_n(\sigma)\Pin(\rho)g_n(\sigma)$, and $\Pin$ preserves
+  traces of positive operators (Lemma~\ref{lem:pinching}(4)).
+  (2) By (1) and Proposition~\ref{prop:cross}(1),
+  $D(\rho\|\sigma) + S(\rho) = D(\Pin(\rho)\|\sigma) + S(\Pin(\rho)) \ge S(\Pin(\rho))$.
+  (3) With $\sigma = \Pin(\rho)$ the identity in (2) reads
+  $D(\rho\|\Pin(\rho)) + S(\rho) = S(\Pin(\rho))$; subtract the finite $S(\rho)$. Inserting this
+  in the identity of (2) for general $\sigma$ and cancelling $S(\rho)$ gives eq.~(12).
+  (4) In eq.~(12) the first term is finite and the second is positive by
+  Proposition~\ref{prop:cross}(2).
+\end{proof}
+
+Eq.~(12) is the Pythagoras identity of Petz for conditional expectations~\cite[Thm.~5.15]{OhyaPetz},
+applied to the pinching, which is a faithful normal conditional expectation onto the operators
+commuting with the $P_i$. For finitely many projections it is also Kostecki's
+derivation of the weak L\"uders rule~\cite[Thm.~4.20]{Kostecki}.
+\gen Only $S(\Pin(\rho)) < \infty$ is assumed: $S(\rho) < \infty$ follows from (3), so the
+brief's hypothesis that both entropies be finite is redundant, and no finiteness of $S(\sigma)$
+is used. \gap The support conditions behind ``for non-faithful $\sigma$ the identity is
+understood on its support'' are built into the formula: a term with $\mu_j = 0 < \lambda_i$ and
+$\braket{e_i|f_j} \ne 0$ is infinite.
+
+\begin{corollary}[EQ-KL $\Leftrightarrow$ EQ-MEAS under {[B]FINENT}]
+  A process satisfies EQ-KL iff it satisfies EQ-MEAS$_{\mathrm{fin}}$.
+\end{corollary}
+
+\begin{proof}
+  For $\rho$ with $S(\Pin_X(\rho)) < \infty$, $\Pin_X(\rho)$ is a density operator of finite
+  entropy commuting with $X$, and by Theorem~\ref{thm:kl}(4) it is the unique minimizer.
+\end{proof}
+
+\begin{proposition}[``infinitely distant'']\label{prop:infinite}
+  \begin{enumerate}
+  \item If $S(\rho) < \infty$ and $S(\Pin_X(\rho)) = \infty$, then $D(\rho\|\sigma) = \infty$ for
+    every density operator $\sigma$ commuting with $X$.
+  \item If $E$ is infinite-dimensional, the same fails without $S(\rho) < \infty$: for $X = 0$,
+    with the single eigenprojection $1$, and a density operator $\rho$ with $S(\rho) = \infty$,
+    $\sigma = \rho$ commutes with $X$ and $D(\rho\|\rho) = 0$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) is Theorem~\ref{thm:kl}(2). (2) $\Pin_0(\rho) = \rho$; a density operator of infinite
+  entropy exists in every infinite-dimensional space, for instance with eigenvalues proportional
+  to $1/((n + 2)\log^2(n + 2))$ on an orthonormal sequence.
+\end{proof}
+
+\corr The brief's remark ``Relative entropy in infinite dimensions'' says that when
+$S(\Pin_X(\rho)) = +\infty$, ``every ensemble commuting with $X$ is infinitely distant from
+$\rho$''. This holds when $S(\rho) < \infty$, and fails as stated by part~(2). Theorem~1 is not
+affected, since its second part only concerns $\rho$ with finite entropies.
+
+\section{Unbounded observables}\label{sec:unbounded}
+
+Let $T$ be a self-adjoint operator with dense domain, in general unbounded, and $\mu_S$ its
+spectral measure~\cite[Thm.~5.7]{Schmuedgen}. $T$ has pure point spectrum when $\mu_S$ is atomic,
+$\sum_a\mu_S(\{a\})v = v$ for every $v$. Then $\mu_S(\{a\})$ projects onto the eigenvectors of
+$T$ for $a$~\cite[Prop.~5.10(ii)]{Schmuedgen}, the $\mu_S(\{a\})$ form a resolution of the
+identity, and the pinching $\Pin_T(\rho) = \sum_a\mu_S(\{a\})\rho\,\mu_S(\{a\})$ is as before.
+A density operator commutes with $T$ when it commutes with every $\mu_S(S)$, equivalently, by
+atomicity, with every $\mu_S(\{a\})$.
+
+\gap The brief says that ``if $X$ is unbounded, the differential equation is initially valid only
+on the domain of its generator'' and that ``the blockwise solution extends the resulting
+semigroup to every density operator'', without saying on which domain the equation holds or in
+which sense the extension is determined. The following reading makes both precise.
+
+\begin{definition}[windows and extensions]
+  For $m > 0$ let $Q_m = \mu_S([-m, m])$ and $X_m = \int 1_{[-m,m]}(r)\,r\,d\mu_S(r)$, a bounded
+  operator with $TQ_mv = X_mv$. An operator $\rho$ \emph{lives on the window} $m$ if
+  $Q_m\rho Q_m = \rho$; for such $\rho$ the dephasing equation of $T$ is the bounded equation
+  $\rho' = X_m\rho X_m - \frac12\{X_m^2, \rho\}$. An \emph{extension} is a family
+  $(S_t)_{t \ge 0}$ of maps such that, for positive trace-class $\rho$ living on a window $m$,
+  $t \mapsto S_t\rho$ solves the bounded equation of $X_m$ with $S_0\rho = \rho$, and each $S_t$ is
+  continuous in trace norm on positive trace-class operators.
+\end{definition}
+
+\begin{proposition}[the dephasing semigroup]\label{prop:unbounded}
+  Let $U_s = e^{isT}$~\cite[Thm.~6.2]{Schmuedgen} and
+  $G_t(\rho) = \int U_s\rho U_s^*\,dN(0, t)(s)$, the integral taken in the trace class.
+  \begin{enumerate}
+  \item $\mu_S(\{a\})G_t(\rho)\mu_S(\{b\}) = e^{-t(a - b)^2/2}\mu_S(\{a\})\rho\,\mu_S(\{b\})$, and
+    $G_{s+t} = G_s \circ G_t$ on positive trace-class operators.
+  \item $(G_t)$ is an extension, and every extension agrees with it on density operators.
+  \item $G_t$ maps density operators to density operators, contracts the trace norm on
+    differences of positive trace-class operators, and $\|G_t(\rho) - \Pin_T(\rho)\|_1 \to 0$ for
+    every density operator $\rho$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  $s \mapsto U_s$ is only strongly continuous, but for trace-class $\rho$ the map
+  $s \mapsto U_s\rho U_s^*$ is continuous in trace norm, so the integral exists in the trace
+  class. (1) and (3) are proved as Proposition~\ref{prop:gauss} and
+  Theorem~\ref{thm:equilibration}, which use only $\mu_S(\{a\})U_s = e^{isa}\mu_S(\{a\})$ and the
+  trace-norm contraction. (2) On a window, $G_t$ is the bounded flow of $X_m$ by
+  Proposition~\ref{prop:blocks}. If $(S_t)$ is another extension, $S_t$ and $G_t$ agree on
+  $Q_n\rho Q_n$ for every $n$; and $Q_n\rho Q_n \to \rho$ in trace norm, so by continuity they
+  agree on $\rho$.
+\end{proof}
+
+With EQ-LIND asking every extension to tend to $\Phi(T, \rho)$ in trace norm, and the other
+conditions as in Definition~\ref{def:conditions} with $\mu_S(\{a\})$ as eigenprojections, the
+proofs of Sections~\ref{sec:lind}--\ref{sec:kl} apply unchanged, since they use only the
+resolution of the identity:
+
+\begin{theorem}[Theorem~1 for unbounded observables]
+  For self-adjoint $T$ with pure point spectrum, EQ-MEAS, EQ-LIND and EQ-HS are equivalent, and
+  EQ-KL is equivalent to EQ-MEAS$_{\mathrm{fin}}$.
+\end{theorem}
+
+\section{Observables with continuous spectra}\label{sec:continuous}
+
+The brief's Section~4 says that the conditions ``fail on the continuous part'' of the spectrum.
+Let $X$ be bounded and self-adjoint with spectral measure $\mu_S$, and let $\Hpp$ be the closed
+span of its eigenvectors.
+
+\begin{proposition}\label{prop:compact}
+  \begin{enumerate}
+  \item A compact operator commuting with $X$ maps $E$ into $\Hpp$. In particular every
+    density operator commuting with $X$ lives on $\Hpp$.
+  \item If $\rho$ is compact, commutes with $X$, and $\mu_S(S)\rho = \rho$ for a set $S$ with
+    $\mu_S(S \cap \{a\}) = 0$ for all $a$, then $\rho = 0$.
+  \item $L(\sigma) = 0$ iff $\sigma$ commutes with $X$.
+  \item If a solution of $r' = L(r)$ for $t > 0$ converges in trace norm (or in operator norm) to
+    $\sigma$, then $L(\sigma) = 0$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) First let $\rho$ be self-adjoint. Each eigenspace of $\rho$ for an eigenvalue $\lambda \ne 0$
+  is finite-dimensional and invariant under $X$; $X$ restricted to it is symmetric, hence
+  diagonalizable, so the eigenspace lies in $\Hpp$. These eigenspaces span a dense subspace of the
+  range of $\rho$ by the Hilbert--Schmidt theorem~\cite[Thm.~VI.16]{ReedSimon}. A general compact
+  $\rho$ is a combination of the compact self-adjoint operators $\rho + \rho^*$ and
+  $i(\rho^* - \rho)$, which commute with $X$ since $X$ is self-adjoint.
+  (2) $\mu_S(S)$ vanishes on every eigenvector $v$ of $a$, since
+  $\mu_S(S)v = \mu_S(S)\mu_S(\{a\})v = \mu_S(S \cap \{a\})v = 0$, hence on $\Hpp$. By (1)
+  $\rho = \mu_S(S)\rho = 0$.
+  (3) $L(\sigma) = -\frac12[X, [X, \sigma]]$. If $c = [X, \sigma]$ commutes with $X$, then
+  $e^{itX}\sigma e^{-itX} = \sigma + itc$, which has norm at most $\|\sigma\|$ for all real $t$;
+  so $c = 0$. This is the self-adjoint case of the Kleinecke--Shirokov theorem~\cite{Kleinecke}.
+  (4) $r'(t) = L(r(t)) \to L(\sigma)$, and a function that converges at $+\infty$ with a
+  convergent derivative has derivative limit $0$.
+\end{proof}
+
+\begin{corollary}[purely continuous spectrum]
+  If $\mu_S(\{a\}) = 0$ for every $a$ and $E \ne 0$, then: $X$ has no eigendecomposition, so the
+  pinching is not defined (EQ-MEAS); no density operator commutes with $X$, so the minimizations
+  of EQ-HS and EQ-KL have no solution; the Lindblad equation has no density-operator fixed point,
+  and no solution converges in trace norm to a density operator (EQ-LIND). In the mixed case,
+  every commuting density operator, every density-operator fixed point and every
+  density-operator limit of a solution lives on $\Hpp$.
+\end{corollary}
+
+\gap The brief's remark is stated without proof, and the claim that fixed points of the Lindblad
+equation commute with $X$ has no block argument when $X$ has a continuous part; part~(3)
+supplies it. The conditions themselves quantify over eigendecompositions, so they say nothing
+about such $X$; the corollary says that no extension to them can hold.
+
+\section{Repeatability and state update}
+
+The brief's conclusion makes two claims: repeatability ``is intrinsic in requiring that all
+outputs are equilibria of the process'', and the update on the outcome ``is equivalent to what
+happens in the classical case''. \gap The brief uses outcome probabilities and post-measurement
+states without defining them. For a resolution of the identity $(P_i)$ and a density operator
+$\rho$, let $p_i = \tr(P_i\rho P_i)$ and, for $p_i \ne 0$, $\rho_i = P_i\rho P_i/p_i$, the
+L\"uders state~\cite[eq.~(7)]{Lueders}.
+
+\begin{proposition}\label{prop:luders}
+  \begin{enumerate}
+  \item $\sum_ip_i = 1$ (for positive $\rho$, $\sum_ip_i = \tr\rho$), and $\Pin(\rho)$ has the
+    same outcome probabilities as $\rho$.
+  \item $\rho_i$ is a density operator commuting with every $P_j$, and gives the outcome $i$ with
+    probability one.
+  \item $\Pin(\rho) = \sum_ip_i\rho_i$ strongly, and the L\"uders state of $\Pin(\rho)$ for $i$ is
+    $\rho_i$.
+  \item If $\sigma = \sum_jw_j\sigma_j$ strongly, with real $w_j$ and operators
+    $\sigma_j = P_j\sigma_jP_j$, and if $w_i \ge 0$ and $\sigma_i$ is a density operator, then
+    the outcome $i$ has probability $w_i$ in $\sigma$ and, for $w_i > 0$, the L\"uders state of
+    $\sigma$ for $i$ is $\sigma_i$.
+  \item Under EQ-LIND, $\Phi(X, \sigma) = \sigma$ for every density operator $\sigma$ commuting
+    with $X$, and $\Phi(X, \Phi(X, \rho)) = \Phi(X, \rho)$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1)--(4) are direct from Lemma~\ref{lem:pinching}: $P_iP_jP_i = \delta_{ij}P_i$, and the block
+  $P_i\sigma P_i$ of the mixture in (4) is $w_i\sigma_i$. (5) A commuting $\sigma$ has
+  $L(\sigma) = 0$ (Proposition~\ref{prop:compact}(3)), so the constant function $\sigma$ is a
+  solution, and its limit is $\sigma$. The output $\Phi(X, \rho) = \Pin_X(\rho)$
+  (Corollary~\ref{cor:lind}) commutes with $X$.
+\end{proof}
+
+Part~(4) is classical conditioning: learning which component of a mixture occurred selects that
+component. The output of the process is such a mixture by (3), and updating it on $i$ gives the
+L\"uders state of the input. Repeatability, (2) and (5), is Herbut's first requirement for a
+``minimal measurement''~\cite{Herbut}.
+
+\section{Finite dimension}\label{sec:finite}
+
+In finite dimension every self-adjoint $X$ has an eigendecomposition, every density operator has
+finite entropy, and [B]FINENT holds automatically. Theorem~1 then says that all four conditions
+are equivalent. Trace-norm and operator-norm convergence agree. The relative entropy of
+Section~\ref{sec:kl} is $\tr(\rho(\log\rho - \log\sigma))$ if $\ker\sigma \subseteq \ker\rho$ and
+$\infty$ otherwise, with $\log$ taken on the support; the two definitions agree on density
+operators, and both versions of EQ-KL minimize the same function over the same set.
+
+The Lean formalization has a separate finite-dimensional development; the comparator certifies
+Theorem~1 both there and in any dimension. In it Klein's inequality is proved in eigenbases
+$(u_i, r_i)$ of $\rho$ and $(v_j, s_j)$ of $\sigma$ from the supporting-line bound for
+$x\log x$: with $c_{ij} = |\braket{u_i|v_j}|^2$,
+$D(\rho\|\sigma) \ge \sum_{ij}c_{ij}(\sqrt{r_i} - \sqrt{s_j})^2$. \gap Eq.~(12) needs two support
+facts that the brief's ``understood on its support'' hides: $\ker\Pin_X(\rho) \subseteq \ker\rho$
+for positive $\rho$, and $\ker\sigma \subseteq \ker\rho \Rightarrow \ker\sigma \subseteq
+\ker\Pin_X(\rho)$ for $\sigma$ commuting with $X$.
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, files
+\lean{briefs/ProjectiveMeasurement/ProjectiveMeasurement.lean} (finite dimension) and the
+modules in \lean{briefs/ProjectiveMeasurement/ProjectiveMeasurement/}, with the general
+statements in \lean{ForPhyslib/QuantumMechanics/}. The results depend on no axioms
+beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}BL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Definition~\ref{def:obs} & \lean{IsResolutionOfIdentity}, \lean{IsEigenDecomposition} \\
+Definition~\ref{def:conditions} & \lean{EqMeas}, \lean{EqLind}, \lean{EqHS}, \lean{EqKL},
+  \lean{EqMeasFinEnt}, \lean{commutingDensityOperators} \\
+Proposition~\ref{prop:spectral} & \lean{spectralMeasureProj_singleton},
+  \lean{hasPurePointSpectrum_iff_hasSum_eigenproj},
+  \lean{hasPurePointSpectrum_iff_hasSum_spectralMeasureProj},
+  \lean{IsSelfAdjoint.isEigenDecomposition_eigenproj}, \lean{IsEigenDecomposition.eigenproj_eq},
+  \lean{IsEigenDecomposition.eigenproj_eq_zero}, \lean{IsEigenDecomposition.pinching_eq_pinching},
+  \lean{eqMeas_iff_spectral} \\
+Lemma~\ref{lem:pinching} & \lean{IsResolutionOfIdentity.pinching},
+  \lean{IsResolutionOfIdentity.ext_block}, \lean{IsResolutionOfIdentity.mul_pinching_mul},
+  \lean{IsResolutionOfIdentity.pinching_pinching},
+  \lean{IsResolutionOfIdentity.pinching_eq_self_iff}, \lean{IsEigenDecomposition.commute_iff},
+  \lean{IsResolutionOfIdentity.pinching_nonneg}, \lean{posTrace_pinching},
+  \lean{isDensityOperator_pinching} \\
+Lemma~\ref{lem:generator}, Proposition~\ref{prop:blocks} &
+  \lean{IsEigenDecomposition.mul_dephasingGenerator_mul},
+  \lean{IsEigenDecomposition.mul_eq_of_hasDerivAt}, \lean{dephasingFlow},
+  \lean{hasDerivAt_dephasingFlow}, \lean{eq_of_hasDerivAt_eq_zero_of_continuousWithinAt} \\
+Proposition~\ref{prop:gauss} & \lean{gaussianDephasing},
+  \lean{IsEigenDecomposition.mul_gaussianDephasing_mul},
+  \lean{IsEigenDecomposition.eq_gaussianDephasing},
+  \lean{IsEigenDecomposition.gaussianDephasing_nonneg},
+  \lean{IsEigenDecomposition.isDensityOperator_of_hasDerivAt},
+  \lean{IsEigenDecomposition.traceENorm_gaussianDephasing_sub_le} \\
+Theorem~\ref{thm:equilibration} & \lean{IsEigenDecomposition.tendsto_traceENorm_of_hasDerivAt} \\
+Proposition~\ref{prop:route} &
+  \lean{IsEigenDecomposition.hilbertSchmidtEnergy_sub_pinching_of_hasDerivAt},
+  \lean{IsEigenDecomposition.tendsto_hilbertSchmidtNorm_of_hasDerivAt},
+  \lean{tendsto_traceENorm_of_tendsto_hilbertSchmidtNorm},
+  \lean{tendsto_traceENorm_of_tendsto_inner}, \lean{traceENorm_sub_finiteProj_le},
+  \lean{IsEigenDecomposition.tendsto_traceENorm_of_hasDerivAt'} \\
+Corollary~\ref{cor:lind} & \lean{eqMeas_iff_eqLind}, \lean{eqMeas_iff_eqLind'} \\
+Proposition~\ref{prop:hs} and corollary & \lean{IsResolutionOfIdentity.hilbertSchmidtEnergy_sub},
+  \lean{hilbertSchmidtNorm_sub_pinching_lt}, \lean{eqMeas_iff_eqHS} \\
+Relative entropy, Proposition~\ref{prop:basis} & \lean{relativeEntropy}, \lean{lindbladSum},
+  \lean{kleinTerm}, \lean{IsEigenbasis.lindbladSum_eq_lindbladSum},
+  \lean{relativeEntropy_eq_lindbladSum_of_isEigenbasis}, \lean{relativeEntropy_eq_tsum_eigenproj} \\
+Proposition~\ref{prop:cross} & \lean{crossEntropy}, \lean{IsEigenbasis.crossEntropy_eq},
+  \lean{crossEntropy_eq_lindbladSum_add}, \lean{eq_of_lindbladSum_eq_zero},
+  \lean{relativeEntropy_eq_zero_iff} \\
+Theorem~\ref{thm:kl} and corollary & \lean{IsResolutionOfIdentity.crossEntropy_pinching},
+  \lean{IsResolutionOfIdentity.vonNeumannEntropy_pinching_le},
+  \lean{IsResolutionOfIdentity.relativeEntropy_pinching},
+  \lean{IsResolutionOfIdentity.relativeEntropy_eq_add},
+  \lean{IsResolutionOfIdentity.relativeEntropy_pinching_lt}, \lean{relativeEntropy_pinching_eq},
+  \lean{eqKL_iff_eqMeasFinEnt} \\
+Proposition~\ref{prop:infinite} &
+  \lean{relativeEntropy_eq_top_of_vonNeumannEntropy_pinching_eq_top},
+  \lean{not_forall_relativeEntropy_eq_top}, \lean{isEigenDecomposition_zero} \\
+Theorem~1, bounded observables & \lean{projective_measurement_tfae},
+  \lean{eqKL_iff_eqMeasFinEnt} \\
+Section~\ref{sec:unbounded} & \lean{IsAtomic}, \lean{IsAtomic.commute_iff},
+  \lean{apply_pointProj_apply}, \lean{apply_spectralCutoffProj_apply},
+  \lean{IsPhaseGroup.mul_gaussianConj_mul}, \lean{IsAtomic.dephasingSemigroup_add},
+  \lean{IsAtomic.hasDerivAt_dephasingSemigroup}, \lean{IsAtomic.isDephasingExtension},
+  \lean{IsAtomic.eq_of_isDephasingExtension}, \lean{exists_unique_extension},
+  \lean{isDensityOperator_dephasingSemigroup},
+  \lean{IsPhaseGroup.tendsto_traceENorm_gaussianConj},
+  \lean{Unbounded.projective_measurement_tfae}, \lean{Unbounded.eqKL_iff_eqMeasFinEnt} \\
+Proposition~\ref{prop:compact} & \lean{apply_mem_pointSubspace_of_commute},
+  \lean{apply_mem_pointSubspace_of_mem_commutingDensityOperators},
+  \lean{eq_zero_of_spectralMeasureProj_mul_eq},
+  \lean{IsSelfAdjoint.commute_of_commute_commutator},
+  \lean{dephasingGenerator_eq_zero_iff_commute},
+  \lean{dephasingGenerator_eq_zero_of_tendsto_traceENorm},
+  \lean{eq_zero_of_tendsto_of_hasDerivAt} \\
+Corollary on continuous spectra & \lean{not_isEigenDecomposition},
+  \lean{commutingDensityOperators_eq_empty},
+  \lean{not_isUniqueMinOn_commutingDensityOperators},
+  \lean{not_exists_isDensityOperator_dephasingGenerator_eq_zero}, \lean{not_tendsto_traceENorm} \\
+Proposition~\ref{prop:luders} & \lean{outcomeProb}, \lean{luders},
+  \lean{IsResolutionOfIdentity.tsum_outcomeProb_eq_one},
+  \lean{IsResolutionOfIdentity.outcomeProb_pinching},
+  \lean{IsResolutionOfIdentity.isDensityOperator_luders},
+  \lean{IsResolutionOfIdentity.outcomeProb_luders},
+  \lean{IsResolutionOfIdentity.hasSum_pinching_apply_luders},
+  \lean{IsResolutionOfIdentity.luders_pinching},
+  \lean{IsResolutionOfIdentity.outcomeProb_of_hasSum},
+  \lean{IsResolutionOfIdentity.luders_of_hasSum}, \lean{EqLind.apply_eq_self},
+  \lean{EqLind.apply_apply}, \lean{EqMeas.luders_apply} \\
+Section~\ref{sec:finite} & \lean{eq_dephasing}, \lean{eqMeas_iff_eqKL}, \lean{relEntropy},
+  \lean{relativeEntropy_eq_relEntropy}, \lean{commutingDensities_eq},
+  \lean{eqKL_iff_relativeEntropy}, \lean{ker_pinching_le}, \lean{ker_le_ker_pinching} \\
+\end{xltabular}
+
+\section*{Related literature}
+
+The brief cites no sources. Each characterization is known on its own: EQ-MEAS is L\"uders' rule
+for the whole ensemble~\cite[eq.~(8)]{Lueders}; EQ-HS, with the brief's proof, is
+Herbut's~\cite{Herbut}; EQ-KL follows from Petz's identity~\cite[Thm.~5.15]{OhyaPetz} and is
+stated by Kostecki~\cite{Kostecki}; EQ-LIND in finite dimension is in Weinberg~\cite{Weinberg},
+whose explicit solution for $L = X$ is eq.~(5). The absence of normal conditional expectations,
+and of repeatable instruments, for continuous spectra goes back to Davies and
+Lewis~\cite{DaviesLewis} and Ozawa~\cite{Ozawa}. We found no source before the brief that states
+the four characterizations together, nor one for its infinite-dimensional Lindblad argument. The
+log \lean{formalization-log.tex} and \lean{citations-missing-in-orig-brief.txt} give details.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Projective measurements are equilibration processes},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{DaviesLewis} E.~B.~Davies, J.~T.~Lewis, \emph{An operational approach to quantum
+  probability}, Commun.\ Math.\ Phys.\ \textbf{17} (1970) 239--260.
+\bibitem{DellAntonio} G.~F.~Dell'Antonio, \emph{On the limits of sequences of normal states},
+  Comm.\ Pure Appl.\ Math.\ \textbf{20} (1967) 413--429.
+\bibitem{Hayashi} M.~Hayashi, \emph{A Group Theoretic Approach to Quantum Information}, Springer
+  (2017).
+\bibitem{Herbut} F.~Herbut, \emph{Derivation of the change of state in measurement from the
+  concept of minimal measurement}, Ann.\ Phys.\ (N.Y.) \textbf{55} (1969) 271--300.
+\bibitem{Kleinecke} D.~C.~Kleinecke, \emph{On operator commutators}, Proc.\ Amer.\ Math.\ Soc.\
+  \textbf{8} (1957) 535--536.
+\bibitem{Kostecki} R.~P.~Kostecki, \emph{L\"uders' and quantum Jeffrey's rules as entropic
+  projections}, arXiv:1408.3502 (2014).
+\bibitem{Lindblad} G.~Lindblad, \emph{Expectations and entropy inequalities for finite quantum
+  systems}, Commun.\ Math.\ Phys.\ \textbf{39} (1974) 111--119.
+\bibitem{Lueders} G.~L\"uders, \emph{\"Uber die Zustands\"anderung durch den Me\ss{}proze\ss{}},
+  Ann.\ Phys.\ (Leipzig) \textbf{8} (1951) 322--328; English translation by K.~A.~Kirkpatrick,
+  arXiv:quant-ph/0403007.
+\bibitem{OhyaPetz} M.~Ohya, D.~Petz, \emph{Quantum Entropy and Its Use}, Springer (1993).
+\bibitem{Ozawa} M.~Ozawa, \emph{Conditional probability and a posteriori states in quantum
+  mechanics}, Publ.\ RIMS Kyoto Univ.\ \textbf{21} (1985) 279--295.
+\bibitem{ReedSimon} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised ed., Academic Press (1980).
+\bibitem{Schmuedgen} K.~Schm\"udgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space},
+  Springer (2012).
+\bibitem{SimonTI} B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd ed., AMS (2005).
+\bibitem{Wehrl} A.~Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ \textbf{50}
+  (1978) 221.
+\bibitem{Weinberg} S.~Weinberg, \emph{What happens in a measurement?}, Phys.\ Rev.\ A \textbf{93}
+  (2016) 032124.
+\bibitem{Winter} A.~Winter, \emph{Coding theorem and strong converse for quantum channels}, IEEE
+  Trans.\ Inf.\ Theory \textbf{45} (1999) 2481--2485.
+\end{thebibliography}
+
+\end{document}

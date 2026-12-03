@@ -600,4 +600,81 @@ finite-dimensional part:
   (\lean{relativeEntropy_eq_top_of_vonNeumannEntropy_pinching_eq_top}).
 \end{itemize}
 
+\subsection{Literature}
+
+The brief cites no sources; the list in \lean{citations-missing-in-orig-brief.txt} gives the
+works below with the passages read. Each of the four characterizations is known on its own. We
+found no source before the brief that states them together or calls the pinching an
+equilibration; Carcassi, Thrien and Aidala (arXiv:2608.27543, Sec.~8, Theorem~9) restate the
+brief and cite only the brief and L\"uders.
+\begin{itemize}
+\item Literature on EQ-MEAS. The pinching is L\"uders' rule for the whole ensemble (Ann.\ Phys.\
+  (Leipzig) 8 (1951) 322, eq.~(8); translated by Kirkpatrick, arXiv:quant-ph/0403007):
+  $Z' = \sum_k P_kZP_k$. L\"uders argues against von Neumann's choice of a basis in each
+  eigenspace that the change of state should ``depend only on \ldots\ the projection operators
+  $P_k$''. Kostecki (arXiv:1408.3502) calls the map the weak L\"uders rule.
+\item Literature on EQ-HS. Herbut (Ann.\ Phys.\ (N.Y.) 55 (1969) 271) defines the
+  \emph{minimal measurement} of $A = \sum_n a_nP_n$ by repeatability and minimal change of the
+  state, the change being measured in the ``operator Hilbert space'' of operators with
+  $\operatorname{tr}B^\dagger B < \infty$. His proof is the brief's: $[A, \rho'] = 0$ if and only
+  if $\rho' = \sum_n P_n\rho'P_n$ (his eqs.~(6), (6')), the pieces $P_m\rho P_n$ are pairwise
+  orthogonal (11), and
+  $d^2(\rho, \rho') = \sum_{m \ne n}\|P_m\rho P_n\|^2 + \sum_n\|P_n\rho P_n - P_n\rho'P_n\|^2$
+  (14), which is the brief's eq.~(11); the minimizer is $\sum_nP_n\rho P_n$ (15). His
+  observables are bounded with purely discrete spectrum, possibly with infinitely many
+  eigenvalues; continuous parts and unbounded operators are set aside as ``mathematical
+  intricacies without having influence on the physical content'' (footnote~2). His Sec.~V
+  (pp.~291--292) states EQ-HS as a general problem: for $\rho$ not commuting with $A$, ``find
+  another operator $\rho'$ which will commute with $A$ and will approximate $\rho$ as well as
+  possible''. It also names a characterization the brief does not have: $\rho'$ is the operator
+  commuting with $A$ that has the same expectation as $\rho$ for every observable commuting with
+  $A$. Herbut (arXiv:0708.1932, Sec.~3) repeats the argument; Coles (Phys.\ Rev.\ A 85 (2012)
+  042103, eq.~(13)) writes the distance as $\sum_{j \ne k}\|Z_j\rho Z_k\|^2$, the brief's
+  eq.~(7) at $t = 0$.
+
+  Dieks and Veltkamp (Phys.\ Lett.\ A 97 (1983) 24, Sec.~3) give a reason for the
+  Hilbert--Schmidt distance: minimizing it is least-squares estimation of the matrix elements.
+  With the distance $\sup_E|\operatorname{tr}(W_1E) - \operatorname{tr}(W_2E)|$ of Hadjisavvas
+  (Ann.\ Inst.\ H.\ Poincar\'e A 35 (1981) 287) the minimizer is not unique in their example.
+  Their Sec.~4 holds that the projection postulate is not a rule of inference and applies when
+  the interaction with the apparatus is known to be ideal and of the first kind, whereas the
+  brief's black box makes no claim about the interaction.
+\item Literature on EQ-KL. The identity (12) holds for every faithful normal conditional
+  expectation $E$ of a von Neumann algebra $M$ onto $M_1$: $S(\omega, \varphi_1\circ E) =
+  S(\omega|_{M_1}, \varphi_1) + S(\omega, \omega\circ E)$ (Ohya and Petz, \emph{Quantum Entropy
+  and Its Use}, Thm.~5.15, due to Petz). The pinching is such an expectation onto the commutant of
+  the $P_x$, also for infinitely many $P_x$, and the states $\varphi_1\circ E$ are the density
+  operators commuting with $X$. Minimizing over $\varphi_1$ gives EQ-KL, with the unique
+  minimizer $\omega\circ E = P_X(\rho)$ when $S(\omega, \omega\circ E) < \infty$, which is the
+  finiteness condition of eq.~(13). Kostecki (arXiv:1408.3502, Thm.~4.20) states EQ-KL in
+  $B(H)$ of any dimension for finitely many projections, with the brief's block-diagonal argument
+  (his Prop.~4.17), and a version for $W^*$-algebras (Thm.~4.28); he traces the approach to
+  Herbut. Hellmann, Kami\'nski and Kostecki (New J.\ Phys.\ 18 (2016) 013022) extend it to the
+  selective rules. In coherence theory, \AA berg (arXiv:quant-ph/0612146, eqs.~(1)--(4)) has
+  $S(\Pi(\rho)) - S(\rho) = S(\rho\|\Pi(\rho)) = \inf_\sigma S(\rho\|\sigma)$ over block-diagonal
+  $\sigma$ for a finite decomposition, and Baumgratz, Cramer and Plenio (Phys.\ Rev.\ Lett.\
+  113 (2014) 140401, eq.~(8)) have eq.~(12) for rank-one projections. In infinite dimension,
+  Zhang, Shao, Li and Fan (Phys.\ Rev.\ A 93 (2016) 012334) make this quantity well defined by
+  an energy constraint, as the brief does by [B]FINENT.
+\item Literature on EQ-LIND. Weinberg (Phys.\ Rev.\ A 93 (2016) 032124), in finite dimension,
+  solves the Lindblad equation for $L_n = \sum_\alpha\ell_{n\alpha}\Lambda_\alpha$ and
+  $H = \sum_\alpha h_\alpha\Lambda_\alpha$: $\rho(t) = \sum_{\alpha\beta}\Lambda_\alpha\rho\,
+  \Lambda_\beta e^{\lambda_{\alpha\beta}t}$ with $\operatorname{Re}\lambda_{\alpha\beta} =
+  -\frac12\sum_n|\ell_{n\alpha} - \ell_{n\beta}|^2$ (eqs.~(19)--(20)); for $L = X$ this is the
+  brief's eq.~(5). Conversely, if the late-time limit is $\sum_C\Lambda_C\rho\Lambda_C$
+  (eq.~(17)), the $L_n$ and $H$ must be such combinations, constant on each class (Sec.~II),
+  assuming $\sum_n L_n^\dagger L_n = \sum_n L_nL_n^\dagger$. We found no source for the brief's
+  infinite-dimensional argument, eqs.~(6)--(10).
+\item Literature on the remark on continuous spectra. Davies and Lewis (Commun.\ Math.\ Phys.\
+  17 (1970) 239, p.~256): for a maximal abelian von Neumann algebra with no discrete part there
+  is no normal conditional expectation onto its commutant, so ``we cannot expect to be able to
+  construct repeatable observables with continuous value space''. Ozawa (Publ.\ RIMS 21 (1985)
+  279; first in J.\ Math.\ Phys.\ 25 (1984) 79) proves their conjecture that there are no
+  (weakly) repeatable instruments for non-discrete observables, and attributes the absence of
+  conditional expectations to Arveson; Niestegge (arXiv:1001.3842, Sec.~5) extends it to type~I
+  JBW factors. These are the brief's statements for conditional expectations and instruments;
+  the reading above (no compact operator commuting with $X$ outside $H_{pp}$, no
+  density-operator fixed points) is an elementary route.
+\end{itemize}
+
 \end{document}

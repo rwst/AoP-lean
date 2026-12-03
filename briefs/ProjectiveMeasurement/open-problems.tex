@@ -36,11 +36,23 @@ formalization is missing, or \emph{Research}, when the question itself is open.
   EQ-KL does not determine a closest ensemble. The brief suggests that ``the real problem is the
   Hilbert space formalism, as it does not guarantee finite entropy for all density operators''; a
   state space in which every ensemble has finite entropy is not given. (Brief, Sec.~4, ``Relative
-  entropy in infinite dimensions''.)
+  entropy in infinite dimensions''.) The finiteness is also what Petz's identity for conditional
+  expectations needs for a unique minimizer (Ohya and Petz, \emph{Quantum Entropy and Its Use},
+  Thm.~5.15); coherence theory meets the same problem in infinite dimension and restricts to
+  states of finite mean energy (Zhang, Shao, Li and Fan, Phys.\ Rev.\ A 93 (2016) 012334).
 \item \textbf{Other dynamics with the same limit.} \emph{Research.} ``Other dynamics may have the
   same asymptotic map'': which Lindblad (or other) dynamics have $\mathcal{P}_X$ as their
   long-time limit, and whether physical measurements are equilibrations ``that happen at a fast
   scale'', is left open. (Brief, Sec.~4, ``Equilibration as a black-box description''; Sec.~5.)
+  In finite dimension the first question is answered for Lindblad dynamics whose entropy never
+  decreases, $\sum_nL_n^\dagger L_n = \sum_nL_nL_n^\dagger$: Weinberg (Phys.\ Rev.\ A 93 (2016)
+  032124, Secs.~II--III) shows that the limit is $\sum_C\Lambda_C\rho\Lambda_C$ only if the $L_n$
+  and $H$ are linear combinations of the projections, constant on each class, and solves the
+  equation for these; by his eq.~(20) the limit is then the pinching when for any two classes some
+  $L_n$ has different coefficients on them. Open are infinite dimension and dynamics outside this class.
+  Herbut (Ann.\ Phys.\ (N.Y.) 55 (1969) 271, Sec.~I) already separates the change of state from
+  ``what sort of interaction between object on the one hand and measuring apparatus and observer
+  on the other can lead to'' it, as the brief's black box does.
 \item \textbf{Destructive measurements.} \emph{Research.} ``The black-box idea could be extended
   to destructive measurements'', with the system state as input and ``the final state of the
   measurement device'' as output. No such characterization is given. (Brief, Sec.~5.)

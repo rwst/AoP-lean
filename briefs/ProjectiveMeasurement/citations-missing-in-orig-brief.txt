@@ -1,0 +1,204 @@
+(C) 2026 Ralf Stephan, in collaboration with Claude Code.
+Released under CC0 1.0 Universal (public-domain dedication).
+See https://creativecommons.org/publicdomain/zero/1.0/
+
+Citations missing in the original brief
+Brief: Projective measurements are equilibration processes
+Compiled 2026-12-03 from a literature search.
+
+The brief has no reference list. Each entry below gives the work, the place in the brief it
+bears on, what it says, and how well this was checked:
+  [read]    the statement was read in the paper (the passage named, not the whole paper);
+  [agent]   read by a search agent only, not re-read;
+  [bib]     existence and bibliographic data confirmed, content not read.
+PDF names refer to ~/physics/papers/.
+
+We found no source before the brief that states the four characterizations together or calls
+the pinching an equilibration. The one source that does is entry 18, which restates the brief.
+
+EQ-MEAS: the pinching
+
+1. G. Lüders, Über die Zustandsänderung durch den Meßprozeß, Ann. Phys. (Leipzig) 8 (1951)
+   322-328; English translation by K. A. Kirkpatrick, Concerning the state-change due to the
+   measurement process, Ann. Phys. (Leipzig) 15 (2006) 663-670, arXiv:quant-ph/0403007.
+   [read: Sec. 2 of the translation]
+   Bears on: EQ-MEAS; Sec. 1 ("standard pinching"); Sec. 5 (repeatability, classical update).
+   - Eq. (7): selective measurement of r_k gives Z'_k = P_k Z P_k; eq. (8): "if an aggregation
+     of the entire ensemble takes place after the measurement", Z' = sum_k P_k Z P_k.
+   - Against von Neumann's choice of a basis in each eigenspace: the state change should
+     "depend only on R ... thus only on the projection operators P_k"; measuring the unit
+     operator should leave the system "uninfluenced".
+   PDF: Lueders1951-transl2006-quant-ph0403007.pdf
+
+EQ-HS: closest commuting ensemble in Hilbert-Schmidt distance
+
+2. F. Herbut, Derivation of the change of state in measurement from the concept of minimal
+   measurement, Ann. Phys. (N.Y.) 55 (1969) 271-300. [read: abstract, Secs. I-II, Sec. V]
+   Bears on: EQ-HS and its proof, eq. (11); Sec. 5 (repeatability).
+   - "Minimal measurement" of A = sum_n a_n P_n: (1) repeatability, (2) minimal change of the
+     state under (1). The state after it must commute with A; minimal change is measured by the
+     distance of the "operator Hilbert space" of operators with tr B^+ B < infinity.
+   - Eqs. (6), (6'): rho' = sum_n P_n rho' P_n iff [A, rho'] = 0. Eq. (11): the pieces
+     P_m rho P_n of two states are pairwise orthogonal. Eq. (14):
+     d^2(rho, rho') = sum_{m != n} ||P_m rho P_n||^2 + sum_n ||P_n rho P_n - P_n rho' P_n||^2,
+     which is the brief's eq. (11); the minimizer is eq. (15), rho' = sum_n P_n rho P_n.
+   - Footnote 2 (p. 273): observables are everywhere defined with purely discrete spectrum;
+     continuous parts and domain restrictions are set aside as "considerable mathematical
+     intricacies without having influence on the physical content".
+   - Sec. V (pp. 291-292): the map is the orthogonal projection sum_n P_nn in the operator
+     Hilbert space, P_mn B = P_m B P_n. Stated as a general problem: given rho with
+     [rho, A] != 0, "find another operator rho' which will commute with A and will approximate
+     rho as well as possible". Second equivalent form (Sec. III.B): rho' agrees with rho on the
+     expectations of all observables commuting with A.
+   - "The relation of the concept of minimal measurement to entropy is not discussed".
+   PDF: Herbut1969.pdf
+
+3. F. Herbut, Derivation of the quantum probability law from minimal non-demolition
+   measurement, arXiv:0708.1932 (2007). [read: Secs. 2.1, 3]
+   Bears on: EQ-HS. Assumption (iii): the commuting state "closest to the initial state" in
+   the Hilbert space of Hilbert-Schmidt operators; Remarks 1-3: sum_n P_n . P_n is a projector
+   there, its range contains exactly the commuting density operators, and it maps density
+   operators to density operators. The brief's EQ-HS proof, step by step.
+   PDF: Herbut2007-0708.1932.pdf
+
+4. D. Dieks, P. Veltkamp, Distance between quantum states, statistical inference and the
+   projection postulate, Phys. Lett. A 97 (1983) 24-28. [read: whole paper]
+   Bears on: choice of distance in EQ-HS; Sec. 4 ("Equilibration as a black-box description").
+   - The Hilbert-Schmidt distance d2 is least-squares estimation of the matrix elements, the
+     natural distance "in the context of estimation theory" (Sec. 3).
+   - Compared with Hadjisavvas' supremum distance d1 (entry 5) and Marchand's Bures-distance
+     method: in their example minimizing d1 "does not lead to a unique answer" (p. 26).
+   - Sec. 4: the projection postulate "cannot consistently be considered as a rule of
+     statistical inference"; it applies when the interaction with the apparatus is known to be
+     of the ideal, first-kind type. The brief's black box makes no claim about the interaction.
+   PDF: DieksVeltcamp1983.pdf
+
+5. N. Hadjisavvas, Ann. Inst. H. Poincaré A 35 (1981) 287 (title not confirmed).
+   [bib: through entry 4]
+   Bears on: EQ-HS. Derives the projection postulate for pure states by minimizing the
+   distance sup_E |tr(W1 E) - tr(W2 E)| (as reported in entry 4).
+
+EQ-KL: closest commuting ensemble in relative entropy
+
+6. M. Ohya, D. Petz, Quantum Entropy and Its Use, Springer (1993), Thm. 5.15, p. 90 (due to
+   D. Petz, 1990, per the chapter notes). [read: pp. 90-92]
+   Bears on: EQ-KL, eq. (12).
+   - For a faithful normal conditional expectation E of a von Neumann algebra M onto M1, a
+     state phi1 of M1 and a state omega of M:
+     S(omega, phi1 o E) = S(omega|M1, phi1) + S(omega, omega o E),
+     with S(omega, phi) the relative entropy of omega with respect to phi.
+   - The pinching is a faithful normal conditional expectation onto the commutant of the P_x,
+     for countably many P_x, and the states phi1 o E are the density operators commuting with
+     X. So this is the brief's eq. (12) in full generality; minimizing over phi1 gives EQ-KL,
+     with minimizer omega o E = P_X(rho), unique when S(omega, omega o E) is finite.
+   PDF: OhyaPetz-Book.pdf
+
+7. R. P. Kostecki, Lüders' and quantum Jeffrey's rules as entropic projections,
+   arXiv:1408.3502 (2014). [read: Sec. 1, Remark 4.15, Prop. 4.17, Thms. 4.20, 4.28, Sec. 5]
+   Bears on: EQ-KL.
+   - Thm. 4.20: in B(H), H of arbitrary dimension (Remark 4.15), for finitely many orthogonal
+     projections P_i summing to 1, sum_i P_i psi P_i is the unique minimizer of the Umegaki
+     relative entropy D(psi || phi) over density operators phi commuting with all P_i ("weak
+     Lüders rule"). Thm. 4.28: the same for W*-algebras.
+   - Prop. 4.17 is the brief's block-diagonal argument for eq. (12), for one projection;
+     Thm. 4.20 follows by induction.
+   - Sec. 1 and p. 22: Herbut (entry 2) was "the first result of this type", with the
+     Hilbert-Schmidt distance; "his work has been left unnoticed".
+   PDF: Kostecki2014-1408.3502.pdf
+
+8. F. Hellmann, W. Kamiński, R. P. Kostecki, Quantum collapse rules from the maximum relative
+   entropy principle, New J. Phys. 18 (2016) 013022, arXiv:1407.7766. [read: abstract]
+   Bears on: EQ-KL. The von Neumann-Lüders rules select the unique state that maximises the
+   relative entropy with respect to the premeasurement state under the constraint of the
+   knowledge gained.
+   PDF: HellmannKaminskiKostecki2016-1407.7766.pdf
+
+9. J. Åberg, Quantifying superposition, arXiv:quant-ph/0612146 (2006). [read: Sec. II]
+   Bears on: EQ-KL, eqs. (12)-(13). For a finite decomposition into subspaces with projectors
+   P_k and Pi(rho) = sum_k P_k rho P_k ("removes all the off-diagonal blocks"), the relative
+   entropy of superposition A_S(rho) = S(Pi(rho)) - S(rho) = S(rho || Pi(rho)) equals the
+   infimum of S(rho || sigma) over block-diagonal density operators sigma (eqs. (1)-(4)).
+   PDF: Aberg2006-quant-ph0612146.pdf
+
+10. T. Baumgratz, M. Cramer, M. B. Plenio, Quantifying coherence, Phys. Rev. Lett. 113
+    (2014) 140401, arXiv:1311.0275. [read: relative entropy of coherence]
+    Bears on: EQ-KL for rank-one projections. Eq. (8): S(rho || delta) = S(rho_diag) - S(rho)
+    + S(rho_diag || delta) for diagonal delta, hence C_rel(rho) = S(rho_diag) - S(rho): the
+    brief's eqs. (12)-(13) when every P_x has rank one.
+    PDF: BaumgratzCramerPlenio2014-1311.0275.pdf
+
+11. K. Modi, T. Paterek, W. Son, V. Vedral, M. Williamson, Unified view of quantum and
+    classical correlations, Phys. Rev. Lett. 104 (2010) 080501, arXiv:0911.5417. [agent]
+    Bears on: EQ-KL. The closest classical state in relative entropy is obtained by dephasing
+    rho in the eigenbasis of the classical state.
+    PDF: ModiPaterekSonVedralWilliamson2010-0911.5417.pdf
+
+12. P. J. Coles, Unification of different views of decoherence and discord, Phys. Rev. A 85
+    (2012) 042103, arXiv:1110.1664. [read: eqs. (10)-(13), App. D]
+    Bears on: EQ-HS and EQ-KL. sum_j Z_j rho Z_j "is the state that accomplishes the
+    minimization" (citing entries 11 and others); the Hilbert-Schmidt form
+    sum_{j, k != j} ||Z_j rho Z_k||^2 (eq. (13)) is the brief's eq. (7) at t = 0.
+    PDF: Coles2012-1110.1664.pdf
+
+13. Y.-R. Zhang, L.-H. Shao, Y. Li, H. Fan, Quantifying coherence in infinite-dimensional
+    systems, Phys. Rev. A 93 (2016) 012334, arXiv:1505.05270. [read: abstract, Sec. II]
+    Bears on: [B]FINENT; Sec. 4 ("Relative entropy in infinite dimensions"). In Fock space the
+    relative entropy of coherence is made well defined by an energy constraint (finite mean
+    particle number), as the brief restricts to finite entropy.
+    PDF: ZhangShaoLiFan2016-1505.05270.pdf
+
+EQ-LIND: equilibration under the dephasing Lindblad equation
+
+14. S. Weinberg, What happens in a measurement?, Phys. Rev. A 93 (2016) 032124,
+    arXiv:1603.06008. [read: Secs. I-III]
+    Bears on: EQ-LIND, eqs. (4)-(5); Sec. 4 ("Other dynamics may have the same asymptotic map").
+    - Finite dimension only (p. 3).
+    - For L_n = sum_a l_na Lambda_a and H = sum_a h_a Lambda_a, the solution is
+      rho(t) = sum_{a,b} Lambda_a M Lambda_b exp(lambda_ab t) with
+      Re lambda_ab = -(1/2) sum_n |l_na - l_nb|^2 (eqs. (19)-(20)); for a single L = X this is
+      the brief's eq. (5).
+    - Sec. II: if the late-time limit is the "incomplete measurement" sum_C Lambda_C rho Lambda_C
+      (eq. (17)), the L_n and H must be such combinations, with equal coefficients within each
+      class, assuming sum L^+ L = sum L L^+ (entropy never decreases, eq. (5)).
+    PDF: Weinberg2016-1603.06008.pdf
+
+No source found for the brief's infinite-dimensional argument (Hilbert-Schmidt decay by
+dominated convergence, then trace-norm convergence). The Scheffé step is Dell'Antonio (1967) and
+Simon, Trace Ideals, Thm. 2.20, already named in the formalization log.
+
+Remark on observables with continuous spectra
+
+15. E. B. Davies, J. T. Lewis, An operational approach to quantum probability, Commun. Math.
+    Phys. 17 (1970) 239-260. [read: p. 256]
+    Bears on: Sec. 4 ("Observables with continuous spectra"). For a maximal abelian von Neumann
+    algebra with no discrete part "there does not exist any normal conditional expectation"
+    onto its commutant, so "we cannot expect to be able to construct repeatable observables
+    with continuous value space".
+    PDF: DaviesLewis1970.pdf
+
+16. M. Ozawa, Conditional probability and a posteriori states in quantum mechanics,
+    Publ. RIMS Kyoto Univ. 21 (1985) 279-295. [read: abstract, Sec. 1]
+    Bears on: Sec. 4 ("Observables with continuous spectra"); Sec. 5 (repeatability).
+    - Abstract: "a complete proof of the Davies-Lewis conjecture that there are no (weakly)
+      repeatable instruments for non-discrete observables".
+    - p. 280: conditional expectation "can be applied only to measurements of discrete
+      observables as shown by Arveson".
+    - First proof: M. Ozawa, Quantum measuring processes of continuous observables, J. Math.
+      Phys. 25 (1984) 79-87. [bib]
+    PDF: Ozawa1985-PRIMS21.pdf
+
+17. G. Niestegge, Different types of conditional expectation and the Lüders-von Neumann
+    quantum measurement, arXiv:1001.3842. [read: Sec. 5]
+    Bears on: Sec. 4 ("Observables with continuous spectra"). No normal global conditional
+    expectation onto the subalgebra generated by an observable with non-degenerate continuous
+    spectrum, after Arveson; extended to type I JBW factors.
+    PDF: Niestegge2010-1001.3842.pdf
+
+The brief restated
+
+18. G. Carcassi, T. Thrien, C. A. Aidala, Reverse Physics for quantum mechanics,
+    arXiv:2608.27543v2 (2026), Sec. 8. [read: Sec. 8]
+    Bears on: the whole brief. Conditions EQ-MEAS, EQ-LIND, EQ-HS, EQ-KL, [B]FINENT and
+    Theorem 9 (p. 10) are the brief's conditions and Theorem 1; cites the brief and Lüders
+    (entry 1), none of entries 2-17.
+    PDF: CarcassiThrienAidala2026-2608.27543.pdf
