@@ -1,0 +1,1085 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\CP}{\mathbb{C}P}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\Dens}{D}
+\newcommand{\Diff}{\operatorname{Diff}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Rie}{\hat{\mathbb C}}
+\newcommand{\oFS}{\omega_{\mathrm{FS}}}
+
+\title{Complete proofs for the brief\\
+  \emph{Quantum pure states are not enough}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Quantum pure states
+  are not enough}~\cite{brief}: Theorems~1, 3 and~5, Example~2 and the Remark after it. The
+  statements and proofs are those checked in Lean, written out in prose and stated in the
+  generality in which they are checked. Standard results are cited, not proved again. Three kinds
+  of places are marked. \gen marks where the statement or the argument is more general than in the
+  brief. \gap marks a step that the brief leaves out. \corr marks where the brief's statement or
+  argument fails as written, together with the repair. In short: Theorem~5 holds as stated, for
+  every separable Hilbert space. Theorem~1 holds once ``represented by'' keeps the topology of
+  $P(V)$ and the empty space is excluded. Theorem~3 holds for $\dim\mathcal H \ge 2$, but its
+  proof must compare the whole ensemble spaces. In Example~2 the claim about Hamiltonian evolution
+  holds for evolutions as stated. For single maps it holds once ``volume'' is read as ``area
+  form''; that direction needs Smale's theorem on the diffeomorphisms of the sphere.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}
+\label{sec:setting}
+
+The brief states four conditions. The formal reading used throughout is the following.
+
+\paragraph{CST.} The states form a symplectic manifold $(X, \omega)$ of dimension $2n$: a smooth
+manifold without boundary, modelled on a finite-dimensional real normed space, with a closed
+nondegenerate smooth two-form $\omega$. Its Liouville measure is
+$\mu = |\omega^n/n!|$~\cite{MS}. The brief writes $\mu(U) = \int_U \omega^n$. The two differ by
+the constant $n!$, which changes neither the null sets nor the ensembles. The ensembles are the
+probability measures absolutely continuous with respect to $\mu$:
+\[
+  \Ens(\mu) = \{\nu \mid \nu(X) = 1,\ \nu \ll \mu\}.
+\]
+A \emph{mixture} of $\nu_1, \nu_2$ is $a\nu_1 + b\nu_2$ with $a, b \ge 0$ and $a + b = 1$.
+Measures form a module over $\mathbb R_{\ge 0}$, not over $\mathbb R$, so these weights are
+nonnegative reals throughout.
+
+\begin{lemma}\label{lem:convex}
+  $\Ens(\mu)$ is closed under mixtures.
+\end{lemma}
+
+\begin{proof}
+  $(a\nu_1 + b\nu_2)(X) = a + b = 1$, and $a\nu_1 + b\nu_2 \ll \mu$ because each term is.
+\end{proof}
+
+\paragraph{QP-RAY.} The states are the rays $P(V) = (V \setminus \{0\})/\mathbb C^\times$ of a
+complex topological vector space $V$, with the quotient topology.
+
+\paragraph{QE-DENS.} The states are $P(\mathcal H)$ for a separable complex Hilbert space
+$\mathcal H$. The ensembles are the density operators $\Dens(\mathcal H)$: the positive
+trace-class operators of trace one. In finite dimension these are the positive operators of trace
+one.
+
+\paragraph{BR-BORN.} $p(\psi\mid\phi) = |\braket{\phi|\psi}|^2 / (\|\psi\|^2\|\phi\|^2)$.
+
+\paragraph{Two readings.} The brief leaves two words informal.
+\begin{itemize}
+\item ``The state space is represented by'' a manifold and a projective space at the same time is
+  read as: there is a \emph{homeomorphism} between them. \corr A bijection is not enough
+  (Proposition~\ref{prop:card}).
+\item ``The ensemble spaces correspond'' is read as: there is an \emph{injective} map from one
+  ensemble space to the other that preserves mixtures of two ensembles. An isomorphism of convex
+  spaces would also be onto. Injectivity is all that the proofs use, so the inconsistency results
+  are stronger in this form.
+\end{itemize}
+
+\section{Theorem 1: QP-RAY and CST}
+\label{sec:thm1}
+
+\begin{definition}\label{def:qpraycst}
+  QP-RAY and CST \emph{hold together} for $V$ if there are a finite-dimensional real normed space
+  $E$, a nonempty smooth manifold $X$ modelled on $E$, a symplectic form $\omega$ on $X$, and a
+  homeomorphism $X \cong P(V)$.
+\end{definition}
+
+The definition allows $E = 0$, so a point is a symplectic manifold of dimension $0$. ``Nonempty''
+excludes $V = 0$ (Proposition~\ref{prop:edges}).
+
+\begin{theorem}[Theorem~1 of the brief]\label{thm:1}
+  Let $V$ be a Hausdorff complex topological vector space whose continuous linear functionals
+  separate points. Then QP-RAY and CST hold together for $V$ if and only if
+  $1 \le \dim V < \infty$. For $\dim V = n + 1$ the manifold can be taken to be $\CP^n$ with the
+  Fubini--Study form, whose Liouville measure is finite and not zero.
+\end{theorem}
+
+\gen The brief allows any complex topological vector space. The hypotheses here hold for every
+normed space, by the Hahn--Banach theorem.
+
+\corr Without some such hypothesis the ``if'' fails. If $V = \mathbb C^2$ carries the
+indiscrete topology, so does $P(V)$. It has more than one point, so it is not $T_1$, while every
+manifold modelled on a normed space is.
+
+\subsection{``Only if''}
+
+\begin{lemma}[affine chart]\label{lem:chart}
+  Let $\varphi \ne 0$ be a continuous linear functional on $V$. The map
+  $c(v) = ([v], \varphi(v))$ is an open embedding of $\{\varphi \ne 0\} \subseteq V$ into
+  $P(V) \times \mathbb C$.
+\end{lemma}
+
+\begin{proof}
+  If $c(v) = c(w)$, then $w = av$ for some $a \in \mathbb C^\times$, and $\varphi(w) = \varphi(v)$
+  gives $a = 1$. The quotient map $V \setminus \{0\} \to P(V)$ is open, since it is the quotient
+  by a group action. So $U = \{[v] \mid \varphi(v) \ne 0\}$ is open in $P(V)$. The image of $c$ is
+  $U \times \mathbb C^\times$, which is open. On it the inverse is
+  $([v], \lambda) \mapsto \lambda\, v/\varphi(v)$, which is well defined and continuous.
+\end{proof}
+
+\begin{lemma}\label{lem:fd}
+  If $P(V)$ is homeomorphic to a manifold modelled on a finite-dimensional real normed space,
+  then $\dim V < \infty$.
+\end{lemma}
+
+\begin{proof}
+  A manifold modelled on a finite-dimensional space is locally compact, and so is $P(V)$. If
+  $V = 0$ there is nothing to prove. Otherwise pick $v_0 \ne 0$ and, since the dual separates
+  points, a continuous $\varphi$ with $\varphi(v_0) \ne 0$. By Lemma~\ref{lem:chart} the open set
+  $\{\varphi \ne 0\}$ is homeomorphic to an open subset of the locally compact space
+  $P(V) \times \mathbb C$. So $v_0$ has a compact neighbourhood in $V$, and by translation every
+  point has one. A locally compact Hausdorff topological vector space over $\mathbb C$ has finite
+  dimension~\cite[Thm.~1.22]{Rudin}.
+\end{proof}
+
+\gen The lemma uses only that $X$ is locally compact. Neither the symplectic form nor the
+Liouville measure enters.
+
+\corr The brief argues ``Since $X$ is a symplectic manifold, then $2 \le \dim(X) < \infty$''.
+Finiteness does not follow from being symplectic: the projective space of an infinite-dimensional
+Hilbert space is an infinite-dimensional symplectic manifold. It comes from CST itself, which
+needs a finite $n$ for $\omega^n$. In this note it comes from the model space being
+finite-dimensional, through local compactness. The lower bound is discussed in
+Proposition~\ref{prop:edges}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}, ``only if'']
+  Lemma~\ref{lem:fd} gives $\dim V < \infty$. $X$ is nonempty, so $P(V)$ is nonempty and
+  $V \ne 0$.
+\end{proof}
+
+\subsection{``If'': the Fubini--Study form}
+
+Let $\dim V = n + 1$. A linear isomorphism $V \cong \mathbb C^{n+1}$ is a homeomorphism, since
+$V$ is a finite-dimensional Hausdorff topological vector space~\cite[Thm.~1.21]{Rudin}. It induces
+a homeomorphism $P(V) \cong \CP^n = P(\mathbb C^{n+1})$ of the quotient topologies. $\CP^n$ is a
+smooth manifold of real dimension $2n$ through its affine charts $[z] \mapsto (z_j/z_i)_{j \ne i}$
+on $\{z_i \ne 0\}$. It remains to put a symplectic form on $\CP^n$.
+
+\begin{proposition}[Fubini--Study form by reduction]\label{prop:fs}
+  Let $S^{2n+1} \subseteq \mathbb C^{n+1}$ be the unit sphere, $h : S^{2n+1} \to \CP^n$,
+  $h(x) = [x]$, the Hopf map, and $\sigma$ the restriction to $S^{2n+1}$ of the standard form
+  $\omega_0(u, w) = \operatorname{Im}\braket{u|w}$. There is exactly one symplectic form $\oFS$
+  on $\CP^n$ with $h^*\oFS = \sigma$.
+\end{proposition}
+
+\begin{proof}
+  This is symplectic reduction of $\mathbb C^{n+1}$ by the circle action~\cite{MW,MS}. The steps
+  checked are these.
+  \begin{enumerate}
+  \item $h$ is onto, smooth and a submersion. In the chart $x_i \ne 0$ it reads
+    $x \mapsto (x_j/x_i)_{j \ne i}$. The map $z \mapsto (x_i/|x_i|)\,\hat z/\|\hat z\|$, where
+    $\hat z$ is $z$ with $1$ inserted at position $i$, is a smooth local section through $x$, so
+    $dh_x$ is onto.
+  \item $\sigma$ is closed, as the restriction of the constant form $\omega_0$.
+  \item At $x \in S^{2n+1}$, $\ker\sigma_x = \mathbb R\,ix = \ker dh_x$. The tangent space is
+    the real orthogonal complement of $x$, and $\omega_0(u, w) = \braket{iu|w}_{\mathbb R}$, so
+    $\ker\sigma_x = \mathbb R\,ix$. $h$ is constant along $e^{it}x$, so $ix \in \ker dh_x$, and
+    $\dim\ker dh_x = (2n + 1) - 2n = 1$.
+  \item $\sigma$ is basic. Multiplication by $e^{it}$ preserves $\omega_0$ and commutes with $h$,
+    and $\iota_{ix}\sigma = 0$ by (3).
+  \end{enumerate}
+  A closed basic form along a surjective submersion with connected fibres descends to a unique
+  closed form $\oFS$ with $h^*\oFS = \sigma$. It is nondegenerate because the kernels in (3)
+  coincide. Uniqueness holds because $h^*$ is injective on forms, $h$ being a surjective
+  submersion.
+\end{proof}
+
+In this normalization a projective line has area $\pi$ (Proposition~\ref{prop:bloch}).
+
+\begin{proposition}[independence of the basis]\label{prop:basis}
+  Let $V$ be a complex inner product space of dimension $n + 1$. Each orthonormal basis $b$ gives
+  a homeomorphism $\beta_b : P(V) \cong \CP^n$. For two bases, $\beta_{b_2}\circ\beta_{b_1}^{-1}$
+  is the map $[z] \mapsto [Uz]$ of a unitary $U$. It is smooth and preserves $\oFS$ and its
+  Liouville measure.
+\end{proposition}
+
+\begin{proof}
+  $U$ commutes with $h$ and preserves $\omega_0$. So $U^*\oFS$ also pulls back to $\sigma$, and
+  $U^*\oFS = \oFS$ by uniqueness in Proposition~\ref{prop:fs}. A diffeomorphism that preserves a
+  symplectic form preserves its Liouville measure.
+\end{proof}
+
+\gap The smooth and symplectic structure carried over to $P(V)$ therefore does not depend on the
+basis. QP-RAY asks only for a vector space. A Hermitian inner product is needed to single out the
+Fubini--Study form.
+
+\begin{proposition}[Liouville measure]\label{prop:liouville}
+  The Liouville measure $\mu_{\mathrm{FS}} = |\oFS^n/n!|$ of $\CP^n$ is finite, not zero,
+  positive on nonempty open sets and preserved by unitary maps. For $n \ge 1$ it is null on
+  points. Its normalization is an ensemble of CST.
+\end{proposition}
+
+\begin{proof}
+  It is finite because $\CP^n$ is compact. It is positive on open sets, and so not zero, because
+  $\oFS^n$ vanishes nowhere, $\oFS$ being nondegenerate. Unitary invariance is
+  Proposition~\ref{prop:basis}. A point is a null set of a smooth density when $2n \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:1}, ``if'']
+  Take $X = \CP^n$ with $\oFS$ (Proposition~\ref{prop:fs}), and the homeomorphism
+  $P(V) \cong \CP^n$. $X$ is nonempty since $n + 1 \ge 1$.
+\end{proof}
+
+\subsection{The edges of the range}
+
+\begin{proposition}\label{prop:edges}
+  Let $V$ be a complex vector space.
+  \begin{enumerate}
+  \item If $V = 0$, $P(V)$ is empty. In general $P(V) \ne \emptyset$ if and only if $V \ne 0$.
+  \item If $\dim V = 1$, $P(V)$ is a single point.
+  \item If $\dim V < \infty$, $P(V)$ has two distinct points if and only if $\dim V \ge 2$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) A ray needs a nonzero vector. (2) Any two nonzero vectors of a line are proportional.
+  (3) ``If'': two basis vectors span distinct rays. ``Only if'': by (1) and (2).
+\end{proof}
+
+\corr The theorem states $1 \le \dim V$, while its proof uses $2 \le \dim X$. For $\dim V = 1$
+the state space is a point, a symplectic manifold of dimension $0$. Definition~\ref{def:qpraycst}
+admits it, which gives the brief's range $1 \le \dim V$. If points are excluded, the range is
+$2 \le \dim V < \infty$. The choice also decides Theorem~3 at $\dim\mathcal H = 1$
+(Proposition~\ref{prop:dim1}). The empty space, $V = 0$, is a symplectic manifold of every
+dimension. Either lower bound needs it excluded, as ``nonempty'' does here. In CST terms, the
+empty space carries no probability measure.
+
+\begin{proposition}\label{prop:card}
+  If $V$ has two linearly independent vectors and $|V| \le \mathfrak c$, then
+  $|P(V)| = \mathfrak c$. In particular $P(\ell^2)$ and $P(\mathbb C^2)$ are in bijection.
+\end{proposition}
+
+\begin{proof}
+  If $v, w$ are independent, the rays $[v + tw]$, $t \in \mathbb C$, are pairwise distinct, so
+  $|P(V)| \ge \mathfrak c$. Also $|P(V)| \le |V| \le \mathfrak c$. Finally
+  $|\ell^2| \le |\mathbb C^{\mathbb N}| = \mathfrak c^{\aleph_0} = \mathfrak c$.
+\end{proof}
+
+\corr If ``represented by'' meant only a bijection, the symplectic structure of the sphere could
+be carried over to $P(\ell^2)$, and the ``only if'' of Theorem~1 would be false. The theorem needs
+$X$ to carry the quotient topology of $P(V)$.
+
+\section{Theorem 3: QE-DENS and CST}
+\label{sec:thm3}
+
+\begin{definition}
+  A measure $\mu$ \emph{has many disjoint sets} if for every $N$ there are $N$ pairwise disjoint
+  measurable sets of positive finite measure.
+\end{definition}
+
+\begin{lemma}[finite mixtures]\label{lem:finite}
+  Let $C$ be a convex set in a module over $\mathbb R_{\ge 0}$, and let $F$ be a map into a real
+  vector space with $F(az_1 + bz_2) = aF(z_1) + bF(z_2)$ for $z_1, z_2 \in C$, $a, b \ge 0$,
+  $a + b = 1$. Then $C$ contains every finite convex combination $\sum_i w_iz_i$ of points of
+  $C$, and $F(\sum_i w_iz_i) = \sum_i w_iF(z_i)$.
+\end{lemma}
+
+\begin{proof}
+  Induction on the number $k$ of points. If $w_k = 1$, the other weights vanish. Otherwise
+  $\sum_{i \le k} w_iz_i = (1 - w_k)\sum_{i < k}\frac{w_i}{1 - w_k}z_i + w_kz_k$.
+\end{proof}
+
+\gen The lemma is stated for any ordered semifield of scalars. The case needed here is
+$\mathbb R_{\ge 0}$, because measures cannot be subtracted.
+
+\begin{proposition}\label{prop:notinj}
+  Let $\mu$ have many disjoint sets and let $W$ be a finite-dimensional real vector space. No map
+  $F : \Ens(\mu) \to W$ that preserves mixtures of two ensembles is injective.
+\end{proposition}
+
+\begin{proof}
+  Let $d = \dim W$ and take disjoint sets $s_1, \dots, s_{d+2}$ of positive finite measure. The
+  normalized restrictions $\nu_i = \mu(\,\cdot \cap s_i)/\mu(s_i)$ are ensembles with
+  $\nu_i(s_j) = \delta_{ij}$. The $d + 2$ vectors $(F\nu_i, 1)$ of $W \times \mathbb R$, a space of
+  dimension $d + 1$, are linearly dependent. So there is $g \ne 0$ with
+  $\sum_i g_iF\nu_i = 0$ and $\sum_i g_i = 0$. Split $g = g^+ - g^-$ into positive and negative
+  parts. They have the same total $S = \sum_i g_i^+ = \sum_i g_i^-$, and $S > 0$ because
+  $g \ne 0$. The weights $a_i = g_i^+/S$ and $b_i = g_i^-/S$ are probability vectors with
+  $\sum_i a_iF\nu_i = \sum_i b_iF\nu_i$. By Lemma~\ref{lem:finite},
+  $\sum_i a_i\nu_i, \sum_i b_i\nu_i \in \Ens(\mu)$ and $F$ takes the same value on both. If $F$
+  were injective they would be equal. Evaluating on $s_j$ gives $a_j = b_j$ for every $j$, hence
+  $g = 0$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Theorem~3 of the brief, finite dimension]\label{thm:3}
+  Let $\mathcal H$ be a finite-dimensional complex inner product space and let $\mu$, a measure on
+  any measurable space, have many disjoint sets. There is no injective map
+  $F : \Ens(\mu) \to \Dens(\mathcal H)$ that preserves mixtures of two ensembles.
+\end{theorem}
+
+\begin{proof}
+  $\Dens(\mathcal H)$ lies in the operators on $\mathcal H$, a real vector space of finite
+  dimension. Apply Proposition~\ref{prop:notinj}.
+\end{proof}
+
+\gen Neither positivity nor trace is used, only the finite dimension of a space that contains the
+density operators.
+
+\begin{proposition}[enough disjoint sets]\label{prop:many}
+  \begin{enumerate}
+  \item \emph{Darboux charts.} Let $\mu$ be a measure on a nonzero finite-dimensional real normed
+    space that is positive on nonempty open sets and finite on compact sets, and let $U$ be open
+    and nonempty. Then $\mu$ restricted to $U$ has many disjoint sets.
+  \item \emph{Compact manifolds.} A finite measure on a nonempty Hausdorff space that is positive
+    on nonempty open sets and null on points has many disjoint sets.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) In a ball $B(x, r) \subseteq U$ take the shells $k\delta < \|y - x\| < (k + 1)\delta$,
+  $\delta = r/N$. They are open and nonempty, contain $x + (k + \frac12)\delta v$ for a unit
+  vector $v$, and lie in the ball. (2) The space is infinite: in a finite Hausdorff space points
+  are open, and so would have positive measure. $N$ distinct points have pairwise disjoint open
+  neighbourhoods, which have positive finite measure.
+\end{proof}
+
+\begin{theorem}[Theorem~3 for every $\mathcal H$]\label{thm:3all}
+  Let $X$ be a nonempty Lindel\"of symplectic manifold of positive dimension $2m$ with its Borel
+  $\sigma$-algebra, homeomorphic to $P(\mathcal H)$ for a complex inner product space
+  $\mathcal H$ of any dimension. There is no injective map from the ensembles of its Liouville
+  measure to $\Dens(\mathcal H)$ that preserves mixtures of two ensembles.
+\end{theorem}
+
+\begin{proof}
+  An inner product space is Hausdorff and its dual separates points, so Lemma~\ref{lem:fd} gives
+  $\dim\mathcal H < \infty$. Then $P(\mathcal H)$, and with it $X$, is compact. The Liouville
+  measure is finite, positive on open sets and null on points since $2m > 0$.
+  Proposition~\ref{prop:many}(2) and Theorem~\ref{thm:3} conclude.
+\end{proof}
+
+\gen $\mathcal H$ need not be complete or separable. Lindel\"of is a hypothesis of the Liouville
+measure in Lean. It holds automatically here, since $X$ is compact.
+
+\corr The brief fixes a two-dimensional subspace $A$ and compares ``the ensembles with support in
+$A$''. For $\dim\mathcal H \ge 3$ the sphere $P(A)$ has dimension $2 < 2(\dim\mathcal H - 1)$, so
+its Liouville measure is zero. No CST ensemble has support in $P(A)$, and the classical side is
+empty, not infinite-dimensional. As written, the argument works only for $\dim\mathcal H = 2$.
+Theorems~\ref{thm:3} and~\ref{thm:3all} repair it by comparing the whole ensemble spaces. A
+repair closer to the text treats $A$ as a two-level system of its own, with CST on $P(A)$ and its
+own Liouville measure. It needs the premise that both conditions hold for every quantum system,
+and then reduces every $\dim\mathcal H \ge 2$ to the case $\dim\mathcal H = 2$.
+
+\begin{proposition}[dimension one]\label{prop:dim1}
+  The Dirac measure $\delta$ on a point does not have many disjoint sets. For
+  $\dim\mathcal H = 1$ the constant map from $\Ens(\delta) = \{\delta\}$ onto the identity, the
+  only density operator of $\mathcal H$, is injective and preserves mixtures.
+\end{proposition}
+
+\begin{proof}
+  Two disjoint subsets of a point cannot both be nonempty. Both ensemble spaces are single points.
+\end{proof}
+
+\corr If a point counts as a symplectic manifold, Theorem~3 is false for $\dim\mathcal H = 1$,
+which QE-DENS allows. So either Theorem~1 says $2 \le \dim V$, or Theorem~3 needs
+$\dim\mathcal H \ge 2$.
+
+\section{Theorem 5: density operators as classes of measures}
+\label{sec:thm5}
+
+Let $\mathcal H$ be a separable complex Hilbert space of any dimension. The pure states
+$P(\mathcal H)$ are realized as the set of operators $\ket\psi\bra\psi$ with $\|\psi\| = 1$,
+with the Borel $\sigma$-algebra of the operator norm. $M^1(P(\mathcal H))$ is the set of
+probability measures on it.
+
+\begin{proposition}[extreme points]\label{prop:extreme}
+  The pure states are the extreme points of the convex set $\Dens(\mathcal H)$.
+\end{proposition}
+
+This is standard~\cite{BZ}. If $\ket\psi\bra\psi = t\rho + (1 - t)\rho'$ with $0 < t < 1$, then
+$\rho \le t^{-1}\ket\psi\bra\psi$ has range in $\mathbb C\psi$ and trace one, so
+$\rho = \ket\psi\bra\psi$. Conversely, a density operator of rank at least two splits along its
+canonical expansion (Lemma~\ref{lem:onto}). The brief's proof starts from this proposition, but
+the argument below does not use it.
+
+\begin{definition}
+  The \emph{barycenter} of a finite measure $\mu$ on $P(\mathcal H)$ is the Bochner integral
+  $r(\mu) = \int \rho\,d\mu(\rho)$ in the operator norm.
+\end{definition}
+
+\gap The integral exists. The integrand is bounded, $\|\ket\psi\bra\psi\| \le 1$, and
+continuous. Its range is separable because $P(\mathcal H)$ is the image of the unit sphere of the
+separable space $\mathcal H$ under $\psi \mapsto \ket\psi\bra\psi$, which is continuous:
+$\|\ket\phi\bra\phi - \ket\psi\bra\psi\| \le (\|\phi\| + \|\psi\|)\|\phi - \psi\|$.
+
+\begin{lemma}\label{lem:affine}
+  $r$ is affine: $r(a\mu + b\nu) = a\,r(\mu) + b\,r(\nu)$ for finite $\mu, \nu$ and
+  $a, b \ge 0$. Also $r(\delta_\rho) = \rho$.
+\end{lemma}
+
+\begin{proof}
+  Linearity of the integral in the measure.
+\end{proof}
+
+\begin{lemma}\label{lem:density}
+  For $\mu \in M^1(P(\mathcal H))$, $r(\mu) \in \Dens(\mathcal H)$.
+\end{lemma}
+
+\begin{proof}
+  \emph{Positive.} The positive operators form a closed convex cone, and the mean of a
+  probability measure supported in a closed convex set lies in it.
+  \emph{Trace one.} Let $(e_i)$ be a Hilbert basis, which is countable. Since
+  $x \mapsto \operatorname{Re}\braket{x|Tx}$ is continuous and linear in $T$, it commutes with the
+  integral. Every term is nonnegative, so by monotone convergence and Parseval
+  \[
+    \sum_i \braket{e_i|r(\mu)e_i} = \sum_i \int \braket{e_i|\rho e_i}\,d\mu
+      = \int \sum_i \braket{e_i|\rho e_i}\,d\mu = \int 1\,d\mu = 1 .
+  \]
+  A positive operator with a finite diagonal sum in a Hilbert basis is trace class, and the sum is
+  its trace~\cite[Sect.~VI.6]{RS}.
+\end{proof}
+
+\begin{lemma}\label{lem:onto}
+  Every $\rho \in \Dens(\mathcal H)$ is $r(\mu)$ for some $\mu \in M^1(P(\mathcal H))$.
+\end{lemma}
+
+\begin{proof}
+  By the canonical form of compact operators~\cite[Thm.~VI.17]{RS}, $\rho = \sum_i
+  \lambda_i\ket{e_i}\bra{e_i}$ for an orthonormal family $(e_i)$ and $\lambda_i \ge 0$ with
+  $\sum_i \lambda_i = \tr\rho = 1$. The sum converges in trace norm, hence in operator norm. Then
+  $\mu = \sum_i \lambda_i\delta_{\ket{e_i}\bra{e_i}}$ is a probability measure, and
+  $r(\mu) = \sum_i \lambda_i\ket{e_i}\bra{e_i} = \rho$ because the integral is countably
+  additive in the measure.
+\end{proof}
+
+\begin{theorem}[Theorem~5 of the brief]\label{thm:5}
+  Let $\mu_1 \sim \mu_2$ if $r(\mu_1) = r(\mu_2)$. Then $r$ induces a bijection
+  $M^1(P(\mathcal H))/{\sim} \;\cong\; \Dens(\mathcal H)$.
+\end{theorem}
+
+\begin{proof}
+  $r$ maps into $\Dens(\mathcal H)$ by Lemma~\ref{lem:density} and onto by Lemma~\ref{lem:onto}.
+  A map induces a bijection from the quotient by its kernel onto its image.
+\end{proof}
+
+\gen The theorem holds for every separable $\mathcal H$, also infinite-dimensional ones. No
+Choquet theory is needed.
+
+\corr The brief's proof appeals to Choquet theory, which concerns compact convex
+sets~\cite{Phelps}. $\Dens(\mathcal H)$ is not compact when $\dim\mathcal H = \infty$. The proof
+also never shows that every density operator is represented, which ``$\equiv$'' needs;
+Lemma~\ref{lem:onto} closes this gap. ``Every continuous linear functional
+$f : \Dens(\mathcal H) \to \mathbb R$'' should read ``continuous affine function'', since
+$\Dens(\mathcal H)$ is not a vector space.
+
+\begin{proposition}[the quotient is not trivial]\label{prop:prep}
+  Let $e_0, e_1$ be orthonormal and $e_\pm = (e_0 \pm e_1)/\sqrt2$. Then
+  $\mu_1 = \frac12\delta_{e_0} + \frac12\delta_{e_1}$ and
+  $\mu_2 = \frac12\delta_{e_+} + \frac12\delta_{e_-}$ have the same barycenter, but
+  $\mu_1(\{e_0\}) = \frac12 \ne 0 = \mu_2(\{e_0\})$.
+\end{proposition}
+
+\begin{proof}
+  Both barycenters are $\frac12(\ket{e_0}\bra{e_0} + \ket{e_1}\bra{e_1})$, because the cross terms
+  of $\ket{e_\pm}\bra{e_\pm}$ cancel. The pure state of $e_0$ differs from those of $e_\pm$, since
+  $\braket{e_0|e_\pm} \ne 0$ while $\braket{e_\mp|e_\pm} = 0$.
+\end{proof}
+
+This is the brief's closing remark: $\mu \mapsto \mu(\{e_0\})$ is an affine function of the
+measures that does not factor through $r$. It distinguishes two preparations of the same ensemble.
+
+\section{Example 2: the classical qubit}
+\label{sec:ex2}
+
+Three models of the sphere are used and compared. The first is $P(\mathbb C^2) = \CP^1$ with
+$\oFS$ of Proposition~\ref{prop:fs}. The second is the unit sphere $S^2 \subseteq \mathbb R^3$ with
+the area form $\alpha_x(v, w) = x \cdot (v \times w)$ and its surface measure. The third is the
+Riemann sphere $\Rie = \mathbb C \cup \{\infty\}$ with the form
+$\omega_{\Rie} = dx \wedge dy/(\pi(1 + |z|^2)^2)$, of total area $1$.
+
+\subsection{The sphere and its symplectic form}
+
+For a unit vector $\psi \in \mathbb C^2$, the Bloch vector is $a(\psi) = \braket{\psi|\vec\sigma
+\psi} \in \mathbb R^3$, where $\vec\sigma$ are the Pauli matrices. It depends only on the ray.
+
+\begin{proposition}[the Bloch sphere]\label{prop:blochhomeo}
+  $[\psi] \mapsto a(\psi)$ is a homeomorphism $P(\mathbb C^2) \cong S^2$, and
+  $\ket\psi\bra\psi = \frac12(1 + a(\psi)\cdot\vec\sigma)$.
+\end{proposition}
+
+\begin{proof}
+  The identity is a computation with the Pauli matrices, and it shows injectivity. Surjectivity
+  is checked directly. A continuous bijection from a compact space to a Hausdorff space is a
+  homeomorphism. See~\cite{BZ}.
+\end{proof}
+
+\begin{proposition}[the Bloch map is symplectic]\label{prop:bloch}
+  \begin{enumerate}
+  \item Under $[z_0 : z_1] \mapsto z_0/z_1$, $\CP^1 \cong \Rie$ and $\oFS = \pi\,\omega_{\Rie}$.
+  \item The Bloch map equals the composite of (1) with inverse stereographic projection. It is a
+    diffeomorphism $\CP^1 \cong S^2$, and it pulls $\alpha$ back to $4\oFS$.
+  \item $\CP^1$ has area $\pi$, and the Bloch map carries the Liouville measure of $\oFS$ to a
+    quarter of the surface measure of $S^2$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) By uniqueness in Proposition~\ref{prop:fs}, it suffices that $\pi\,\omega_{\Rie}$ pulls back
+  along $S^3 \to \Rie$, $z \mapsto \zeta = z_0/z_1$, to $\operatorname{Im}\braket{u|w}$. By
+  continuity it suffices to check this on the dense set $z_1 \ne 0$. There
+  $d\zeta(u) = D_u/z_1^2$ with $D_u = z_1u_0 - z_0u_1$. Since $|z_0|^2 + |z_1|^2 = 1$, the factor
+  $|z_1|^{-4}(1 + |\zeta|^2)^{-2}$ equals $1$, so the pullback is
+  $\operatorname{Im}(\overline{D_u}D_w)$. Lagrange's identity gives
+  \[
+    \overline{D_u}D_w = \braket{u|w} - \braket{u|z}\braket{z|w} .
+  \]
+  For tangent vectors $\operatorname{Re}\braket{z|u} = \operatorname{Re}\braket{z|w} = 0$, so the
+  last product is real, and the imaginary parts agree.
+
+  (2) The Bloch map and the composite agree by direct computation. Inverse stereographic
+  projection pulls $\alpha$ back to $4\,dx \wedge dy/(1 + |z|^2)^2 = 4\pi\,\omega_{\Rie}$, which
+  is $4\oFS$ by (1).
+
+  (3) A diffeomorphism that pulls one two-form back to another carries Liouville measure to
+  Liouville measure. This change of variables between manifolds modelled on different spaces of
+  the same dimension, $\mathbb C$ and $\mathbb R^2$, is checked chartwise. So the Bloch map carries
+  $\mu_{\mathrm{FS}}$ to $\frac14|\alpha|$. Proposition~\ref{prop:hatbox} identifies $|\alpha|$
+  with the surface measure, of total mass $4\pi$.
+\end{proof}
+
+\gen The brief does not fix the normalization of the area. The factor $4$ changes neither the null
+sets nor the Hamiltonian vector fields, up to scaling the Hamiltonian.
+
+\begin{proposition}[Darboux coordinates and the hat-box theorem]\label{prop:hatbox}
+  Let $c(z, \theta) = (\sqrt{1 - z^2}\cos\theta, \sqrt{1 - z^2}\sin\theta, z)$.
+  \begin{enumerate}
+  \item On every strip $(a, a + 2\pi) \times (-1, 1)$ in the coordinates $(\theta, z)$,
+    $c^*\alpha = d\theta \wedge dz$. So $c$ followed by the inverse Bloch map pulls $4\oFS$ back to
+    $d\theta \wedge dz$: the height $z$ and the longitude $\theta = \theta_{xy}$ are Darboux
+    coordinates.
+  \item The surface measure of $S^2$ is the image of Lebesgue measure on
+    $(-1, 1) \times (-\pi, \pi]$ under $c$. The height is distributed as $2\pi\,dz$.
+  \item The Liouville measure $|\alpha|$ is the surface measure.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) is a direct computation. (2) $c$ is injective on $(-1, 1) \times (-\pi, \pi]$, its image is
+  the sphere minus the poles, a null set, and its area Jacobian is $1$. The area formula gives
+  the image of Lebesgue measure as the two-dimensional Hausdorff measure, which is the surface
+  measure. This is Archimedes' hat-box theorem. (3) By (1), $|\alpha|$ is also the image of
+  Lebesgue measure under $c$, on $(0, 2\pi)$ instead of $(-\pi, \pi]$, and $c$ is $2\pi$-periodic
+  in $\theta$.
+\end{proof}
+
+The solid angle of a set is its surface measure, so ``the Liouville measure is given by the areas
+on the sphere'' holds up to the factor $\frac14$.
+
+The statistical ensembles ``given by probability measures $\rho(z, \theta_{xy})$'' are the
+ensembles $\Ens(\mu_{\mathrm{FS}})$. That each has a density is the Radon--Nikodym theorem, which
+is not restated in Lean.
+
+\begin{remark}[Remark after Example~2]\label{rem:born}
+  CST makes distinct states mutually exclusive, $p(\psi\mid\phi) = \delta_{\psi\phi}$. Under
+  BR-BORN they need not be. For orthonormal $e_0, e_1$ in any complex inner product space, $e_0$
+  and $e_+ = (e_0 + e_1)/\sqrt2$ span distinct rays, and $|\braket{e_0|e_+}|^2 = \frac12$.
+\end{remark}
+
+\corr CST says $p(\xi_1\mid\xi_2) = 0$ ``for all $\xi_1, \xi_2 \in X$'', which includes
+$p(\xi\mid\xi) = 0$. It should say $\xi_1 \ne \xi_2$, as the Remark has it.
+
+\subsection{Hamiltonian evolution: the counterexample}
+
+On a manifold $M$ with a two-form $\sigma$, $X$ is the \emph{Hamiltonian vector field} of $f$ if
+$\iota_X\sigma = df$. An \emph{isotopy} is a family $\varphi_t$, $t \in \mathbb R$, jointly smooth
+in $(t, x)$, with jointly smooth inverses $\psi_t$ and $\varphi_0 = \mathrm{id}$. Its
+\emph{generating field} is $X_t = \dot\varphi_t \circ \varphi_t^{-1}$. An evolution is
+\emph{Hamiltonian} if every velocity field is Hamiltonian.
+
+The brief says that Hamiltonian evolution consists of ``exactly those diffeomorphism for which the
+volume, and therefore the entropy, is conserved''. Read for single maps and with the volume, this
+fails.
+
+\begin{proposition}\label{prop:conj}
+  Complex conjugation $\kappa$ of $\Rie$ preserves the density $(\pi(1 + |z|^2)^2)^{-1}$ of
+  $\omega_{\Rie}$, so it preserves the Liouville measure, but $\kappa^*\omega_{\Rie} =
+  -\omega_{\Rie}$. Hence $\kappa$ is not the time-$t$ map of any Hamiltonian flow, autonomous or
+  time-dependent, nor any map of a Hamiltonian isotopy.
+\end{proposition}
+
+\begin{proof}
+  $|\bar z| = |z|$, and conjugation reverses orientation. Hamiltonian flows preserve $\omega$
+  (Theorem~\ref{thm:hamflow}), and $\omega \ne -\omega$ since $\omega \ne 0$.
+\end{proof}
+
+\corr Under $\CP^1 \cong \Rie$, $\kappa$ is $[\psi] \mapsto [\bar\psi]$, which is the Bloch
+reflection $a_y \mapsto -a_y$. So area-preserving maps include orientation-reversing ones, which
+are not Hamiltonian. The brief's claim needs the area \emph{form}, not only the area. With this
+reading it holds for evolutions (Theorems~\ref{thm:hamflow} and~\ref{thm:volume}) and for single
+maps (Theorem~\ref{thm:single}).
+
+\subsection{Evolutions}
+
+\begin{theorem}[vector fields]\label{thm:hamfield}
+  Let $M$ be simply connected and $\sigma$ closed. A smooth vector field $X$ satisfies
+  $L_X\sigma = 0$ if and only if it is the Hamiltonian vector field of a smooth function.
+\end{theorem}
+
+\begin{proof}
+  By Cartan's formula and $d\sigma = 0$, $L_X\sigma = d\iota_X\sigma$. So $L_X\sigma = 0$ if and
+  only if $\iota_X\sigma$ is closed. $H^1_{\mathrm{dR}}(M) = 0$ for simply connected
+  $M$~\cite{Lee}, so a closed $\iota_X\sigma$ is $df$ for a smooth $f$. The converse is
+  $d\,df = 0$.
+\end{proof}
+
+\gen No flux homomorphism is involved: the obstruction is the class $[\iota_X\sigma]$ in
+$H^1_{\mathrm{dR}}$, which vanishes. $\sigma$ need not be nondegenerate. The Riemann sphere is
+simply connected because it is homeomorphic to $S^2$.
+
+\begin{theorem}[time-dependent flows]\label{thm:hamflow}
+  Let $M$ be simply connected, $\sigma$ closed, and $X_t$ a jointly smooth time-dependent vector
+  field whose flow $\varphi_{s,t}$ exists for all times. Then $\varphi_{s,t}^*\sigma = \sigma$ for
+  all $s, t$ if and only if every $X_t$ is Hamiltonian. The Hamiltonians can be chosen as one
+  jointly smooth $H(t, x)$, vanishing at a given base point. On the Riemann sphere every such flow
+  exists for all times.
+\end{theorem}
+
+\begin{proof}
+  $\frac{d}{dt}\varphi_{s,t}^*\sigma = \varphi_{s,t}^*L_{X_t}\sigma$. If every $L_{X_t}\sigma$
+  vanishes, $\varphi_{s,t}^*\sigma$ is constant in $t$ and equals $\sigma$ at $t = s$.
+  Conversely, the derivative at $t = s$ is $L_{X_s}\sigma$. Theorem~\ref{thm:hamfield} finishes
+  the equivalence. For joint smoothness, the contractions $\iota_{X_t}\sigma$ are the slices of
+  the smooth one-form $\iota_Y\mathrm{pr}^*\sigma$ on $\mathbb R \times M$, $Y = (0, X_t)$, and
+  each slice is exact. A smooth family of exact one-forms on a connected manifold has a smooth
+  family of primitives, normalized at the base point. Completeness on a compact manifold is
+  standard.
+\end{proof}
+
+\begin{corollary}[isotopies]\label{cor:isotopy}
+  An isotopy with jointly smooth inverses is the time-dependent flow of its generating field,
+  $\varphi_{s,t} = \varphi_t \circ \varphi_s^{-1}$. So on a simply connected $M$ with closed
+  $\sigma$, an isotopy preserves $\sigma$ at all times if and only if every generating field is
+  Hamiltonian, with one jointly smooth Hamiltonian.
+\end{corollary}
+
+\begin{proof}
+  $X_t$ is jointly smooth, because $\varphi$ and its inverses are, and $t \mapsto
+  \varphi_t\varphi_s^{-1}(x)$ solves $\dot y = X_t(y)$ with $y(s) = x$. Uniqueness of solutions
+  identifies it with the flow.
+\end{proof}
+
+\begin{theorem}[volume along evolutions]\label{thm:volume}
+  Let $M$ be a surface with a smooth two-form $\sigma$ and an isotopy $\varphi_t$. Then
+  $\varphi_t$ preserves the Liouville measure $|\sigma|$ for all $t$ if and only if
+  $\varphi_t^*\sigma = \sigma$ for all $t$. On the Riemann sphere, the isotopies that preserve the
+  volume are therefore exactly the Hamiltonian evolutions, with one jointly smooth Hamiltonian.
+\end{theorem}
+
+\begin{proof}
+  On a surface, $\sigma^1/1! = \sigma$. If $\varphi_t$ preserves $|\sigma|$, the continuous top
+  forms $\varphi_t^*\sigma$ and $\sigma$ have the same measure. In a chart their densities are
+  continuous and have equal absolute values almost everywhere, hence everywhere. A top form is
+  determined by its value on a basis, so $\varphi_t^*\sigma = \pm\sigma$ at each point. The sign
+  cannot jump. At a fixed $x$, $t \mapsto (\varphi_t^*\sigma)_x$ is continuous. The sets of $t$
+  with either sign are closed, cover $\mathbb R$ and, where $\sigma_x \ne 0$, are disjoint. The
+  first contains $t = 0$, so by connectedness it is all of $\mathbb R$. The converse is the change
+  of variables for Liouville measures. The last sentence follows from Corollary~\ref{cor:isotopy}.
+\end{proof}
+
+\gen The lemma that the sign cannot jump holds for forms of any degree, with values in any normed
+space, on any manifold.
+
+\begin{proposition}[entropy]\label{prop:entropy}
+  Let $e$ be a bijection with measurable inverse that preserves $\mu$. Then $e$ maps the ensemble
+  with density $\rho$ to the one with density $\rho \circ e^{-1}$, and
+  $\int -\rho\log\rho\,d\mu = \int -(\rho\circ e^{-1})\log(\rho\circ e^{-1})\,d\mu$. This applies
+  to every map of a Hamiltonian evolution of the Riemann sphere.
+\end{proposition}
+
+\begin{proof}
+  Change of variables along $e$. Hamiltonian evolutions preserve the form
+  (Corollary~\ref{cor:isotopy}) and hence the Liouville measure.
+\end{proof}
+
+\subsection{Single maps}
+
+\begin{theorem}[area-form-preserving maps are Hamiltonian]\label{thm:single}
+  Every diffeomorphism $f$ of the Riemann sphere with $f^*\oFS = \oFS$ is the time-$1$ map of a
+  Hamiltonian isotopy $\chi_t$, generated by one jointly smooth Hamiltonian $H(t, x)$ with
+  $H(t, \infty) = 0$.
+\end{theorem}
+
+\gap The brief gives no argument for single maps. The proof has two parts. Moser's argument with a
+parameter handles a map that is the end of some isotopy from the identity
+(Theorem~\ref{thm:moser}). Smale's theorem supplies that isotopy (Theorem~\ref{thm:smale}).
+
+\begin{theorem}[Moser's argument with a parameter]\label{thm:moser}
+  Let $M$ be compact with $H^1_{\mathrm{dR}}(M) = 0$, $\sigma$ symplectic, and $\varphi_t$ an
+  isotopy with $\varphi_1^*\sigma = \sigma$. Suppose every segment
+  $\sigma + s(\varphi_t^*\sigma - \sigma)$, $s \in [0, 1]$, is symplectic. Then there is an
+  isotopy $\chi_t$ with jointly smooth inverses, $\chi_t^*\sigma = \sigma$ for all $t$ and
+  $\chi_1 = \varphi_1$. On a surface the segment condition always holds.
+\end{theorem}
+
+\begin{proof}
+  For each fixed $t$ this is Moser's deformation theorem~\cite[Thm.~2]{Moser}; see
+  also~\cite{MS}. Moser takes the primitive of $\partial_s\sigma_{t,s}$ from the Hodge
+  decomposition. Here it comes from the homotopy operator, which makes it smooth in $t$, and the
+  correction by $c(t)\,dg$, which needs $H^1_{\mathrm{dR}} = 0$, makes the deformation trivial at
+  $t = 0$ and $t = 1$. Neither step is in~\cite{Moser}. The homotopy operator of the cylinder
+  $\mathbb R \times M$ gives one-forms $\beta_t$, jointly smooth in $t$, with
+  $d\beta_t = \varphi_t^*\sigma - \sigma$ and $\beta_0 = 0$. $\beta_1$ is closed, so
+  $\beta_1 = dg$. For a smooth step $c$ with $c(0) = 0$ and $c(1) = 1$, the forms
+  $\lambda_t = \beta_t - c(t)\,dg$ satisfy $d\lambda_t = d\beta_t$ and
+  $\lambda_0 = \lambda_1 = 0$. Let $\sigma_{t,s} = \sigma + c(s)(\varphi_t^*\sigma - \sigma)$,
+  symplectic by hypothesis, and define $Y_{t,s}$ by $\iota_{Y_{t,s}}\sigma_{t,s} =
+  -c'(s)\lambda_t$. Then $\partial_s\sigma_{t,s} + L_{Y_{t,s}}\sigma_{t,s} = c'(s)d\lambda_t -
+  c'(s)d\lambda_t = 0$. So the flow $\Theta_t$ of $Y_{t,\cdot}$ from $s = 0$ to $s = 1$ satisfies
+  $\Theta_t^*\varphi_t^*\sigma = \sigma$. $Y_{t,s}$ is jointly smooth in $(t, s)$, so $\Theta_t$
+  is jointly smooth in $t$. Since $\lambda_0 = \lambda_1 = 0$, $\Theta_0 = \Theta_1 = \mathrm{id}$.
+  Take $\chi_t = \varphi_t \circ \Theta_t$.
+
+  On a surface, $\varphi_t^*\sigma = a(t, x)\,\sigma$ with $a$ continuous, never zero, and
+  $a(0, x) = 1$, so $a > 0$. The segment is $(1 + s(a - 1))\sigma$, and
+  $1 + s(a - 1) \ge \min(1, a) > 0$.
+\end{proof}
+
+\begin{corollary}[the sign lemma]\label{cor:sign}
+  On a nonempty surface with a symplectic $\sigma$, the end of an isotopy does not pull $\sigma$
+  back to $-\sigma$.
+\end{corollary}
+
+\begin{proof}
+  Otherwise $a(1, x) = -1 < 0$. In Lean: the midpoint $s = \frac12$ of the segment would vanish.
+\end{proof}
+
+\begin{theorem}[Smale~\cite{Smale}, $\pi_0$ part]\label{thm:smale}
+  Give $\Diff(S^2)$ the weak Whitney $C^\infty$ topology.
+  \begin{enumerate}
+  \item Every diffeomorphism of $S^2$ is joined by a path to an orthogonal map.
+  \item For a fixed $R \in O(3)$ with $\det R = -1$, every diffeomorphism is joined to $1$ or to
+    $R$.
+  \item A diffeomorphism of $S^n$ joined to $1$ is the end of an isotopy with jointly smooth
+    inverses.
+  \end{enumerate}
+\end{theorem}
+
+Smale proves more: the orientation-preserving diffeomorphisms have $SO(3)$ as a strong
+deformation retract~\cite[Thm.~A]{Smale}. He works in the $C^r$ topology, $1 \le r < \infty$, but
+his deformations are smooth in all variables~\cite[Thm.~6]{Smale}, so they are also paths in the
+$C^\infty$ topology. Part (1) for orientation-reversing maps follows by composing with a
+reflection. The formal proof of the $\pi_0$ part follows Smale's route, with one difference. To
+show that an orbit leaves the square, Smale argues that an orbit staying inside would approach a
+simple closed curve, inside which the field would vanish~\cite[Lemma~2]{Smale}. Here a
+Bendixson-sack argument with Brouwer's fixed point theorem takes the place of this
+Poincar\'e--Bendixson step (Theorem~\ref{thm:plane}). Steps 1 and 2 hold on every $S^n$. Fix
+$p \in S^2$.
+
+\paragraph{Step 1: orthogonal retraction.} Gram--Schmidt applied to the frame
+$(f(p), df_p e_1, df_p e_2)$ gives a continuous map $G : \Diff(S^n) \to O(n + 1)$, and
+$f = G(f)\cdot g$ with $G(g) = 1$. A path from $g$ to $1$ gives a path from $f$ to $G(f)$, since
+left multiplication is continuous.
+
+\paragraph{Step 2: frame deformation.} For $G(g) = 1$, the frame of $g$ at $p$ is the identity
+frame times an upper triangular matrix with positive diagonal. These matrices form a convex set.
+Interpolating linearly to the identity and composing with the normalized linear maps
+$x \mapsto Lx/\|Lx\|$ joins $g$ to $g_1$ with $g_1(p) = p$ and $dg_1(p) = \mathrm{id}$.
+
+\paragraph{Step 3: localization.} Read in a chart at $p$, $G = g_1^{-1}$ fixes the image $y_0$
+of $p$ with derivative the identity. Let $u = \chi\cdot(G - \mathrm{id})$, with $\chi$ a bump
+function equal to $1$ on the ball of radius $\varepsilon/2$ about $y_0$ and to $0$ outside the
+ball of radius $\varepsilon$. Since $G - \mathrm{id}$ vanishes to first order at $y_0$,
+$\|Du\| \le \frac12$ for small $\varepsilon$. So $\tau_s = \mathrm{id} + \rho(s)\,u$, with $\rho$
+a smooth step from $0$ to $1$, is a jointly smooth family of diffeomorphisms, each the identity
+outside the ball. Extend it by the identity to the sphere. Then $g_1\circ\tau_s$ joins $g_1$ to
+$g_2 = g_1\circ\tau_1$, and $g_2 = g_1\circ g_1^{-1} = \mathrm{id}$ near $p$.
+
+\paragraph{Step 4: the plane.} Read through stereographic projection from $p$, $g_2$ is a
+compactly supported diffeomorphism of $\mathbb C$. By Theorem~\ref{thm:plane} it is joined to the
+identity by a compactly supported isotopy, which extends to the sphere by the identity near $p$.
+
+\paragraph{Parts (2) and (3).} (2) follows from (1) because $O(3)$ has two path components,
+distinguished by the determinant. For (3), the path components of $\Diff(S^n)$ are the classes of
+smooth diffeotopies. Reparametrizing time by a smooth step gives an isotopy defined for all
+$t \in \mathbb R$, with jointly smooth inverses.
+
+\begin{theorem}[Smale's theorem for the plane]\label{thm:plane}
+  Let $\varphi$ be a diffeomorphism of $\mathbb C$ equal to the identity outside a disc. Then
+  there is a family $\Phi_s$, $s \in \mathbb R$, of diffeomorphisms, jointly smooth with their
+  inverses, with $\Phi_s = \mathrm{id}$ for $s \le 0$, $\Phi_s = \varphi$ for $s \ge 1$, and all
+  equal to the identity outside a fixed disc.
+\end{theorem}
+
+\begin{proof}
+  \emph{The field.} $Y = \varphi_*\partial_x$, $Y(w) = D\varphi(\varphi^{-1}w)\,1$, is smooth,
+  nowhere zero and equal to $1$ outside the disc. $\varphi$ maps the horizontal lines, the orbits
+  of $1$, to the orbits of $Y$. $Y$ has a smooth logarithm $L$ that vanishes outside the disc,
+  since $\mathbb C$ is simply connected. Let $X_p = \exp(\kappa(p)L)$, with $\kappa$ smooth,
+  compactly supported, and $\kappa(p) = p$ on $[0, 1]$. Then $X_0 = 1$ and $X_1 = Y$. Each $X_p$
+  is nowhere zero, equal to $1$ outside the disc, and globally Lipschitz, so it has a global flow.
+
+  \emph{Escape.} No orbit of a nowhere-vanishing, globally Lipschitz $C^1$ field on the plane is
+  bounded in forward or in backward time. Suppose a forward orbit is bounded. If it is periodic,
+  it is a Jordan curve whose filled interior is invariant. Otherwise it accumulates, so it crosses
+  a flow box twice. The orbit arc and the transversal segment between the two crossings form a
+  Jordan curve. The flow crosses the segment in one direction only, so the filled interior is
+  invariant in one time direction. In both cases Brouwer's fixed point theorem gives a fixed point
+  of each time-$2^{-k}$ map in a compact set. A limit point of these is fixed by all times, a zero
+  of the field, which is a contradiction. This is Bendixson's sack argument; compare the
+  Poincar\'e--Bendixson theory in~\cite{HSD} and~\cite[Lemma~2]{Smale}. Outside the disc the flow is the translation
+  $z \mapsto z + t$, so an unbounded orbit reaches every vertical line to the right in forward
+  time, and to the left in backward time.
+
+  \emph{Straightening.} For $R$ larger than the disc, let
+  $\Psi_p(w) = \mathrm{fl}_p(\operatorname{Re}w + R,\ -R + i\operatorname{Im}w)$: flow from the
+  vertical line $\operatorname{Re} = -R$. By escape, $\Psi_p$ is onto, and it is injective. Its
+  derivative is injective, because the field is transversal to the line there and the flow
+  preserves independence. So by the inverse function theorem with parameters, $\Psi_p$ is a
+  diffeomorphism, jointly smooth with its inverse in $(p, w)$. $\Psi_0 = \mathrm{id}$, since $X_0$
+  generates translations. $\Psi_1 = \varphi$, since $\varphi$ fixes the line and carries
+  horizontal lines to orbits of $Y$.
+
+  \emph{Compact support.} $\Psi_p$ is the identity on the left and for large
+  $|\operatorname{Im}w|$. Far to the right it is $x + iy \mapsto (x + c_p(y)) + i\,\eta_p(y)$, for
+  a shift $c_p$ and a diffeomorphism $\eta_p$ of $\mathbb R$. The triangular correction
+  $\Lambda_s = V_s \circ H_s$, with $H_s(x + iy) = (x + \beta(x)c(y)) + iy$ and
+  $V_s(x + iy) = x + i(y + \beta(x)(\eta(y) - y))$, where $c = c_{\rho(s)}$,
+  $\eta = \eta_{\rho(s)}$, $\rho$ is a smooth step and $\beta$ a slow smooth step, is the identity on the left and equals $\Psi_{\rho(s)}$ far to the
+  right. Its factors have fibre maps of positive derivative, so they have jointly smooth inverses.
+  Then $\Phi_s = \Psi_{\rho(s)} \circ \Lambda_s^{-1}$ is the required isotopy.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single}]
+  Let $D : \Rie \cong S^2$ be the diffeomorphism of Proposition~\ref{prop:bloch}. Let
+  $F = DfD^{-1}$ and $C = D\kappa D^{-1}$. By Theorem~\ref{thm:smale}(1), $C$ is joined to some
+  $B \in O(3)$. If $\det B = 1$, then $B$ is joined to $1$, and by Theorem~\ref{thm:smale}(3)
+  $\kappa$ is the end of an isotopy of $\Rie$. Then Corollary~\ref{cor:sign} contradicts
+  $\kappa^*\oFS = -\oFS$. So $\det B = -1$. By Theorem~\ref{thm:smale}(2) with $R = B$, $F$ is
+  joined to $1$ or to $B$. In the second case $F$ is joined to $C$, so $C^{-1}F$ is joined to $1$,
+  and $\kappa\circ f$ is the end of an isotopy. But $(\kappa\circ f)^*\oFS = f^*(-\oFS) = -\oFS$,
+  which contradicts Corollary~\ref{cor:sign}. So $F$ is joined to $1$. By
+  Theorem~\ref{thm:smale}(3), conjugated back by $D$, $f$ is the end of an isotopy of $\Rie$. The
+  Riemann sphere is compact and simply connected, so $H^1_{\mathrm{dR}} = 0$, and
+  Theorem~\ref{thm:moser} gives a form-preserving isotopy $\chi_t$ with $\chi_1 = f$.
+  Corollary~\ref{cor:isotopy} gives the jointly smooth Hamiltonian, normalized at $\infty$.
+\end{proof}
+
+\gen Moser's argument with a parameter is checked for every compact manifold with
+$H^1_{\mathrm{dR}} = 0$. Parts (1) and (3) of Smale's theorem, after Steps 1 and 2, hold for every
+$S^n$.
+
+So, with ``volume'' read as ``area form'', the brief's claim holds for single maps as well. A
+diffeomorphism of the sphere preserves the area form if and only if it is the end of a Hamiltonian
+evolution. Ends of Hamiltonian evolutions preserve the form by Corollary~\ref{cor:isotopy}.
+
+\subsection{Quantum evolution}
+
+\begin{proposition}[rotations]\label{prop:rot}
+  A map $f$ of $P(\mathbb C^2)$ is the action $[\psi] \mapsto [U\psi]$ of a unitary $U$ if and
+  only if there is $R \in SO(3)$ with $a(f[\psi]) = R\,a(\psi)$ for all $\psi$. Two unitaries act
+  alike if and only if they differ by a phase.
+\end{proposition}
+
+\begin{proof}
+  By Proposition~\ref{prop:blochhomeo}, $a(U\psi)$ is determined by
+  $U(a(\psi)\cdot\vec\sigma)U^* = (R_Ua(\psi))\cdot\vec\sigma$, and $U \mapsto R_U$ is the double
+  cover $SU(2) \to SO(3)$, which is onto~\cite{BZ}; a phase does not change the action. Since $a$
+  is injective, $f$ is determined by its action on Bloch vectors. $U$ fixes every ray if and only
+  if it is a scalar.
+\end{proof}
+
+\begin{proposition}[linear Hamiltonians]\label{prop:linear}
+  Let $H$ be a Hermitian $2 \times 2$ matrix. Then $H = c + \frac12 n\cdot\vec\sigma$ for some
+  $c \in \mathbb R$ and $n \in \mathbb R^3$, and:
+  \begin{enumerate}
+  \item along every solution of $i\psi' = H\psi$, the Bloch vector satisfies $a' = n \times a$;
+  \item for a global solution, $a(t) = \exp(t\hat n)\,a(0)$, where $\hat n$ is the cross-product
+    matrix of $n$, and $\exp(t\hat n) \in SO(3)$;
+  \item on $S^2$ with $\alpha$, $x \mapsto n \times x$ is the Hamiltonian vector field of the
+    linear Hamiltonian $x \mapsto x\cdot n$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) The Pauli commutation relations. (2) Uniqueness of solutions of the linear equation
+  $a' = \hat na$; $\hat n$ is skew-symmetric, so its exponential is a rotation. (3) For $|x| = 1$
+  and $x \cdot w = 0$, $\alpha_x(n \times x, w) = x\cdot((n \times x) \times w) = n \cdot w$,
+  which is $d(x \cdot n)(w)$.
+\end{proof}
+
+So quantum evolution is the sub-case of Hamiltonian evolution with a linear Hamiltonian, as the
+brief states.
+
+\section{What is not proved}
+
+Insight~4 and the Conclusion are informal and are not formalized. The densities $\rho(z, \theta)$
+of Example~2 are not restated in Lean (see Section~\ref{sec:ex2}).
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, physlib and TauCeti, in the repository
+\url{https://github.com/rwst/AoP-lean}, file
+\lean{briefs/PureStatesNotEnough/PureStatesNotEnough.lean} (namespace
+\lean{PureStatesNotEnough}), with the supporting files listed in
+\lean{formalization-log.tex}. The results depend on no axioms beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The cited results from the literature (Riesz's
+theorem, the canonical form of compact operators, de Rham theory, the area formula, the Jordan
+curve theorem, Brouwer's fixed point theorem) are those of Mathlib or TauCeti. Names are in the
+namespace \lean{PureStatesNotEnough} unless they carry a prefix.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+$\Ens(\mu)$, Lemma~\ref{lem:convex} & \lean{classicalEnsembles}, \lean{Convex.classicalEnsembles} \\
+Definition~\ref{def:qpraycst}, Theorem~\ref{thm:1} & \lean{QpRayCst}, \lean{qpRayCst_iff} \\
+Lemma~\ref{lem:chart} & \lean{Projectivization.isOpenEmbedding_chart} \\
+Lemma~\ref{lem:fd} & \lean{finiteDimensional_of_homeomorph},
+  \lean{Projectivization.finiteDimensional_of_locallyCompactSpace} \\
+Proposition~\ref{prop:fs} & \lean{existsUnique_isSymplectic_projectivization},
+  \lean{Projectivization.isSubmersion_hopfMap},
+  \lean{Projectivization.ker_bilinFormAt_sphereForm},
+  \lean{Projectivization.isBasic_sphereForm} \\
+Proposition~\ref{prop:basis} & \lean{basisHomeomorph}, \lean{basisHomeomorph_symm_trans},
+  \lean{contMDiff_basisHomeomorph_symm_trans}, \lean{mpullback_basisHomeomorph_symm_trans},
+  \lean{liouvilleMeasure_eq} \\
+Proposition~\ref{prop:liouville} & \lean{isFiniteMeasure_ne_zero_liouvilleMeasure},
+  \lean{Projectivization.measurePreserving_unitaryMap} \\
+Proposition~\ref{prop:edges} & \lean{isEmpty_projectivization},
+  \lean{nonempty_projectivization_iff}, \lean{subsingleton_projectivization},
+  \lean{nontrivial_projectivization_iff} \\
+Proposition~\ref{prop:card} & \lean{mk_projectivization}, \lean{nonempty_projectivization_equiv} \\
+Lemma~\ref{lem:finite} & \lean{Convex.map_sum_of_map_add}, \lean{Convex.sum_mem_of_semifield} \\
+Proposition~\ref{prop:notinj} & \lean{not_injOn_of_map_add} \\
+Theorem~\ref{thm:3} & \lean{cst_qeDens_inconsistent} \\
+Proposition~\ref{prop:many} & \lean{hasManyDisjointSets_restrict},
+  \lean{hasManyDisjointSets_of_isOpenPosMeasure} \\
+Theorem~\ref{thm:3all} & \lean{cst_qeDens_inconsistent_of_homeomorph} \\
+Proposition~\ref{prop:dim1} & \lean{not_hasManyDisjointSets_dirac},
+  \lean{cst_qeDens_consistent_of_finrank_one} \\
+Proposition~\ref{prop:extreme} & \lean{pureStates_eq_extremePoints} \\
+Lemmas~\ref{lem:affine}--\ref{lem:onto} & \lean{barycenter}, \lean{barycenter_add},
+  \lean{isDensityOperator_barycenter}, \lean{posTrace_barycenter}, \lean{toDensity_surjective} \\
+Theorem~\ref{thm:5} & \lean{densityEquiv} \\
+Proposition~\ref{prop:prep} & \lean{exists_barycenter_eq_and_ne} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+Proposition~\ref{prop:blochhomeo} & \lean{nonempty_homeomorph_sphere} \\
+Proposition~\ref{prop:bloch} & \lean{blochSphere_eq_sphereDiffeomorph_and_mpullback_sphereAreaForm},
+  \lean{Projectivization.mpullback_equivProjectivization_fubiniStudyForm},
+  \lean{map_fubiniStudyMeasure_blochSphere_eq_toSphere} \\
+Proposition~\ref{prop:hatbox} & \lean{mpullback_longitudeHeight_fubiniStudyForm},
+  \lean{toSphere_eq_dz_dtheta}, \lean{TauCeti.liouvilleMeasure_sphereAreaForm_eq_toSphere} \\
+Remark~\ref{rem:born} & \lean{born_ne_delta} \\
+Proposition~\ref{prop:conj} & \lean{conjSphere_preserves_area_reverses_form},
+  \lean{QuantumMechanics.Qubit.globalFlow_ne_conjSphere},
+  \lean{QuantumMechanics.Qubit.timeDependentFlowOf_ne_conjSphere},
+  \lean{QuantumMechanics.Qubit.isotopy_ne_conjSphere} \\
+Theorem~\ref{thm:hamfield} & \lean{lieDeriv_areaForm_eq_zero_iff_hamiltonian},
+  \lean{SmoothTwoForm.mlieDerivForm_eq_zero_iff_exists_isHamiltonianVectorField} \\
+Theorem~\ref{thm:hamflow} & \lean{preserves_areaForm_iff_hamiltonian},
+  \lean{SmoothTwoForm.forall_mpullback_timeDependentFlowOf_eq_iff},
+  \lean{TauCeti.SmoothTwoForm.exists_contMDiff_isHamiltonianVectorField} \\
+Corollary~\ref{cor:isotopy} & \lean{isotopy_preserves_areaForm_iff_hamiltonian},
+  \lean{TauCeti.timeDependentFlowOf_isotopyField},
+  \lean{SmoothTwoForm.forall_mpullback_isotopy_eq_iff} \\
+Theorem~\ref{thm:volume} & \lean{isotopy_preserves_area_iff_hamiltonian},
+  \lean{TauCeti.SmoothTwoForm.forall_measurePreserving_isotopy_iff},
+  \lean{TauCeti.mpullback_eq_of_forall_eq_or_eq_neg},
+  \lean{TauCeti.RoughForm.eq_or_eq_neg_of_measure_eq} \\
+Proposition~\ref{prop:entropy} & \lean{hamiltonian_isotopy_conserves_entropy},
+  \lean{MeasurePreserving.integral_negMulLog_comp_symm} \\
+Theorem~\ref{thm:single} & \lean{exists_hamiltonian_isotopy_of_mpullback_eq},
+  \lean{exists_hamiltonian_isotopy_of_preserves_areaForm} \\
+Theorem~\ref{thm:moser} & \lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy},
+  \lean{TauCeti.SmoothTwoForm.exists_isotopy_mpullback_eq_of_isotopy_of_finrank_eq_two} \\
+Corollary~\ref{cor:sign} & \lean{TauCeti.SmoothTwoForm.mpullback_isotopy_ne_neg} \\
+Theorem~\ref{thm:smale} & \lean{TauCeti.exists_joined_orthogonalToDiffSphere_two},
+  \lean{TauCeti.joined_one_or_joined_orthogonalToDiffSphere_two},
+  \lean{TauCeti.exists_contMDiff_isotopy_of_joined_one} \\
+Steps 2--4 & \lean{TauCeti.joined_diffSphereFrameRetraction},
+  \lean{TauCeti.exists_contMDiff_family_comp_eventuallyEq_id},
+  \lean{TauCeti.joined_one_of_eventuallyEq_id} \\
+Theorem~\ref{thm:plane} & \lean{TauCeti.exists_smooth_isotopy_of_compactSupport},
+  \lean{TauCeti.not_isBounded_image_Ici_flowOfLipschitz},
+  \lean{TauCeti.exists_le_re_flowOfLipschitz}, \lean{TauCeti.exists_contDiff_exp_eq_of_eq_one},
+  \lean{TauCeti.exists_contDiff_parametric_inverse}, \lean{TauCeti.IsPlaneField.exists_isotopy} \\
+Proposition~\ref{prop:rot} & \lean{exists_unitaryAction_eq_iff},
+  \lean{QuantumMechanics.Qubit.unitaryAction_eq_iff} \\
+Proposition~\ref{prop:linear} & \lean{exists_blochVector_precession},
+  \lean{exists_linear_hamiltonian} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Related literature}
+
+Theorem~5 is the familiar statement that a density operator is the barycenter of many
+ensembles of pure states; the classification of those ensembles is due to Hughston, Jozsa and
+Wootters~\cite{HJW}. The isotopy classes of $\Diff(S^2)$ are due to Smale~\cite{Smale}; Moser's
+argument is from~\cite{Moser}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Quantum pure states are not enough}, technical brief,
+  Assumptions of Physics, \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{BZ} I.~Bengtsson, K.~\.Zyczkowski, \emph{Geometry of Quantum States}, 2nd ed., Cambridge
+  University Press (2017).
+\bibitem{HJW} L.~P.~Hughston, R.~Jozsa, W.~K.~Wootters, \emph{A complete classification of
+  quantum ensembles having a given density matrix}, Phys.\ Lett.\ A \textbf{183} (1993) 14--18.
+\bibitem{HSD} M.~W.~Hirsch, S.~Smale, R.~L.~Devaney, \emph{Differential Equations, Dynamical
+  Systems, and an Introduction to Chaos}, 3rd ed., Academic Press (2013).
+\bibitem{Lee} J.~M.~Lee, \emph{Introduction to Smooth Manifolds}, 2nd ed., Springer (2013).
+\bibitem{MW} J.~Marsden, A.~Weinstein, \emph{Reduction of symplectic manifolds with symmetry},
+  Rep.\ Math.\ Phys.\ \textbf{5} (1974) 121--130.
+\bibitem{MS} D.~McDuff, D.~Salamon, \emph{Introduction to Symplectic Topology}, 3rd ed., Oxford
+  University Press (2017).
+\bibitem{Moser} J.~Moser, \emph{On the volume elements on a manifold}, Trans.\ Amer.\ Math.\ Soc.\
+  \textbf{120} (1965) 286--294.
+\bibitem{Phelps} R.~R.~Phelps, \emph{Lectures on Choquet's Theorem}, 2nd ed., Lecture Notes in
+  Math.\ 1757, Springer (2001).
+\bibitem{RS} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised ed., Academic Press (1980).
+\bibitem{Rudin} W.~Rudin, \emph{Functional Analysis}, 2nd ed., McGraw--Hill (1991).
+\bibitem{Smale} S.~Smale, \emph{Diffeomorphisms of the 2-sphere}, Proc.\ Amer.\ Math.\ Soc.\
+  \textbf{10} (1959) 621--626.
+\end{thebibliography}
+
+\end{document}
