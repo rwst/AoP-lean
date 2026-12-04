@@ -21,9 +21,9 @@ pure part `V` has no unitary part left. A vector lies in the pure part iff its p
 `‖V t† x‖ → 0`. On the unitary part `‖V t† x‖ = ‖x‖`.
 
 For `M = ℕ` this is the first half of the Wold decomposition of an isometry. The second half, that
-the pure part is a unilateral shift of multiplicity `dim (ker V†)`, and its continuous-time
-analogue (Cooper's theorem: the pure part is the right shift on `L²((0, ∞); K)`) are not proved
-here.
+the pure part is a unilateral shift of multiplicity `dim (ker V†)`, is in `WoldShift.lean`. Its
+continuous-time analogue (Cooper's theorem: the pure part is the right shift on `L²((0, ∞); K)`)
+is not proved here.
 
 ## Main definitions
 
@@ -79,6 +79,9 @@ def woldUnitaryPart (V : M → E →L[𝕜] E) : Submodule 𝕜 E :=
 def woldPurePart (V : M → E →L[𝕜] E) : Submodule 𝕜 E := (woldUnitaryPart V)ᗮ
 
 instance [CompleteSpace E] (V : M → E →L[𝕜] E) : (woldPurePart V).HasOrthogonalProjection := by
+  unfold woldPurePart; infer_instance
+
+instance [CompleteSpace E] (V : M → E →L[𝕜] E) : CompleteSpace (woldPurePart V) := by
   unfold woldPurePart; infer_instance
 
 namespace IsIsometrySemigroup

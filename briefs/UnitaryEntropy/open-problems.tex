@@ -61,8 +61,8 @@ formalization is missing, or \emph{Research}, when the question itself is open.
 
 \section*{From the formalization}
 \noindent Beyond finite dimension the formalization has a part in any dimension; it leaves
-open the items ``Unbounded time-dependent Hamiltonians'', ``Equation at every time in infinite
-dimension'' and ``Cooper's model of the pure part'' below. Whether a phase choice makes $t\mapsto U(t)$
+open the items ``Unbounded time-dependent Hamiltonians'' and ``Equation at every time in
+infinite dimension'' below; ``Cooper's model of the pure part'' is resolved. Whether a phase choice makes $t\mapsto U(t)$
 differentiable in operator norm in infinite dimension is settled negatively: on
 $\ell^2(\mathbb{N})$, a phase $e^{it}$ on the basis vector $e_{\lceil 1/|t|\rceil+1}$ satisfies
 all hypotheses, with EVDIFF in operator norm, but no unitary family inducing it is
@@ -170,12 +170,22 @@ propagator'').
     without that hypothesis, but such evolutions do not solve the Cauchy problem.
   \item[(iii)] \emph{Formalization gap.} Known. $K = H(t) - i\hbar\,\partial_t$ on a core for a time-dependent family
     $H(t)$ under Kato-type hypotheses (Howland 1974).
-  \item[(iv)] \emph{Formalization gap.} Known. Nickel's characterization: $U$ solves the Cauchy problem iff $K$ has an
-    invariant core of the form $G_0 + A$ (Nickel 1997, Thm.~2.9, cited in Engel--Nagel,
-    Rem.~VI.9.12). The paper could not be obtained.
-  \item[(v)] \emph{Formalization gap.} Known. Kato's theorem: constant domain and $t \mapsto H(t)\psi$ of class $C^1$
-    give a unitary propagator. Needs Yosida-approximation or product-integral machinery that
-    neither Mathlib nor Physlib has.
+  \item[(iv)] \emph{Formalization gap.} Known. Nickel's characterization: the Cauchy problem is
+    well posed iff the evolution semigroup has an invariant core of $C^1$ functions in the domain
+    of its generator $G$, on which $Gf + f' = A(\cdot)f$ (G.~Nickel, Evolution semigroups for
+    nonautonomous Cauchy problems, 1997, Thm.~2.9, cited in Engel--Nagel, Rem.~VI.9.12). Nickel
+    works on $C_0(\mathbb{R}; X)$, while the Howland group above lives on $L^2(\mathbb{R}; E)$, so
+    the theorem has to be transferred, or the evolution semigroup on $C_0$ formalized as well.
+    Both need evolution families, two-parameter propagators with unbounded generators, which
+    neither Mathlib nor TauCeti has.
+  \item[(v)] \emph{Formalization gap.} Known. Kato's theorem: constant domain and
+    $t \mapsto H(t)\psi$ of class $C^1$ give a unitary propagator (Reed--Simon~II,
+    Thm.~X.70). TauCeti now has the pieces of the Yosida route: bounded, self-adjoint Yosida
+    approximants of each $H(t)$, and the unitary propagator of a continuous family of bounded
+    self-adjoint operators, as a Dyson series. Missing are evolution families and Kato's
+    stability estimate, which makes the propagators of the approximants converge strongly;
+    TauCeti's convergence result covers only the commuting approximants of one time-independent
+    operator.
   \end{enumerate}
 \item \textbf{Equation at every time in infinite dimension.} \emph{Formalization gap.} In finite dimension, one
   differentiable unitary $U(t)$ for all times solves the Schr\"odinger equation at every time,
@@ -185,22 +195,37 @@ propagator'').
   determinant is not defined, and the local unitaries are only strongly differentiable, and in
   general cannot be chosen norm-differentiable (\lean{movingPhase_counterexample}), so the global
   propagator is not built there. (Log, ``The equation at every time''.)
-\item \textbf{Cooper's model of the pure part.} \emph{Formalization gap.} The right shifts $V_t$ on $L^2(0,\infty)$ give an
+\item \textbf{Cooper's model of the pure part.} \emph{Resolved: formalized, for real and for
+  complex Hilbert spaces.} The right shifts $V_t$ on $L^2(0,\infty)$ give an
   evolution that satisfies [B]EVMIX, maps pure states to pure states, preserves transition
   probabilities and the entropy, but is induced by no unitary
   (\lean{shift_semigroup_counterexample}, in the brief ``Multiple equivalent characterizations of
-  the Schr\"odinger equation''). The Wold half of the reduction to this example is formalized.
-  Every semigroup of isometries splits into a unitary part, on which every $V_t$ is onto, and a
-  pure part, which consists of the vectors whose past is lost
+  the Schr\"odinger equation''). Every semigroup of isometries splits into a unitary part, on
+  which every $V_t$ is onto, and a pure part, which consists of the vectors whose past is lost
   (\lean{IsIsometrySemigroup.mem_woldPurePart_iff_tendsto}). So the evolution is unitary iff the
-  pure part is zero (\lean{IsIsometrySemigroup.forall_surjective_iff}). Not formalized is Cooper's
-  theorem: for a strongly continuous semigroup, the pure part is unitarily equivalent to the
-  right shift on $L^2((0,\infty);K)$, that is, to copies of the example. This is a known result.
-  The usual proof needs the cogenerator $T = I - 2\int_0^\infty e^{-t}V_t\,dt$, which is an
-  isometry; the shift model of $T$ from the discrete Wold decomposition; the recovery of $V_t$
-  from $T$ by an $H^\infty$ functional calculus; and the completeness of the Laguerre functions in
-  $L^2(0,\infty)$. Neither Mathlib nor Physlib has these. (Log, any-dimension part, ``Problems
-  found in the brief'', second item.)
+  pure part is zero (\lean{IsIsometrySemigroup.forall_surjective_iff}). Cooper's theorem, that
+  for a strongly continuous semigroup the pure part is unitarily equivalent to the right shift
+  on $L^2((0,\infty);W)$, that is, to copies of the example, is formalized for real Hilbert
+  spaces (\lean{cooperEquiv}, \lean{cooperEquiv_apply}). Here $W = (TH)^\perp$ for the
+  cogenerator $T = I - 2\int_0^\infty e^{-t}V_t\,dt$, the Cayley transform of the generator. The
+  proof avoids the $H^\infty$ functional calculus:
+  \begin{itemize}
+  \item $T$ is an isometry (\lean{norm_cogenerator_apply});
+  \item its pure part is that of the semigroup (\lean{woldPurePart_pow_cogenerator}), and by
+    the discrete Wold decomposition it is $\ell^2(\mathbb{N}; W)$ with $T$ acting as the
+    unilateral shift (\lean{woldShiftEquiv}, \lean{cogenerator_cogeneratorShiftEquiv});
+  \item for the right shift on $L^2((0,\infty);W)$, $T$ is the unilateral shift in the Laguerre
+    basis $\ell_n(x) = \sqrt2\,e^{-x}L_n(2x)$ (\lean{modelCogenerator_laguerreShiftEquiv}),
+    because $\int_0^x e^{-(x-s)}\ell_n(s)\,ds = (\ell_n(x) - \ell_{n+1}(x))/2$
+    (\lean{integral_exp_mul_laguerreFun});
+  \item a unitary that intertwines two cogenerators intertwines the semigroups
+    (\lean{apply_eq_of_cogenerator_comm}).
+  \end{itemize}
+  The semigroups of the brief are complex-linear. Then $T$ is complex-linear
+  (\lean{cogenerator_smul_of_isComplexLinear}), $W$ and the pure part are complex subspaces, and
+  the unitary above is complex-linear, since the $\ell_n$ are real-valued
+  (\lean{cooperEquivC}, \lean{cooperEquivC_apply}). (Log, any-dimension part, ``Problems found
+  in the brief'', second item.)
 \end{enumerate}
 
 \end{document}
