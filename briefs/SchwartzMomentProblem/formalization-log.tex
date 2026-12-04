@@ -201,8 +201,13 @@ not found the Remark after Theorem~1 in the literature.
 $\psi_\alpha = \psi_1 + e^{i\alpha}\psi_2$ for a particle shared by two separate regions and state
 without proof that $\braket{p}$, $\braket{p^2}$ ``and all other moments of momentum'' are the same
 for $\psi_0$ and $\psi_\alpha$, although the momentum distribution changes. This is known as the
-non-overlapping wave function paradox. Popescu~\cite{Popescu} states it for all moments
-$\braket{x^n p^k}$, with the brief's reason: when $\psi_1$ and $\psi_2$ do not overlap, neither do
+non-overlapping wave function paradox. Aharonov and Rohrlich~\cite{AR}, Section~5.2, state and
+prove Theorem~1 itself. For $\psi_1$ a bump function (their ``test function'') at $0$ and $\psi_2$
+its translate by $L$, with disjoint supports, $\int \overline{\Psi_\alpha}\, x^j p^k \Psi_\alpha\,dx$
+is independent of $\alpha$ for all $j, k$, because $\overline{\psi_1}$ and $x^j p^k \psi_2$ do not
+overlap. They extend this to all times of the free evolution, since
+$U(t)^\dagger x\, U(t) = x + pt/m$. Popescu~\cite{Popescu} states the result for all moments
+$\braket{x^n p^k}$ with the same reason: when $\psi_1$ and $\psi_2$ do not overlap, neither do
 $\psi_1$ and $\partial\psi_2/\partial x$.
 Woronowicz~\cite{W1}, in Counterexample~II, credited to J.~Pleba\'nski, uses the same
 mechanism for Schwartz functions with disjoint supports, since ``the supports of functions are
@@ -238,7 +243,12 @@ shift operator $e^{ipL/\hbar}$ of Popescu~\cite{Popescu}, who resolves the parad
 expectation value depends on $\alpha$, and it is non-local because it shifts the particle by the
 distance $L$ between the packets. Its Hermitian parts $\sin(pL/\hbar)$, $\cos(pL/\hbar)$ and the
 modular momentum $p \bmod 2\pi\hbar/L$ are the observables introduced in~\cite{APP}, and Semon and
-Taylor~\cite{ST} prove that the expectation value of $\sin(a \cdot \pi)$ shifts. Peetre's theorem~\cite{Peetre,PeetreR} is the
+Taylor~\cite{ST} prove that the expectation value of $\sin(a \cdot \pi)$ shifts. Aharonov and
+Rohrlich~\cite{AR}, Section~5.3, give the same account, with the expectation value
+$e^{i\alpha}/2$ of $e^{ipL/\hbar}$ for the normalized sum of a bump function and its translate
+(\lean{matrixElement_translate_psi_inj} has $c + e^{i\theta}\|f\|^2$ in the brief's
+normalization), and say that $e^{ipL/\hbar}$ reveals the relative phase ``because it translates
+the wave function''. Peetre's theorem~\cite{Peetre,PeetreR} is the
 converse of the property the brief uses: a linear operator that does not enlarge supports is
 locally a differential operator. The formalization needs only the direct property.
 
@@ -249,6 +259,10 @@ Proposition~4.2. We have not found the reading of the Remark, that the moments f
 seminorms of $\psi$ but not its position in $\mathcal{S}(\mathbb{R})$.
 
 \paragraph{When the moments do determine the state.} The brief does not address the question.
+Aharonov and Rohrlich~\cite{AR}, Section~5.3, point to the role of analyticity. The series
+$\sum_n (L^n/n!)\, d^n f/dx^n$ of $e^{ipL/\hbar}f$ in powers of $p$ sums to $f(x+L)$ only for
+analytic $f$, and bump functions are not analytic, so the $\alpha$-independent moments of $p$ do not
+determine the $\alpha$-dependent $\braket{\cos(pL/\hbar)}$.
 Woronowicz~\cite{W1} proves uniqueness under an analyticity condition on
 $\omega(a^n(a^+)^n)$, and Keyl, Kiukas and Werner~\cite{KKW}, Theorem~4.4, for analytic
 positive Schwartz operators on $L^2(\mathbb{R}^N)$; see \lean{open-problems.tex}.
@@ -256,6 +270,8 @@ positive Schwartz operators on $L^2(\mathbb{R}^N)$; see \lean{open-problems.tex}
 \begin{thebibliography}{99}
 \bibitem{APP} Y.~Aharonov, H.~Pendleton and A.~Petersen, \emph{Modular variables in quantum
   theory}, Int.\ J.\ Theor.\ Phys.\ \textbf{2} (1969), 213--230.
+\bibitem{AR} Y.~Aharonov and D.~Rohrlich, \emph{Quantum Paradoxes: Quantum Theory for the
+  Perplexed}, Wiley-VCH, Weinheim, 2005.
 \bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev.\ Math.\
   Phys.\ \textbf{28} (2016), 1630001; arXiv:1503.04086.
 \bibitem{LOPT} L.~Liehr, D.~Omer, B.~Pineau and M.~A.~Taylor, \emph{Informational completeness
