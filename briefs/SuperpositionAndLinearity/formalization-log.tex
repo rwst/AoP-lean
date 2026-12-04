@@ -201,4 +201,131 @@ $SU(2) \to SO(3)$ is two-to-one & \lean{toSO3_eq_toSO3_iff}: same image iff equa
   Bloch vector is $v(\theta,\varphi)$ and not its mirror image $v(\theta,-\varphi)$.
 \end{itemize}
 
+\section*{Related literature}
+
+Each argument of the brief has appeared before, mostly as standard material on the qubit. The
+comparison of the two kinds of linearity, in components over directions and in probability, is
+the authors' own; the half angle is in their earlier paper~\cite{CCA2023}.
+
+\paragraph{Probability as a length (eq.~(2), Fig.~2).} Aerts~\cite{Aerts1986}, Section~III,
+builds a macroscopic model of a spin-$\frac12$ measurement. A charge $q$ sits on a sphere at the
+point of the state. Two opposite charges $q_1$ and $q_2 = Q - q_1$, with $q_1$ uniform in
+$[0, Q]$, are placed at the two ends of the measured diameter, and the stronger Coulomb force
+decides the outcome. If $\gamma$ is the angle between the state and the measured direction, the
+first outcome occurs if and only if $q_1 > Q\sin^2\frac\gamma2$, with probability
+$\cos^2\frac\gamma2$. The threshold $Q\sin^2\frac\gamma2 = \frac Q2(1 - \cos\gamma)$ is the
+foot of the perpendicular from the state onto the diameter, as in Fig.~2 (left). In the later
+version reviewed by Sassoli de Bianchi~\cite{SdB2013}, Section~II, the point falls orthogonally
+onto an elastic band stretched along the diameter, the band breaks at a uniformly random point,
+and the probability of each outcome is the length of the piece between the point and that
+outcome's end, divided by the diameter: $\frac12(1 \pm \cos\gamma)$ (eq.~(10)). This is the
+ratio $\overline{Az^-}/\overline{z^+z^-}$ of eq.~(2). Landsman~\cite{Landsman2017}, eq.~(5.52)
+in the proof of Proposition~5.8, states \lean{born_stateVector} in the form
+$\operatorname{Tr}(e_\psi e_{\psi'}) = \frac12(1 + \langle x, x'\rangle) =
+\cos^2\frac{\theta}{2}$.
+
+\paragraph{Why the probability is affine (Sec.~2).} Müller and Masanes~\cite{MM2013} derive the
+probability of a spin measurement in any spatial dimension $d$, without assuming quantum theory.
+On a state space that is a ball, an outcome probability is an affine function of the Bloch
+vector, and covariance of the measurements under $SO(d)$ gives
+$M_x(\omega) = c + \frac a2\langle\hat\omega_x, \hat\omega\rangle$ (eq.~(3), and eq.~(A6) in
+the proof of Lemma~18). For $c = \frac12$ and $a = 1$ this is $(1 + x\cdot v)/2$.
+\lean{affine_eq_of_rotation_invariant} uses other hypotheses: invariance only under the
+rotations about the measured direction, and the values $1$ and $0$ at $\pm e_z$. Müller's
+lecture notes~\cite{Mueller2021}, Sections~4.1 and~4.2, derive from reconstruction postulates
+that the state space of a bit is a Euclidean ball, and discuss why it is three-dimensional.
+
+\paragraph{Square roots of probability (Sec.~2).} That the linear constraint
+$p(z^+) + p(z^-) = 1$ becomes quadratic in $\sqrt{p}$, and so allows a vector space, goes back
+to Wootters~\cite{Wootters1981}. Counting the distinguishable distributions between two
+others, he finds the statistical distance $\cos^{-1}\sum_j (p^{(1)}_j)^{1/2}(p^{(2)}_j)^{1/2}$, the
+angle between the unit vectors $x_j = p_j^{1/2}$ (eq.~(10)), and shows that between two rays
+it equals their angle in Hilbert space (Section~III). In his words, statistical distance
+converts ``a flat probability space into a section of the unit sphere in a real $N$-dimensional
+vector space, with probabilities being the squares of real amplitudes'' (Section~IV). His
+Section~I derives the law $p = \cos^2\theta$ for photon polarization from the requirement that
+the statistical distance be proportional to the angle between the filter orientations.
+Goyal~\cite{Goyal2008},
+Part~1, steps~2 and~3, sets $Q_q = \sqrt{P_q}$: the information metric becomes Euclidean and
+$Q$ lies on the positive orthant of a unit sphere. Extending the state space to the whole sphere
+gives the $Q_q$ signs that are never observed. This is the brief's remark that $\theta + 2\pi$
+gives a vector with negative components and the same probabilities. Aaronson~\cite{Aaronson2004},
+Section~2, puts the contrast as ``classical probability theory is based on the 1-norm and
+quantum mechanics on the 2-norm'', and shows that the 2-norm is the only $p$-norm with
+nontrivial norm-preserving linear maps.
+
+\paragraph{The state vector and the Bloch vector (abstract, eq.~(3)).} Aerts~\cite{Aerts1986},
+Section~III, represents the state in the direction $(\theta, \varphi)$ by
+$(e^{-i\varphi/2}\cos\frac\theta2,\ e^{i\varphi/2}\sin\frac\theta2)$, the brief's state vector.
+Sassoli de Bianchi~\cite{SdB2013}, eqs.~(1) and~(2), writes the state as
+$\cos\frac\theta2 e^{-i\varphi/2}\ket{+} + \sin\frac\theta2 e^{i\varphi/2}\ket{-}$, with the
+phases of the brief and with $\ket{-}$ in the second term (see ``Problems found in the
+brief''). Its direction is $(2\operatorname{Re}\alpha^*\beta,\ 2\operatorname{Im}\alpha^*\beta,\
+|\alpha|^2 - |\beta|^2)$, which is \lean{blochVector}. Landsman~\cite{Landsman2017},
+Proposition~2.9, identifies the states of the $2\times2$ matrices with the unit ball of
+$\mathbb{R}^3$ and the pure states with its boundary sphere. His Proposition~5.8 identifies the
+projective line with $S^2$ as a bijection; \lean{blochSphere} is a homeomorphism.
+
+\paragraph{Half the angle (Sec.~2).} Carcassi, Calderón and Aidala~\cite{CCA2023}, eq.~(14) and
+the text after it, in the proof of Proposition~10: $|\braket{\psi|\phi}|^2 =
+\cos^2\frac{\theta_{\psi\phi}}{2}$, since ``the angle on the Bloch sphere (i.e.\ in physical
+space) is double the angle in the Hilbert space'', and opposite directions are orthogonal
+states.
+
+\paragraph{A line returns to itself after half a turn (Sec.~2).} Landsman~\cite{Landsman2017},
+Proposition~5.5: the map $SU(2) \to SO(3)$ is a two-fold covering with kernel $\{\pm1\}$, and
+the rotation about $u$ by $\theta$ lifts to $\cos\frac\theta2 + i\sin\frac\theta2\,u\cdot\sigma$
+(the sign of $i$ is a convention; \lean{spinRotation} has $-i$). In the formalization these facts
+are TauCeti's \lean{TauCeti.SU2.toSO3} and \lean{coe_toSO3_spinRotationSU2}. The change of sign
+of a spinor under a rotation by $2\pi$ (\lean{spinRotation_two_pi}) was observed in 1975 by
+neutron interferometry: one of two coherent beams passes through a magnetic field, and the
+interference oscillates with the precession angle with period $4\pi$. Rauch et
+al.~\cite{Rauch1975} measured a period of $(704 \pm 38)^\circ$; Werner et
+al.~\cite{Werner1975} report agreement with $4\pi$ within their experimental errors.
+
+\paragraph{Qubit states as directions in space (Sec.~1).} Müller and Masanes~\cite{MM2013},
+Theorem~1 and the proof of Lemma~18, show from their postulates that a system that carries a
+spatial direction in $d$ dimensions has a $d$-dimensional ball as its state space. The map from
+directions to pure states is a homeomorphism of the unit sphere of $\mathbb{R}^d$ onto the
+boundary of the ball; compare \lean{exists_homeomorph_sphere}. With their postulates on pairs
+of systems only $d = 3$, with quantum theory on two qubits, remains. Dakić and
+Brukner~\cite{DB2011} and Garner, Müller and Dahlsten~\cite{GMD2017} reach the
+three-dimensional Bloch ball by other routes (as summarized in~\cite{Mueller2021},
+Section~4.2).
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Aaronson2004} S.~Aaronson, Is quantum mechanics an island in theoryspace?,
+  arXiv:quant-ph/0401062.
+\bibitem{Aerts1986} D.~Aerts, A possible explanation for the probabilities of quantum mechanics,
+  J. Math. Phys. \textbf{27} (1986) 202--210.
+\bibitem{CCA2023} G.~Carcassi, F.~Calder\'on, C.~A.~Aidala, The unphysicality of Hilbert spaces,
+  Quantum Stud.: Math. Found. \textbf{12} (2025) 13, arXiv:2308.06669.
+\bibitem{DB2011} B.~Daki\'c, \v{C}.~Brukner, Quantum theory and beyond: is entanglement
+  special?, in H.~Halvorson (ed.), \emph{Deep Beauty}, Cambridge University Press (2011)
+  365--392, arXiv:0911.0695.
+\bibitem{GMD2017} A.~J.~P.~Garner, M.~P.~M\"uller, O.~C.~O.~Dahlsten, The complex and
+  quaternionic quantum bit from relativity of simultaneity on an interferometer, Proc. R. Soc.
+  A \textbf{473} (2017) 20170596, arXiv:1412.7112.
+\bibitem{Goyal2008} P.~Goyal, An information-geometric reconstruction of quantum theory, I: the
+  abstract quantum formalism, Phys. Rev. A \textbf{78} (2008) 052120, arXiv:0805.2761.
+\bibitem{Landsman2017} K.~Landsman, \emph{Foundations of Quantum Theory: From Classical Concepts
+  to Operator Algebras}, Fundamental Theories of Physics 188, Springer (2017).
+\bibitem{MM2013} M.~P.~M\"uller, Ll.~Masanes, Three-dimensionality of space and the quantum bit:
+  an information-theoretic approach, New J. Phys. \textbf{15} (2013) 053040, arXiv:1206.0630.
+\bibitem{Mueller2021} M.~P.~M\"uller, Probabilistic theories and reconstructions of quantum
+  theory, SciPost Phys. Lect. Notes \textbf{28} (2021), arXiv:2011.01286.
+\bibitem{Rauch1975} H.~Rauch, A.~Zeilinger, G.~Badurek, A.~Wilfing, W.~Bauspiess, U.~Bonse,
+  Verification of coherent spinor rotation of fermions, Phys. Lett. A \textbf{54} (1975)
+  425--427.
+\bibitem{SdB2013} M.~Sassoli de Bianchi, Using simple elastic bands to explain quantum
+  mechanics: a conceptual review of two of Aerts' machine-models, Cent. Eur. J. Phys.
+  \textbf{11} (2013) 147--161, arXiv:1112.4045.
+\bibitem{Werner1975} S.~A.~Werner, R.~Colella, A.~W.~Overhauser, C.~F.~Eagen, Observation of the
+  phase shift of a neutron due to precession in a magnetic field, Phys. Rev. Lett. \textbf{35}
+  (1975) 1053--1055.
+\bibitem{Wootters1981} W.~K.~Wootters, Statistical distance and Hilbert space, Phys. Rev. D
+  \textbf{23} (1981) 357--362.
+\end{thebibliography}
+
 \end{document}
