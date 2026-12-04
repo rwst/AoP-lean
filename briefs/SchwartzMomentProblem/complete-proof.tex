@@ -1,0 +1,536 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\tsupp}{\operatorname{tsupp}}
+\newcommand{\Span}{\operatorname{span}}
+
+\title{Complete proofs for the brief\\
+  \emph{Non-uniqueness of the moment problem for Schwartz functions}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Non-uniqueness of
+  the moment problem for Schwartz functions}~\cite{brief}: Theorem~1, the Remark after it, and the
+  conclusion of Section~3. The statements and proofs are those checked in Lean, written out in
+  prose and stated in the generality in which they are checked. Standard facts are cited, not
+  proved again. Three kinds of places are marked. \gen marks where the statement or the argument
+  is more general than in the brief. \gap marks a step that the brief leaves out. \corr marks
+  where a claim of the brief needs a different hypothesis. In short: Theorem~1 holds as stated,
+  for $\mathbb R^n$ with $n \ge 1$ as well, and without compact supports. Every operator that
+  does not enlarge supports is blind to the phase, every polynomial in $X$ and $P$ is such an
+  operator, and the translation by the distance between the two parts is not. The sentence
+  ``any space that contains functions with compact support will suffer the same consequences''
+  holds once ``a function with compact support'' is replaced by two nonzero functions with
+  disjoint supports. The Remark is made precise: the moments determine all the $L^2$ seminorms of a
+  state, but not its distance to other states.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}
+
+$\Sch = \Sch(\mathbb R, \mathbb C)$ is the Schwartz space. For $\varphi \in \Sch$, $\tsupp
+\varphi$ is the closed support, the closure of $\{x : \varphi(x) \ne 0\}$. The constant
+$\hbar$ is an arbitrary real number. The position and momentum operators are the linear maps of
+$\Sch$ into itself
+\[
+  (X\varphi)(x) = x\,\varphi(x), \qquad (P\varphi)(x) = -i\hbar\,\varphi'(x),
+\]
+so $(X^m P^n\varphi)(x) = x^m (-i\hbar)^n \varphi^{(n)}(x)$.
+
+For a linear map $A \colon \Sch \to \Sch$, continuous or not, and $\varphi, \chi \in \Sch$, the
+matrix element is
+\[
+  \braket{\varphi|A|\chi} = \int_{\mathbb R} \overline{\varphi(x)}\,(A\chi)(x)\,dx ,
+\]
+and the moments of $\psi \in \Sch$ are $\braket{\psi|X^mP^n|\psi}$, $m, n \in \mathbb N_0$.
+
+\begin{lemma}\label{lem:int}
+  For $\varphi, \chi \in \Sch$ the function $\overline{\varphi}\,\chi$ is integrable. Hence
+  $A \mapsto \braket{\varphi|A|\chi}$ is linear, and $\braket{\varphi|A|\chi}$ is linear in
+  $\chi$ and conjugate-linear in $\varphi$.
+\end{lemma}
+
+\begin{proof}
+  $\varphi$ is bounded and $\chi$ is integrable.
+\end{proof}
+
+\gap The brief splits the moment of $\psi_\theta$ into four integrals in its eq.~(2). That each
+of them exists is Lemma~\ref{lem:int}.
+
+For $f, g \in \Sch$ and $\theta \in \mathbb R$ let
+\[
+  \psi_\theta = f + e^{i\theta} g .
+\]
+
+\section{Theorem 1}
+
+\begin{lemma}[supports]\label{lem:supp}
+  Let $f, g \in \Sch$ with $\tsupp f \cap \tsupp g = \emptyset$. Then
+  $\overline{f(x)}\,x^m g^{(n)}(x) = 0$ for all $x \in \mathbb R$ and all $m, n$.
+\end{lemma}
+
+\begin{proof}
+  If $f(x) \ne 0$, then $x \in \tsupp f$, so $x \notin \tsupp g$. The complement of $\tsupp g$
+  is open and $g$ vanishes on it, so all derivatives of $g$ vanish at $x$.
+\end{proof}
+
+This is the brief's sentence ``the functions $x^m\partial_x^n f$ and $x^m\partial_x^n g$ will
+have the same or smaller support''. Section~\ref{sec:local} puts it in its general form.
+
+\begin{proposition}[eq.~(3)]\label{prop:eq3}
+  Let $f, g \in \Sch$ with $\tsupp f \cap \tsupp g = \emptyset$, and let $\hbar, \theta \in
+  \mathbb R$, $m, n \in \mathbb N_0$. Then
+  \[
+    \braket{\psi_\theta|X^mP^n|\psi_\theta} = \braket{f|X^mP^n|f} + \braket{g|X^mP^n|g} .
+  \]
+  In particular the moments of $\psi_\theta$ do not depend on $\theta$.
+\end{proposition}
+
+\begin{proof}
+  Expand the integrand of the left side. Since $\overline{e^{i\theta}}e^{i\theta} = 1$, it is
+  \[
+    \overline{f}\,X^mP^nf + \overline{g}\,X^mP^ng
+      + e^{i\theta}\,\overline{f}\,X^mP^ng + e^{-i\theta}\,\overline{g}\,X^mP^nf ,
+  \]
+  and the last two terms vanish at every point by Lemma~\ref{lem:supp}. The two remaining terms
+  are integrable by Lemma~\ref{lem:int}.
+\end{proof}
+
+\gen The brief assumes that $f$ and $g$ have compact supports. The proof needs only that the
+supports are disjoint. With compact supports every integrand is continuous with compact support,
+which is how the first Lean version proves integrability; Lemma~\ref{lem:int} removes the
+hypothesis.
+
+\begin{proposition}[different states]\label{prop:indep}
+  Let $f, g \in \Sch$ be nonzero with $\tsupp f \cap \tsupp g = \emptyset$, and let $\theta,
+  \theta' \in \mathbb R$. Then $\psi_\theta$ and $\psi_{\theta'}$ are linearly independent if
+  and only if $e^{i\theta} \ne e^{i\theta'}$.
+\end{proposition}
+
+\begin{proof}
+  If $e^{i\theta} = e^{i\theta'}$, then $\psi_\theta = \psi_{\theta'}$. Otherwise choose $x_0$
+  with $f(x_0) \ne 0$ and $y_0$ with $g(y_0) \ne 0$. As in Lemma~\ref{lem:supp}, $g(x_0) = 0$
+  and $f(y_0) = 0$. If $s\psi_\theta + t\psi_{\theta'} = 0$, evaluation at $x_0$ gives
+  $(s + t)f(x_0) = 0$, so $s + t = 0$, and evaluation at $y_0$ gives
+  $s e^{i\theta} + t e^{i\theta'} = 0$. Hence $s(e^{i\theta} - e^{i\theta'}) = 0$, so $s = 0$
+  and $t = 0$.
+\end{proof}
+
+\gap The brief needs $f, g \ne 0$ and leaves it implicit. Its ``each $\theta$ defines a different
+physical state'' holds for $\theta$ modulo $2\pi$. Linearly independent vectors span different
+rays, so the family $(\psi_\theta)_{\theta \in [0, 2\pi)}$ consists of pairwise different
+states, all with the same moments, as the abstract of the brief says.
+
+\paragraph{The bump functions of Fig.~1.} A smooth bump function exists on $\mathbb R$: a smooth
+$b \colon \mathbb R \to [0,1]$ with $b = 1$ on $[-\tfrac12, \tfrac12]$ and $\tsupp b \subseteq
+[-1, 1]$ (any textbook construction from $e^{-1/t}$; in Lean, Mathlib's \lean{ContDiffBump}).
+Let $b_c(x) = b(x - c)$. As a complex function with compact support it is a nonzero Schwartz
+function, and $\tsupp b_0 \cap \tsupp b_3 = \emptyset$.
+
+\begin{theorem}[Theorem~1 of the brief]\label{thm:main}
+  For every $\hbar \in \mathbb R$ there are linearly independent $\psi_1, \psi_2 \in \Sch$ with
+  $\braket{\psi_1|X^mP^n|\psi_1} = \braket{\psi_2|X^mP^n|\psi_2}$ for all $m, n \in \mathbb
+  N_0$. One choice, independent of $\hbar$, is $\psi_1 = b_0 + b_3$ and $\psi_2 = b_0 - b_3$.
+\end{theorem}
+
+\begin{proof}
+  $\psi_1 = \psi_0$ and $\psi_2 = \psi_\pi$ for $f = b_0$, $g = b_3$. Apply
+  Propositions~\ref{prop:eq3} and~\ref{prop:indep} with $e^{i0} = 1 \ne -1 = e^{i\pi}$.
+\end{proof}
+
+\begin{remark}[$L^2$]
+  The brief's abstract adds ``and therefore in $L^2$''. Moments are not defined for every
+  element of $L^2(\mathbb R)$, but $\psi_1$ and $\psi_2$ are elements of $L^2$, and the inclusion
+  $\Sch \to L^2$ is linear and injective, so they are linearly independent there too.
+\end{remark}
+
+\section{Locality as the obstruction}\label{sec:local}
+
+The conclusion of the brief, Section~3, says that polynomials in $X$ and $P$ are local operators
+and so ``can never detect phase differences between spatially separated parts''. Its footnote
+names the property: they do not enlarge supports.
+
+\begin{definition}
+  A linear map $A \colon \Sch \to \Sch$ is \emph{local} if $\tsupp A\varphi \subseteq \tsupp
+  \varphi$ for every $\varphi \in \Sch$.
+\end{definition}
+
+\begin{lemma}\label{lem:localalg}
+  The local maps form a subalgebra of the algebra of linear maps of $\Sch$. It contains $X$ and
+  $P$, hence every polynomial in $X$ and $P$.
+\end{lemma}
+
+\begin{proof}
+  If $A$, $B$ are local then $\tsupp AB\varphi \subseteq \tsupp B\varphi \subseteq \tsupp
+  \varphi$; $\tsupp (A + B)\varphi \subseteq \tsupp A\varphi \cup \tsupp B\varphi$; and
+  $\tsupp c\varphi \subseteq \tsupp\varphi$ for $c \in \mathbb C$. Multiplication by a function
+  does not enlarge the support, and neither does differentiation, since $\varphi$ vanishes on the
+  open complement of $\tsupp\varphi$.
+\end{proof}
+
+\begin{proposition}\label{prop:local}
+  Let $f, g \in \Sch$ with $\tsupp f \cap \tsupp g = \emptyset$, and let $A \colon \Sch \to \Sch$
+  be linear.
+  \begin{enumerate}
+  \item For every $\theta$,
+    \[
+      \braket{\psi_\theta|A|\psi_\theta} = \braket{f|A|f} + \braket{g|A|g}
+        + e^{i\theta}\braket{f|A|g} + e^{-i\theta}\braket{g|A|f} .
+    \]
+  \item If $A$ is local, then $\braket{f|A|g} = \braket{g|A|f} = 0$, and so
+    $\braket{\psi_\theta|A|\psi_\theta} = \braket{f|A|f} + \braket{g|A|g}$ does not depend on
+    $\theta$. This holds in particular for every polynomial $A$ in $X$ and $P$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) Expand, use $\overline{e^{i\theta}}e^{i\theta} = 1$ and Lemma~\ref{lem:int}. (2) If
+  $f(x) \ne 0$ then $x \notin \tsupp g \supseteq \tsupp Ag$, so $\overline{f(x)}(Ag)(x) = 0$ at
+  every $x$; the same with $f$ and $g$ exchanged. The last sentence is
+  Lemma~\ref{lem:localalg}.
+\end{proof}
+
+Proposition~\ref{prop:eq3} is the case $A = X^mP^n$ of~(2), and this is how the Lean proof of
+eq.~(3) without compact supports runs.
+
+\gen The brief stops at the moments. Locality is also exactly what the argument needs, as the
+following shows.
+
+\begin{proposition}[a non-local operator detects the phase]\label{prop:translate}
+  Let $(T\varphi)(x) = \varphi(x + 3)$, and $\psi_\theta = b_0 + e^{i\theta}b_3$. Then
+  $\braket{\psi_\theta|T|\psi_\theta} = \braket{\psi_{\theta'}|T|\psi_{\theta'}}$ if and only if
+  $e^{i\theta} = e^{i\theta'}$. In particular $T$ is not local.
+\end{proposition}
+
+\begin{proof}
+  $Tb_3 = b_0$, so $\braket{b_0|T|b_3} = \int b_0^2 > 0$, since $b_0$ is continuous,
+  nonnegative and $b_0(0) = 1$. And $\braket{b_3|T|b_0} = \int b_3(x)\,b_0(x + 3)\,dx = 0$,
+  since $b_3(x) \ne 0$ needs $|x - 3| \le 1$, and then $x + 3 \ge 5$. By
+  Proposition~\ref{prop:local}(1), $\braket{\psi_\theta|T|\psi_\theta} = c + e^{i\theta}\int
+  b_0^2$ with $c$ independent of $\theta$. If $T$ were local, Proposition~\ref{prop:local}(2)
+  would give the same value for $\theta = 0$ and $\theta = \pi$.
+\end{proof}
+
+$T = e^{3iP/\hbar}$ for $\hbar \ne 0$, the shift operator of~\cite{AR,Popescu}. Its power series
+in $P$ does not converge to $T$ on $b_0$, which is not analytic; see~\cite{AR}, Section~5.3.
+
+\paragraph{Peetre's theorem.} The brief's footnote refers to Peetre's theorem~\cite{Peetre,
+PeetreR}: a linear operator on smooth functions that does not enlarge supports is locally a
+differential operator. That is the converse of Lemma~\ref{lem:localalg} and is not needed here.
+
+\section{Other state spaces}\label{sec:other}
+
+The brief concludes: ``Consequently any space that contains functions with compact support will
+suffer the same consequences.'' The argument of Proposition~\ref{prop:local} uses nothing about
+$\Sch(\mathbb R)$ but two functions with disjoint supports.
+
+\gen Let $D$ be a topological space and $V$ a complex vector space with a linear map
+$\mathrm{ev} \colon V \to \mathbb C^D$, written $v \mapsto \mathrm{ev}\,v$; $\mathrm{ev}$ need not
+be injective. A linear map $A \colon V \to V$ is \emph{local} if $\tsupp \mathrm{ev}(Av)
+\subseteq \tsupp \mathrm{ev}\,v$ for every $v$. As in Lemma~\ref{lem:localalg}, the local maps
+form a subalgebra. Put $\psi_\theta = f + e^{i\theta}g$ for $f, g \in V$.
+
+\begin{proposition}\label{prop:general}
+  Let $f, g \in V$ with $\tsupp \mathrm{ev}\,f \cap \tsupp \mathrm{ev}\,g = \emptyset$.
+  \begin{enumerate}
+  \item For every local $A$, every $\theta$ and every $x \in D$,
+    \[
+      \overline{\mathrm{ev}\,\psi_\theta(x)}\;\mathrm{ev}(A\psi_\theta)(x)
+      = \overline{\mathrm{ev}\,f(x)}\;\mathrm{ev}(Af)(x)
+        + \overline{\mathrm{ev}\,g(x)}\;\mathrm{ev}(Ag)(x) .
+    \]
+    Hence, for every measure $\mu$ on $D$, the integral of the left side with respect to $\mu$
+    does not depend on $\theta$; it exists for one $\theta$ if and only if for all.
+  \item If $\mathrm{ev}\,f$ and $\mathrm{ev}\,g$ are nonzero and $e^{i\theta} \ne
+    e^{i\theta'}$, then $\psi_\theta$, $\psi_{\theta'}$ are linearly independent.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) is the computation in the proof of Proposition~\ref{prop:local}, done pointwise; no
+  integrability is used. (2) is the proof of Proposition~\ref{prop:indep}, with evaluation at
+  $x_0$, $y_0$ applied to $\mathrm{ev}(s\psi_\theta + t\psi_{\theta'})$.
+\end{proof}
+
+\corr The hypothesis the argument needs is two nonzero functions with disjoint supports. A
+function with compact support is not enough: the span of a single bump $b_0$ contains a function
+with compact support, but it has only one ray, and its states are determined by anything.
+Compact support is not necessary either. For spaces closed under translation, one compactly
+supported function gives two:
+
+\begin{lemma}\label{lem:translate}
+  Let $E$ be a nontrivial real normed space and $h \colon E \to \mathbb C$ with compact support.
+  Then there is $a \in E$ with $\tsupp h \cap \tsupp h(\cdot - a) = \emptyset$.
+\end{lemma}
+
+\begin{proof}
+  $\tsupp h$ lies in a closed ball of radius $R$ about $0$. Take $a$ with $\|a\| > 2R$, which
+  exists since $E \ne 0$. If $x$ and $x - a$ both lay in the ball, then $\|a\| \le \|x\| +
+  \|x - a\| \le 2R$.
+\end{proof}
+
+\begin{corollary}\label{cor:translate}
+  Let $E$ be a nontrivial real normed space, $D = E$, and suppose $V$ is closed under
+  translations: for every $v \in V$ and $a \in E$ there is $v' \in V$ with $\mathrm{ev}\,v' =
+  \mathrm{ev}\,v(\cdot - a)$. If $V$ contains $f$ with $\mathrm{ev}\,f \ne 0$ of compact support,
+  then there are linearly independent $\psi_1, \psi_2 \in V$ such that, for every local $A$ and
+  every measure $\mu$ on $E$, $\int \overline{\mathrm{ev}\,\psi_1}\,\mathrm{ev}(A\psi_1)\,d\mu =
+  \int \overline{\mathrm{ev}\,\psi_2}\,\mathrm{ev}(A\psi_2)\,d\mu$.
+\end{corollary}
+
+\begin{proof}
+  Take $a$ from Lemma~\ref{lem:translate} and $g \in V$ with $\mathrm{ev}\,g = \mathrm{ev}\,f(\cdot
+  - a)$, which is nonzero. Apply Proposition~\ref{prop:general} to $\psi_0$ and $\psi_\pi$.
+\end{proof}
+
+\paragraph{Theorem~1 in $n$ dimensions.} \gen Let $E$ be a finite-dimensional real inner product
+space with $E \ne 0$, for instance $\mathbb R^n$ with $n \ge 1$, and $V = \Sch(E, \mathbb C)$. The
+positions are $X_\ell$, multiplication by $\ell(x)$ for a linear functional $\ell$ on $E$, and the
+momenta are $P_v = -i\hbar\,\partial_v$ for $v \in E$. As in Lemma~\ref{lem:localalg}, every
+polynomial in the $X_\ell$ and $P_v$ is local. A bump on $E$ is a nonzero Schwartz function with
+compact support, and $\Sch(E, \mathbb C)$ is closed under translations.
+
+\begin{theorem}\label{thm:n}
+  For every $\hbar \in \mathbb R$ there are linearly independent $\psi_1, \psi_2 \in \Sch(E,
+  \mathbb C)$ with $\int \overline{\psi_1}\,A\psi_1\,d\mu = \int \overline{\psi_2}\,A\psi_2\,d\mu$
+  for every polynomial $A$ in the $X_\ell$ and $P_v$ and every measure $\mu$ on $E$, in particular
+  for Lebesgue measure.
+\end{theorem}
+
+\begin{proof}
+  Corollary~\ref{cor:translate}.
+\end{proof}
+
+For $E = 0$ the space $\Sch(E, \mathbb C)$ is $\mathbb C$, which has a single ray, and the
+theorem fails; hence $E \ne 0$.
+
+\section{The Remark: the moments see only distances to $0$}\label{sec:remark}
+
+The Remark after Theorem~1 observes that the topology of $\Sch$ is generated by the seminorms
+\[
+  \|f\|^{L^2}_{\alpha,\beta} = \Bigl(\int_{\mathbb R} |x^\alpha \partial^\beta f(x)|^2\,dx
+  \Bigr)^{1/2},
+\]
+and that ``the moments, then, can only give information about all distances to 0, and not to
+all other functions''. That these seminorms generate the topology of $\Sch$ is the subject of the
+brief \emph{Equivalence of sup-norm, $L^1$, and $L^2$ seminorms on the Schwartz
+space}~\cite{norms}; it is formalized there (\lean{SchwartzNorms.withSeminorms_l1_l2}).
+\gap The Remark is informal. It is made precise here in three steps.
+
+\begin{lemma}[normal ordering]\label{lem:normal}
+  $PX = XP - i\hbar$, and every polynomial in $X$ and $P$ is a linear combination of the
+  monomials $X^mP^n$. Hence the moments of $\psi$ determine $\braket{\psi|A|\psi}$ for every
+  polynomial $A$ in $X$ and $P$.
+\end{lemma}
+
+\begin{proof}
+  $-i\hbar(x\varphi)' = -i\hbar\varphi - i\hbar x\varphi'$ gives the commutation relation. Let
+  $M$ be the span of the $X^mP^n$. Clearly $XM \subseteq M$. By induction on $m$,
+  $PX^{m+1}P^n = (XP - i\hbar)X^mP^n = X(PX^mP^n) - i\hbar X^mP^n \in M$, so $PM \subseteq M$.
+  By induction over the algebra generated by $X$ and $P$, $AM \subseteq M$ for each of its
+  elements $A$, and $A = A \cdot 1 \in M$. The last sentence follows from the linearity of $A
+  \mapsto \braket{\psi|A|\psi}$ (Lemma~\ref{lem:int}).
+\end{proof}
+
+This is the standard fact that the monomials $X^mP^n$ span the Weyl algebra.
+
+\begin{lemma}[squared seminorms are moments]\label{lem:sq}
+  For $\psi \in \Sch$ and $\alpha, \beta \in \mathbb N_0$,
+  \[
+    \braket{\psi|P^\beta X^{2\alpha}P^\beta|\psi} = \hbar^{2\beta}\bigl(\|\psi\|^{L^2}_{\alpha,
+    \beta}\bigr)^2 .
+  \]
+\end{lemma}
+
+\begin{proof}
+  Integration by parts, $\int \overline{\varphi}\,\chi' = -\int \overline{\varphi'}\,\chi$ for
+  $\varphi, \chi \in \Sch$, shows that $P$ is symmetric:
+  $\braket{\varphi|PB|\chi} = \int \overline{P\varphi}\,B\chi$ for every linear $B$. Applied
+  $\beta$ times, the left side is $\int x^{2\alpha}|(P^\beta\psi)(x)|^2\,dx$, and
+  $|(P^\beta\psi)(x)| = |\hbar|^\beta|\psi^{(\beta)}(x)|$.
+\end{proof}
+
+The same computation, for words in the canonical operators and with $\sqrt T$ for a density
+operator $T$ in place of $\psi$, is the proof of Proposition~4.2 of Keyl, Kiukas and
+Werner~\cite{KKW}.
+
+\begin{theorem}\label{thm:remark}
+  \begin{enumerate}
+  \item If $\hbar \ne 0$ and $\psi_1, \psi_2 \in \Sch$ have the same moments, then
+    $\|\psi_1\|^{L^2}_{\alpha,\beta} = \|\psi_2\|^{L^2}_{\alpha,\beta}$ for all $\alpha,
+    \beta$. In particular, for $f, g$ with disjoint supports, all $\psi_\theta$ have the same
+    $L^2$ seminorms.
+  \item $\psi_0 = b_0 + b_3$ and $\psi_\pi = b_0 - b_3$ have the same moments for every
+    $\hbar$ and the same $L^2$ seminorms, while $\|\psi_0 - \psi_\pi\|^{L^2}_{0,0} > 0$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) $P^\beta X^{2\alpha}P^\beta$ is a polynomial in $X$ and $P$, so by Lemma~\ref{lem:normal}
+  the two sides of Lemma~\ref{lem:sq} agree for $\psi_1$ and $\psi_2$; divide by $\hbar^{2\beta}
+  \ne 0$ and take square roots. The second sentence follows with Proposition~\ref{prop:eq3}, for
+  $\hbar = 1$. (2) Theorem~\ref{thm:main} and (1); $\psi_0 - \psi_\pi = 2b_3$ is continuous and
+  nonzero, so its $L^2$ norm is positive.
+\end{proof}
+
+In the words of the Remark: $\|\psi\|^{L^2}_{\alpha,\beta}$ is the distance from $\psi$ to $0$
+in that seminorm, and the moments determine all of them. They do not determine the distances to
+other functions: $\psi_0$ and $\psi_\pi$ are at positive distance from each other and have the
+same moments. So the moments do not locate $\psi$ in $\Sch$, although the seminorms generate its
+topology.
+
+\section{What is not proved}
+
+\begin{itemize}
+\item Peetre's theorem is not needed and not formalized (Section~\ref{sec:local}).
+\item The brief asks, in its introduction, whether each state is identified by its moments, and
+  answers only negatively. When the moments do determine the state is not addressed. Sufficient
+  conditions are known: analyticity conditions due to Woronowicz~\cite{W1} and to Keyl, Kiukas and
+  Werner~\cite{KKW}, Theorem~4.4. They are recorded in the open-problems note of this brief and
+  not formalized.
+\end{itemize}
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, in namespace \lean{SchwartzMomentProblem}, files
+\begin{itemize}
+\item \lean{briefs/SchwartzMomentProblem/SchwartzMomentProblem.lean} (Sections~2 and~3),
+\item \lean{briefs/SchwartzMomentProblem/SchwartzMomentProblem/OtherSpaces.lean} (Section~4),
+\item \lean{briefs/SchwartzMomentProblem/SchwartzMomentProblem/Seminorms.lean} (Section~5).
+\end{itemize}
+The results depend on no axioms beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+moments, $\psi_\theta$, matrix element & \lean{moment}, \lean{density}, \lean{psi},
+  \lean{matrixElement} \\
+$X$, $P$ & \lean{X}, \lean{P}, \lean{X_pow_apply}, \lean{P_pow_apply},
+  \lean{moment_eq_matrixElement} \\
+Lemma~\ref{lem:int} & \lean{integrable_conj_mul}, \lean{matrixElement_add},
+  \lean{matrixElement_smul} \\
+Lemma~\ref{lem:supp} & \lean{conj_mul_iteratedDeriv_eq_zero}, \lean{density_psi} \\
+Proposition~\ref{prop:eq3} & \lean{moment_psi} (compact supports),
+  \lean{moment_psi_of_disjoint} \\
+Proposition~\ref{prop:indep} & \lean{linearIndependent_psi} \\
+bumps & \lean{bump}, \lean{tsupport_bump_subset}, \lean{bump_ne_zero} \\
+Theorem~\ref{thm:main} & \lean{exists_same_moments} \\
+Lemma~\ref{lem:localalg} & \lean{IsLocal}, \lean{localOps}, \lean{isLocal_X}, \lean{isLocal_P},
+  \lean{adjoin_le_localOps} \\
+Proposition~\ref{prop:local} & \lean{matrixElement_psi}, \lean{matrixElement_eq_zero_of_isLocal},
+  \lean{matrixElement_psi_of_isLocal}, \lean{matrixElement_psi_of_mem_adjoin} \\
+Proposition~\ref{prop:translate} & \lean{translate}, \lean{matrixElement_translate_psi_inj},
+  \lean{not_isLocal_translate} \\
+Proposition~\ref{prop:general} & \lean{OtherSpaces.IsLocal}, \lean{OtherSpaces.localOps},
+  \lean{OtherSpaces.integrand_psi}, \lean{OtherSpaces.matrixElement_psi_eq},
+  \lean{OtherSpaces.linearIndependent_psi}, \lean{OtherSpaces.exists_same_matrixElements} \\
+Lemma~\ref{lem:translate}, Corollary~\ref{cor:translate} &
+  \lean{OtherSpaces.exists_disjoint_translate},
+  \lean{OtherSpaces.exists_same_matrixElements_of_translate} \\
+Theorem~\ref{thm:n} & \lean{OtherSpaces.X}, \lean{OtherSpaces.P},
+  \lean{OtherSpaces.adjoin_le_localOps}, \lean{OtherSpaces.exists_same_moments} \\
+Lemma~\ref{lem:normal} & \lean{P_mul_X}, \lean{monomials}, \lean{adjoin_le_monomials},
+  \lean{matrixElement_eq_of_moment_eq} \\
+Lemma~\ref{lem:sq} & \lean{integral_conj_mul_deriv}, \lean{matrixElement_P_mul},
+  \lean{matrixElement_P_pow_X_pow_P_pow} \\
+Theorem~\ref{thm:remark} & \lean{l2Seminorm_eq_of_moment_eq}, \lean{l2Seminorm_psi},
+  \lean{l2Seminorm_zero_zero_pos}, \lean{exists_same_seminorms} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In Lean the integral of a function that is not integrable is $0$. Proposition~\ref{prop:general}
+is stated as an equality of integrals with no integrability hypothesis, which is correct in both
+readings because the integrands coincide.
+
+\section*{Related literature}
+
+Theorem~1 is the non-overlapping wave function paradox of Aharonov, Pendleton and
+Petersen~\cite{APP}, who state that the moments of momentum do not depend on the relative phase.
+Aharonov and Rohrlich~\cite{AR}, Section~5.2, prove Theorem~1 for a bump function and its
+translate, by the brief's argument, and extend it to the free evolution. Woronowicz~\cite{W1},
+Counterexample~II, uses the same mechanism to compare a superposition with a mixture. Semon and
+Taylor~\cite{ST} prove the three-dimensional version for the Aharonov--Bohm phase, Popescu~\cite{Popescu}
+states it for all moments $\braket{x^np^k}$, and Sala Mayato, Loughlin and Cohen~\cite{SLC} show
+that the Wigner function of $\psi_\theta$ is moment-indeterminate. The account of Section~3 by
+the shift operator $e^{ipL/\hbar}$, which detects the phase because it is non-local, is
+in~\cite{AR}, Section~5.3, \cite{Popescu} and~\cite{TACKN}. We have not found the reading of the
+Remark in Section~\ref{sec:remark} in the literature.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} T.~Thrien, \emph{Non-uniqueness of the moment problem for Schwartz functions},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{norms} G.~Carcassi, \emph{Equivalence of sup-norm, $L^1$, and $L^2$ seminorms on the
+  Schwartz space}, technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{APP} Y.~Aharonov, H.~Pendleton and A.~Petersen, \emph{Modular variables in quantum
+  theory}, Int.\ J.\ Theor.\ Phys.\ \textbf{2} (1969), 213--230.
+\bibitem{AR} Y.~Aharonov and D.~Rohrlich, \emph{Quantum Paradoxes: Quantum Theory for the
+  Perplexed}, Wiley-VCH, Weinheim, 2005.
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev.\ Math.\
+  Phys.\ \textbf{28} (2016), 1630001; arXiv:1503.04086.
+\bibitem{Peetre} J.~Peetre, \emph{Une caractérisation abstraite des opérateurs
+  différentiels}, Math.\ Scand.\ \textbf{7} (1959), 211--218.
+\bibitem{PeetreR} J.~Peetre, \emph{Réctification à l'article ``Une caractérisation abstraite
+  des opérateurs différentiels''}, Math.\ Scand.\ \textbf{8} (1960), 116--120.
+\bibitem{Popescu} S.~Popescu, \emph{Dynamical quantum non-locality}, Nature Phys.\
+  \textbf{6} (2010), 151--153.
+\bibitem{SLC} R.~Sala Mayato, P.~Loughlin and L.~Cohen, \emph{M-indeterminate distributions in
+  quantum mechanics and the non-overlapping wave function paradox}, Phys.\ Lett.\ A
+  \textbf{382} (2018), 2914--2921; arXiv:1807.11725.
+\bibitem{ST} M.~D.~Semon and J.~R.~Taylor, \emph{Expectation values in the Aharonov--Bohm
+  effect}, Nuovo Cimento B \textbf{97} (1987), 25--40.
+\bibitem{TACKN} J.~Tollaksen, Y.~Aharonov, A.~Casher, T.~Kaufherr and S.~Nussinov,
+  \emph{Quantum interference experiments, modular variables and weak measurements}, New J.\
+  Phys.\ \textbf{12} (2010), 013023; arXiv:0910.4227.
+\bibitem{W1} S.~L.~Woronowicz, \emph{The quantum problem of moments~I}, Rep.\ Math.\ Phys.\
+  \textbf{1} (1970), 135--145.
+\end{thebibliography}
+
+\end{document}
