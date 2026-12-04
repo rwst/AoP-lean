@@ -208,4 +208,86 @@ distribution of a Schwartz function are those of the function
 \item Eq.~(10) omits the factor $|\hbar|^\beta$ from $P^\beta = (-i\hbar\partial)^\beta$.
 \end{itemize}
 
+\section*{Related literature}
+
+Theorem~5 for the sup and $L^2$ families, with the estimates of Steps~1--3, and the
+characterization of $\mathcal{S}(\mathbb{R})$ by finite moments have appeared before. We have
+not found the $L^1$ family treated as a family of its own, nor the Remark ``General $L^p$''
+stated as a theorem.
+
+\paragraph{Theorem 5.} Simon~\cite{Simon}, Section~5, proves that the sup seminorms~(1) and the
+$L^2$ seminorms~(3) are equivalent families on $\mathcal{S}(\mathbb{R})$. His Lemma~6 is Step~1,
+with the weight $(1+x^2)^{-1}$ in place of the split at $|x| = 1$:
+$\|f\|_{L^2} \le \pi^{1/2}(\|f\|_\infty + \|xf\|_\infty)$. For the converse he notes that ``the
+above trick does not work'' and uses the Fourier transform instead,
+$\|f\|_\infty \le 2^{-1/2}(\|f\|_{L^2} + \|f'\|_{L^2})$ (Lemmas~7 and~8). He defines equivalence
+of families of norms by the mutual bounds of Step~4. Reed and Simon~\cite{RS}, Appendix to
+Section~V.3, Lemma~1, replace the Fourier step by Steps~2 and~3 of the brief: from
+$f(x) = \int_{-\infty}^x f'$,
+\[
+  \|f\|_\infty \le \|f'\|_{L^1} \le \|(1+x^2)^{-1}\|_{L^2}\, \|(1+x^2) f'\|_{L^2},
+\]
+together with $(x^\alpha \partial^\beta f)' = \alpha x^{\alpha-1}\partial^\beta f + x^\alpha
+\partial^{\beta+1} f$, which gives eq.~(9). The constant $\|(1+x^2)^{-1}\|_{L^2} = (\pi/2)^{1/2}$
+is the one in eq.~(7). Both work on $\mathcal{S}(\mathbb{R})$ only. There the hypothesis
+$\|f\|^{L^1}_{\alpha,\beta} < \infty$ of eq.~(9) (see ``Problems found in the brief'') holds
+automatically, and neither states (i)~$\Leftrightarrow$~(ii)~$\Leftrightarrow$~(iii) for an
+arbitrary smooth $f$. Becnel and Sengupta~\cite{BS}, Sections~9 and~10, follow Simon's route,
+also on $\mathbb{R}^d$. Keyl, Kiukas and Werner~\cite{KKW}, Section~2.2.1, note that the $L^2$
+seminorms induce the topology of $\mathcal{S}(\mathbb{R}^N)$ because
+$\prod_i (1+q_i^2)^{-1} \in L^2 \cap L^\infty$. The fundamental-theorem-of-calculus step goes
+back to Schwartz~\cite{Schwartz}. In Chapter~VII, \S3, formula (VII,~3;~4), he writes a function
+of $\mathcal{S}$ as the integral of its derivative from $-\infty$: ``une majoration d'une
+dérivée donne une majoration de la fonction''. The Remark after Theorem~XVIII of Chapter~VI
+bounds a function by the $L^1$ norms of its first derivatives.
+
+For smooth $f$, (i)~$\Leftrightarrow$~(iii) is in Roberts~\cite{Roberts}, Section~4. The
+maximal invariant domain of position and momentum consists of the smooth $\varphi$ with
+$x^k \varphi^{(m)} \in L^2$ for all $k$, $m$, and Roberts identifies it with the Schwartz space
+and its topology through $L^2$-type norms.
+
+\paragraph{The remark after eq.~(10).} That finite expectation values characterize
+$\mathcal{S}$ is the content of Roberts' identification of $\mathcal{S}$ as the maximal
+invariant domain of $Q$ and $P$~\cite{Roberts}. Keyl, Kiukas and Werner~\cite{KKW}, Lemma~2.1,
+prove that $\varphi \in L^2(\mathbb{R}^N)$ is in $\mathcal{S}(\mathbb{R}^N)$ if and only if
+$\|Q^\alpha P^\beta \varphi\| < \infty$ for all $\alpha$, $\beta$. They read the condition
+weakly, as boundedness of $\psi \mapsto \braket{P^\beta Q^\alpha \psi | \varphi}$ on
+$\mathcal{S}(\mathbb{R}^N)$. This is the $L^2$ statement \lean{exists_schwartzMap_ae_eq}. Their
+proof uses the self-adjointness of $Q^\alpha$ and $P^\beta$ and the fact that $\mathcal{S}$ is a
+core, not weak derivatives. They also show that the seminorms $\|f(Q,P)\varphi\|$, $f$ a
+polynomial, induce the topology. A third route is the Hermite expansion. A tempered
+distribution lies in $\mathcal{S}(\mathbb{R})$ if and only if its Hermite coefficients
+decrease rapidly (Simon~\cite{Simon}, Theorems~1 and~3; Reed and Simon~\cite{RS},
+Theorems~V.13 and~V.14), and the coefficients of $u$ decrease rapidly if all
+$x^\alpha\partial^\beta u$ are in $L^2$, since $(x^2 - \partial^2 + 1)^m u$ is a finite
+combination of them. Carcassi, Calderón and Aidala~\cite{CCA} give the physical motivation:
+requiring finite expectation values for all polynomials in position and momentum gives the
+Schwartz space, not $L^2$.
+
+\paragraph{The Remark ``General $L^p$''.} Schwartz~\cite{Schwartz}, Chapter~VI, \S8, introduces
+the spaces $\mathcal{D}_{L^p}$ of smooth functions all of whose derivatives are in $L^p$, and
+shows that $\mathcal{D}_{L^p} \subset \mathcal{D}_{L^q}$ for $q \ge p$ and that
+$\mathcal{D}_{L^p}$ lies in the space of bounded smooth functions, with continuous inclusions.
+In Chapter~VII, \S5, he uses that the weighted norms
+$\int |D^p \varphi|\,(1+|\eta|^2)^k\,d\eta$ are bounded on bounded subsets of $\mathcal{S}$.
+These are the two directions of the Remark, without weights in the first case, but we have not
+found the statement that the $L^p$ seminorms define $\mathcal{S}(\mathbb{R})$ and its topology.
+
+\begin{thebibliography}{99}
+\bibitem{BS} J.~Becnel and A.~Sengupta, \emph{The Schwartz space: tools for quantum mechanics
+  and infinite dimensional analysis}, Mathematics \textbf{3} (2015), 527--562.
+\bibitem{CCA} G.~Carcassi, F.~Calderón and C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, arXiv:2308.06669.
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev.\ Math.\
+  Phys.\ \textbf{28} (2016), 1630001; arXiv:1503.04086.
+\bibitem{RS} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised and enlarged edition, Academic Press, New York, 1980.
+\bibitem{Roberts} J.~E.~Roberts, \emph{The Dirac bra and ket formalism}, J.~Math.\ Phys.\
+  \textbf{7} (1966), 1097--1104.
+\bibitem{Schwartz} L.~Schwartz, \emph{Théorie des distributions}, nouvelle édition, Hermann,
+  Paris, 1966.
+\bibitem{Simon} B.~Simon, \emph{Distributions and their Hermite expansions}, J.~Math.\ Phys.\
+  \textbf{12} (1971), 140--148.
+\end{thebibliography}
+
 \end{document}
