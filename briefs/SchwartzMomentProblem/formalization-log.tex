@@ -190,4 +190,95 @@ but it has only one ray, so its states are determined. What is needed is two non
 with disjoint supports, compact or not, for instance a compactly supported function and its
 translate in a space closed under translations (log, ``Other state spaces'').
 
+%======================================================================
+
+\section*{Related literature}
+
+The construction of Theorem~1 and the explanation in Section~3 have appeared before. We have
+not found the Remark after Theorem~1 in the literature.
+
+\paragraph{Theorem 1.} Aharonov, Pendleton and Petersen~\cite{APP}, Section~3, consider
+$\psi_\alpha = \psi_1 + e^{i\alpha}\psi_2$ for a particle shared by two separate regions and state
+without proof that $\braket{p}$, $\braket{p^2}$ ``and all other moments of momentum'' are the same
+for $\psi_0$ and $\psi_\alpha$, although the momentum distribution changes. This is known as the
+non-overlapping wave function paradox. Popescu~\cite{Popescu} states it for all moments
+$\braket{x^n p^k}$, with the brief's reason: when $\psi_1$ and $\psi_2$ do not overlap, neither do
+$\psi_1$ and $\partial\psi_2/\partial x$.
+Woronowicz~\cite{W1}, in Counterexample~II, credited to J.~Pleba\'nski, uses the same
+mechanism for Schwartz functions with disjoint supports, since ``the supports of functions are
+never enlarged by differential operators''. He compares the superposition
+$\ket{\varphi_1 + \varphi_2}\bra{\varphi_1 + \varphi_2}$ with the mixture
+$\ket{\varphi_1}\bra{\varphi_1} + \ket{\varphi_2}\bra{\varphi_2}$ rather than varying a phase.
+Semon and Taylor~\cite{ST} prove a ``no-shift theorem'' for the Aharonov--Bohm effect. For
+non-overlapping packets the expectation value of every mixed monomial in the three components of
+position and of kinetic momentum is independent of the Aharonov--Bohm phase. This is Theorem~1
+on $\mathbb{R}^3$, with the phase supplied by the potential, and they conclude that the position
+distribution is not determined by its moments. Sala Mayato, Loughlin and Cohen~\cite{SLC} treat
+exactly the brief's family in one dimension. They show that all mixed moments
+$\braket{x^n p^m}$ of the Wigner function are independent of $\alpha$, and so the Wigner function
+and the momentum distribution are moment-indeterminate. They note that all moments exist when
+$\psi_1$, $\psi_2$ are bump functions. In~\cite{SLC2} they generalize the construction to other
+self-adjoint operators.
+
+The construction also answers a question of Keyl, Kiukas and Werner~\cite{KKW}. In Section~6.3
+(arXiv numbering) they doubt that the position distribution $\operatorname{Tr}(T E(\cdot))$ of
+every Schwartz operator $T$ is determined by its moments (``most likely this is not the
+case''). Theorem~1 applied in momentum space settles this: the Schwartz functions whose
+Fourier transforms are $\psi_0$ and $\psi_\pi$ have the same moments of position, and their
+position distributions differ, as in the dual case of~\cite{SLC}. The same disjoint-support device shows that a single unitary is never
+informationally complete for pure states in phase retrieval~\cite{LOPT}.
+
+\paragraph{Section 3.} Tollaksen, Aharonov, Casher, Kaufherr and Nussinov~\cite{TACKN} state the
+conclusion of the brief in almost these words. Observables that are simple functions of position
+and momentum ``are not sensitive to the relative phase between different lumps'' of the wave
+function, the operators that are sensitive to it ``are exponentials of the position and
+momentum'', and these are non-local because they ``translate the different lumps''. The
+translation in \lean{matrixElement_translate_psi_inj} and \lean{not_isLocal_translate} is the
+shift operator $e^{ipL/\hbar}$ of Popescu~\cite{Popescu}, who resolves the paradox with it: its
+expectation value depends on $\alpha$, and it is non-local because it shifts the particle by the
+distance $L$ between the packets. Its Hermitian parts $\sin(pL/\hbar)$, $\cos(pL/\hbar)$ and the
+modular momentum $p \bmod 2\pi\hbar/L$ are the observables introduced in~\cite{APP}, and Semon and
+Taylor~\cite{ST} prove that the expectation value of $\sin(a \cdot \pi)$ shifts. Peetre's theorem~\cite{Peetre,PeetreR} is the
+converse of the property the brief uses: a linear operator that does not enlarge supports is
+locally a differential operator. The formalization needs only the direct property.
+
+\paragraph{The Remark after Theorem 1.} The identity
+$\braket{\psi|P^\beta X^{2\alpha} P^\beta|\psi} = \hbar^{2\beta}\|x^\alpha\partial^\beta\psi\|^2$
+of \lean{matrixElement_P_pow_X_pow_P_pow} is the computation in the proof of~\cite{KKW},
+Proposition~4.2. We have not found the reading of the Remark, that the moments fix the
+seminorms of $\psi$ but not its position in $\mathcal{S}(\mathbb{R})$.
+
+\paragraph{When the moments do determine the state.} The brief does not address the question.
+Woronowicz~\cite{W1} proves uniqueness under an analyticity condition on
+$\omega(a^n(a^+)^n)$, and Keyl, Kiukas and Werner~\cite{KKW}, Theorem~4.4, for analytic
+positive Schwartz operators on $L^2(\mathbb{R}^N)$; see \lean{open-problems.tex}.
+
+\begin{thebibliography}{99}
+\bibitem{APP} Y.~Aharonov, H.~Pendleton and A.~Petersen, \emph{Modular variables in quantum
+  theory}, Int.\ J.\ Theor.\ Phys.\ \textbf{2} (1969), 213--230.
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev.\ Math.\
+  Phys.\ \textbf{28} (2016), 1630001; arXiv:1503.04086.
+\bibitem{LOPT} L.~Liehr, D.~Omer, B.~Pineau and M.~A.~Taylor, \emph{Informational completeness
+  for pure quantum states: minimality and stability}, arXiv:2612.01251 (2026).
+\bibitem{Peetre} J.~Peetre, \emph{Une caractérisation abstraite des opérateurs
+  différentiels}, Math.\ Scand.\ \textbf{7} (1959), 211--218.
+\bibitem{PeetreR} J.~Peetre, \emph{Réctification à l'article ``Une caractérisation abstraite
+  des opérateurs différentiels''}, Math.\ Scand.\ \textbf{8} (1960), 116--120.
+\bibitem{Popescu} S.~Popescu, \emph{Dynamical quantum non-locality}, Nature Phys.\
+  \textbf{6} (2010), 151--153.
+\bibitem{SLC} R.~Sala Mayato, P.~Loughlin and L.~Cohen, \emph{M-indeterminate distributions in
+  quantum mechanics and the non-overlapping wave function paradox}, Phys.\ Lett.\ A
+  \textbf{382} (2018), 2914--2921; arXiv:1807.11725.
+\bibitem{SLC2} R.~Sala Mayato, P.~Loughlin and L.~Cohen, \emph{Generating M-indeterminate
+  probability densities by way of quantum mechanics}, J.~Theor.\ Probab.\ \textbf{35} (2022),
+  1537--1555; arXiv:2001.02134.
+\bibitem{ST} M.~D.~Semon and J.~R.~Taylor, \emph{Expectation values in the Aharonov--Bohm
+  effect}, Nuovo Cimento B \textbf{97} (1987), 25--40.
+\bibitem{TACKN} J.~Tollaksen, Y.~Aharonov, A.~Casher, T.~Kaufherr and S.~Nussinov,
+  \emph{Quantum interference experiments, modular variables and weak measurements}, New J.\
+  Phys.\ \textbf{12} (2010), 013023; arXiv:0910.4227.
+\bibitem{W1} S.~L.~Woronowicz, \emph{The quantum problem of moments~I}, Rep.\ Math.\ Phys.\
+  \textbf{1} (1970), 135--145.
+\end{thebibliography}
+
 \end{document}
