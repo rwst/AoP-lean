@@ -1,0 +1,531 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ez}{e_z}
+
+\title{Complete proofs for the brief\\
+  \emph{Directional vectors vs quantum state vectors}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Directional vectors
+  vs quantum state vectors}~\cite{brief}: eqs.~(1)--(3); that the state vector
+  $\cos\frac\theta2 e^{-i\varphi/2}\ket{z^+} + \sin\frac\theta2 e^{i\varphi/2}\ket{z^-}$ belongs
+  to the direction $(\cos\varphi\sin\theta, \sin\varphi\sin\theta, \cos\theta)$; that the
+  probability is linear (affine) in the direction; that states are rays and the rays of $\C^2$
+  are the directions in space; that the outcomes of a measurement are opposite directions; and
+  that a turn of the direction is half a turn of the state vector. The statements and proofs are
+  those checked in Lean, written out in prose and stated in the generality in which they are
+  checked. Standard facts are cited, not proved again. Three kinds of places are marked. \gen
+  marks where the statement or the argument is more general than in the brief. \gap marks a step
+  that the brief leaves out. \corr marks where a claim of the brief needs a correction. In short:
+  every claim of the brief holds. The second ket of the abstract and of eq.~(3) must be
+  $\ket{z^-}$, and the probability is affine, not proportional, in the component along the
+  measured direction.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}\label{sec:setting}
+
+$H = \C^2$ with its standard inner product $\braket{\chi|\psi} = \bar\chi_0\psi_0 +
+\bar\chi_1\psi_1$, linear in $\psi$, and $\ket{z^+} = e_0$, $\ket{z^-} = e_1$. For
+$\theta, \varphi \in \R$ the \emph{direction} and the \emph{state vector} of the brief are
+\[
+  v(\theta,\varphi) = (\cos\varphi\sin\theta,\ \sin\varphi\sin\theta,\ \cos\theta) \in \R^3,
+  \qquad
+  \psi(\theta,\varphi) = \cos\tfrac\theta2\, e^{-i\varphi/2}\ket{z^+}
+    + \sin\tfrac\theta2\, e^{i\varphi/2}\ket{z^-} \in H .
+\]
+\corr The brief writes $\ket{z^+}$ for both kets, in the abstract and in eq.~(3). The second is
+$\ket{z^-}$, as the computation of $p(z^-)$ in eq.~(3) shows. With $\ket{z^-}$ the phases have
+the right signs: the Bloch vector of $\psi(\theta,\varphi)$ is $v(\theta,\varphi)$
+(Theorem~\ref{thm:bloch}), not its mirror image $v(\theta,-\varphi)$.
+
+\gen $\theta$ and $\varphi$ range over all of $\R$ in every statement below; the brief's
+pictures have $0 \le \theta \le \pi$.
+
+\begin{definition}[Bloch vector]
+  The \emph{Bloch vector} of $\psi = (\psi_0, \psi_1) \in H$ is
+  \[
+    a(\psi) = \bigl(2\Re(\bar\psi_0\psi_1),\ 2\Im(\bar\psi_0\psi_1),\
+      |\psi_0|^2 - |\psi_1|^2\bigr) \in \R^3 .
+  \]
+\end{definition}
+
+Its components are the Pauli expectations $\braket{\psi|\sigma_i|\psi}$, with
+$\sigma_1 = \begin{pmatrix}0&1\\1&0\end{pmatrix}$,
+$\sigma_2 = \begin{pmatrix}0&-i\\i&0\end{pmatrix}$,
+$\sigma_3 = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$, as one checks entry by entry. It is not
+normalized: its length is $\|\psi\|^2$ (Lemma~\ref{lem:bloch}). For $x \in \R^3$ write
+$x\cdot\sigma = x_1\sigma_1 + x_2\sigma_2 + x_3\sigma_3$, a traceless Hermitian matrix; the map
+$x \mapsto x\cdot\sigma$ is a real-linear bijection onto the traceless Hermitian $2\times2$
+matrices.
+
+The brief does not use the Bloch vector. It relates the state vector to the direction through
+the probabilities along $\ez = (0,0,1)$ only. The Bloch vector fixes the ray completely
+(Proposition~\ref{prop:rays}), so that the brief's statement that the state vector ``also
+corresponds to a direction in physical space'' becomes a theorem in both directions.
+
+\section{The Bloch vector of a vector of \texorpdfstring{$\C^2$}{C2}}\label{sec:bloch}
+
+\begin{lemma}\label{lem:bloch}
+  For all $\psi, \chi \in H$ and $c \in \C$:
+  \begin{enumerate}
+  \item $\ket\psi\bra\psi = \frac12\bigl(\|\psi\|^2\, 1 + a(\psi)\cdot\sigma\bigr)$;
+  \item $a(c\psi) = |c|^2 a(\psi)$;
+  \item $a(\psi)\cdot a(\psi) = \|\psi\|^4$;
+  \item \textup{(Born probability)} $|\braket{\chi|\psi}|^2 = \frac12\bigl(\|\chi\|^2\|\psi\|^2
+    + a(\chi)\cdot a(\psi)\bigr)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Compare entries: the diagonal entries of $\ket\psi\bra\psi$ are $|\psi_0|^2$ and
+  $|\psi_1|^2$, the off-diagonal ones $\psi_0\bar\psi_1$ and $\bar\psi_0\psi_1$. (2) Each
+  component is a Hermitian form in $\psi$. (3) $4|\bar\psi_0\psi_1|^2 +
+  (|\psi_0|^2 - |\psi_1|^2)^2 = (|\psi_0|^2 + |\psi_1|^2)^2$. (4) Put $z = \bar\chi_0\chi_1$ and
+  $w = \bar\psi_0\psi_1$. Then $a(\chi)\cdot a(\psi) = 4\Re(\bar z w) + (|\chi_0|^2 -
+  |\chi_1|^2)(|\psi_0|^2 - |\psi_1|^2)$, and
+  \[
+    \tfrac12\bigl(\|\chi\|^2\|\psi\|^2 + (|\chi_0|^2 - |\chi_1|^2)(|\psi_0|^2 - |\psi_1|^2)\bigr)
+      = |\chi_0\psi_0|^2 + |\chi_1\psi_1|^2 .
+  \]
+  So the right-hand side of (4) is $|\chi_0\psi_0|^2 + |\chi_1\psi_1|^2 +
+  2\Re(\chi_0\bar\chi_1\bar\psi_0\psi_1)$, which is $|\bar\chi_0\psi_0 + \bar\chi_1\psi_1|^2$.
+\end{proof}
+
+\gen (4) holds for all vectors, not only unit vectors: the Born probability is affine in the
+Bloch vectors of the two states. For unit vectors it reads $|\braket{\chi|\psi}|^2 =
+\frac12(1 + a(\chi)\cdot a(\psi))$. Equivalently, (4) is $\tr(\ket\chi\bra\chi\,
+\ket\psi\bra\psi)$ computed from (1) with $\tr(\sigma_i\sigma_j) = 2\delta_{ij}$; the Lean proof
+expands coordinates instead.
+
+\begin{proposition}[rays and orthogonality]\label{prop:rays}
+  Let $\chi, \psi \in H$ be unit vectors.
+  \begin{enumerate}
+  \item $\chi = c\psi$ for some $c \in \C$ if and only if $a(\chi) = a(\psi)$.
+  \item $\braket{\chi|\psi} = 0$ if and only if $a(\chi) = -a(\psi)$.
+  \item Every unit vector of $\R^3$ is the Bloch vector of a unit vector of $H$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  The Bloch vectors $a = a(\chi)$, $b = a(\psi)$ are unit vectors by Lemma~\ref{lem:bloch}(3).
+  (1) If $\chi = c\psi$, then $|c| = 1$, and $a(\chi) = a(\psi)$ by Lemma~\ref{lem:bloch}(2).
+  Conversely, if $a = b$, Lemma~\ref{lem:bloch}(4) gives $|\braket{\psi|\chi}|^2 =
+  \frac12(1 + 1) = 1 = \|\psi\|^2\|\chi\|^2$: equality holds in the Cauchy--Schwarz inequality,
+  so $\chi$ is a multiple of $\psi$.
+  (2) By Lemma~\ref{lem:bloch}(4), $a\cdot b = 2|\braket{\chi|\psi}|^2 - 1$, so
+  $|a + b|^2 = 2 + 2a\cdot b = 4|\braket{\chi|\psi}|^2$. Hence $\braket{\chi|\psi} = 0$ if and
+  only if $a + b = 0$.
+  (3) Let $|a| = 1$. If $a_3 = -1$, then $a = (0, 0, -1) = a(e_1)$. Otherwise
+  $x = (1 + a_3,\ a_1 + ia_2)$ has $\|x\|^2 = (1 + a_3)^2 + a_1^2 + a_2^2 = 2(1 + a_3) > 0$, and
+  \[
+    a(x) = \bigl(2(1 + a_3)a_1,\ 2(1 + a_3)a_2,\ (1 + a_3)^2 - (1 - a_3^2)\bigr)
+      = 2(1 + a_3)\,a ,
+  \]
+  so $a(x/\|x\|) = a$ by Lemma~\ref{lem:bloch}(2).
+\end{proof}
+
+\section{The brief's equations}\label{sec:equations}
+
+\begin{proposition}[eqs.~(1)--(3)]\label{prop:eqs}
+  For all $\theta, \varphi \in \R$:
+  \begin{enumerate}
+  \item eq.~(1): $v(\theta,\varphi)\cdot v(\theta,\varphi) = 1$;
+  \item eqs.~(2), (3): $p(z^+) = |\braket{z^+|\psi(\theta,\varphi)}|^2 = \cos^2\frac\theta2 =
+    \frac{1 + \cos\theta}2$ and $p(z^-) = |\braket{z^-|\psi(\theta,\varphi)}|^2 =
+    \sin^2\frac\theta2 = \frac{1 - \cos\theta}2$;
+  \item eq.~(3): $\|\psi(\theta,\varphi)\| = 1$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $(\cos^2\varphi + \sin^2\varphi)\sin^2\theta + \cos^2\theta = 1$, as in the brief.
+  (2) $\braket{z^\pm|\psi}$ is the corresponding coordinate of $\psi$, whose modulus is
+  $|\cos\frac\theta2|$, resp.\ $|\sin\frac\theta2|$, since $|e^{\mp i\varphi/2}| = 1$; then use
+  $\cos^2\frac\theta2 = \frac12(1 + \cos\theta)$ and $\sin^2\frac\theta2 =
+  \frac12(1 - \cos\theta)$. (3) $\|\psi\|^2 = \cos^2\frac\theta2 + \sin^2\frac\theta2$.
+\end{proof}
+
+\begin{remark}[the lengths in Fig.~2]
+  Eq.~(2) writes $p(z^+)$ as the ratio $\overline{Az^-}/\overline{z^+z^-}$. On the unit circle
+  of Fig.~2 (left), $A$ is the foot of the perpendicular from the state to the diameter from
+  $z^-$ (height $-1$) to $z^+$ (height $1$). $A$ has height $\cos\theta$, so
+  $\overline{Az^-} = 1 + \cos\theta$ and $\overline{z^+z^-} = 2$. This step of plane geometry is
+  not formalized; the formalization starts from $\frac12(1 + \cos\theta)$.
+\end{remark}
+
+\begin{theorem}[the state vector of a direction]\label{thm:bloch}
+  For all $\theta, \varphi, \theta', \varphi' \in \R$:
+  \begin{enumerate}
+  \item $a(\psi(\theta,\varphi)) = v(\theta,\varphi)$;
+  \item $|\braket{\psi(\theta',\varphi')|\psi(\theta,\varphi)}|^2 =
+    \frac12\bigl(1 + v(\theta',\varphi')\cdot v(\theta,\varphi)\bigr)$;
+  \item $\psi(0,0) = \ket{z^+}$ and $v(0,0) = \ez$, so eq.~(2) is the case
+    $(\theta',\varphi') = (0,0)$ of (2).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) $\bar\psi_0\psi_1 = \cos\frac\theta2\sin\frac\theta2\, e^{i\varphi} =
+  \frac12\sin\theta\, e^{i\varphi}$, whose real and imaginary parts, doubled, are
+  $\sin\theta\cos\varphi$ and $\sin\theta\sin\varphi$; and $|\psi_0|^2 - |\psi_1|^2 =
+  \cos^2\frac\theta2 - \sin^2\frac\theta2 = \cos\theta$. (2) Lemma~\ref{lem:bloch}(4) with
+  Proposition~\ref{prop:eqs}(3) and (1). (3) By definition.
+\end{proof}
+
+\gap (2) is the brief's ``linearity is in terms of probability'' for an arbitrary measured
+direction: the probability is affine in the components of either direction. The brief states it
+for $\ez$ only.
+
+\begin{proposition}[$\theta + 2\pi$]\label{prop:twopi}
+  $\psi(\theta + 2\pi, \varphi) = -\psi(\theta,\varphi)$ and $v(\theta + 2\pi, \varphi) =
+  v(\theta,\varphi)$. So the two vectors have the same direction, the same ray and, by
+  Proposition~\ref{prop:eqs}, the same probabilities.
+\end{proposition}
+
+\begin{proof}
+  $\cos(\frac\theta2 + \pi) = -\cos\frac\theta2$ and $\sin(\frac\theta2 + \pi) =
+  -\sin\frac\theta2$; $\cos$ and $\sin$ have period $2\pi$.
+\end{proof}
+
+\section{Why the probability is affine}\label{sec:affine}
+
+The brief says that ``the probability of outcome must be proportional to the component in that
+direction''. \corr It is proportional to the length $\overline{Az^-} = 1 + \cos\theta$ of
+Fig.~2, that is, affine in the component: $p(z^+) = \frac12(1 + v\cdot\ez)$. A probability
+proportional to the component $v_z$ would be negative on the lower hemisphere. \gap The brief
+gives no argument for the requirement; the following theorem makes it precise and shows that it
+determines eq.~(2).
+
+Let $R_z(\alpha)$ be the rotation of $\R^3$ about $\ez$ by the angle $\alpha$
+(Section~\ref{sec:rot}).
+
+\begin{theorem}[the affine law]\label{thm:affine}
+  Let $f : \R^3 \to \R$ be affine, with $f(R_z(\alpha)v) = f(v)$ for all $\alpha \in \R$ and all
+  unit vectors $v$, and with $f(\ez) = 1$ and $f(-\ez) = 0$. Then $f(v) = \frac12(1 + v_3)$ for
+  every $v \in \R^3$. In particular $f(v(\theta,\varphi)) = p(z^+)$ for the state vector
+  $\psi(\theta,\varphi)$.
+\end{theorem}
+
+\begin{proof}
+  Write $f(v) = c_1v_1 + c_2v_2 + c_3v_3 + d$. The quarter turn $R_z(\pi/2)$ takes
+  $e_x = (1,0,0)$ to $e_y = (0,1,0)$ and $e_y$ to $-e_x$, so invariance gives $c_2 + d =
+  c_1 + d$ and $-c_1 + d = c_2 + d$; hence $c_1 = c_2 = 0$. Then $f(\pm\ez) = d \pm c_3$ gives
+  $c_3 = d = \frac12$. The last claim is Proposition~\ref{prop:eqs}(2).
+\end{proof}
+
+\gen Only the quarter turn of $e_x$ and of $e_y$ is used, and the conclusion holds on all of
+$\R^3$, not only on the sphere. An affine function on the sphere determines the affine map,
+since the sphere spans $\R^3$ affinely; so ``an affine function of the direction'' may be read
+either way. Müller and Masanes~\cite{MM} prove the corresponding law $M_x(\omega) = c +
+\frac a2\langle\hat\omega_x, \hat\omega\rangle$ in any dimension, under covariance of the
+measurements under all rotations.
+
+\section{States are rays, and rays are directions}\label{sec:rays}
+
+\begin{theorem}\label{thm:rays}
+  For all $\theta, \varphi, \theta', \varphi' \in \R$:
+  \begin{enumerate}
+  \item $\psi(\theta',\varphi') = c\,\psi(\theta,\varphi)$ for some $c \in \C$ if and only if
+    $v(\theta',\varphi') = v(\theta,\varphi)$;
+  \item $\braket{\psi(\theta',\varphi')|\psi(\theta,\varphi)} = 0$ if and only if
+    $v(\theta',\varphi') = -v(\theta,\varphi)$;
+  \item every unit vector $\psi \in H$ is $\psi = c\,\psi(\theta,\varphi)$ with $|c| = 1$, for
+    some $\theta \in [0,\pi]$ and $\varphi \in \R$;
+  \item every unit vector $v \in \R^3$ is $v(\theta,\varphi)$ for some $\theta, \varphi$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1), (2): Proposition~\ref{prop:rays}(1), (2) with Theorem~\ref{thm:bloch}(1) and
+  Proposition~\ref{prop:eqs}(3).
+  (3) $|\psi_0|^2 + |\psi_1|^2 = 1$, so $|\psi_0| \le 1$. Put $\theta = 2\arccos|\psi_0| \in
+  [0, \pi]$; then $\cos\frac\theta2 = |\psi_0|$ and $\sin\frac\theta2 = \sqrt{1 - |\psi_0|^2} =
+  |\psi_1|$. Let $\alpha = \arg\psi_0$, $\beta = \arg\psi_1$, and put $\varphi = \beta - \alpha$,
+  $c = e^{i(\alpha + \beta)/2}$. Then $c\,e^{-i\varphi/2} = e^{i\alpha}$ and
+  $c\,e^{i\varphi/2} = e^{i\beta}$, so $c\,\psi(\theta,\varphi) = (|\psi_0|e^{i\alpha},
+  |\psi_1|e^{i\beta}) = \psi$.
+  (4) Put $\theta = \arccos v_3$ and $\varphi = \arg(v_1 + iv_2)$. Then $\sin\theta =
+  \sqrt{1 - v_3^2} = |v_1 + iv_2|$, and $|w|\cos\arg w = \Re w$, $|w|\sin\arg w = \Im w$ for
+  $w = v_1 + iv_2$.
+\end{proof}
+
+\gap (1) is the brief's ``quantum states correspond to rays'' together with ``which also
+corresponds to a direction in physical space'', proved in both directions. (2) is ``the outcomes
+are a set of opposite direction''. (3) shows that the brief's form~(3) covers every state, which
+the abstract presupposes; (4) does the same for eq.~(1).
+
+The correspondence is also a homeomorphism. Let $\PP(\C^2)$ be the projective line, the set of
+rays $[x]$ of nonzero $x \in \C^2$, with the quotient topology.
+
+\begin{theorem}[the Bloch sphere]\label{thm:sphere}
+  The map $[x] \mapsto a(x/\|x\|)$ is well defined and is a homeomorphism of $\PP(\C^2)$ onto the
+  unit sphere $S^2 \subset \R^3$. It takes the ray of $\psi(\theta,\varphi)$ to
+  $v(\theta,\varphi)$.
+\end{theorem}
+
+\begin{proof}
+  Well defined: for $c \ne 0$, $a(cx/\|cx\|) = a(x/\|x\|)$ by Lemma~\ref{lem:bloch}(2). It lands
+  in $S^2$ by Lemma~\ref{lem:bloch}(3). It is injective by Proposition~\ref{prop:rays}(1) and
+  surjective by Proposition~\ref{prop:rays}(3). It is continuous, because $x \mapsto
+  a(x)/\|x\|^2$ is continuous on $\C^2 \setminus \{0\}$ and the topology of $\PP(\C^2)$ is the
+  quotient topology. $\PP(\C^2)$ is compact, as the continuous image of the unit sphere of
+  $\C^2$, and $S^2$ is Hausdorff; so the continuous bijection is a homeomorphism. The last claim
+  is Theorem~\ref{thm:bloch}(1) with $\|\psi(\theta,\varphi)\| = 1$.
+\end{proof}
+
+\gen The brief identifies the states of a qubit with the directions in space as sets; the
+theorem identifies them as topological spaces. Compactness and the Hausdorff property of
+$\PP(\C^2)$ are taken from TauCeti; this is the standard identification of the projective line
+with the sphere (Landsman~\cite{Landsman}, Proposition~5.8, as a bijection). Under it the
+projector of a ray with Bloch vector $a$ is $\frac12(1 + a\cdot\sigma)$, by
+Lemma~\ref{lem:bloch}(1).
+
+\section{Half a turn}\label{sec:rot}
+
+The brief shows in the $(x, z)$ plane that ``a line returns to itself after half a turn''. \gen
+The formalization makes the turn a rotation, about any axis.
+
+\begin{definition}
+  For $n \in \R^3$ and $\alpha \in \R$ let $R_n(\alpha)$ be the matrix of the map
+  \[
+    x \mapsto \cos\alpha\, x + \sin\alpha\, (n \times x) + (1 - \cos\alpha)(n\cdot x)\, n
+  \]
+  (Rodrigues' formula), and let $U_n(\alpha) = \cos\frac\alpha2\, 1 - i\sin\frac\alpha2\,
+  (n\cdot\sigma)$, the spin rotation. For a unit vector $n$, $R_n(\alpha)$ is the rotation about
+  $n$ by $\alpha$, and $U_n(\alpha) = \exp(-i\alpha\, n\cdot\sigma/2)$.
+\end{definition}
+
+\begin{proposition}\label{prop:spin}
+  Let $n$ be a unit vector and $\alpha \in \R$.
+  \begin{enumerate}
+  \item $U_n(\alpha) \in SU(2)$, and $(R_n(\alpha)x)\cdot\sigma =
+    U_n(\alpha)\,(x\cdot\sigma)\,U_n(\alpha)^*$ for every $x \in \R^3$.
+  \item For every $n \in \R^3$: $R_n(\alpha + 2\pi) = R_n(\alpha)$, $R_n(2\pi) = 1$,
+    $U_n(\alpha + 2\pi) = -U_n(\alpha)$ and $U_n(2\pi) = -1$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $(n\cdot\sigma)^2 = |n|^2 = 1$ and $n\cdot\sigma$ is Hermitian, so
+  $U_n(\alpha)U_n(\alpha)^* = \cos^2\frac\alpha2 + \sin^2\frac\alpha2 = 1$, and $\det U_n(\alpha)
+  = \cos^2\frac\alpha2 + \sin^2\frac\alpha2|n|^2 = 1$. The conjugation identity is checked entry
+  by entry, after writing $\alpha = 2\beta$ and using $\cos 2\beta = \cos^2\beta - \sin^2\beta$,
+  $\sin 2\beta = 2\sin\beta\cos\beta$ and $|n| = 1$. (2) $\cos$ and $\sin$ have period $2\pi$,
+  and $\cos(\frac\alpha2 + \pi) = -\cos\frac\alpha2$, $\sin(\frac\alpha2 + \pi) =
+  -\sin\frac\alpha2$.
+\end{proof}
+
+A unitary $2\times2$ matrix $U$ acts on $\R^3$ by $(\rho(U)x)\cdot\sigma = U(x\cdot\sigma)U^*$.
+On $SU(2)$ this is the double cover $\rho : SU(2) \to SO(3)$: a surjective homomorphism with
+kernel $\{1, -1\}$ (Landsman~\cite{Landsman}, Proposition~5.5; in the formalization, TauCeti's
+\lean{TauCeti.SU2.toSO3}, \lean{TauCeti.SU2.toSO3_surjective}, \lean{TauCeti.SU2.toSO3_eq_one_iff}).
+The matrix $\rho(U)$ is the only one with this property, since $x \mapsto x\cdot\sigma$ is
+injective.
+
+\begin{theorem}[a rotation acts by half the angle]\label{thm:double}
+  Let $n$ be a unit vector and $\alpha \in \R$.
+  \begin{enumerate}
+  \item $\rho(U_n(\alpha)) = R_n(\alpha)$.
+  \item $\rho(g) = \rho(h)$ for $g, h \in SU(2)$ if and only if $g = \pm h$.
+  \item The elements $g \in SU(2)$ with $\rho(g) = R_n(\alpha)$ are exactly $U_n(\alpha)$ and
+    $U_n(\alpha + 2\pi) = -U_n(\alpha)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) By Proposition~\ref{prop:spin}(1) and the uniqueness of $\rho(U)$. (2) $\rho(g) = \rho(h)$
+  if and only if $h^{-1}g$ is in the kernel $\{\pm1\}$. (3) By (1) and (2), with
+  Proposition~\ref{prop:spin}(2).
+\end{proof}
+
+A full turn of the direction, $R_n(2\pi) = 1$, is $U_n(2\pi) = -1$ on state vectors: half a turn
+of the state vector, which keeps its line. In the brief's coordinates:
+
+\begin{proposition}[the turns of Fig.~2]\label{prop:turns}
+  For all $\alpha, \theta, \varphi \in \R$, with $e_y = (0,1,0)$:
+  \begin{enumerate}
+  \item $R_{e_y}(\alpha)\,v(\theta, 0) = v(\theta + \alpha, 0)$ and
+    $U_{e_y}(\alpha)\,\psi(\theta, 0) = \psi(\theta + \alpha, 0)$;
+  \item $R_{\ez}(\alpha)\,v(\theta, \varphi) = v(\theta, \varphi + \alpha)$ and
+    $U_{\ez}(\alpha)\,\psi(\theta, \varphi) = \psi(\theta, \varphi + \alpha)$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  The rotations: Rodrigues' formula and the addition theorems. The spin rotations:
+  $U_{e_y}(\alpha) = \begin{pmatrix}\cos\frac\alpha2 & -\sin\frac\alpha2\\ \sin\frac\alpha2 &
+  \cos\frac\alpha2\end{pmatrix}$ is the rotation of the real plane by $\frac\alpha2$, which takes
+  $(\cos\frac\theta2, \sin\frac\theta2)$ to $(\cos\frac{\theta+\alpha}2,
+  \sin\frac{\theta+\alpha}2)$; and $U_{\ez}(\alpha) = \operatorname{diag}(e^{-i\alpha/2},
+  e^{i\alpha/2})$ multiplies the two coordinates of $\psi(\theta,\varphi)$ by these phases.
+\end{proof}
+
+In the $(x, z)$ plane, (1) is the brief's picture: turning the direction by $\alpha$ turns the
+state vector, the vector at angle $\frac\theta2$ from $\ket{z^+}$ in Fig.~2 (right), by
+$\frac\alpha2$. The direction returns after $\alpha = 2\pi$, the line of the state vector after
+$\alpha = 2\pi$ as well, the vector itself only after $\alpha = 4\pi$.
+
+\section{What is not proved}\label{sec:notproved}
+
+\begin{itemize}
+\item The step of plane geometry in Fig.~2 (left), $\overline{Az^-}/\overline{z^+z^-} =
+  \frac12(1 + \cos\theta)$, is not formalized (Remark after Proposition~\ref{prop:eqs}).
+\item The introduction speaks of quantum states as rays in general. Only the qubit is treated.
+  For $N \ge 3$ levels the pure states are not a sphere of directions, and the brief does not say
+  what replaces eq.~(1); see the open-problems file of this brief.
+\item The general facts on the double cover (surjectivity, the kernel $\{\pm1\}$) and the
+  compactness and Hausdorff property of $\PP(\C^2)$ are imported from TauCeti, not proved in this
+  repository.
+\end{itemize}
+
+\section{Lean}\label{sec:lean}
+
+Everything above, except the Remark after Proposition~\ref{prop:eqs}, is checked in Lean~4 with
+Mathlib, physlib and TauCeti, in the repository \url{https://github.com/rwst/AoP-lean}. The
+results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. Files:
+\begin{itemize}
+\item \lean{briefs/SuperpositionAndLinearity/SuperpositionAndLinearity.lean}\newline (namespace
+  \lean{SuperpositionAndLinearity}): the brief;
+\item \lean{ForPhyslib/QuantumMechanics/Qubit/Bloch.lean}: the Bloch vector;
+\item \lean{ForPhyslib/QuantumMechanics/Qubit/BlochSphere.lean}: the homeomorphism;
+\item \lean{ForPhyslib/QuantumMechanics/Qubit/SpinRotation.lean}: rotations and spin rotations
+\end{itemize}
+(the last three in namespace \lean{QuantumMechanics.Qubit}). The correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+$v$, $\psi$, $a$ & \lean{direction}, \lean{stateVector}, \lean{blochVector}
+  (\lean{blochVector_apply}) \\
+Lemma~\ref{lem:bloch} & \lean{vecMulVec_eq}, \lean{blochVector_smul},
+  \lean{blochVector_dotProduct_self}, \lean{norm_inner_sq} \\
+Proposition~\ref{prop:rays} & \lean{exists_eq_smul_iff}, \lean{inner_eq_zero_iff},
+  \lean{exists_blochVector_eq} \\
+Proposition~\ref{prop:eqs} & \lean{direction_dotProduct_self}, \lean{prob_zp},
+  \lean{prob_zm}, \lean{norm_stateVector} \\
+Theorem~\ref{thm:bloch} & \lean{blochVector_stateVector}, \lean{born_stateVector},
+  \lean{stateVector_zero_zero}, \lean{direction_zero_zero} \\
+Proposition~\ref{prop:twopi} & \lean{stateVector_add_two_pi}, \lean{direction_add_two_pi} \\
+Theorem~\ref{thm:affine} & \lean{affine_eq_of_rotation_invariant},
+  \lean{affine_direction_eq_prob_zp} \\
+Theorem~\ref{thm:rays} & \lean{exists_eq_smul_stateVector_iff},
+  \lean{inner_stateVector_eq_zero_iff}, \lean{exists_eq_smul_stateVector},
+  \lean{exists_direction_eq} \\
+Theorem~\ref{thm:sphere} & \lean{blochSphere}, \lean{blochPoint_injective},
+  \lean{blochPoint_surjective}, \lean{blochSphere_mk_stateVector},
+  \lean{exists_homeomorph_sphere}, \lean{hermitianProjector_eq} \\
+$R_n$, $U_n$ & \lean{axisRotation} (\lean{axisRotation_mulVec}), \lean{spinRotation},
+  \lean{spinRotationSU2} \\
+Proposition~\ref{prop:spin} & \lean{spinRotation_mem_specialUnitaryGroup},
+  \lean{pauli_axisRotation_mulVec}, \lean{axisRotation_add_two_pi}, \lean{axisRotation_two_pi},
+  \lean{spinRotation_add_two_pi}, \lean{spinRotation_two_pi} \\
+Theorem~\ref{thm:double} & \lean{coe_toSO3_spinRotationSU2}, \lean{toSO3_eq_toSO3_iff},
+  \lean{coe_toSO3_eq_axisRotation_iff} \\
+Proposition~\ref{prop:turns} & \lean{axisRotation_y_mulVec_direction},
+  \lean{spinRotation_y_mulVec_stateVector}, \lean{axisRotation_z_mulVec_direction},
+  \lean{spinRotation_z_mulVec_stateVector} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+From TauCeti:
+\begin{itemize}
+\item the Pauli map \lean{TauCeti.pauli} and the uniqueness statement
+  \lean{TauCeti.pauliRotation_eq_iff};
+\item the double cover \lean{TauCeti.SU2.toSO3}, with \lean{TauCeti.SU2.toSO3_surjective} and
+  \lean{TauCeti.SU2.toSO3_eq_one_iff};
+\item the compact Hausdorff topology of projective space, in the module\newline
+  \lean{TauCeti.Topology.Algebra.Projectivization}.
+\end{itemize}
+In Lean the projective line is Mathlib's \lean{Projectivization} of \texttt{Fin 2} $\to \C$, so
+the ray of $\psi$ is that of its coordinate vector \lean{WithLp.ofLp}~$\psi$.
+
+\section*{Related literature}
+
+The Bloch vector and Lemma~\ref{lem:bloch}, Proposition~\ref{prop:rays} and
+Theorem~\ref{thm:sphere} are standard (Landsman~\cite{Landsman}, Propositions~2.9 and~5.8 and
+eq.~(5.52)). The state vector with the phases $e^{\mp i\varphi/2}$ appears in Aerts' model of a
+spin measurement~\cite{Aerts}, Section~III, where a probability $\cos^2\frac\gamma2$ arises from
+a random threshold on the measured diameter. Wootters~\cite{Wootters}, eq.~(10), shows that
+square roots of probabilities turn the simplex of probabilities into a piece of a sphere, on which
+the statistical distance is the angle. The half angle between the Bloch sphere and Hilbert space
+is in~\cite{CCA}, proof of Proposition~10. Theorem~\ref{thm:affine} is a special case, with
+weaker hypotheses, of the law derived by Müller and Masanes~\cite{MM}. The sign change of a
+spinor under a rotation by $2\pi$ was observed by neutron interferometry~\cite{Rauch,Werner}. See
+the formalization log of this brief for details.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Directional vectors vs quantum state vectors}, technical
+  brief, Assumptions of Physics, \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{Aerts} D.~Aerts, \emph{A possible explanation for the probabilities of quantum
+  mechanics}, J.~Math.\ Phys.\ \textbf{27} (1986), 202--210.
+\bibitem{CCA} G.~Carcassi, F.~Calderón, C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, Quantum Stud.: Math.\ Found.\ \textbf{12} (2025), 13; arXiv:2308.06669.
+\bibitem{Landsman} K.~Landsman, \emph{Foundations of Quantum Theory: From Classical Concepts to
+  Operator Algebras}, Fundamental Theories of Physics 188, Springer, Cham, 2017.
+\bibitem{MM} M.~P.~Müller, Ll.~Masanes, \emph{Three-dimensionality of space and the quantum
+  bit: an information-theoretic approach}, New J.\ Phys.\ \textbf{15} (2013), 053040;
+  arXiv:1206.0630.
+\bibitem{Rauch} H.~Rauch, A.~Zeilinger, G.~Badurek, A.~Wilfing, W.~Bauspiess, U.~Bonse,
+  \emph{Verification of coherent spinor rotation of fermions}, Phys.\ Lett.\ A \textbf{54}
+  (1975), 425--427.
+\bibitem{Werner} S.~A.~Werner, R.~Colella, A.~W.~Overhauser, C.~F.~Eagen, \emph{Observation of
+  the phase shift of a neutron due to precession in a magnetic field}, Phys.\ Rev.\ Lett.\
+  \textbf{35} (1975), 1053--1055.
+\bibitem{Wootters} W.~K.~Wootters, \emph{Statistical distance and Hilbert space}, Phys.\ Rev.\
+  D \textbf{23} (1981), 357--362.
+\end{thebibliography}
+
+\end{document}
