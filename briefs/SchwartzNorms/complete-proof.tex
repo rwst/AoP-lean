@@ -1,0 +1,514 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\nsup}[2]{\|f\|^{\sup}_{#1,#2}}
+\newcommand{\none}[2]{\|f\|^{L^1}_{#1,#2}}
+\newcommand{\ntwo}[2]{\|f\|^{L^2}_{#1,#2}}
+
+\title{Complete proofs for the brief\\
+  \emph{Equivalence of sup-norm, $L^1$, and $L^2$ seminorms on the Schwartz space}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Equivalence of
+  sup-norm, $L^1$, and $L^2$ seminorms on the Schwartz space}~\cite{brief}: the estimates~(6),
+  (7) and~(9), Theorem~5 with its statement on topologies, the bound~(10), the Remark ``General
+  $L^p$'', and the claim that finiteness of all expectation values characterizes the Schwartz
+  space. The statements and proofs are those checked in Lean, written out in prose and stated in
+  the generality in which they are checked. Standard facts are cited, not proved again. Three
+  kinds of places are marked. \gen marks where the statement or the argument is more general than
+  in the brief. \gap marks a step that the brief leaves out. \corr marks where a claim of the brief
+  needs a different hypothesis or constant. In short: Theorem~5 holds as stated. Eq.~(9) is false
+  as an inequality between seminorms and needs $\none\alpha\beta < \infty$, which the proof of
+  Theorem~5 supplies. The argument given for eq.~(7) yields a better constant than the one stated.
+  Eq.~(10) lacks a factor $|\hbar|^\beta$. The Remark ``General $L^p$'' holds for every
+  $1 \le p \le \infty$. The converse of the remark after eq.~(10) holds for tempered
+  distributions, with the finiteness of the $L^2$ seminorms as the condition.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting}\label{sec:setting}
+
+Functions are complex valued on $\mathbb R$, and \emph{smooth} means $C^\infty$. For
+$f : \mathbb R \to \mathbb C$ and $\alpha, \beta \in \mathbb N_0$ put
+\[
+  g_{\alpha,\beta}(x) = x^\alpha f^{(\beta)}(x).
+\]
+The seminorms (1)--(3) of the brief are
+\[
+  \nsup\alpha\beta = \sup_{x \in \mathbb R} |g_{\alpha,\beta}(x)|, \qquad
+  \none\alpha\beta = \int_{\mathbb R} |g_{\alpha,\beta}|, \qquad
+  \ntwo\alpha\beta = \Bigl(\int_{\mathbb R} |g_{\alpha,\beta}|^2\Bigr)^{1/2},
+\]
+with values in $[0, \infty]$ and the conventions $0 \cdot \infty = 0$ and $\sqrt\infty = \infty$.
+
+\gen The brief writes the seminorms for $f \in C^\infty(\mathbb R)$ without saying what they are
+when an integral or a supremum diverges. Taking them in $[0, \infty]$ makes every statement below
+meaningful for every smooth $f$, which is what the finiteness conditions of Theorem~5 need.
+
+The Schwartz space~(4) is $\Sch = \{f \in C^\infty(\mathbb R) : \nsup\alpha\beta < \infty \text{
+for all } \alpha, \beta\}$.
+
+\begin{lemma}\label{lem:mathlib}
+  A smooth $f$ belongs to Mathlib's Schwartz space $\Sch(\mathbb R, \mathbb C)$ if and only if
+  $\nsup\alpha\beta < \infty$ for all $\alpha, \beta$, and then $\nsup\alpha\beta$ is Mathlib's
+  seminorm with indices $\alpha, \beta$.
+\end{lemma}
+
+\begin{proof}
+  Mathlib defines $\Sch(\mathbb R, \mathbb C)$ by the bounds $|x|^k \|D^n f(x)\| \le C_{k,n}$, with
+  $D^n f$ the $n$-th Fréchet derivative, and its seminorms as the best such constants. On
+  $\mathbb R$, $\|D^n f(x)\| = |f^{(n)}(x)|$, and $|x|^k |f^{(n)}(x)| = |g_{k,n}(x)|$.
+\end{proof}
+
+\section{The three estimates}\label{sec:estimates}
+
+\begin{proposition}[eq.~(6), sup controls $L^2$]\label{prop:eq6}
+  For every smooth $f$ and all $\alpha, \beta$,
+  \[
+    \bigl(\ntwo\alpha\beta\bigr)^2 \le 2\bigl(\nsup\alpha\beta\bigr)^2
+      + 2\bigl(\nsup{\alpha+1}\beta\bigr)^2 .
+    \tag{6}
+  \]
+\end{proposition}
+
+\begin{proof}
+  Let $a = \nsup\alpha\beta$ and $b = \nsup{\alpha+1}\beta$. On $[-1, 1]$,
+  $|g_{\alpha,\beta}|^2 \le a^2$. For $|x| > 1$, $|x|\,|g_{\alpha,\beta}(x)| =
+  |g_{\alpha+1,\beta}(x)| \le b$, so $|g_{\alpha,\beta}(x)|^2 \le b^2/x^2$. Integrate, with
+  $\int_{-1}^1 dx = 2$ and $\int_{|x| > 1} x^{-2}\,dx = 2$.
+\end{proof}
+
+This is Step~1 of the brief, which bounds $|g_{\alpha,\beta}|$ pointwise and leaves the
+integration implicit. \gen The inequality holds in $[0, \infty]$, so it needs no finiteness.
+
+\begin{proposition}[eq.~(7), $L^2$ controls $L^1$]\label{prop:eq7}
+  For every smooth $f$ and all $\alpha, \beta$,
+  \[
+    \none\alpha\beta \le \Bigl(\frac\pi2\Bigr)^{1/2}
+      \Bigl(\ntwo\alpha\beta + 2\,\ntwo{\alpha+1}\beta + \ntwo{\alpha+2}\beta\Bigr).
+    \tag{7}
+  \]
+\end{proposition}
+
+\begin{proof}
+  Write $|g_{\alpha,\beta}| = (1+x^2)^{-1} \cdot (1+x^2)|g_{\alpha,\beta}|$ and apply the
+  Cauchy--Schwarz inequality for nonnegative measurable functions:
+  \[
+    \none\alpha\beta \le \Bigl(\int \frac{dx}{(1+x^2)^2}\Bigr)^{1/2}
+      \Bigl(\int (1+x^2)^2 |g_{\alpha,\beta}|^2\Bigr)^{1/2}.
+  \]
+  The first integral is $\pi/2$, since $x/(2(1+x^2)) + \tfrac12\arctan x$ is an antiderivative of
+  $(1+x^2)^{-2}$. Since $|x\,g_{\alpha,\beta}| = |g_{\alpha+1,\beta}|$,
+  \[
+    (1+x^2)^2 |g_{\alpha,\beta}|^2 = |g_{\alpha,\beta}|^2 + 2|g_{\alpha+1,\beta}|^2
+      + |g_{\alpha+2,\beta}|^2,
+  \]
+  so the second factor is $(A^2 + 2B^2 + C^2)^{1/2}$ with $A, B, C$ the three $L^2$ seminorms.
+  Finally $(A^2 + 2B^2 + C^2)^{1/2} \le A + 2B + C$, because the square of the right side
+  contains the left side's terms plus nonnegative ones.
+\end{proof}
+
+\corr The brief bounds $(A^2 + 2B^2 + C^2)^{1/2}$ by $\sqrt a + \sqrt b + \sqrt c$ with
+$b = 2B^2$, which gives the coefficient $\sqrt 2$ in front of $\ntwo{\alpha+1}\beta$, not~$2$.
+The stated bound~(7), with~$2$, is weaker and therefore also true; it is the one proved above.
+\gen As for~(6), no finiteness is needed.
+
+\begin{proposition}[eq.~(9), $L^1$ controls sup]\label{prop:eq9}
+  Let $f$ be smooth and $\alpha, \beta \in \mathbb N_0$ with $\none\alpha\beta < \infty$. Then
+  \[
+    \nsup\alpha\beta \le \alpha\,\none{\alpha-1}\beta + \none\alpha{\beta+1},
+    \tag{9}
+  \]
+  where the first term is $0$ for $\alpha = 0$.
+\end{proposition}
+
+\begin{proof}
+  If the right side is $\infty$ there is nothing to prove. Otherwise $g = g_{\alpha,\beta}$ is
+  differentiable everywhere with
+  \[
+    g' = \alpha\, g_{\alpha-1,\beta} + g_{\alpha,\beta+1}
+  \]
+  (product rule; for $\alpha = 0$ the first term is absent), so $\int|g'|$ is at most the right
+  side, and $g'$ is integrable. $g$ is integrable by hypothesis. A differentiable function $g$
+  with $g'$ integrable on $(-\infty, x]$ has a limit at $-\infty$, namely
+  $g(x) - \int_{-\infty}^x g'$, and if $g$ is integrable the limit is $0$. Hence
+  $g(x) = \int_{-\infty}^x g'$ and $|g(x)| \le \int |g'|$ for every $x$.
+\end{proof}
+
+\gen The last step, $|g(x)| \le \int|g'|$ for an everywhere differentiable $g$ with $g$ and $g'$
+integrable, holds for $g$ with values in any Banach space.
+
+\gap The brief obtains $g(x) \to 0$ at $-\infty$ from ``$g \in L^1$ and $g' \in L^1$''. The proof
+above makes this explicit: the integrability of $g'$ gives a limit, and that of $g$ makes it~$0$.
+
+\corr Eq.~(9) is stated in the brief as an inequality between seminorms, but it is false
+without $\none\alpha\beta < \infty$. For $f = 1$ and $\alpha = \beta = 0$ the left side is $1$
+and the right side is $\none01 = 0$. In the proof of Theorem~5 the hypothesis is part of~(ii), so
+the theorem is not affected.
+
+\section{Theorem 5}\label{sec:thm5}
+
+\setcounter{theorem}{4}
+\begin{theorem}[Theorem~5 of the brief, first part]\label{thm:tfae}
+  For every smooth $f$ the following are equivalent:
+  \begin{enumerate}
+  \item[(i)] $\nsup\alpha\beta < \infty$ for all $\alpha, \beta$, that is, $f \in \Sch$;
+  \item[(ii)] $\none\alpha\beta < \infty$ for all $\alpha, \beta$;
+  \item[(iii)] $\ntwo\alpha\beta < \infty$ for all $\alpha, \beta$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (i) $\Rightarrow$ (iii) by~(6), (iii) $\Rightarrow$ (ii) by~(7), and (ii) $\Rightarrow$ (i)
+  by~(9), whose hypothesis $\none\alpha\beta < \infty$ is part of~(ii).
+\end{proof}
+
+By Lemma~\ref{lem:mathlib}, (i) says that $f$ is a Schwartz function in Mathlib's sense. On $\Sch$
+all the $L^1$ and $L^2$ seminorms are therefore finite, and they are seminorms in the usual sense:
+subadditive by Minkowski's inequality and absolutely homogeneous.
+
+For the second part we use the following notion. A family $(q_j)_{j \in J}$ of seminorms on a
+vector space is \emph{bounded by} a family $(p_i)_{i \in I}$ if for every $j$ there are a finite
+set $S \subseteq I$ and $C \ge 0$ with $q_j \le C \max_{i \in S} p_i$.
+
+\begin{lemma}[Step~4 of the brief]\label{lem:cycle}
+  Let $p$, $q$, $r$ be families of seminorms on a topological vector space whose topology is
+  generated by $p$. If $q$ is bounded by $p$, $r$ by $q$, and $p$ by $r$, then $q$ and $r$ also
+  generate the topology.
+\end{lemma}
+
+\begin{proof}
+  Boundedness is transitive: if $q_j \le C \max_{i \in S} p_i$ and each $p_i \le C_i
+  \max_{k \in S_i} r_k$, then $q_j$ is bounded by $C \max_i C_i$ times the maximum over
+  $\bigcup_{i \in S} S_i$. So $p$ and $q$ bound each other, and so do $p$ and $r$. Two families
+  that bound each other generate the same topology (Simon~\cite{Simon}, Section~2).
+\end{proof}
+
+\begin{theorem}[Theorem~5 of the brief, second part]\label{thm:top}
+  On $\Sch$ the $L^1$ family $(\none\alpha\beta)_{\alpha,\beta}$ and the $L^2$ family
+  $(\ntwo\alpha\beta)_{\alpha,\beta}$ both generate the topology of $\Sch$, which is
+  generated by the sup family.
+\end{theorem}
+
+\begin{proof}
+  The three estimates give the bounds of Lemma~\ref{lem:cycle} along the cycle
+  $\sup \to L^2 \to L^1 \to \sup$. By~(6), (7) and~(9), the last of which applies on $\Sch$,
+  \begin{align*}
+    \ntwo\alpha\beta &\le 2\max\bigl(\nsup\alpha\beta, \nsup{\alpha+1}\beta\bigr), \\
+    \none\alpha\beta &\le 4(\pi/2)^{1/2}
+      \max\bigl(\ntwo\alpha\beta, \ntwo{\alpha+1}\beta, \ntwo{\alpha+2}\beta\bigr), \\
+    \nsup\alpha\beta &\le (\alpha+1)\max\bigl(\none{\alpha-1}\beta, \none\alpha{\beta+1}\bigr).
+  \end{align*}
+\end{proof}
+
+\gap The brief invokes ``the standard criterion for equivalence of locally convex topologies''
+without stating it. Lemma~\ref{lem:cycle} is that criterion, together with the transitivity the
+brief mentions.
+
+\section{Expectation values}\label{sec:moments}
+
+Let $\hbar \in \mathbb R$, and let $X$ and $P$ act on $\Sch$ by $(X\psi)(x) = x\psi(x)$ and
+$(P\psi)(x) = -i\hbar\psi'(x)$. For $f \in \Sch$ the moments are
+\[
+  \braket{f|X^\alpha P^\beta|f} = \int \overline{f(x)}\, x^\alpha (-i\hbar)^\beta
+    f^{(\beta)}(x)\,dx,
+\]
+as in the companion brief on the moment problem~\cite{moment}.
+
+\begin{proposition}[eq.~(10)]\label{prop:eq10}
+  For $f \in \Sch$, every $\hbar \in \mathbb R$ and all $\alpha, \beta$,
+  \[
+    \bigl|\braket{f|X^\alpha P^\beta|f}\bigr| \le |\hbar|^\beta\, \ntwo00\, \ntwo\alpha\beta .
+    \tag{10}
+  \]
+\end{proposition}
+
+\begin{proof}
+  The modulus of an integral is at most the integral of the modulus, which is
+  $|\hbar|^\beta \int |f|\,|g_{\alpha,\beta}|$. Apply the Cauchy--Schwarz inequality.
+\end{proof}
+
+\corr The brief's eq.~(10) omits the factor $|\hbar|^\beta$, which comes from
+$P^\beta = (-i\hbar\,\partial)^\beta$.
+
+The brief continues: ``Therefore finiteness of all such expectation values is equivalent to
+membership in $\Sch(\mathbb R)$.'' It proves only the bound~(10), which shows that the
+expectation values are finite on $\Sch$. \gap The converse needs $X^\alpha$ and $\partial^\beta$
+to act on states outside $\Sch$, which the brief does not specify. We take the state to be a
+tempered distribution $u$, differentiated in the sense of distributions, and the finiteness
+conditions to be the $L^2$ seminorms~(3): $x^\alpha \partial^\beta u \in L^2$. For $\psi \in \Sch$
+and $\hbar \ne 0$ these are expectation values,
+\[
+  \|x^\alpha \partial^\beta \psi\|_{L^2}^2 = \hbar^{-2\beta}\,
+    \braket{\psi|P^\beta X^{2\alpha} P^\beta|\psi},
+\]
+by the computation in the companion note on the moment problem~\cite{moment}, Lemma~5.2.
+
+\begin{theorem}[finite moments imply Schwartz]\label{thm:moments}
+  A tempered distribution $u$ on $\mathbb R$ is a Schwartz function if and only if, for all
+  $\alpha, \beta$, the distribution $x^\alpha \partial^\beta u$ is an $L^2$ function.
+\end{theorem}
+
+\begin{proof}
+  ($\Rightarrow$) For $u = f \in \Sch$, the distributional derivatives of $f$ and their products
+  with $x^\alpha$ are given by the functions $x^\alpha f^{(\beta)} \in \Sch \subset L^2$.
+
+  ($\Leftarrow$) Let $x^\alpha\partial^\beta u = h_{\alpha,\beta} \in L^2$ and write
+  $g_\beta = h_{0,\beta}$, so $\partial^\beta u = g_\beta$.
+  \begin{enumerate}
+  \item $g_{\beta+1}$ is the distributional derivative of $g_\beta$, so it is its weak derivative.
+    An $L^2$ function with locally integrable weak derivative on $\mathbb R$ agrees almost everywhere
+    with a function of the form $G_\beta(x) = c_\beta + \int_0^x g_{\beta+1}$ (Brezis~\cite{Brezis},
+    Theorem~8.2).
+  \item Each $G_\beta$ is continuous, and $G_\beta(x) = c_\beta + \int_0^x G_{\beta+1}$, since
+    $g_{\beta+1} = G_{\beta+1}$ almost everywhere. By the fundamental theorem of calculus for
+    continuous integrands, $G_\beta' = G_{\beta+1}$ everywhere. By induction $G_0$ is smooth with
+    $G_0^{(\beta)} = G_\beta$.
+  \item The locally integrable functions $h_{\alpha,\beta}$ and $x^\alpha G_0^{(\beta)}$ define
+    the same distribution $x^\alpha \partial^\beta u$, so they agree almost everywhere
+    (Brezis~\cite{Brezis}, Corollary~4.24). Hence $\|G_0\|^{L^2}_{\alpha,\beta} =
+    \|h_{\alpha,\beta}\|_{L^2} < \infty$ for all $\alpha, \beta$, and $G_0 \in \Sch$ by
+    Theorem~\ref{thm:tfae}, (iii) $\Rightarrow$ (i).
+  \item $u = g_0 = G_0$ almost everywhere, so $u$ is the Schwartz function $G_0$.
+  \end{enumerate}
+\end{proof}
+
+\begin{corollary}\label{cor:moments}
+  If $f \in L^2(\mathbb R)$ and $x^\alpha\partial^\beta f \in L^2$ for all $\alpha, \beta$, in
+  the sense of distributions, then $f$ agrees almost everywhere with a Schwartz function. If $f$
+  is smooth and $\ntwo\alpha\beta < \infty$ for all $\alpha, \beta$, then $f \in \Sch$.
+\end{corollary}
+
+\begin{proof}
+  The first statement is Theorem~\ref{thm:moments} for the distribution of $f$. The second is
+  Theorem~\ref{thm:tfae}.
+\end{proof}
+
+The $L^2$ case of Theorem~\ref{thm:moments} is also Lemma~2.1 of Keyl, Kiukas and
+Werner~\cite{KKW}, proved there from the self-adjointness of $X^\alpha$ and $P^\beta$. The
+Hermite expansion gives a third proof (Reed and Simon~\cite{RS}, Theorems~V.13 and~V.14).
+
+\section{The Remark ``General \texorpdfstring{$L^p$}{Lp}''}\label{sec:lp}
+
+The brief states that ``the same arguments extend to $L^p$ seminorms for any
+$1 \le p \le \infty$''. For $0 < p \le \infty$ put $\|f\|^{L^p}_{\alpha,\beta} =
+\|g_{\alpha,\beta}\|_{L^p}$, with the essential supremum for $p = \infty$, and for $k \in \mathbb
+N_0$ let $w_k(x) = (1+|x|)^{-k}$.
+
+\begin{lemma}\label{lem:weight}
+  \begin{enumerate}
+  \item For every $0 < p \le \infty$ there is $k$ with $w_k \in L^p$.
+  \item $(1+t)^k \le 2^k(1+t^k)$ for $t \ge 0$, so
+    $(1+|x|)^k |g_{\alpha,\beta}(x)| \le 2^k\bigl(|g_{\alpha,\beta}(x)| +
+    |g_{\alpha+k,\beta}(x)|\bigr)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) $k = 0$ for $p = \infty$, and any $k > 1/p$ for $p < \infty$, since $\int(1+|x|)^{-kp}dx =
+  2/(kp-1)$. (2) For $t \le 1$ the left side is at most $2^k$; for $t \ge 1$ it is at most
+  $(2t)^k$.
+\end{proof}
+
+\begin{theorem}[Remark ``General $L^p$'']\label{thm:lp}
+  Let $1 \le p \le \infty$.
+  \begin{enumerate}
+  \item For $f \in \Sch$ and every $k$,
+    \[
+      \|f\|^{L^p}_{\alpha,\beta} \le 2^k \|w_k\|_{L^p}
+        \bigl(\nsup\alpha\beta + \nsup{\alpha+k}\beta\bigr).
+    \]
+    In particular the $L^p$ seminorms are finite on $\Sch$.
+  \item For $f \in \Sch$, every $k$ and $q$ with $1/p + 1/q = 1$,
+    \[
+      \none\alpha\beta \le 2^k \|w_k\|_{L^q}
+        \bigl(\|f\|^{L^p}_{\alpha,\beta} + \|f\|^{L^p}_{\alpha+k,\beta}\bigr).
+    \]
+  \item The family $(\|f\|^{L^p}_{\alpha,\beta})_{\alpha,\beta}$ generates the topology of $\Sch$.
+    For $p = 1$ and $p = 2$ it is the family~(2), resp.~(3); for $p = \infty$ it is the sup
+    family~(1).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) $|g_{\alpha,\beta}| = w_k \cdot (1+|x|)^k|g_{\alpha,\beta}| \le w_k\, 2^k
+  (\nsup\alpha\beta + \nsup{\alpha+k}\beta)$ by Lemma~\ref{lem:weight}(2); take the $L^p$ norm.
+  Finiteness follows with $k$ from Lemma~\ref{lem:weight}(1).
+
+  (2) Write $g_{\alpha,\beta} = w_k \cdot (1+|x|)^k g_{\alpha,\beta}$ and apply Hölder's
+  inequality, then Lemma~\ref{lem:weight}(2) and Minkowski's inequality in $L^p$.
+
+  (3) Choose $k$ with $w_k \in L^p$ for~(1) and $k'$ with $w_{k'} \in L^q$ for~(2), by
+  Lemma~\ref{lem:weight}(1). Then the sup family bounds the $L^p$ family by~(1), the $L^p$ family
+  bounds the $L^1$ family by~(2), and the $L^1$ family bounds the sup family by~(9). Apply
+  Lemma~\ref{lem:cycle}. For $p = \infty$: the essential supremum of the continuous function
+  $|g_{\alpha,\beta}|$ is its supremum, because the open set where $|g_{\alpha,\beta}|$ exceeds its
+  essential supremum is a null set and hence empty.
+\end{proof}
+
+\gen The brief does not give the argument. Its Steps~1 and~2 use $L^2$ and the weight
+$(1+x^2)^{-1}$; for general $p$ the proof replaces Cauchy--Schwarz by Hölder and the weight by
+$w_k$, with $k$ depending on $p$. It goes $\sup \to L^p \to L^1 \to \sup$, so it reuses Step~3 but
+not Steps~1 and~2.
+
+\section{What is not proved}\label{sec:notproved}
+
+\begin{itemize}
+\item The finiteness part of Theorem~5 for $L^p$, $p \notin \{1, 2, \infty\}$: that a smooth $f$
+  with all $L^p$ seminorms finite is in $\Sch$. Theorem~\ref{thm:lp} is stated on $\Sch$ only. The
+  argument of Theorem~\ref{thm:lp}(2) works for every smooth $f$, so the statement would follow
+  from it and Theorem~\ref{thm:tfae}, but it is not formalized.
+\item The converse of the remark after eq.~(10) for the expectation values
+  $\braket{f|X^\alpha P^\beta|f}$ themselves. Outside $\Sch$ these need a domain, and the brief
+  does not say which orderings of $X$ and $P$ count. Theorem~\ref{thm:moments} uses the $L^2$
+  seminorms instead.
+\item Everything is on $\mathbb R$, as in the brief. The case of $\mathbb R^n$ is not formalized.
+\end{itemize}
+
+\section{Lean}\label{sec:lean}
+
+Everything above is checked in Lean~4 with Mathlib and TauCeti, in the repository
+\url{https://github.com/rwst/AoP-lean}, in namespace \lean{SchwartzNorms}, files
+\begin{itemize}
+\item \lean{briefs/SchwartzNorms/SchwartzNorms.lean} (Sections~1--4 up to
+  Proposition~\ref{prop:eq10}),
+\item \lean{briefs/SchwartzNorms/SchwartzNorms/FiniteMoments.lean}\newline
+  (Theorem~\ref{thm:moments} and Corollary~\ref{cor:moments}),
+\item \lean{briefs/SchwartzNorms/SchwartzNorms/GeneralLp.lean} (Section~\ref{sec:lp}),
+\end{itemize}
+and three files in \lean{ForMathlib}: Lemma~\ref{lem:cycle}, the integrals of
+Propositions~\ref{prop:eq6} and~\ref{prop:eq7}, and the last step of
+Proposition~\ref{prop:eq9}. The results depend on no axioms beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+$g_{\alpha,\beta}$, seminorms (1)--(3) & \lean{weighted}, \lean{supNorm}, \lean{l1Norm},
+  \lean{l2Norm} \\
+Lemma~\ref{lem:mathlib} & \lean{exists_schwartzMap_iff}, \lean{supNorm_eq_seminorm} \\
+Proposition~\ref{prop:eq6} & \lean{l2Norm_sq_le}, \lean{lintegral_compl_Icc_inv_sq} \\
+Proposition~\ref{prop:eq7} & \lean{l1Norm_le}, \lean{integral_univ_inv_one_add_sq_sq},
+  \lean{rpow_half_le} \\
+Proposition~\ref{prop:eq9} & \lean{supNorm_le}, \lean{hasDerivAt_weighted},
+  \lean{MeasureTheory.enorm_le_lintegral_enorm_deriv}; \lean{not_supNorm_le_const} (the
+  counterexample) \\
+Theorem~\ref{thm:tfae} & \lean{tfae_finite} \\
+seminorms on $\Sch$ & \lean{lpSeminorm}, \lean{l1Seminorm}, \lean{l2Seminorm}, \lean{l1Family},
+  \lean{l2Family} \\
+Lemma~\ref{lem:cycle} & \lean{WithSeminorms.congr_of_cycle} \\
+Theorem~\ref{thm:top} & \lean{withSeminorms_l1_l2}, from \lean{isBounded_sup_l2},
+  \lean{isBounded_l2_l1}, \lean{isBounded_l1_sup} \\
+Proposition~\ref{prop:eq10} & \lean{enorm_moment_le} \\
+Theorem~\ref{thm:moments} & \lean{exists_schwartzMap_iff_forall_memL2}, from
+  \lean{exists_schwartzMap_of_forall_memL2} and \lean{forall_memL2_of_schwartzMap} \\
+Corollary~\ref{cor:moments} & \lean{exists_schwartzMap_ae_eq},
+  \lean{exists_schwartzMap_of_l2Norm_lt_top} \\
+Lemma~\ref{lem:weight} & \lean{weight}, \lean{exists_eLpNorm_weight_lt_top},
+  \lean{one_add_pow_le}, \lean{one_add_pow_mul_norm_weighted_le} \\
+Theorem~\ref{thm:lp} & \lean{eLpNorm_weighted_le}, \lean{eLpNorm_weighted_lt_top},
+  \lean{eLpNorm_weighted_one_le}, \lean{lpFamily}, \lean{withSeminorms_lp}, \lean{lpFamily_one},
+  \lean{lpFamily_two}, \lean{lpFamily_top}, \lean{eLpNorm_top_weighted} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The proof of Theorem~\ref{thm:moments} uses TauCeti for the facts cited from Brezis:
+\begin{itemize}
+\item a tempered distribution whose derivative is an $L^2$ function has that function as weak
+  derivative:\newline
+  \lean{TauCeti.hasWeakLineDerivOn_of_lineDerivOp_toTemperedDistribution_eq};
+\item a function with a weak derivative on $\mathbb R$ has an absolutely continuous
+  representative:\newline
+  \lean{TauCeti.HasWeakLineDerivOn.exists_ae_eq_add_intervalIntegral_top};
+\item two locally integrable functions that define the same tempered distribution agree almost
+  everywhere: \lean{Lp.ae_eq_of_toTemperedDistribution_apply_eq}.
+\end{itemize}
+Lemma~\ref{lem:weight}(1) is Mathlib's
+\lean{Measure.HasTemperateGrowth.exists_eLpNorm_lt_top}, which gives some $k$ without the
+explicit bound. In Lean, the transitivity in Lemma~\ref{lem:cycle} is TauCeti's
+\lean{Seminorm.IsBounded.comp}, and the statement that families bounding each other generate the
+same topology is Mathlib's \lean{WithSeminorms.congr}.
+
+\section*{Related literature}
+
+Theorem~5 for the sup and $L^2$ families is due to Simon~\cite{Simon}, Section~5, whose Lemma~6
+is Proposition~\ref{prop:eq6} with the weight $(1+x^2)^{-1}$; for the converse he uses the Fourier
+transform. Reed and Simon~\cite{RS}, Appendix to Section~V.3, Lemma~1, prove the converse as
+Propositions~\ref{prop:eq7} and~\ref{prop:eq9} do, with the constant $(\pi/2)^{1/2}$ of~(7). Both
+work on $\Sch$ only. The step $f(x) = \int_{-\infty}^x f'$ goes back to
+Schwartz~\cite{Schwartz}, Chapter~VII, \S3. Roberts~\cite{Roberts}, Section~4, identifies $\Sch$
+with the maximal invariant domain of position and momentum, described by $L^2$ conditions, and
+Keyl, Kiukas and Werner~\cite{KKW}, Lemma~2.1, prove the $L^2$ case of
+Theorem~\ref{thm:moments}. We have not found Theorem~\ref{thm:lp} stated in the literature;
+Schwartz~\cite{Schwartz}, Chapter~VI, \S8, has the embeddings of the spaces $\mathcal D_{L^p}$
+that it rests on. See the formalization log of this brief for details.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Equivalence of sup-norm, $L^1$, and $L^2$ seminorms on the
+  Schwartz space}, technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{moment} T.~Thrien, \emph{Non-uniqueness of the moment problem for Schwartz functions},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}; and the note \emph{Complete proofs
+  for the brief Non-uniqueness of the moment problem for Schwartz functions} in the repository
+  \url{https://github.com/rwst/AoP-lean}.
+\bibitem{Brezis} H.~Brezis, \emph{Functional Analysis, Sobolev Spaces and Partial Differential
+  Equations}, Springer, New York, 2011.
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev.\ Math.\
+  Phys.\ \textbf{28} (2016), 1630001; arXiv:1503.04086.
+\bibitem{RS} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised and enlarged edition, Academic Press, New York, 1980.
+\bibitem{Roberts} J.~E.~Roberts, \emph{The Dirac bra and ket formalism}, J.~Math.\ Phys.\
+  \textbf{7} (1966), 1097--1104.
+\bibitem{Schwartz} L.~Schwartz, \emph{Théorie des distributions}, nouvelle édition, Hermann,
+  Paris, 1966.
+\bibitem{Simon} B.~Simon, \emph{Distributions and their Hermite expansions}, J.~Math.\ Phys.\
+  \textbf{12} (1971), 140--148.
+\end{thebibliography}
+
+\end{document}
