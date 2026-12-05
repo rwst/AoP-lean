@@ -165,4 +165,64 @@ out some steps, which the formalization supplies.
   $\psi_1$ and $\psi_2$ gives $\braket{x|\rho|x} = 0$, hence $\braket{\phi|x} = 0$.
 \end{itemize}
 
+\subsection{The revised brief and the book}\label{sec:superposition-revised}
+
+The brief's source was revised in November 2026 (community-articles commit \texttt{514ea88});
+the rest of this log describes the earlier version, which is the PDF in this directory. The book
+\emph{Assumptions of Physics} (\url{https://github.com/assumptionsofphysics/book}, commit
+\texttt{2aa7a93}) reproduces the brief's mathematical proposition, with its proof, in the part
+``Mathematical Results'', chapter ``Functional analysis''. The new arguments of the revision:
+\begin{itemize}
+\item \emph{A mathematical proposition.} A new section ``Mathematical prerequisites'' states the
+  proposition labelled \texttt{superpositionDecompositions}: in a complex Hilbert space, for distinct rays $\psi_1,
+  \psi_2$ and a ray $\phi$: $\ket\phi = c_1\ket{\psi_1} + c_2\ket{\psi_2}$ with $c_1, c_2 \ne 0$
+  iff there are a density operator $\rho$ and a ray $\hat\phi$ with $\rho = p_1\rho_{\psi_1} +
+  p_2\rho_{\psi_2} = p_\phi\rho_\phi + p_{\hat\phi}\rho_{\hat\phi}$, $\phi \notin \{\psi_1,
+  \psi_2\}$, all weights in $(0,1)$ and $p_1 + p_2 = p_\phi + p_{\hat\phi} = 1$. Correct. For
+  nonzero vectors, distinct rays means linearly independent, and equal rays means equal pure
+  states (\lean{exists_eq_smul_of_pureState_eq}, \lean{pureState_smul}). So, with $\phi \ne 0$ and
+  $\psi_1, \psi_2$ independent, the first statement is \lean{QSupPur} and the second is
+  \lean{QSupMix} without the clause that $\rho$ is mixed and with $\rho$ a density operator.
+  Neither difference matters: the clause holds for every such decomposition
+  (\lean{isMixed_mixture}) and \lean{QSupMix.qSupPur} does not use it; that $\rho$ is a density
+  operator is proved separately (see the differences above). So the proposition is
+  \lean{qSupPur_iff_qSupMix}. The Lean result is more general: $E$ need not be complete, and in
+  QSUP-MIX $\Rightarrow$ QSUP-PUR the independence of $\psi_1, \psi_2$ is derived, not assumed.
+\item \emph{QSUP-PUR $\Rightarrow$ QSUP-MIX in the proposition.} The proof now derives
+  $\hat\phi \ne 0$ and $\phi \notin \{\psi_1, \psi_2\}$ from the linear independence of $\psi_1,
+  \psi_2$. This fixes two of the three omissions in the first item of ``Problems found in the
+  brief''; the third, that $\rho$ is mixed, is no longer needed, since the revised conditions
+  drop it. New is $\hat\phi \ne \phi$ as rays: $\hat\phi = \lambda\phi$ would give $\lambda = 1$
+  and $\lambda = -1$ from the coefficients of $\psi_1$ and $\psi_2$. Correct; the theorem uses it
+  to make the second mixture non-trivial. Lean has no lemma for it; it follows from the clause
+  \lean{IsMixed} proved in \lean{QSupPur.qSupMix}, since $\rho_{\hat\phi} = \rho_\phi$ would make
+  $\rho = \rho_\phi$ pure.
+\item \emph{The normalization.} $N = \braket{\phi|\phi} + \braket{\hat\phi|\hat\phi} =
+  2|c_1|^2\braket{\psi_1|\psi_1} + 2|c_2|^2\braket{\psi_2|\psi_2}$ is obtained by taking the trace
+  of eq.~(2), which gives $p_1 + p_2 = 1$ explicitly; the earlier version only asserted it.
+  Correct. \lean{QSupPur.qSupMix} proves the same identity from the parallelogram law
+  (\lean{parallelogram_law_with_norm}), without traces.
+\item \emph{QSUP-MIX $\Rightarrow$ QSUP-PUR in the proposition.} The support claim is replaced by
+  a proof: for $v \perp V = \operatorname{span}\{\psi_1, \psi_2\}$ the first decomposition gives
+  $\braket{v|\rho|v} = 0$, the second then $\braket{v|\phi} = 0$ since $p_\phi > 0$, and $\phi \in
+  (V^\perp)^\perp = V$ because $V$ is finite-dimensional, hence closed; $c_1, c_2 \ne 0$ because
+  $\phi \notin \{\psi_1, \psi_2\}$. Correct; this is the argument of \lean{mem_span_of_mixture_eq},
+  with \lean{Submodule.mem_span_of_forall_inner_eq_zero}, and of \lean{QSupMix.qSupPur}. It fixes
+  the second item of ``Problems found in the brief'': the support claim and $c_1, c_2 \ne 0$ are
+  now proved, and the linear independence of $\psi_1, \psi_2$ is now a hypothesis (distinct
+  rays) rather than derived.
+\item \emph{Conditions and theorem.} QST becomes QE-DENS (a separable Hilbert space, density
+  operators, rank-one density operators for pure states, convex combinations for mixtures). The
+  pure states $\psi_1, \psi_2$ are fixed and distinct for both conditions; QSUP-PUR loses its
+  independence clause, which this hypothesis replaces; QSUP-MIX is stated in words, with
+  ``non-trivial'' mixtures (distinct components, non-zero weights) in place of a mixed $\rho$ and
+  explicit weights. Theorem~1 is stated for any distinct $\psi_1, \psi_2$ and any $\phi$, and its
+  proof reduces both directions to the proposition. Correct. \lean{QSupPur} and \lean{QSupMix}
+  keep the earlier wording; by the first item they are equivalent to the revised conditions
+  under these hypotheses, and the revised theorem is \lean{qSupPur_iff_qSupMix}.
+\item \emph{Introduction.} The classical claim now reads ``classical ensembles have unique
+  decompositions into pure states'', which is \lean{classicalMixture_injective}.
+\end{itemize}
+The revision introduces no new problem.
+
 \end{document}

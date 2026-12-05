@@ -342,4 +342,76 @@ are left implicit.
   out''.
 \end{itemize}
 
+%======================================================================
+\subsection{The revised brief and the book}\label{sec:quantum-vector-spaces-revised}
+
+The brief's source was revised in November 2026 (community-articles commit \texttt{514ea88});
+the rest of this log describes the earlier version, which is the PDF in this directory. The book
+\emph{Assumptions of Physics} (\url{https://github.com/assumptionsofphysics/book}, commit
+\texttt{2aa7a93}) reproduces the brief's mathematical statements, Definition~1, Corollary~2 with
+its proof, and Examples~3 and~4, in the part ``Mathematical Results'', chapter ``Functional
+analysis''. The new arguments of the revision:
+\begin{itemize}
+\item \emph{Theorem~5, statement.} QSTO:V now \emph{guarantees} [B]COBS, [B]WDQ and [B]STDIST,
+  where before it was ``consistent with'' them. The formalization already proves implications,
+  with the premise of [B]WDQ as a hypothesis (see the items below).
+\item \emph{[B]COBS.} The proof now shows that the expectation $E[O|\psi] =
+  \braket{\psi|O\psi}/\braket{\psi|\psi}$ of an observable is continuous in $\psi$, because $O$
+  and the inner product are continuous. Correct, on the nonzero vectors of a definite inner
+  product. Lean has the numerator for the elements of the algebra
+  (\lean{IsAdmissible.continuous_expectation}); the quotient and a general continuous $O$ follow
+  by the same composition and are not formalized separately.
+\item \emph{[B]WDQ.} The condition now reads: if a state has finite position variance in one frame,
+  it has finite position variance in another. The proof adds that ``coordinate transformations
+  are limited to those that preserve the topology''. Correct: under that restriction the position
+  of the other frame is continuous and everywhere defined on $V$, so its variance is finite at every
+  state (the formalization does not define variance). The sentence states the restriction that
+  the last item of ``Problems found in the brief'' found missing. In Lean, a frame change that
+  preserves the inner product and the topology is a unitary equivalence (\lean{UnitaryEquiv}),
+  characterized by the continuity of the transformed defining observables
+  (\lean{induced_topology_eq_iff}). Two frames on the same space give the same topology exactly
+  when each frame's defining observables are observables of the other
+  (\lean{topology_eq_iff_continuous}), and then they have the same observables
+  (\lean{isObservable_iff_of_frames}). Which transformations preserve the topology is still not
+  said (open problem~6 in \lean{open-problems.tex}). For a state space without position, such as
+  Example~4, the new condition is empty.
+\item \emph{[B]STDIST.} The condition now reads: systems with a different number of degrees of
+  freedom are distinct. The proof takes $n \ne m$ continuous degrees of freedom with defining
+  observables $X^i$, $P_i$, $I$; their Heisenberg algebras have dimensions $2n + 1$ and $2m + 1$
+  and so are not isomorphic. Correct for $\hbar \ne 0$, which makes the $2n + 1$ observables
+  linearly independent, and for isomorphisms that preserve the Lie algebra. This is
+  \lean{nonempty_lieIso_schwartzN_iff}, via \lean{LieIso.finrank_lieAlgebra} and
+  \lean{finrank_lieAlgebra_obsN}, so [B]STDIST, listed above as not formalized, is now formalized
+  for Example~3. The dimension of the Lie algebra is an invariant, unlike the number of defining
+  observables used by the Remark after Example~3 (fourth item of ``Problems found in the
+  brief''). That Remark is unchanged in the brief. For unitary equivalences the conclusion fails,
+  as all $\mathcal{S}(\mathbb{R}^n)$ are unitarily equivalent (``Differences from the brief'').
+  The argument covers only systems described by canonical pairs. The earlier claim that ``two
+  systems are physically equivalent if and only if their Lie algebras of observables are
+  equivalent'' is dropped (open problem~2).
+\item \emph{Number of defining observables.} The remark now says that second countability, no
+  longer ``separability/second countability'', yields a countable subset of the observables that
+  generates the topology. Correct (\lean{IsQuantumVectorSpace.exists_countable}). This fixes the
+  second item of ``Problems found in the brief''; separability is not enough
+  (\lean{Diagonal.not_exists_countable}).
+\item \emph{Completeness of the Lie algebra.} The second pathological example is now the
+  \emph{completion} of $\mathcal{S}(\mathbb{R})$ in the topology of position and the inner
+  product, with position as the only defining observable. This fixes the first item of
+  ``Problems found in the brief'', since $\mathcal{S}(\mathbb{R})$ itself is not complete
+  (\lean{FurtherResults.not_isQuantumVectorSpace_posOnly}). The claim that the completion is a
+  quantum vector space is correct: it is the separable Fr\'echet space of all $f \in
+  L^2(\mathbb{R})$ with $x^kf \in L^2(\mathbb{R})$ for every $k$ (\lean{further-results.tex},
+  Sec.~2). That is not formalized. Multiplication by $e^{ix}$ still commutes with position there,
+  so the pathology remains; \lean{FurtherResults.not_isIrreducible_posOnly} shows this on
+  $\mathcal{S}(\mathbb{R})$ only.
+\item \emph{The book} omits the Remark after Example~3. So the claims of Example~3, that
+  $\mathcal{S}(\mathbb{R}^n)$ is a quantum vector space (which needs the Remark's identification
+  with the Schwartz topology) and that $\mathcal{S}(\mathbb{R}^n)$ and $\mathcal{S}(\mathbb{R}^m)$
+  are isomorphic iff $n = m$, stand there without argument, and isomorphisms of quantum vector
+  spaces are still not defined. The invalid argument from the
+  number of defining observables is gone; the valid one, from the dimension of the Lie algebra,
+  is in the brief's Theorem~5 and not in the book. As analysed above, the claim holds for Lie
+  isomorphisms (\lean{nonempty_lieIso_schwartzN_iff}) and fails for unitary equivalences.
+\end{itemize}
+
 \end{document}

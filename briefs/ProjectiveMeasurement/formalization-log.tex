@@ -600,6 +600,71 @@ finite-dimensional part:
   (\lean{relativeEntropy_eq_top_of_vonNeumannEntropy_pinching_eq_top}).
 \end{itemize}
 
+\subsection{The revised brief and the book}\label{sec:projective-measurement-revised}
+
+The brief's source was revised in November 2026 (community-articles commit \texttt{514ea88});
+the rest of this log describes the earlier version, which is the PDF in this directory. The book
+\emph{Assumptions of Physics} (\url{https://github.com/assumptionsofphysics/book}, commit
+\texttt{2aa7a93}) reproduces the brief's mathematical proposition, with its proof, in the part
+``Mathematical Results'', chapter ``Functional analysis''. The proof of Theorem~1, eqs.~(2)--(13)
+(numbered as in the earlier version), moves unchanged into the proof of that proposition, apart
+from headings, connecting sentences and the sentences listed below. The new arguments of the revision:
+\begin{itemize}
+\item \emph{A mathematical proposition.} A new section ``Mathematical prerequisites'' states the
+  proposition labelled \texttt{pinchingCharacterizations}: for one self-adjoint $X = \sum_x xP_x$ with discrete
+  spectrum, the characterizations of a map $\Phi_X : \mathcal{D}(\mathcal{H}) \to
+  \mathcal{D}(\mathcal{H})$ as the pinching, as the limit of the Lindblad equation with $\rho(0) =
+  \rho$, and as the Hilbert--Schmidt-closest density operator commuting with $X$ are equivalent;
+  on the domain where $S(\rho)$ and $S(P_X(\rho))$ are finite, so is the relative-entropy-closest
+  one. Theorem~1 now cites it: EQ-MEAS, EQ-LIND and EQ-HS are equivalent by its first part, and
+  under [B]FINENT, which is unchanged, EQ-KL by its second. Correct, with the gaps listed in the
+  last item. The Lean conditions quantify over all observables at once; the statements for one
+  $X$ are the lemmas the proofs use: \lean{IsEigenDecomposition.tendsto_traceENorm_of_hasDerivAt},
+  \lean{IsResolutionOfIdentity.hilbertSchmidtNorm_sub_pinching_lt} and
+  \lean{IsResolutionOfIdentity.relativeEntropy_pinching_lt}. ``Discrete spectrum'' is read as pure
+  point spectrum, $X = \sum_x xP_x$ with eigenvalues that may accumulate, as in
+  \lean{IsEigenDecomposition} and, for unbounded $X$, \lean{IsAtomic}; the narrower reading
+  (isolated eigenvalues of finite multiplicity) is a special case.
+\item \emph{Setting.} $\|A\|_{HS}^2 = \operatorname{tr}(A^\dagger A)$, and $S$ and $D$ are taken
+  with base-two logarithms, ``extended relative entropy when necessary''. The base is new. Lean
+  uses the natural logarithm; changing the base multiplies $S$ and $D$ by $1/\ln 2$, which changes
+  none of the statements. The extended relative entropy is the value in $[0, \infty]$ of
+  \lean{relEntropy} and \lean{relativeEntropy}.
+\item \emph{``The trace-norm topology is assumed on $\mathcal{D}(\mathcal{H})$.''} This states
+  the sense of the limit in the Lindblad characterization, which the earlier version gave only
+  through its conclusion, eq.~(10). Correct; it is the reading of \lean{EqLind} in any dimension.
+\item \emph{``For any self-adjoint operator $X$, $[\rho, X] = 0$ if and only if $\rho$ commutes
+  with every spectral projection of $X$''}, recalled without proof or reference. Correct and
+  standard; it supports the step ``an operator commutes with $X$ if and only if it is block
+  diagonal''. For bounded $X$ this is \lean{IsEigenDecomposition.commute_iff}. For unbounded $X$
+  the brief does not define $[\rho, X]$; the formalization takes commuting with every spectral
+  projection as the definition (\lean{Unbounded.commutingDensityOperators}), with
+  \lean{IsAtomic.commute_iff} reducing it to the eigenprojections, so the equivalence with
+  $\rho X \subseteq X\rho$ is not formalized (see \lean{open-problems.tex}).
+\item \emph{The relative-entropy characterization.} The domain where $S(\rho)$ and
+  $S(P_X(\rho))$ are finite is now part of the proposition; the earlier proof used the same
+  ``admissible domain''. Since the proposition is stated without [B]FINENT, the minimum is taken
+  over all density operators commuting with $X$, while \lean{EqKL} in any dimension, following
+  ``constrained by [B]FINENT'', takes it over those of finite entropy. Both readings have the
+  pinching as unique minimizer, since \lean{IsResolutionOfIdentity.relativeEntropy_pinching_lt}
+  needs no finiteness of $S(\sigma)$; the version over all commuting density operators is not
+  stated as a Lean theorem. Under the domain hypothesis the sentence ``finite if and only if
+  $S(P_X(\rho))$ is finite'' after eq.~(13) is no longer used.
+\item \emph{The remark ``Relative entropy in infinite dimensions''} is now restricted to ``a
+  finite-entropy incoming ensemble $\rho$''. This fixes the last item of ``Problems found in the
+  brief'' in Section~\ref{sec:projective-measurement-any-dim}: the counterexample
+  \lean{not_forall_relativeEntropy_eq_top} has $S(\rho) = \infty$ and is excluded, and the
+  restricted claim is \lean{relativeEntropy_eq_top_of_vonNeumannEntropy_pinching_eq_top}.
+\item \emph{Gaps that remain.} The rest of the proof is unchanged, so these gaps recorded above
+  remain in the revised brief and in the book: Klein's inequality is used without a reference;
+  ``understood on its support'' hides the two kernel inclusions (\lean{ker_pinching_le},
+  \lean{ker_le_ker_pinching}); that $\rho(t)$ stays a density operator is asserted; the
+  non-commutative Scheff\'e lemma has no reference or proof; the uniqueness of the solution of the
+  block equations is not stated, although the proposition now claims ``the same unique output for
+  each $\rho$''; and for unbounded $X$ the domain of the equation and the sense in which the
+  semigroup is extended are not given.
+\end{itemize}
+
 \subsection{Literature}
 
 The brief cites no sources; the list in \lean{citations-missing-in-orig-brief.txt} gives the

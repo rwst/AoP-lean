@@ -32,8 +32,11 @@ formalization is missing, or \emph{Research}, when the question itself is open.
 
 \section*{From the brief}
 \begin{enumerate}
-\item \textbf{A formalism with finite entropy.} \emph{Research.} When $S(P_X(\rho)) = +\infty$,
-  EQ-KL does not determine a closest ensemble. The brief suggests that ``the real problem is the
+\item \textbf{A formalism with finite entropy.} \emph{Research.} When $S(\rho) < \infty$ but
+  $S(P_X(\rho)) = +\infty$, every ensemble commuting with $X$ is infinitely distant from $\rho$
+  (\lean{relativeEntropy_eq_top_of_vonNeumannEntropy_pinching_eq_top}), so EQ-KL does not
+  determine a closest ensemble. The revised brief states the remark with the hypothesis
+  $S(\rho) < \infty$; without it the claim fails (\lean{not_forall_relativeEntropy_eq_top}). The brief suggests that ``the real problem is the
   Hilbert space formalism, as it does not guarantee finite entropy for all density operators''; a
   state space in which every ensemble has finite entropy is not given. (Brief, Sec.~4, ``Relative
   entropy in infinite dimensions''.) The finiteness is also what Petz's identity for conditional
@@ -59,8 +62,16 @@ formalization is missing, or \emph{Research}, when the question itself is open.
 \end{enumerate}
 
 \section*{From the formalization}
-\noindent None found. Beyond finite dimension the formalization has a part in any dimension, which
-covers observables with pure point spectrum, bounded or not, and the failure of the conditions on
-a continuous part of the spectrum.
+\noindent Beyond finite dimension the formalization has a part in any dimension, which covers
+observables with pure point spectrum, bounded or not, and the failure of the conditions on a
+continuous part of the spectrum.
+\begin{enumerate}
+\item \textbf{Commuting with an unbounded observable.} \emph{Formalization gap.} The revised
+  brief recalls that for any self-adjoint $X$, $[\rho, X] = 0$ if and only if $\rho$ commutes
+  with every spectral projection of $X$. For unbounded $X$ the formalization takes the right-hand
+  side as the definition (\lean{Unbounded.commutingDensityOperators}). Its equivalence, for
+  bounded $\rho$, with $\rho X \subseteq X\rho$ is a standard consequence of the spectral
+  theorem but is not formalized here. (Log, ``The revised brief and the book''.)
+\end{enumerate}
 
 \end{document}

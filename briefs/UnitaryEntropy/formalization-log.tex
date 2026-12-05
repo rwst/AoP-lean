@@ -1550,4 +1550,107 @@ where the left derivative resp.\ the derivative exists (\lean{backwardHamiltonia
   (\lean{isSelfAdjoint_twoSidedHamiltonian}).
 \end{itemize}
 
+\subsection{The revised brief and the book}\label{sec:unitary-entropy-revised}
+
+The brief's source was revised in November 2026
+(\url{https://github.com/assumptionsofphysics/community-articles}, commit \texttt{514ea88}), under
+the new title ``Unitary evolution is equivalent to entropy conservation''; the rest of this log
+describes the earlier version. The book \emph{Assumptions of Physics}
+(\url{https://github.com/assumptionsofphysics/book}, commit \texttt{2aa7a93}) reproduces the
+revised brief's setup and its Proposition QM-ENT-PROB verbatim in the part ``Mathematical
+Results'', chapter ``Functional analysis'' (section ``Overlap and mixture entropy''). The
+arguments that are new relative to this log:
+\begin{itemize}
+\item \emph{Scope and conditions.} The theorem is restricted to time-independent evolution, by a
+  new condition EVTI, $\Phi_{t_0\to t_1} = \Phi_{t_1-t_0}$. DR-SCEQ and EVDIFF are replaced by
+  DR-UNIT: $\Phi_t(\rho) = U_t\rho U_t^\dagger$ for a strongly continuous one-parameter unitary
+  group $U_t$. The continuity in [B]EVMIX is now in the trace norm. The theorem reads: over
+  QST:H + [B]EVMIX + EVTI, DR-UNIT $\Leftrightarrow$ DR-INFO. Correct. This equivalence is
+  formalized in any dimension, as part of \lean{schrodinger_tfae} of the brief ``Multiple
+  equivalent characterizations of the Schr\"odinger equation'' (module
+  \lean{SchroedingerEvolution.InfiniteDimensional}, imported by \lean{UnitaryEntropy.Unbounded}):
+  \lean{DrUnit.drInfo}, and \lean{DrInfo.drProb} followed by \lean{DrProb.drUnit}. There
+  \lean{IsEvolution} weakens joint continuity in trace norm to continuity of
+  $t \mapsto \Phi_t(\rho)$ at $0^+$ in operator norm. Without a Hamiltonian, the problems this
+  log finds in Step~3 (norm-differentiable unitaries, bounded generators, $\hbar \ne 0$, a
+  differentiable choice of phase, the equation at every time, unbounded $H(t)$) do not arise in the
+  revised brief; they concern the earlier version and the time-dependent case, which the revised
+  brief excludes. With EVTI the Hamiltonian follows from DR-UNIT by Stone's theorem
+  (\lean{drUnit_iff_drSceq}), a step the revised brief leaves out.
+\item \emph{Proposition QM-ENT-PROB} (new section ``Mathematical prerequisites'', formerly
+  Corollary~1, now with a proof). $S(\tfrac12\rho_\psi + \tfrac12\rho_\phi) = F(\lambda)$ with
+  $F(\lambda) = h((1 + \sqrt\lambda)/2)$, $h$ the binary entropy in base $2$, for the overlap
+  $\lambda = \operatorname{tr}(\rho_\psi\rho_\phi) = |\braket{\psi|\phi}|^2$, and $F$ is strictly
+  decreasing on $[0,1]$. Correct. Defining $\lambda$ as the overlap puts it in $[0,1]$, which
+  settles the first ``Problems'' item of the finite-dimensional part. The proof is the geometric
+  one of the old Proposition~3 of the brief ``The Born rule is equivalent to the von Neumann
+  entropy'', with the cases $\psi = \phi$ and $\psi \perp \phi$ treated apart: otherwise the
+  midpoint of the chord lies on the diameter that bisects the Bloch angle, with weights
+  $(1 \pm \cos\theta_{\psi+})/2$ and $\cos\theta_{\psi+} = \sqrt\lambda$, the positive root since
+  $0 < \theta_{\psi+} < \pi/2$. This log proves the identity algebraically, through
+  \lean{mix_proj_cubic} (\lean{vonNeumann_mix_proj}, \lean{vonNeumannEntropy_mix_proj}); the
+  geometric proof is formalized in that brief (\lean{BlochBall.vonNeumannEntropy_mix_proj_eq},
+  from \lean{Qubit.exists_mix_proj_planeVector_eq} and
+  \lean{Qubit.norm_inner_planeVector_eq_cos}). Lean uses the natural logarithm
+  (\lean{binEntropy}); base $2$ multiplies $F$ by $1/\log 2$, which changes neither monotonicity
+  nor invertibility, and $F(0) = 1$ reads $\log 2$.
+\item \emph{Monotonicity by the derivative.} For $0 < \lambda < 1$,
+  $F'(\lambda) = \frac{1}{4\sqrt\lambda}\log\frac{1 - \sqrt\lambda}{1 + \sqrt\lambda} < 0$, and $F$
+  is continuous at $0$ and $1$. Checked: $h'(x) = \log((1-x)/x)$ in any base,
+  $\frac{d}{d\lambda}\frac{1+\sqrt\lambda}{2} = \frac{1}{4\sqrt\lambda}$, and for
+  $x = (1+\sqrt\lambda)/2$, $(1-x)/x = (1-\sqrt\lambda)/(1+\sqrt\lambda) < 1$. Correct; a
+  continuous function on $[0,1]$ with negative derivative inside is strictly decreasing.
+  \lean{mixEntropy_strictAntiOn} avoids the derivative: $\lambda \mapsto (1+\sqrt\lambda)/2$ is
+  strictly increasing from $[0,1]$ onto $[\tfrac12, 1]$, where the binary entropy is strictly
+  decreasing (Mathlib's \lean{qaryEntropy_strictAntiOn} with $q = 2$).
+\item \emph{Step~1, bijectivity from the reconstructed past.} DR-INFO is now followed by a
+  consistency requirement: when a present pure state $\psi$ reconstructs a definite past state
+  $\psi_P$, which predicts a definite present state, the two descriptions agree,
+  $\Phi_t(\rho_{\psi_P}) = \rho_\psi$; reconstruction is explicitly not assumed to invert
+  evolution. Since pure states are the states of entropy zero, every pure state is the image of
+  a pure state. Correct, given the requirement. This is the use of the past that the log found
+  essential in infinite dimension (Section~\ref{sec:unitary-entropy-any-dim}, ``Problems found in
+  the brief'', first two items: the shift, \lean{shift_preserves_not_unitary}, and the shift
+  semigroup, \lean{shift_semigroup_counterexample}, satisfy all other conditions); the revised
+  brief states it, though in the text after DR-INFO rather than in the condition. The converse,
+  ``reconstructing the evolution of a pure state returns the original state'', does not follow
+  from the requirement as stated, which runs from present to past to present; injectivity on pure
+  states follows instead from Step~2, since transition probability $1$ is preserved
+  (\lean{DrProb.drEv}), so the gap is only one of order. \lean{DrInfo} takes the past as
+  surjectivity on all density operators, but only the pasts of pure states are used
+  (\lean{exists_proj_of_past}), which is what the consistency step provides (\lean{HasPurePast}
+  in DR-PROB).
+\item \emph{Step~3, anti-unitaries excluded by halving.} Wigner's theorem is cited from Landsman
+  (\emph{Foundations of Quantum Theory}, Springer 2017, Thm.~5.29, for bijections of the pure
+  states, which Step~1 supplies). Under EVTI, $\Phi_t = \Phi_{t/2}\circ\Phi_{t/2}$, so $\Phi_t$ is
+  induced by the square of a unitary or an anti-unitary, which is unitary. Correct, and no
+  continuity is needed; it replaces ``joint continuity and $\Phi_{t_0\to t_0} = I$ exclude the
+  anti-unitary case'' (``Problems found in the brief'' of the finite-dimensional part, last item).
+  Lean uses the same argument in \lean{exists_stronglyContinuousUnitaryGroup}
+  (\lean{ForPhyslib/QuantumMechanics/Bargmann.lean}), through \lean{DrEv.drUnit}.
+\item \emph{Step~3, the unitary group.} The inverses of the isometries $\Phi_t$ extend the
+  evolution to a continuous group, and the lifting theorem for $(\mathbb R, +)$ (Landsman,
+  Thm.~5.59) chooses the phases to give a strongly continuous unitary group $U_t$. Correct:
+  Landsman's theorem covers connected Lie groups $G$ with $H^2(\mathfrak g, \mathbb R) = 0$, which
+  holds for $\mathbb R$, with a continuous lift for separable $\mathcal H$, as QST:H assumes;
+  continuity at negative times, not spelled out, follows from
+  $\|\Phi_t^{-1}\rho - \Phi_s^{-1}\rho\|_1 = \|\Phi_{s-t}\rho - \rho\|_1$ for $s \ge t \ge 0$.
+  \lean{exists_stronglyContinuousUnitaryGroup} proves Bargmann's theorem for $\mathbb R$
+  directly, without separability and from continuity at $0^+$ on pure states only, lifting on
+  $t \ge 0$ and extending by $U_{-t} = U_t^\dagger$.
+\item \emph{Mixed states by approximation.} For $\rho = \sum_n a_n\rho_{\psi_n}$ of infinite rank,
+  the normalized truncations $\rho_N$ satisfy $\|\rho - \rho_N\|_1 = 2(1 - s_N) \to 0$, and
+  continuity of $\Phi_t$ in $\rho$ carries $\Phi_t(\rho_N) = U_t\rho_NU_t^\dagger$ over to $\rho$.
+  Checked: the weights of $\rho - \rho_N$ on the orthonormal family are $a_n(1 - 1/s_N)$ for
+  $n \le N$ and $a_n$ for $n > N$, of absolute sum $2(1 - s_N)$. Correct.
+  \lean{AffineOnDensityOperators.eq_conjOp} needs no continuity in $\rho$: affinity alone bounds
+  the difference by $2(1 - m)$ (Section~\ref{sec:unitary-entropy-any-dim}, ``Differences from the
+  brief'').
+\item \emph{DR-UNIT $\Rightarrow$ DR-INFO.} $\rho_F = U_t\rho U_t^\dagger$ and
+  $\rho_P = U_t^\dagger\rho U_t$ have the eigenvalues of $\rho$ with multiplicities, hence its
+  entropy, also when it is infinite, and $\Phi_t(\rho_P) = \rho$. Correct: \lean{DrUnit.drInfo},
+  with \lean{IsDensityOperator.vonNeumannEntropy_conj}, entropies in $[0, \infty]$ as in
+  Section~\ref{sec:unitary-entropy-any-dim}.
+\end{itemize}
+
 \end{document}

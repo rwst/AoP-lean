@@ -644,4 +644,123 @@ the derivation of eq.~(5) are gone. One point remains:
   the brief''), so the sentence needs correcting rather than research.
 \end{itemize}
 
+\subsection{The book's version}\label{sec:book}
+
+The book \emph{Assumptions of Physics} (\url{https://github.com/assumptionsofphysics/book},
+commit \texttt{2aa7a93}), part ``Mathematical Results'', chapter ``Functional analysis'', section
+``Shannon differential entropy'', restates and extends the brief's mathematics. It keeps only the
+finite-entropy theorem: the cases of infinite and undefined entropy, bounded coordinate ranges,
+the cell $h$ and the physical conditions are left out. Its proof of Proposition~6 for finite
+entropy is written out in three lemmas. These are not in the published brief; its source carries
+them in a disabled appendix. The new arguments are:
+\begin{itemize}
+\item \emph{$n$ variables.} Densities $\rho_x$ on $\mathbb R^n$, new coordinates $y = T(x)$,
+  and the product $G_y$ of $n$ Gaussians with the coordinate means and variances of $\rho_y$.
+  Proposition~3 becomes $\prod_i\sigma_{y^i} = (2\pi e)^{-n/2}e^{S[\rho_x]}e^{E[\ln J_T]}
+  e^{D(\rho_y\|G_y)}$, through $S[G_y] = \ln((2\pi e)^{n/2}\prod_i\sigma_{y^i})$ and
+  $E[\ln G_y\,|\,\rho_y] = E[\ln G_y\,|\,G_y]$. The variances are positive because a density
+  is not concentrated on a coordinate hyperplane. Correct. Only the marginal variances enter, as
+  in the formalization's proof of minimality. In Lean only $n = 2$
+  (\lean{IsNewVariables.log_eq_entropy_add}, \lean{IsNewVariables.sd_mul_sd_eq} on
+  $\mathbb R \times \mathbb R$; positivity \lean{IsAdmissible.extendedVar_fst_ne_zero}). Several
+  DOFs are treated through marginal pairs, not through one product of $2n$ variances.
+\item \emph{No cell; a level $s$.} The entropy is $-\int\rho\ln\rho$ in nats, without $h$, so
+  the constant is $(2\pi e)^{-n/2}$ for the brief's $h/2\pi e$. The final proposition bounds the
+  entropy below by an arbitrary $s \in \mathbb R$. For $n = 2$, $S \ge s$ is ZENT with cell
+  $h = e^s$, since $S_h = S - \ln h$, and the bound is GCUR with $\hbar/e = e^s/2\pi e$. Units and
+  logarithm base are those of the brief. Correct. In Lean \lean{entropy} has an arbitrary cell
+  $c > 0$, so the $n = 2$ results cover every $s$.
+\item \emph{Extended reals.} Expectations are extended reals when the positive and negative parts
+  are not both infinite; the entropy is an extended real when defined, with $0\ln 0 = 0$; the
+  extended variance is the brief's. Correct. Lean keeps entropies real and describes the infinite
+  cases by \lean{entropyPos}, \lean{entropyNeg} (``Differences from the brief'').
+\item \emph{Coordinate transformations.} A coordinate transformation is an invertible measurable
+  $T\colon\mathbb R^n\to\mathbb R^n$ that takes every density to a density. It is differentiable
+  if $C^1$. A \emph{log-integrable transformation} (the brief's ``admissible'') is a
+  differentiable one with $E[|\ln J_T|] < \infty$. Unlike Definition~2, $T$ is onto
+  $\mathbb R^n$, so bounded ranges are excluded. It needs no $C^1$ inverse and no nonvanishing
+  Jacobian, so $J_T$ may vanish on a null set ($x \mapsto x^3$). $J_T > 0$ almost everywhere,
+  which the book uses without saying so, follows from the definition: by the area formula $T$
+  maps a set where $J_T = 0$ onto a null set, so that set is null. With this step the definition
+  is consistent. For the finite-entropy theorem the book's class and \lean{IsAdmissible} give the
+  same infimum. The lower bound holds on both, and the Lean frames, from the polar transport,
+  are $C^1$ bijections of the plane with $J_T \ne 0$, so they lie in both classes. Lean states
+  the lower bound (\lean{entropy_le_coordinateUncertainty}) only for $J_T \ne 0$ everywhere. The
+  brief's claim for $S = -\infty$ uses bounded coordinates
+  (\lean{exists_isAdmissible_coordinateUncertainty_lt}, values in $[-1, 1]$). The book's class
+  excludes them, and the book does not state that case.
+\item \emph{Entropy change.} A new proposition: $S[\rho_y] = S[\rho_x] + E[\ln J_T\,|\,\rho_x]$
+  for differentiable $T$ whenever the right side is defined. It comes from
+  $\rho_y(T) = \rho_x/J_T$ almost surely and the additivity of extended expectations without
+  $\infty - \infty$. A corollary: a log-integrable transformation shifts a defined entropy by a
+  finite constant, so finite stays finite and $\pm\infty$ stay. Both are correct, given
+  $J_T > 0$ almost everywhere. Lean has the finite case in any finite dimension, for an
+  invertible derivative everywhere (\lean{MeasureTheory.integral_negMulLog_pushDensity},
+  \lean{MeasureTheory.integrable_negMulLog_pushDensity_iff}), and for $n = 2$
+  \lean{IsNewVariables.entropy_densityFG}. The extended-real form and the persistence of
+  $\pm\infty$ are not formalized. The Lean results on infinite entropy apply Gibbs' inequality
+  directly instead.
+\item \emph{Smooth Gaussian coordinates} (Proposition~5) in $n$ dimensions, from Greene and
+  Shiohama, with the remark that every end has finite volume because the total mass is finite.
+  Correct as a citation: with finite total mass every end has finite volume for both forms,
+  which with equal total volumes is the hypothesis of the theorem. In
+  Lean only $n = 2$, by the polar Knothe--Rosenblatt map
+  (\lean{exists_isAdmissible_densityFG_eq_gaussProd},
+  \lean{PolarTransport.exists_transport_gaussian}). Its angular step, a distribution function on
+  each circle, has no direct analogue on the spheres $S^{n-1}$, $n \ge 3$. So the $n$-dimensional
+  transport, and with it Propositions~5 and~6 for $n \ge 3$, is a formalization gap.
+\item \emph{A bounded smooth reference density.} With $a = \min(\rho, 1)$, annuli
+  $A_k = \{k \le |x| < k + 1\}$ and $b_k = (a1_{A_k}) * \kappa_{\varepsilon_k}$,
+  $\varepsilon_k < 1/4$, the density is $\eta_0 = (\gamma + \sum_k b_k)/Z$. Each $\varepsilon_k$
+  is chosen so that the set $B_k$ where $b_k < a/2$ has $\int_{B_k}\rho \le
+  2^{-(k+1)}/(1 + (k + 1)^2)$. The bounds check: $0 \le b_k \le 1$; at most two $b_k$ meet at a
+  point, so $\eta_0$ is bounded; $Z = 1 + \int a \in (1, 2]$. Off $B_k$, $\eta_0 \ge a/4$, so
+  $(\ln\eta_0)_- \le (\ln\rho)_- + \ln 4$. On $B_k$, $\eta_0 \ge \gamma/2$, so $(\ln\eta_0)_- \le
+  \ln(2(2\pi)^{n/2}) + (k + 1)^2/2$. The series over the bad sets converges. Hence
+  $E[|\ln\eta_0|] < \infty$ and $D(\rho\,\|\,\eta_0) = -S - E[\ln\eta_0] < \infty$. Correct; only
+  $\int(-\rho\ln\rho)^+ < \infty$ is used. Each annulus has a scale of its own, as in the log's
+  remark that no single scale works. Lean has no such lemma. The closest is
+  \lean{MeasureTheory.exists_contDiff_integral_mul_log_min_sub_lt} at $j = 1$, the same
+  construction on $\min(\rho, 1)$, stated without the bound on $\eta$.
+\item \emph{KL approximation.} The Donsker--Varadhan formula $D(\rho\,\|\,\eta_0) =
+  \sup_\phi(E_\rho[\phi] - \ln E_{\eta_0}[e^\phi])$ is restricted from $C_b$ to $C_c^\infty$.
+  Smooth cutoffs give convergence of both expectations by dominated convergence, with bounds
+  $\|\phi\|_\infty$ and $e^{\|\phi\|_\infty}$. Mollification converges uniformly, since a
+  compactly supported continuous function is uniformly continuous. Then the tilt
+  $\eta = \eta_0e^\phi/Z$ gives $D(\rho\,\|\,\eta) = D(\rho\,\|\,\eta_0) - (E_\rho[\phi] - \ln Z)
+  < \varepsilon$ and $E[|\ln\eta|] \le E[|\ln\eta_0|] + \|\phi\|_\infty + |\ln Z|$. Correct.
+  Lean takes another route: \lean{MeasureTheory.exists_contDiff_integral_mul_log_div_lt} builds
+  $\eta$ directly, in any finite dimension (``Differences from the brief''). The formula over
+  bounded continuous functions is in TauCeti
+  (\lean{TauCeti.klDiv_eq_iSup_boundedContinuousFunction_integral_sub_log_integral_exp}). The
+  restriction to $C_c^\infty$ and the tilt are not formalized, and Lean does not need them.
+\item \emph{Gaussian transport error.} $T$ transports $\eta$ to the standard Gaussian $\gamma$.
+  Then $D(\rho_y\,\|\,\gamma) = D(\rho\,\|\,\eta)$. Young's inequality $uQ/4 \le u\ln u - u +
+  e^{Q/4}$, with $u = \rho_y/\gamma$ and $Q = |y|^2$, integrated against $\gamma$ with
+  $E[e^{Q/4}\,|\,\gamma] = (1 - 2\cdot\frac14)^{-n/2} = 2^{n/2}$, gives $E[Q\,|\,\rho_y] \le
+  4(D(\rho\,\|\,\eta) - 1 + 2^{n/2})$. The rest follows: $\ln J_T = \ln\eta - \ln\gamma(T)$ is
+  integrable, and $D(\rho_y\,\|\,\gamma) = D(\rho_y\,\|\,G_y) + D(G_y\,\|\,\gamma)$, so
+  $0 \le \ln((2\pi e)^{n/2}\prod_i\sigma_{y^i}) - E[\ln J_T] - S \le D(\rho\,\|\,\eta)$. All
+  correct; the hypothesis $D(\rho\,\|\,\eta) < \infty$ is implied by the others. The log's Proposition~6 argument is the same: Young's inequality in
+  place of the brief's ``entropy variational inequality''. Lean has it for $n = 2$, with the
+  Gaussian moment identity only as the inequality (\lean{Real.mul_le_mul_log_sub_add_exp},
+  \lean{MeasureTheory.integrable_mul_of_integrable_mul_log_div},
+  \lean{gaussianDivergence_le_integral_mul_log_div}).
+\item \emph{The infimum and the equivalence.} For finite entropy, $\inf_T(\prod_i\sigma_{y^i})
+  e^{-E[\ln J_T]} = (2\pi e)^{-n/2}e^{S}$ over all log-integrable $T$, with the product $+\infty$
+  when a variance is infinite. This convention is sound, since no extended variance vanishes.
+  The bound is attained for positive smooth $\rho$. Hence $S \ge s$ if and only if the
+  uncertainty bound with $e^s$ holds for every such $T$. Under it, equality holds if and only if
+  $S = s$ and $\rho_y$ is a product Gaussian: equality forces finite variances, then $S + D = s$
+  with $S \ge s$, $D \ge 0$. Correct. This is Proposition~6 for finite entropy with Theorems~9
+  and~12, in multiplicative form and with extended variances. For $n = 2$ and $h = e^s$ these are
+  \lean{isGLB_coordinateUncertainty} (over frames with finite variances, which gives the same
+  infimum), \lean{lowerEntropicBound_iff_extendedGeneralizedUncertaintyRelation} and
+  \lean{extendedGeneralizedUncertaintyRelation_of_lowerEntropicBound}. For $n \ge 3$ it is not
+  formalized, for want of the transport.
+\end{itemize}
+The book's version thus raises no mathematical problem; its one unstated step,
+$J_T > 0$ almost everywhere, follows from its definition. The new formalization gap is the
+$n$-dimensional transport (see \lean{open-problems.tex}).
+
 \end{document}

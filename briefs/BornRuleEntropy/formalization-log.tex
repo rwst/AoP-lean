@@ -376,4 +376,87 @@ Assumptions of Physics project.
   equivalence of the Born rule and the von Neumann entropy.
 \end{itemize}
 
+\subsection{The revised brief and the book}\label{sec:born-rule-entropy-revised}
+
+The brief's source was revised in November 2026
+(\url{https://github.com/assumptionsofphysics/community-articles}, commit \texttt{514ea88}); the
+rest of this log describes the earlier version. The book \emph{Assumptions of Physics}
+(\url{https://github.com/assumptionsofphysics/book}, commit \texttt{2aa7a93}) reproduces the
+revised brief's mathematical proposition verbatim in the part ``Mathematical Results'', chapter
+``Functional analysis'' (section ``Affine maps''). The arguments that are new relative to this
+log:
+\begin{itemize}
+\item \emph{Affine functions on the ball} (new section ``Mathematical prerequisite'', proposition
+  labelled \texttt{affineBall}). If $f : B \to [0,1]$ is affine on the closed unit ball
+  $B \subset \mathbb R^n$ with $f(u) = 1$ and $f(-u) = 0$ for a unit vector $u$, then
+  $f(r) = (1 + u\cdot r)/2$. Proof: write $f(r) = c + d\cdot r$; by Cauchy--Schwarz the extremes
+  of $d\cdot r$ on $B$ are $\pm\|d\|$, so $c - \|d\| = 0$ and $c + \|d\| = 1$, and then
+  $d\cdot u = \tfrac12$ gives $\|2d - u\|^2 = 0$. Correct. It supplies the step that the log
+  found missing in the old Fig.~3 argument, that the gradient points along $\psi$ (``Problems
+  found in the brief'', last item). The proof uses both bounds $0 \le f \le 1$;
+  \lean{eq_of_chord_of_le_one} needs only $f \le 1$ on the sphere and affinity along chords, in
+  any real inner product space, so the proposition is a special case of it. The first step,
+  ``by affinity, write $f(r) = c + d\cdot r$'', takes for granted that a function preserving
+  convex combinations on the ball is the restriction of an affine map;
+  \lean{exists_linearMap_eq_of_chord} proves this from affinity along the chords of the sphere
+  alone.
+\item \emph{Conditions.} EQST is replaced by QE-DENS (pure states $\mathcal P(\mathcal H)$,
+  ensembles $\mathcal D(\mathcal H)$, nothing on $p$ or $S$) and [B]PMIX (affinity of
+  $p(\psi|\cdot)$ for countable mixtures of arbitrary density operators). [B]MUTEX becomes a
+  background condition with three equivalent items: the family is mutually exclusive (a
+  primitive notion), $p(\psi_i|\psi_j) = \delta_{ij}$, and the Shannon formula for all weights.
+  The new BR-ORME says that orthogonal states are mutually exclusive. $p(\psi|\psi) = 1$ now
+  comes from [B]MUTEX; ``$p(\phi|\psi) = 1$ only if $\phi = \psi$'' is dropped; and
+  $p \in [0,1]$, used in BR-ORME $\Rightarrow$ BR-BORN, is no longer stated by any condition (it
+  is implicit in $p$ being a probability). [B]PMIX implies \lean{CountablyAffine}.
+  \lean{EnsemblesAndStates} keeps the old EQST, with both directions of ``$p = 1$ iff equal'';
+  the proofs use only $p(\psi|\psi) = 1$, two-state affinity and one bound on $p$ (``Differences
+  from the brief'', third item), so they carry over to the new background, but the Lean statements
+  are not restated. Lean has no primitive mutual exclusivity: \lean{MutualExclusivity} identifies
+  it with $p(\psi_i|\psi_j) = 0$ for $i \ne j$, and BR-ORME then reads ``orthogonal pure states
+  have $p = 0$''.
+\item \emph{Theorem.} Over QE-DENS + [B]MUTEX + [B]PMIX, BR-BORN, BR-ENT and BR-ORME are
+  equivalent and not guaranteed. This replaces Theorem~9. The four implications are correct, and
+  in the reading above each is in Lean, though no single theorem states the equivalence.
+  BR-BORN $\Rightarrow$ BR-ORME is immediate from \lean{BornRule}. BR-ENT $\Rightarrow$ BR-ORME,
+  the first step of the old BR-ENT + [B]MUTEX $\Rightarrow$ BR-BORN, is
+  \lean{apply_eq_zero_of_inner_eq_zero}. BR-ORME $\Rightarrow$ BR-BORN is
+  \lean{BornRule.of_apply_eq_zero}. BR-ORME $\Rightarrow$ BR-ENT is the spectral argument of
+  \lean{IsVonNeumannEntropy.of_bornRule}, which uses BR-BORN only to get $p = 0$ on the
+  orthonormal eigenvectors of $\rho$. The brief adds ``the equality also holds when the entropy
+  is infinite'' and gives $S$ no codomain, which settles the first ``Problems'' item in favour of
+  entropies in $[0, \infty]$, the reading of \lean{two_conditions_imply_third}.
+\item \emph{BR-ORME $\Rightarrow$ BR-BORN on the Bloch ball.} [B]PMIX makes $p(\psi|\cdot)$ affine
+  on the Bloch ball of the plane of $\psi$ and $\phi$, BR-ORME and [B]MUTEX give the values $1$
+  at $\psi$ and $0$ at $\psi^\perp$, and Proposition \texttt{affineBall} gives
+  $p(\psi|\phi) = (1 + \cos\theta_{\psi\phi})/2 = |\braket{\psi|\phi}|^2$. Correct. This is the
+  Fig.~3 argument with both steps of the log's last ``Problems'' item supplied: the gradient
+  direction is proved, and since [B]PMIX applies to mixtures of mixed states, affinity on the whole
+  ball is a hypothesis, no longer to be derived from affinity on mixtures of pure states. So the
+  brief no longer needs the chord lemma, only its representation step (first item); the Lean proof
+  needs it because \lean{EnsemblesAndStates} assumes affinity only for two pure states. The
+  formal version is \lean{BlochBall.BornRule.of_isVonNeumannEntropy}, where BR-ENT and [B]MUTEX
+  supply the value $0$ at the antipode. The identity $(1 + a\cdot b)/2 = |\braket{\psi|\phi}|^2$
+  for Bloch vectors $a$, $b$, asserted in the brief, is \lean{Qubit.norm_inner_planeVector_sq}.
+\item \emph{The conditions are not guaranteed.} On $\mathbb C^2$, with
+  $f(\rho) = I/4 + \rho/2$, the model $p(\psi|\rho) = \tfrac13 + \tfrac23\operatorname{tr}(\rho_\psi\rho)$
+  and $S(\rho) = -\operatorname{tr}(f(\rho)\log f(\rho)) - h(\tfrac14)$, $h$ the binary entropy,
+  and mutual exclusivity read as perfect distinguishability by the tests
+  $E_\psi = I/3 + \tfrac23\rho_\psi$, satisfies QE-DENS + [B]PMIX + [B]MUTEX and violates the
+  other three. Checked: the eigenvalues of $f(\rho)$ lie in $[\tfrac14, \tfrac34]$, so
+  $0 \le S \le \log 2 - h(\tfrac14) < \log 2$ with $S = 0$ on pure states, and
+  $p \ge \tfrac13$; all three criteria of [B]MUTEX hold for one state and fail for two or more.
+  Correct. The model is not formalized. The independence model
+  \lean{exists_mutualExclusivity_not_bornRule} ($p = (1 + \braket{\psi|\rho|\psi})/2$, $S = 0$
+  on pure states and $\infty$ otherwise) satisfies EQST, \lean{CountablyAffine} and [B]MUTEX and
+  violates BR-BORN and BR-ENT, and BR-ORME in the reading above since $p \ge \tfrac12$; it shows
+  the same with an infinite entropy, where the brief's model has a finite one.
+\item \emph{Removed.} Proposition~3 and Corollaries~7 and~8 are no longer in the brief.
+  Proposition~3, with a new proof of monotonicity, is now Proposition QM-ENT-PROB of the brief
+  ``Unitary evolution is equivalent to entropy conservation'' (see its log); the Lean results for
+  them above stand. With them go the unit problem (the revised brief writes
+  $S(I/2) = \log 2$, valid in any base) and the references to ``the proof of 1''; BR-ENT now
+  speaks of the von Neumann entropy. These three ``Problems'' items no longer apply.
+\end{itemize}
+
 \end{document}

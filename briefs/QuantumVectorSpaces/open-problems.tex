@@ -45,7 +45,14 @@ Research items are not needed to check the brief.
   observables is a multiple of the identity (\lean{FurtherResults.not_isIrreducible_pair}).
   This is a form of Roberts's condition (J.\ Math.\ Phys.\ 7 (1966) 1097, p.~1099), and
   Examples~3 and~4 satisfy it (\lean{FurtherResults.isIrreducible_schwartz},
-  \lean{FurtherResults.isIrreducible_qubit}). Open: whether irreducibility is the condition
+  \lean{FurtherResults.isIrreducible_qubit}).
+  The revised brief (November 2026) replaces the second case by the completion of
+  $\mathcal{S}(\mathbb{R})$ in the topology of position and the inner product, the space of all
+  $f \in L^2(\mathbb{R})$ with $x^kf \in L^2(\mathbb{R})$ for every $k$. That this completion is a
+  quantum vector space, and that it is not irreducible (multiplication by $e^{ix}$ commutes with
+  position), is shown in \lean{further-results.tex}, Sec.~2, but not formalized
+  (\emph{Formalization gap}); \lean{FurtherResults.not_isIrreducible_posOnly} is the statement on
+  $\mathcal{S}(\mathbb{R})$. Open: whether irreducibility is the condition
   the brief is looking for, and how it relates to taking the smooth vectors of an irreducible
   unitary group representation as $V$.
   \emph{Related} (\lean{further-results.tex}, Sec.~2, ``The group form''). For a nilpotent group
@@ -62,6 +69,11 @@ Research items are not needed to check the brief.
   are physically equivalent if and only if their Lie algebras of observables are equivalent'' is
   asserted, and is what makes QSTO:V consistent with [B]STDIST. (Brief, Theorem~5, proof; Log,
   ``Differences'', last item.)
+  \emph{Revised brief} (November 2026). The assertion is dropped. [B]STDIST now only asks that
+  systems with a different number of degrees of freedom be distinct, and the proof compares the
+  dimensions $2n + 1$ and $2m + 1$ of the Heisenberg algebras; for Lie isomorphisms this is
+  \lean{nonempty_lieIso_schwartzN_iff}. The general question is no longer claimed by the brief
+  and remains open. (Log, ``The revised brief and the book''.)
   \emph{Related} (\lean{further-results.tex}, Sec.~5). Without the observables, the space alone
   does not tell the systems apart: all $\mathcal S(\mathbb R^n)$ are isomorphic. The
   Gelfand--Shilov spaces $S^{1/2}_{1/2}(\mathbb R^n)$ (exponentially decreasing Hermite
@@ -104,8 +116,12 @@ Research items are not needed to check the brief.
   carried back to the first, is not defined at that Gaussian
   (\lean{FurtherResults.toLp_gaussSchwartz_not_mem_domain}; see \lean{further-results.tex}, Sec.~1). So QSTO:V gives [B]WDQ only for a
   class of changes of frame that map $V$ onto itself, as Carcassi, Calder\'on and Aidala already
-  require for Schwartz spaces (arXiv:2308.06669v3, Appendix, Sec.~VIII). The class is not
-  specified. The restriction cannot simply be dropped: a wave function on $\mathbb{R}$ has finite position
+  require for Schwartz spaces (arXiv:2308.06669v3, Appendix, Sec.~VIII). The revised brief
+  (November 2026) now states the restriction, ``coordinate transformation are limited to those
+  that preserve the topology'', and restates [B]WDQ as preservation of finite position variance.
+  This is the condition of the partial answer below
+  (\lean{FurtherResults.isFrameCompatible_iff_continuous}); which transformations satisfy it is
+  still not said. The restriction cannot simply be dropped: a wave function on $\mathbb{R}$ has finite position
   variance in every smooth coordinate only if it vanishes outside a bounded set; then, unless it
   is zero, its Fourier transform does not, and the free evolution destroys the cutoff at once.
   This is proved in \lean{briefs/HilbertUnphysicality/further-results.tex}, Sec.~2

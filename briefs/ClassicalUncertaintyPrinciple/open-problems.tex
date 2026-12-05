@@ -67,6 +67,17 @@ precise, or \emph{Research}, when the question itself is open.
   $L^p\to L^{p'}$ norm of the Fourier transform at $p = 2$. Lieb's bound on the Wehrl entropy,
   the other route, is proved for every normalized wave function with finite second moments,
   without Beckner's inequality (\lean{wehrlBound_husimi}, \lean{heisenberg_of_norm_eq_one}).
+\item \textbf{The $n$-dimensional case.} \emph{Formalization gap.} The book \emph{Assumptions
+  of Physics} restates Propositions~3, 5 and~6 (finite entropy) and the equivalence of the lower
+  entropic bound with the uncertainty relation for densities on $\mathbb R^n$, with products of
+  $n$ Gaussians. The Lean results are for $n = 2$. The change of variables
+  (\lean{MeasureTheory.integral_negMulLog_pushDensity}), the smoothing
+  (\lean{MeasureTheory.exists_contDiff_integral_mul_log_div_lt}) and Young's inequality already
+  hold in any finite dimension, and the Gaussian bound with $n$ variances is routine. What is
+  missing is a $C^1$ bijection of $\mathbb R^n$ transporting a positive $C^1$ probability density
+  to the standard Gaussian, the theorem of Greene and Shiohama. The polar map of the plane
+  (\lean{PolarTransport.exists_transport_gaussian}) has no direct analogue for $n \ge 3$. Not a
+  claim of the brief, which has $n = 2$. (Log, ``The book's version''.)
 \end{enumerate}
 
 \end{document}

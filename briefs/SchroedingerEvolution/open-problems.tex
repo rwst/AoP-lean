@@ -53,8 +53,15 @@ formalization is missing, or \emph{Research}, when the question itself is open.
   \emph{Open in infinite dimension}. With unbounded $H(t)$ the propagators of DR-SCEQ are known to
   exist only under conditions on the domains of the $H(t)$ (Kato, J.\ Math.\ Soc.\ Japan 5
   (1953) 208), and recovering $H(t)$ from a unitary propagator needs domain conditions that the
-  brief's setting does not supply. (Brief, Sec.~3, before Condition EVTI, and Condition DR-SCEQ;
-  log, ``The conditions as the brief writes them''.)
+  brief's setting does not supply.
+  \emph{Revised brief} (November 2026). The abstract and the introduction now restrict the claim
+  to time-independent dynamics, so the general case is no longer claimed. A new sentence says that
+  DR-SCEQ allows $H(t)$ and that under EVTI a single time-independent Hamiltonian can be chosen.
+  This is \lean{TwoParameter.drSceq_iff} in finite dimension. In infinite dimension the brief
+  gives no argument for it and it is not formalized: there \lean{DrSceq} has a constant $H$, and
+  with unbounded $H(t)$ the meaning of DR-SCEQ again depends on domain conditions.
+  (Brief, Sec.~3, before Condition EVTI, and Condition DR-SCEQ;
+  log, ``The conditions as the brief writes them'' and ``The revised brief and the book''.)
 \item \textbf{Isolation as determinism and reversibility.} \emph{Research}, once isolation
   is defined independently; as the brief stands, a brief issue. ``Conceptually, all these are equivalent to saying
   that the system is isolated, as future and past states are determined, and only determined, by

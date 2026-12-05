@@ -506,6 +506,112 @@ The past clauses of DR-PROB and DR-INFO are needed & \lean{shift_semigroup_count
 \end{itemize}
 
 %======================================================================
+\subsection{The revised brief and the book}\label{sec:schroedinger-evolution-revised}
+
+The brief's source was revised in November 2026 (community-articles commit \texttt{514ea88});
+the rest of this log describes the earlier version, which is the PDF in this directory. The book
+\emph{Assumptions of Physics} (\url{https://github.com/assumptionsofphysics/book}, commit
+\texttt{2aa7a93}) reproduces the brief's mathematical proposition, Proposition~1 with its new
+proof but without the Remark, in the part ``Mathematical Results'', chapter ``Functional
+analysis''. The new arguments of the revision:
+\begin{itemize}
+\item \emph{Proposition~1, statement.} Only (i) $\Rightarrow$ (iii) is kept, for a nonzero
+  separable complex Hilbert space, still with a trace-norm continuous affine $T$. Correct. The
+  dropped implications remain formalized (\lean{affine_pure_state_correspondence}, in both
+  parts). The new proof does not use separability (the spectral decomposition of a density
+  operator is countable in any Hilbert space), and the Lean statements assume neither
+  separability nor $E \ne 0$. Continuity is used only in the last step of the new proof (see
+  below) and remains redundant (``Problems found in the brief'' of the part in any dimension,
+  third item).
+\item \emph{Proposition~1, the Bloch ball.} For a two-dimensional subspace $E$, the support $F$
+  of $T(I_E/2)$ is two-dimensional, since $T(P) \ne T(Q)$ for $I_E = P + Q$. For $\rho$ supported
+  on $E$, $I_E - \rho$ is a density operator and $I_E/2$ is the midpoint of the two, so positivity
+  puts $T(\rho)$ on $F$. In Bloch coordinates $T$ is $\mathbf r \mapsto \mathbf a +
+  M\mathbf r$; injectivity on pure states makes $M$ invertible, and $\|\mathbf a \pm
+  M\mathbf r\| = 1$ for unit $\mathbf r$ gives $\mathbf a = 0$ and $M$ orthogonal, so
+  transition probabilities are preserved. Wigner's theorem, cited as \cite[Thm.~5.29]{Landsman}
+  (the bijective form), then gives $W$ on the pure states, and affinity on finite mixtures.
+  Correct. This replaces the ``standard linear rank-one preserver result'' and so fixes the first
+  item of ``Problems found in the brief'' of the finite-dimensional part. The Bloch-ball argument
+  is not formalized. The Lean proof reaches the same intermediate statement, preserved overlaps
+  (\lean{AffineOnDensityOperators.norm_inner_eq}, after
+  \lean{AffineOnDensityOperators.inner_eq_zero}), by the two-dimensional argument described above,
+  and Wigner's theorem is \lean{Wigner.IsWignerMap.exists_unitary_or_antiunitary_of_surjective},
+  combined in \lean{AffineOnDensityOperators.exists_unitary_or_antiunitary}.
+\item \emph{Proposition~1, infinite rank.} For $\rho = \sum_n p_nP_n$ the normalized truncations
+  satisfy $\|\rho_N - \rho\|_1 = 2(1 - s_N) \to 0$, and trace-norm continuity gives $T(\rho) =
+  W\rho W^\dagger$. Correct. Lean needs no continuity here
+  (\lean{AffineOnDensityOperators.eq_conjOp}): writing $\rho = m\rho_F + (1-m)\sigma_F$, affinity
+  alone bounds the difference by $2(1-m)$ (``Differences from the brief'' of the part in any
+  dimension, second item).
+\item \emph{The Remark.} In finite dimension it now suffices that $T$ maps pure states injectively
+  into pure states, because the Bloch-ball argument, which uses only injectivity, makes $T$ an
+  isometry of the pure states and compactness makes it surjective. Correct: $T$ preserves
+  $\operatorname{tr}(PQ)$, hence the trace distance $2\sqrt{1 - \operatorname{tr}(PQ)}$, and an
+  isometric self-map of a compact metric space is onto. This fixes the second item of ``Problems
+  found in the brief'' of the finite-dimensional part, where compactness alone was not enough.
+  Lean proves the Remark without topology (\lean{bijOnPure_of_injOn}); the compactness argument is
+  not formalized.
+\item \emph{Consistency of evolution and reconstruction.} A new paragraph after DR-INFO requires
+  that every present state has a future and a past description, and that the two agree: a definite
+  past state evolves to the present state. DR-EV $\Rightarrow$ DR-UNIT now uses it: evolution and
+  reconstruction are inverse on pure states, so $\Phi_t$ is onto the pure states (every state has a
+  past) and injective (reconstruction recovers the original state). Correct. The first half is the
+  reading adopted in the formalization, a past state being a preimage under $\Phi_t$ (fifth item
+  of ``Differences from the brief'' of the finite-dimensional part; \lean{HasPurePast} and the past
+  clause of \lean{DrInfo} in any dimension). Stated in the brief, it excludes the shift semigroup
+  and settles the first item of ``Problems found in the brief'' of the part in any dimension
+  (\lean{shift_semigroup_counterexample}). It is a paragraph, not a numbered condition. The
+  second half, that reconstruction inverts evolution, is not used in Lean, where \lean{DrEv} is
+  bijectivity on the pure states.
+\item \emph{DR-INFO $\Rightarrow$ DR-UNIT.} Zero entropy makes evolution and reconstruction
+  preserve purity, and the consistency above, applied in both directions, makes them inverse on
+  pure states; this gives DR-EV. Correct, given the consistency paragraph. The entropy enters only
+  through purity; affinity and the entropy of mixtures are not used. This answers the
+  DR-INFO item of ``Problems found in the brief'' of the finite-dimensional part (injectivity and
+  surjectivity now both come from consistency). Lean takes the other route, which needs no
+  inverse reconstruction: injectivity from the entropy of equal mixtures
+  (\lean{pure_and_born_of_preserves_vonNeumannEntropy}), a pure past from the past clause
+  (\lean{exists_proj_of_past}), in \lean{DrInfo.drProb}.
+\item \emph{DR-UNIT $\Rightarrow$ DR-EV, DR-PROB, DR-INFO.} The past states are now reconstructed
+  from the present, $\rho_P = U_t^\dagger\rho_IU_t$, instead of being the initial states recovered
+  from the future, and DR-INFO holds ``including when the entropy is infinite''. Correct, and as in
+  Lean: \lean{DrUnit.drInfo} gives the preimage $U_t^\dagger\rho U_t$, and
+  \lean{vonNeumannEntropy} takes values in $[0, \infty]$. The brief now fixes base-two logarithms;
+  Lean uses the natural logarithm, which only rescales the entropy and changes no statement.
+\item \emph{The lift.} The $\Phi_t$, $t \ge 0$, are trace-norm isometries, so their inverses extend
+  them to a continuous group on $\mathbb R$, a continuous projective unitary representation of
+  $(\mathbb R, +)$, and the phases are chosen by the lifting theorem \cite[Thm.~5.59]{Landsman}.
+  Correct, and it fixes the lifting items of ``Problems found in the brief'' in both parts (the
+  lift was neither proved nor cited). Two points are left implicit: the cited theorem concerns
+  homomorphisms into $U(\mathcal H)/\mathbb T$ with the quotient of the strong topology, and
+  continuity there has to be derived from trace-norm continuity on states; and its continuity
+  clause assumes $\mathcal H$ separable, so separability is used in Theorem~3 here, not in
+  Proposition~1. Lean proves the lift in any dimension, without separability, from continuity
+  at $0^+$ on pure states (\lean{exists_stronglyContinuousUnitaryGroup}; in finite dimension
+  \lean{Wigner.exists_unitaryOneParameterGroup}).
+\item \emph{Stone's theorem} is now cited \cite[Thm.~5.73]{Landsman}. Correct; it gives the
+  generator of the group of DR-UNIT, and the group of a constant self-adjoint $H$. That an
+  evolution satisfying DR-SCEQ is this group (uniqueness of solutions) is still left implicit.
+  In Lean this is \lean{drUnit_iff_drSceq}, from the two directions\newline
+  \lean{StronglyContinuousUnitaryGroup.exists_solvesSchrodinger} and\newline
+  \lean{exists_stronglyContinuousUnitaryGroup_of_solvesSchrodinger}.
+\item \emph{Time-independent dynamics.} The abstract and the introduction now restrict the claim
+  to time-independent dynamics, and a sentence after DR-SCEQ says that it allows $H(t)$ and that
+  under EVTI a single time-independent Hamiltonian can be chosen. Correct in finite dimension
+  (\lean{TwoParameter.drSceq_iff}). In any dimension the brief gives no argument for this
+  reduction, and Lean's \lean{DrSceq} there has a constant $H$ (first item of
+  \lean{open-problems.tex}).
+\item \emph{Trace-norm topology.} The brief now states that density operators carry the trace
+  norm, so [B]EVMIX asks for joint continuity in it. Lean asks for less, continuity of
+  $t \mapsto \Phi_t(\rho)$ at $0^+$ in operator norm (\lean{IsEvolution}).
+\item \emph{The book} also contains a second ``Affine pure-state correspondence'', from the brief
+  ``Unitary evolution as infinitesimal projective processes'': the same implication for an affine
+  map without continuity or separability, proved by the rank-one preserver theorem. This is the
+  form Lean proves; the two propositions duplicate each other.
+\end{itemize}
+
+%======================================================================
 
 \section*{Related literature}
 

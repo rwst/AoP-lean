@@ -56,7 +56,11 @@ formalization is missing, or \emph{Research}, when the question itself is open.
   domain on which $H(t)$ is not a bounded perturbation of one operator. The converse has the
   same gap: for unbounded $H(t)$, Step~3 gives only a symmetric $H(t_0)$ (next section, first
   item). (Brief, Sec.~3, proof of Theorem~2 ($\Rightarrow$); Log, ``Differences from the
-  brief''.)
+  brief''.) The brief as revised in November 2026 no longer raises this item: it is restricted to
+  time-independent evolution (EVTI) and states DR-UNIT, a strongly continuous unitary group, in
+  place of DR-SCEQ, so it assumes no propagator of a time-dependent $H(t)$. The item remains for
+  the earlier version and for the time-dependent generalization (log, ``The revised brief and the
+  book'').
 \end{enumerate}
 
 \section*{From the formalization}
@@ -89,7 +93,10 @@ propagator'').
   $-i\,d/dx$ on it (\lean{switchedDomain_eq}). The two pieces of $U$ are
   $e^{-itH_\alpha/\hbar}$ and $e^{-itH_\beta/\hbar}$
   (\lean{twistedTranslation_eq_schrodingerPropagator}).
-  (Log, ``Unbounded Hamiltonians''.)
+  (Log, ``Unbounded Hamiltonians''.) The revised brief (November 2026) assumes EVTI and has no
+  Step~3, so this item concerns only the earlier version and the time-dependent generalization;
+  its time-independent theorem, DR-UNIT $\Leftrightarrow$ DR-INFO, is formalized
+  (\lean{schrodinger_tfae}; log, ``The revised brief and the book'').
 
   The example uses the two-sided derivative at $t_0 = 0$, and it splits the problem in two.
   Each one-sided derivative alone has a self-adjoint generator. The right derivative of
