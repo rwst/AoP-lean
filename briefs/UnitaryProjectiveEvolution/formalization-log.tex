@@ -650,4 +650,187 @@ part:
   the canonical expansion and the rank-one estimate $\|P_x - P_y\|_1 \le 2\|x - y\|$.
 \end{itemize}
 
+\section*{Related literature}
+
+Most ingredients of the brief are in the literature: the exponential time average and its powers,
+Proposition~17, the squaring argument, the choice of phases, and Chernoff's product formula for
+unbounded generators. We have not found Proposition~2, the reading of the resolvent as a
+projective measurement adapted to the incoming state, nor an equivalence like Theorem~18. Dense
+measurements have been used to approximate or steer a given unitary evolution, not to
+characterize it. Carcassi, Thrien and Aidala~\cite{CTA}, Section~8 (Definition~2 and
+Theorem~10), restate Definition~1 and Theorem~18 of the brief.
+
+\paragraph{The exponential time average.} The process $\Psi_\tau = (I - \tau L)^{-1}$ is the step
+of Bonifacio's finite-difference Liouville equation~\cite{Bon83}. With
+$\mathcal{L} = [H,\cdot\,]/\hbar$, his eq.~(9$'$) writes $(1 + i\mathcal{L}\tau)^{-k}$ as the
+average of $e^{-i\mathcal{L}\lambda\tau}$ over the density $e^{-\lambda}\lambda^{k-1}/(k-1)!$;
+for $k = 1$ this is eq.~(7) of the brief. His eq.~(11) is
+$(1 + i\mathcal{L}\tau)^{-T/\tau} \to e^{-i\mathcal{L}T}$, eq.~(20) for bounded $H$. The model
+returns as ``time as a statistical variable'' in~\cite{Bon99}, eqs.~(11)--(17),
+and~\cite{BOTV}, eqs.~(4)--(12). In these papers repeated steps dephase the ensemble in the
+energy basis (\cite{Bon83}, eqs.~(14)--(16)). No single step is read as a measurement, and the
+projective decomposition of Proposition~2, by the spectral projections of the output, does not
+appear. Milburn's intrinsic decoherence~\cite{Mil91} is a different map: a Poisson-distributed
+number of unitary steps of fixed length (eqs.~(2.2)--(2.7)). As a statement about semigroups,
+$(I - \frac tn L)^{-n} \to e^{tL}$ is Hille's exponential formula (\cite{EN},
+Corollary~III.5.5; \cite{Che68}, the remark on p.~242).
+
+\paragraph{Unitary evolution from dense measurements.} Aharonov and Vardi~\cite{AV80},
+pp.~2236--2237 and eqs.~(1)--(3), argue that measuring the projector onto each state of a given
+path, at intervals $\delta t$, moves the state along the path with probability tending to one,
+since each step fails only at order $\delta t^2$. Aharonov and Rohrlich~\cite{AR05},
+Section~12.3, give the intuition of the brief's introduction: the evolved state is an
+eigenstate of the evolved observable, so dense measurements of that observable reproduce the
+evolution. Related are the anti-Zeno effect of Balachandran and Roy~\cite{BR00}, control by
+nonselective measurements~\cite{PISR06}, and Zeno dragging~\cite{HG18,LZW24}; for Zeno dynamics
+in general see~\cite{FP08}. Rignon-Bret and Elouard~\cite{RBE26}, Appendix~E.1, compare
+nonselective measurements in a slowly rotating basis to the quasi-static motion of a piston, the
+thermodynamic analogy of the brief. In all of these the path of projectors is given in advance
+and the result is an approximation. In the brief one fixed affine process selects its projectors
+from the incoming state, and DR-PROJ $\Rightarrow$ DR-UNIT has no counterpart.
+
+\paragraph{Proposition~13 and the branch bound.} The estimates are standard eigenvalue and
+eigenprojector perturbation (Weyl; Davis--Kahan, in the form of~\cite{YWS15}, Theorem~2). The
+bound $\|\Psi^nQ_0 - Q_n\|_1 \le 2(1-w)$ is the elementary bound for a mixture; the
+gentle-measurement lemma (\cite{Win99}, Lemma~9; \cite{Wil19}, Lemma~9.4.1) is the related
+standard statement.
+
+\paragraph{Proposition~17.} Grabowski, Ku\'s and Marmo~\cite{GKM09}, Theorem~5, prove it in any
+dimension: a bijection of the pure states that is the restriction of a trace-preserving linear
+map on their span is $\rho \mapsto U\rho U^\dagger$ or $\rho \mapsto U\rho^TU^\dagger$, with a
+unique continuous affine extension to all density operators. They go through ranks and transition
+probabilities to Wigner's theorem. The brief's route needs a theorem on real-linear maps of the
+self-adjoint operators that map positive rank-one operators onto positive rank-one operators. In
+finite dimension this is Baruch and Loewy~\cite{BL93}, Corollary~3: such a map with image of
+dimension greater than one is $A \mapsto S^*AS$ or $A \mapsto S^*A^TS$. In infinite dimension we
+have not found it. Omladi\v{c} and \v{S}emrl~\cite{OS93} classify surjective additive maps of the
+finite-rank operators on a Banach space that preserve rank one, which does not include the
+self-adjoint operators of a complex Hilbert space, and Moln\'ar~\cite{Mol07}, Lemma~2.1.3, also
+assumes that orthogonality is preserved. The formalization does not take the brief's route; it
+uses Proposition~1 of the brief on the Schr\"odinger equation. The first step, that an affine map
+of the density operators extends to a positive trace-preserving map that contracts the trace
+norm, is in Simon~\cite{Sim76}, proof of Lemma~5.3, and Cassinelli et al.~\cite{CDLL04},
+Lemma~1; Kadison~\cite{Kad65}, Theorem~4.5, extends affine maps of the normal states to positive
+linear maps. Kadison's theorem proper concerns affine bijections of all density operators and so
+assumes more than Proposition~17.
+
+\paragraph{From $\Phi_t$ to a unitary group.} The squaring argument of eq.~(27) is in
+Bargmann~\cite{Bar54}, p.~2 (``the square of a unitary as well as an anti-unitary operator is
+unitary''), and Simon~\cite{Sim76}, Lemma~7.4. The choice of phases with $U_{t+s} = U_tU_s$
+follows from Bargmann's Theorem~3.2, since the local exponents of $\mathbb{R}$ are trivial, and
+from Simon's Theorem~2.4, which needs only measurability; Kadison~\cite{Kad65}, Theorem~4.13,
+treats the additive group of the reals. All of these start from a group of bijections. The brief
+starts from $\Phi_t$, $t \ge 0$, and reconstruction supplies the inverses.
+
+\paragraph{Unbounded generators.} Eq.~(20) for the cutoff family is a case of Chernoff's product
+formula (\cite{Che68}, Theorem on p.~241; \cite{EN}, Theorem~III.5.2). The $\Psi_\tau$ are
+contractions with derivative $L$ on the density operators of bounded spectral support; these
+are dense and invariant under $T_t$, hence a core (\cite{EN}, Proposition~II.1.7). Strong
+convergence of the cut-off groups is Reed and Simon~\cite{RS1}, Theorems~VIII.20(b) and~VIII.21,
+and eq.~(25) is Gr\"umm's theorem (\cite{Sim05}, Section~2, Example~3 and Theorem~2.19).
+Complete positivity of the resolvent of a completely positive semigroup is~\cite{vLSW},
+Lemma~36. The condition $\tau M_\tau^2 \to 0$ serves only the branch probabilities~(21), which
+have no counterpart in the literature.
+
+\paragraph{Composition for durations of irrational ratio.} Under Chernoff's hypothesis the gap
+closes: $V(t_n)^{k_n}x \to T(t)x$ for every null sequence $t_n$ with $k_nt_n \to t$ (\cite{EN},
+Corollary~III.5.4), so a common step for $s$ and $t$ gives composition. Without it we know no
+theorem that makes $\lim_n F(t/n)^n$ a semigroup. Limits along different step sequences can
+differ: Matolcsi and Shvidkoy~\cite{MS03} give $F(\tau) = e^{\tau A}P$ whose powers have
+different limits along $n = 2^m$ and $n = 3\cdot2^m$, although there $F(0^+) = P \ne I$. Zeno
+product formulas show that the limit can pick a self-adjoint extension that the derivative on a
+dense set does not determine~\cite{EI05,EINZ07,FGL18}. Product formulas over non-uniform
+partitions are in~\cite{SWW07}, Proposition~1, and~\cite{BF25}, Theorem~6 and Example~1, both
+under Chernoff-type hypotheses; Vuillermot, Wreszinski and Zagrebnov~\cite{VWZ09} use uniform
+partitions and assume the composition law.
+
+\paragraph{Reconstruction.} Chiribella, D'Ariano and Perinotti~\cite{CDP11}, Definition~2, call a
+transformation reversible if it has an inverse in both orders, on all states. We have not found
+reversibility defined by inversion on pure states only.
+
+\begin{thebibliography}{99}
+\bibitem{AR05} Y.~Aharonov and D.~Rohrlich, \emph{Quantum Paradoxes: Quantum Theory for the
+  Perplexed}, Wiley-VCH, Weinheim, 2005.
+\bibitem{AV80} Y.~Aharonov and M.~Vardi, \emph{Meaning of an individual ``Feynman path''},
+  Phys.\ Rev.\ D \textbf{21} (1980), 2235--2240.
+\bibitem{BR00} A.~P.~Balachandran and S.~M.~Roy, \emph{Quantum anti-Zeno paradox}, Phys.\ Rev.\
+  Lett.\ \textbf{84} (2000), 4019--4022; arXiv:quant-ph/9909056.
+\bibitem{Bar54} V.~Bargmann, \emph{On unitary ray representations of continuous groups}, Ann.\
+  of Math.\ \textbf{59} (1954), 1--46.
+\bibitem{BL93} E.~M.~Baruch and R.~Loewy, \emph{Linear preservers on spaces of Hermitian or real
+  symmetric matrices}, Linear Algebra Appl.\ \textbf{183} (1993), 89--102.
+\bibitem{BF25} J.~Z.~Bern\'ad and A.~B.~Frigyik, \emph{Chernoff's product formula: semigroup
+  approximations with non-uniform time intervals}, Adv.\ Oper.\ Theory \textbf{10} (2025), 40;
+  arXiv:2407.04357.
+\bibitem{Bon83} R.~Bonifacio, \emph{A coarse grained description of time evolution: irreversible
+  state reduction and time-energy relation}, Lett.\ Nuovo Cimento \textbf{37} (1983), 481--489.
+\bibitem{Bon99} R.~Bonifacio, \emph{Time as a statistical variable and intrinsic decoherence},
+  Nuovo Cimento B \textbf{114} (1999), 473; arXiv:quant-ph/9901063.
+\bibitem{BOTV} R.~Bonifacio, S.~Olivares, P.~Tombesi and D.~Vitali, \emph{A model independent
+  approach to non dissipative decoherence}, Phys.\ Rev.\ A \textbf{61} (2000), 053802;
+  arXiv:quant-ph/9911100.
+\bibitem{CTA} G.~Carcassi, T.~Thrien and C.~A.~Aidala, \emph{Reverse physics for quantum
+  mechanics}, arXiv:2608.27543.
+\bibitem{CDLL04} G.~Cassinelli, E.~De~Vito, P.~J.~Lahti and A.~Levrero, \emph{The Theory of
+  Symmetry Actions in Quantum Mechanics}, Lecture Notes in Physics \textbf{654}, Springer, 2004.
+\bibitem{Che68} P.~R.~Chernoff, \emph{Note on product formulas for operator semigroups}, J.\
+  Funct.\ Anal.\ \textbf{2} (1968), 238--242.
+\bibitem{CDP11} G.~Chiribella, G.~M.~D'Ariano and P.~Perinotti, \emph{Informational derivation
+  of quantum theory}, Phys.\ Rev.\ A \textbf{84} (2011), 012311; arXiv:1011.6451.
+\bibitem{EN} K.-J.~Engel and R.~Nagel, \emph{One-Parameter Semigroups for Linear Evolution
+  Equations}, Graduate Texts in Mathematics \textbf{194}, Springer, 2000.
+\bibitem{EI05} P.~Exner and T.~Ichinose, \emph{A product formula related to quantum Zeno
+  dynamics}, Ann.\ Henri Poincar\'e \textbf{6} (2005), 195--215; arXiv:math-ph/0302060.
+\bibitem{EINZ07} P.~Exner, T.~Ichinose, H.~Neidhardt and V.~A.~Zagrebnov, \emph{Zeno product
+  formula revisited}, Integral Equations Operator Theory \textbf{57} (2007);
+  arXiv:math-ph/0411036.
+\bibitem{FGL18} P.~Facchi, G.~Garnero and M.~Ligab\`o, \emph{Quantum cavities with alternating
+  boundary conditions}, J.\ Phys.\ A \textbf{51} (2018), 105301; arXiv:1710.10893.
+\bibitem{FP08} P.~Facchi and S.~Pascazio, \emph{Quantum Zeno dynamics: mathematical and physical
+  aspects}, J.\ Phys.\ A \textbf{41} (2008), 493001; arXiv:0903.3297.
+\bibitem{GKM09} J.~Grabowski, M.~Ku\'s and G.~Marmo, \emph{Wigner's theorem and geometry of
+  extreme positive maps}, J.\ Phys.\ A \textbf{42} (2009), 345301; arXiv:0904.4589.
+\bibitem{HG18} S.~Hacohen-Gourgy, L.~P.~Garc\'ia-Pintos, L.~S.~Martin, J.~Dressel and
+  I.~Siddiqi, \emph{Incoherent qubit control using the quantum Zeno effect}, Phys.\ Rev.\ Lett.\
+  \textbf{120} (2018), 020505; arXiv:1706.08577.
+\bibitem{Kad65} R.~V.~Kadison, \emph{Transformations of states in operator theory and dynamics},
+  Topology \textbf{3}, Suppl.~2 (1965), 177--198.
+\bibitem{LZW24} P.~Lewalle, Y.~Zhang and K.~B.~Whaley, \emph{Optimal Zeno dragging for quantum
+  control: a shortcut to Zeno with action-based scheduling optimization}, PRX Quantum
+  \textbf{5} (2024), 020366; arXiv:2311.01631.
+\bibitem{MS03} M.~Matolcsi and R.~Shvidkoy, \emph{Trotter's product formula for projections},
+  Arch.\ Math.\ \textbf{81} (2003), 309--317; arXiv:math/0109049.
+\bibitem{Mil91} G.~J.~Milburn, \emph{Intrinsic decoherence in quantum mechanics}, Phys.\ Rev.\ A
+  \textbf{44} (1991), 5401--5406.
+\bibitem{Mol07} L.~Moln\'ar, \emph{Selected Preserver Problems on Algebraic Structures of Linear
+  Operators and on Function Spaces}, Lecture Notes in Mathematics \textbf{1895}, Springer, 2007.
+\bibitem{OS93} M.~Omladi\v{c} and P.~\v{S}emrl, \emph{Additive mappings preserving operators of
+  rank one}, Linear Algebra Appl.\ \textbf{182} (1993), 239--256.
+\bibitem{PISR06} A.~Pechen, N.~Il'in, F.~Shuang and H.~Rabitz, \emph{Quantum control by von
+  Neumann measurements}, Phys.\ Rev.\ A \textbf{74} (2006), 052102; arXiv:quant-ph/0606187.
+\bibitem{RS1} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised and enlarged edition, Academic Press, New York, 1980.
+\bibitem{RBE26} A.~Rignon-Bret and C.~Elouard, \emph{Quantum stochastic thermodynamics of
+  macroscopic systems: an algebraic approach}, arXiv:2607.09242.
+\bibitem{Sim76} B.~Simon, \emph{Quantum dynamics: from automorphism to Hamiltonian}, in
+  \emph{Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann}, Princeton
+  University Press, 1976, 327--349.
+\bibitem{Sim05} B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd edition, American
+  Mathematical Society, 2005.
+\bibitem{SWW07} O.~G.~Smolyanov, H.~v.~Weizs\"acker and O.~Wittich, \emph{Chernoff's theorem and
+  discrete time approximations of Brownian motion on manifolds}, Potential Anal.\ \textbf{26}
+  (2007), 1--29; arXiv:math/0409155.
+\bibitem{vLSW} L.~van Luijk, A.~Stottmeister and R.~F.~Werner, \emph{Convergence of dynamics on
+  inductive systems of Banach spaces}, arXiv:2306.16063.
+\bibitem{VWZ09} P.-A.~Vuillermot, W.~F.~Wreszinski and V.~A.~Zagrebnov, \emph{A general
+  Trotter--Kato formula for a class of evolution operators}, J.\ Funct.\ Anal.\ \textbf{257}
+  (2009), 2246--2290.
+\bibitem{Wil19} M.~M.~Wilde, \emph{From Classical to Quantum Shannon Theory},
+  arXiv:1106.1445.
+\bibitem{Win99} A.~Winter, \emph{Coding theorem and strong converse for quantum channels}, IEEE
+  Trans.\ Inform.\ Theory \textbf{45} (1999), 2481--2485.
+\bibitem{YWS15} Y.~Yu, T.~Wang and R.~J.~Samworth, \emph{A useful variant of the Davis--Kahan
+  theorem for statisticians}, Biometrika \textbf{102} (2015), 315--323; arXiv:1405.0680.
+\end{thebibliography}
+
 \end{document}
