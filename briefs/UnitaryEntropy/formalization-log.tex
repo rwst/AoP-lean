@@ -322,21 +322,15 @@ Theorem 2, at every time & \lean{drSceq_iff_drInfo_and_evDiff} \\
   \lean{ForMathlib/Analysis/InnerProductSpace/StrongDerivative.lean}\newline (by Banach--Steinhaus,
   the strong derivative of an operator family is a bounded operator; for unitaries with
   $U(t_0) = 1$ it is skew-adjoint).
-\item New \lean{ForMathlib} file
-  \lean{ForMathlib/Analysis/InnerProductSpace/WoldDecomposition.lean}: the Wold decomposition of
-  a semigroup of isometries into its unitary and pure parts (``Problems found in the brief'',
-  second item), \lean{ForMathlib/Analysis/InnerProductSpace/WoldShift.lean}: the pure
-  part of a single isometry is a unilateral shift, and
-  \lean{ForMathlib/Analysis/InnerProductSpace/Cogenerator.lean}: the cogenerator of a
-  semigroup of isometries is an isometry and determines the semigroup, and
-  \lean{ForMathlib/Analysis/InnerProductSpace/CogeneratorWold.lean}: the semigroup and its
-  cogenerator have the same pure part,
-  \lean{ForMathlib/Analysis/InnerProductSpace/CooperModel.lean}: the right shift on
-  $L^2((0,\infty);K)$ and its Laguerre model, and
-  \lean{ForMathlib/Analysis/InnerProductSpace/Cooper.lean} and
-  \lean{ForMathlib/Analysis/InnerProductSpace/CooperComplex.lean}: Cooper's theorem, real and
-  complex. No file of the brief imports them, and they
-  are not in the comparator lane.
+\item New \lean{ForMathlib} files in \lean{ForMathlib/Analysis/InnerProductSpace/}, for the
+  Wold decomposition and Cooper's theorem (``Problems found in the brief'', second item):
+  \lean{WoldDecomposition.lean} (the unitary and pure parts of a semigroup of isometries),
+  \lean{WoldShift.lean} (the pure part of a single isometry is a unilateral shift),
+  \lean{Cogenerator.lean} (the cogenerator is an isometry and determines the semigroup),
+  \lean{CogeneratorWold.lean} (the semigroup and its cogenerator have the same pure part),
+  \lean{CooperModel.lean} (the right shift on $L^2((0,\infty);K)$ and its Laguerre model),
+  \lean{Cooper.lean} and \lean{CooperComplex.lean} (Cooper's theorem, real and complex). No
+  file of the brief imports them, and they are not in the comparator lane.
 \item The Wigner library \lean{ForPhyslib/QuantumMechanics/Wigner/} (\lean{Basic},
   \lean{Normalize}, \lean{Rigidity}, \lean{Theorem}) now works over a Hilbert basis of any
   Hilbert space. \lean{Theorem} proves Wigner's theorem in any dimension, with isometries, and
@@ -496,56 +490,70 @@ Theorem 2 ($\Leftarrow$), complete & \lean{schrodinger_of_preserves_vonNeumannEn
   $t_0 > 0$, being unitary already makes all of them unitary
   (\lean{IsIsometrySemigroup.surjective_of_surjective}). All of this is in
   \lean{ForMathlib/Analysis/InnerProductSpace/WoldDecomposition.lean}, namespace
-  \lean{ContinuousLinearMap}. Cooper's theorem says that, for a strongly continuous
-  semigroup, $V$ on $H_s$ is unitarily equivalent to the right shift on $L^2((0,\infty);K)$ for
-  some Hilbert space $K$, that is, to copies of the example. Its discrete counterpart is
-  formalized: for a single isometry $T$ with $W = (TH)^\perp$, the subspaces $T^nW$ are mutually
-  orthogonal (\lean{orthogonalFamily_powWandering}), their closed span is the pure part
-  (\lean{topologicalClosure_iSup_powWandering}), and $f \mapsto \sum_n T^n f_n$ is a unitary
-  from $\ell^2(\mathbb{N}; W)$ onto the pure part that carries the unilateral shift to $T$
-  (\lean{woldShiftEquiv}, \lean{apply_woldShiftEquiv}), in
-  \lean{ForMathlib/Analysis/InnerProductSpace/WoldShift.lean}. For a strongly continuous
-  semigroup of isometries, the cogenerator $T = I - 2\int_0^\infty e^{-t}V_t\,dt$ is such an
-  isometry (\lean{norm_cogenerator_apply}): $\langle Ay, y\rangle = 0$ on the domain of the
-  generator (\lean{inner_generator_apply_self}), and $T(y - Ay) = -(y + Ay)$
-  (\lean{cogenerator_apply_eq}); it commutes with every $V_t$
-  (\lean{cogenerator_realOperator_comm}). This is in
-  \lean{ForMathlib/Analysis/InnerProductSpace/Cogenerator.lean}, built on TauCeti's
-  Laplace-transform resolvent, together with the converse direction: the cogenerator determines
-  the semigroup (\lean{eq_of_cogenerator_eq}), and a unitary that intertwines two cogenerators
-  intertwines the semigroups (\lean{apply_eq_of_cogenerator_comm}). The unitary parts
-  $\bigcap_n T^nH$ and $H_u$ coincide (\lean{woldUnitaryPart_pow_cogenerator}). On the unitary
-  part of $T$, the cogenerator is onto, so $-A$ is m-dissipative and generates, by
-  Lumer--Phillips, a semigroup inverse to $V$ (\lean{surjective_of_surjective_cogenerator}); on
-  $H_u$, the adjoints $V_t^\dagger$ form the inverse semigroup, with generator $-A$, so $T$ is
-  onto there (\lean{surjective_cogenerator_of_surjective}). Hence $H_s$ is
-  $\ell^2(\mathbb{N}; W)$ with $T$ acting as the unilateral shift
-  (\lean{cogeneratorShiftEquiv}, \lean{cogenerator_cogeneratorShiftEquiv}), in
-  \lean{ForMathlib/Analysis/InnerProductSpace/CogeneratorWold.lean}. In the model, the right
-  shift on $L^2((0,\infty);W)$, taken as the functions in $L^2(\mathbb{R};W)$ that vanish on
-  $(-\infty,0]$ (\lean{halfLineLp}, \lean{rightShiftSemigroup}), the resolvent is convolution
-  with $e^{-t}1_{t>0}$, and
-  $\int_0^x e^{-(x-s)}\ell_n(s)\,ds = (\ell_n(x) - \ell_{n+1}(x))/2$
-  (\lean{integral_exp_mul_laguerreFun}), from $L_{n+1}' = L_n' - L_n$, gives
-  $T(\ell_n \otimes w) = \ell_{n+1} \otimes w$ for $\ell_n(x) = \sqrt2\,e^{-x}L_n(2x)$
-  (\lean{cogenerator_translation_laguerreLp}). The $\ell_n$ are TauCeti's Laguerre basis
-  $L_n(x)e^{-x/2}$ of $L^2(0,\infty)$, extended by zero and dilated; the $\ell_n \otimes w$ are
-  complete in $L^2((0,\infty);W)$ (\lean{eq_zero_of_inner_laguerreLp}), so the model is
-  $\ell^2(\mathbb{N};W)$ with $T$ the unilateral shift
-  (\lean{modelCogenerator_laguerreShiftEquiv}), in
-  \lean{ForMathlib/Analysis/InnerProductSpace/CooperModel.lean}. Composing the two
-  identifications with $\ell^2(\mathbb{N};W)$ and applying \lean{apply_eq_of_cogenerator_comm}
-  proves Cooper's theorem: $V$ on $H_s$ is unitarily equivalent to the right shift on
-  $L^2((0,\infty);W)$ (\lean{cooperEquiv}, \lean{cooperEquiv_apply}, in
-  \lean{ForMathlib/Analysis/InnerProductSpace/Cooper.lean}). This is over real Hilbert spaces.
-  For a complex Hilbert space and a complex-linear semigroup, the cogenerator is complex-linear
-  (\lean{cogenerator_smul_of_isComplexLinear}), the real and the complex orthogonal complements
-  of a complex subspace coincide (\lean{mem_orthogonal_restrictScalars_iff}), so $W$ and $H_s$
-  are complex subspaces, and the unitary is complex-linear (\lean{cooperMapR_smul}), because
-  $T$ commutes with complex scalars and the $\ell_n$ are real-valued: $V$ on $H_s$ is unitarily
-  equivalent, complex-linearly, to the right shift on $L^2((0,\infty);W)$ (\lean{cooperEquivC},
-  \lean{cooperEquivC_apply}, in
-  \lean{ForMathlib/Analysis/InnerProductSpace/CooperComplex.lean}). A norm-continuous semigroup of isometries is $V_t = e^{tA}$ with
+  \lean{ContinuousLinearMap}.
+
+  \emph{Cooper's theorem} is formalized, for real and for complex Hilbert spaces: for a strongly
+  continuous semigroup of isometries, $V$ on $H_s$ is unitarily equivalent to the right shift
+  on $L^2((0,\infty);W)$, that is, to copies of the example. Here $W = (TH)^\perp$ for the
+  \emph{cogenerator} $T = I - 2\int_0^\infty e^{-t}V_t\,dt = (A+I)(A-I)^{-1}$, the Cayley
+  transform of the generator $A$. The proof avoids the $H^\infty$ functional calculus and has
+  five steps.
+  \begin{enumerate}
+  \item \emph{$T$ is an isometry} (\lean{norm_cogenerator_apply}): $\langle Ay, y\rangle = 0$ on
+    the domain of the generator (\lean{inner_generator_apply_self}), and
+    $T(y - Ay) = -(y + Ay)$ (\lean{cogenerator_apply_eq}); $T$ commutes with every $V_t$
+    (\lean{cogenerator_realOperator_comm}). This is in
+    \lean{ForMathlib/Analysis/InnerProductSpace/Cogenerator.lean}, built on TauCeti's
+    Laplace-transform resolvent.
+  \item \emph{The discrete Wold decomposition.} For a single isometry $T$ with
+    $W = (TH)^\perp$, the subspaces $T^nW$ are mutually orthogonal
+    (\lean{orthogonalFamily_powWandering}), their closed span is the pure part of $T$
+    (\lean{topologicalClosure_iSup_powWandering}), and $f \mapsto \sum_n T^n f_n$ is a unitary
+    from $\ell^2(\mathbb{N}; W)$ onto it that carries the unilateral shift to $T$
+    (\lean{woldShiftEquiv}, \lean{apply_woldShiftEquiv}). This is in
+    \lean{ForMathlib/Analysis/InnerProductSpace/WoldShift.lean}.
+  \item \emph{The pure parts of $T$ and of $V$ coincide.} The unitary parts $\bigcap_n T^nH$
+    and $H_u$ coincide (\lean{woldUnitaryPart_pow_cogenerator}), so the pure parts do too
+    (\lean{woldPurePart_pow_cogenerator}). On the unitary part of $T$, the cogenerator is onto,
+    so $-A$ is m-dissipative and generates, by Lumer--Phillips, a semigroup inverse to $V$
+    (\lean{surjective_of_surjective_cogenerator}); on $H_u$, the adjoints $V_t^\dagger$ form
+    the inverse semigroup, with generator $-A$, so $T$ is onto there
+    (\lean{surjective_cogenerator_of_surjective}). Hence $H_s$ is $\ell^2(\mathbb{N}; W)$ with
+    $T$ acting as the unilateral shift (\lean{cogeneratorShiftEquiv},
+    \lean{cogenerator_cogeneratorShiftEquiv}). This is in
+    \lean{ForMathlib/Analysis/InnerProductSpace/CogeneratorWold.lean}.
+  \item \emph{The model.} The right shift on $L^2((0,\infty);W)$ is taken on the functions in
+    $L^2(\mathbb{R};W)$ that vanish on $(-\infty,0]$ (\lean{halfLineLp},
+    \lean{rightShiftSemigroup}). Its resolvent is convolution with $e^{-t}1_{t>0}$, and
+    $\int_0^x e^{-(x-s)}\ell_n(s)\,ds = (\ell_n(x) - \ell_{n+1}(x))/2$
+    (\lean{integral_exp_mul_laguerreFun}), from $L_{n+1}' = L_n' - L_n$, gives
+    $T(\ell_n \otimes w) = \ell_{n+1} \otimes w$ for the Laguerre functions
+    $\ell_n(x) = \sqrt2\,e^{-x}L_n(2x)$ (\lean{cogenerator_translation_laguerreLp}). The
+    $\ell_n$ are TauCeti's Laguerre basis $L_n(x)e^{-x/2}$ of $L^2(0,\infty)$, extended by zero
+    and dilated; the $\ell_n \otimes w$ are complete in $L^2((0,\infty);W)$
+    (\lean{eq_zero_of_inner_laguerreLp}), without a separability hypothesis on $W$. So the model
+    is $\ell^2(\mathbb{N};W)$ with $T$ the unilateral shift
+    (\lean{modelCogenerator_laguerreShiftEquiv}). This is in
+    \lean{ForMathlib/Analysis/InnerProductSpace/CooperModel.lean}.
+  \item \emph{The cogenerator determines the semigroup} (\lean{eq_of_cogenerator_eq}), and a
+    unitary that intertwines two cogenerators intertwines the semigroups
+    (\lean{apply_eq_of_cogenerator_comm}), in
+    \lean{ForMathlib/Analysis/InnerProductSpace/Cogenerator.lean}. Composing the two
+    identifications with $\ell^2(\mathbb{N};W)$ proves Cooper's theorem over real Hilbert
+    spaces (\lean{cooperEquiv}, \lean{cooperEquiv_apply}, in
+    \lean{ForMathlib/Analysis/InnerProductSpace/Cooper.lean}).
+  \end{enumerate}
+  The semigroups of the brief are complex-linear. For a complex Hilbert space and a
+  complex-linear semigroup, the cogenerator is complex-linear
+  (\lean{cogenerator_smul_of_isComplexLinear}), and the real and the complex orthogonal
+  complements of a complex subspace coincide (\lean{mem_orthogonal_restrictScalars_iff}), so
+  $W$ and $H_s$ are complex subspaces. The unitary is complex-linear
+  (\lean{cooperMapR_smul}), because $T$ commutes with complex scalars and the $\ell_n$ are
+  real-valued: $V$ on $H_s$ is unitarily equivalent, complex-linearly, to the right shift on
+  $L^2((0,\infty);W)$ (\lean{cooperEquivC}, \lean{cooperEquivC_apply}, in
+  \lean{ForMathlib/Analysis/InnerProductSpace/CooperComplex.lean}).
+
+  A norm-continuous semigroup of isometries is $V_t = e^{tA}$ with
   bounded $A$, and differentiating $V_t^\dagger V_t = I$ at $0$ gives $A^\dagger = -A$, so it is
   unitary. The example therefore needs an unbounded generator, which Step~3 does not cover
   anyway.

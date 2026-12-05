@@ -62,8 +62,10 @@ formalization is missing, or \emph{Research}, when the question itself is open.
 \section*{From the formalization}
 \noindent Beyond finite dimension the formalization has a part in any dimension; it leaves
 open the items ``Unbounded time-dependent Hamiltonians'' and ``Equation at every time in
-infinite dimension'' below; ``Cooper's model of the pure part'' is resolved. Whether a phase choice makes $t\mapsto U(t)$
-differentiable in operator norm in infinite dimension is settled negatively: on
+infinite dimension'' below. Cooper's model of the pure part of a semigroup of isometries is
+formalized (log, any-dimension part, ``Problems found in the brief''). Whether a phase choice
+makes $t\mapsto U(t)$ differentiable in operator norm in infinite dimension is settled
+negatively: on
 $\ell^2(\mathbb{N})$, a phase $e^{it}$ on the basis vector $e_{\lceil 1/|t|\rceil+1}$ satisfies
 all hypotheses, with EVDIFF in operator norm, but no unitary family inducing it is
 norm-differentiable at $0$ (\lean{movingPhase_counterexample}; log, ``No norm-differentiable
@@ -195,37 +197,6 @@ propagator'').
   determinant is not defined, and the local unitaries are only strongly differentiable, and in
   general cannot be chosen norm-differentiable (\lean{movingPhase_counterexample}), so the global
   propagator is not built there. (Log, ``The equation at every time''.)
-\item \textbf{Cooper's model of the pure part.} \emph{Resolved: formalized, for real and for
-  complex Hilbert spaces.} The right shifts $V_t$ on $L^2(0,\infty)$ give an
-  evolution that satisfies [B]EVMIX, maps pure states to pure states, preserves transition
-  probabilities and the entropy, but is induced by no unitary
-  (\lean{shift_semigroup_counterexample}, in the brief ``Multiple equivalent characterizations of
-  the Schr\"odinger equation''). Every semigroup of isometries splits into a unitary part, on
-  which every $V_t$ is onto, and a pure part, which consists of the vectors whose past is lost
-  (\lean{IsIsometrySemigroup.mem_woldPurePart_iff_tendsto}). So the evolution is unitary iff the
-  pure part is zero (\lean{IsIsometrySemigroup.forall_surjective_iff}). Cooper's theorem, that
-  for a strongly continuous semigroup the pure part is unitarily equivalent to the right shift
-  on $L^2((0,\infty);W)$, that is, to copies of the example, is formalized for real Hilbert
-  spaces (\lean{cooperEquiv}, \lean{cooperEquiv_apply}). Here $W = (TH)^\perp$ for the
-  cogenerator $T = I - 2\int_0^\infty e^{-t}V_t\,dt$, the Cayley transform of the generator. The
-  proof avoids the $H^\infty$ functional calculus:
-  \begin{itemize}
-  \item $T$ is an isometry (\lean{norm_cogenerator_apply});
-  \item its pure part is that of the semigroup (\lean{woldPurePart_pow_cogenerator}), and by
-    the discrete Wold decomposition it is $\ell^2(\mathbb{N}; W)$ with $T$ acting as the
-    unilateral shift (\lean{woldShiftEquiv}, \lean{cogenerator_cogeneratorShiftEquiv});
-  \item for the right shift on $L^2((0,\infty);W)$, $T$ is the unilateral shift in the Laguerre
-    basis $\ell_n(x) = \sqrt2\,e^{-x}L_n(2x)$ (\lean{modelCogenerator_laguerreShiftEquiv}),
-    because $\int_0^x e^{-(x-s)}\ell_n(s)\,ds = (\ell_n(x) - \ell_{n+1}(x))/2$
-    (\lean{integral_exp_mul_laguerreFun});
-  \item a unitary that intertwines two cogenerators intertwines the semigroups
-    (\lean{apply_eq_of_cogenerator_comm}).
-  \end{itemize}
-  The semigroups of the brief are complex-linear. Then $T$ is complex-linear
-  (\lean{cogenerator_smul_of_isComplexLinear}), $W$ and the pure part are complex subspaces, and
-  the unitary above is complex-linear, since the $\ell_n$ are real-valued
-  (\lean{cooperEquivC}, \lean{cooperEquivC_apply}). (Log, any-dimension part, ``Problems found
-  in the brief'', second item.)
 \end{enumerate}
 
 \end{document}
