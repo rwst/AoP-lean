@@ -650,6 +650,85 @@ part:
   the canonical expansion and the rank-one estimate $\|P_x - P_y\|_1 \le 2\|x - y\|$.
 \end{itemize}
 
+\subsection{Limits over subdivisions}\label{sec:unitary-projective-subdivisions}
+
+This subsection formalizes the resolution of the brief issue ``Durations with irrational ratio''
+proposed in \lean{blocker.tex} (the Guess): the limit of DR-PROJ is taken over every subdivision of
+$[0,t]$ whose longest step tends to zero, not only over the equal subdivisions. With this reading
+Theorem~18 holds in any dimension, for possibly unbounded generators, with no assumption beyond
+DR-PROJ.
+
+\paragraph{Files.}\leavevmode
+\begin{itemize}
+\item File: \lean{briefs/UnitaryProjectiveEvolution/UnitaryProjectiveEvolution/Subdivision.lean}
+\item Imports: \lean{UnitaryProjectiveEvolution.UnboundedResolvent} (for the core lemmas
+  \lean{conj_eq_unitaryChannel} and \lean{mul_laplaceResolvent_cutoffGroup}; it brings
+  \lean{InfiniteDimensional})
+\end{itemize}
+
+\paragraph{Setting.} As in Section~\ref{sec:unitary-projective-any-dim}. A subdivision of
+$[0,t]$ with mesh $\delta$ is a list $[\tau_1,\dots,\tau_k]$ with $0 < \tau_i \le \delta$ and
+$\sum_i\tau_i = t$ (\lean{IsSubdivision}); \lean{subdivProd}~$\Psi$ is the ordered product
+$\Psi_{\tau_k}\circ\dots\circ\Psi_{\tau_1}$, with $\tau_1$ acting first.
+\begin{itemize}
+\item \lean{IsSubdivisionLimit}~$\Phi$~$\Psi$: for every $t \ge 0$, density operator $\rho$ and
+  $\varepsilon > 0$ there is $\delta > 0$ such that every subdivision of $[0,t]$ with mesh $\delta$
+  gives $\|\Psi_{\tau_k}\cdots\Psi_{\tau_1}\rho - \Phi_t\rho\|_1 < \varepsilon$. For $t = 0$ the
+  only subdivision is empty, so $\Phi_0 = I$ is part of the definition.
+\item \lean{IsSubdivisionProjectiveLimit}: \lean{IsProjectiveLimit} with
+  \lean{IsSubdivisionLimit} in place of the limit along $t/n$.
+\item \lean{DrProjSub}: \lean{DrProj} with both limits, prediction and reconstruction, over
+  subdivisions.
+\end{itemize}
+
+\paragraph{Results.}
+\begin{xltabular}{\textwidth}{@{}BL@{}}
+\toprule
+Brief and \lean{blocker.tex} & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Brief and \lean{blocker.tex} & Lean \\
+\midrule
+\endhead
+Products over subdivisions, concatenation & \lean{subdivProd}, \lean{subdivProd_append},
+  \lean{subdivProd_replicate} \\
+$\Phi_0 = I$, the empty product & \lean{IsSubdivisionLimit.map_zero} \\
+The equal subdivisions give the limit of DR-PROJ & \lean{IsSubdivisionLimit.tendsto_iterate},
+  \lean{IsSubdivisionProjectiveLimit.isProjectiveLimit} \\
+P1, composition from subdivisions, $\Phi_{s+t} = \Phi_s\circ\Phi_t$ for all $s, t \ge 0$ &
+  \lean{IsSubdivisionLimit.map_add}, with \lean{traceENorm_subdivProd_sub_le} \\
+Eq.~(14) along a subdivision: $\le 80\|K\|^2\sum_i\tau_i^2$ &
+  \lean{traceENorm_subdivProd_laplaceResolvent_sub_le}, \lean{sum_sq_le_mul_sum} \\
+On the core, the cutoff steps are those of $W_m$ & \lean{subdivProd_cutoffResolvent_eq} \\
+P2, subdivisions of the cutoff resolvents & \lean{isSubdivisionLimit_cutoffResolvent} \\
+The evolution structure from DR-PROJ, with no extra clause &
+  \lean{IsSubdivisionProjectiveLimit.isEvolution} \\
+DR-UNIT $\Rightarrow$ DR-PROJ & \lean{DrUnit.drProjSub},
+  \lean{exists_isSubdivisionProjectiveLimit} \\
+DR-PROJ $\Rightarrow$ DR-UNIT & \lean{DrProjSub.drUnit} \\
+Theorem~18 & \lean{drUnit_iff_drProjSub} \\
+\bottomrule
+\end{xltabular}
+
+\paragraph{Differences from the proposal.}
+\begin{itemize}
+\item P1 is proved for any family of affine steps that keep density operators, with the
+  subdivisions of $[0,t]$ and $[0,s]$ taken equal; the three-term estimate of \lean{blocker.tex}
+  is used as stated.
+\item P2 does not need $M_\tau$ to decrease. On a density operator supported in $P_m$, every
+  step shorter than some $u > 0$ has $M_\tau \ge m$, because $M_\tau \to \infty$, so it is the
+  resolvent of the fixed group $W_m$ and keeps the support. The error over a subdivision with
+  mesh $\delta$ is then at most $80\|H_m\|^2\sum_i\tau_i^2 \le 80\|H_m\|^2t\delta$, as in
+  \lean{blocker.tex}; density and contraction extend the limit.
+\item Reconstruction is a second limit over subdivisions, as in the Guess; for DR-UNIT it is
+  given by the cutoff resolvents of $t \mapsto U_{-t}$. The branch form of reconstruction and P3
+  are not added: \lean{DrProjSub} keeps the inverse relations of \lean{DrProj}.
+\end{itemize}
+
+\paragraph{Problems found.} None. The equivalence \lean{drUnit_iff_drProjSub} has no hypothesis
+beyond QST:H, unlike \lean{drUnit_iff_drProj_and_map_zero_and_map_add}.
+
 \section*{Related literature}
 
 Most ingredients of the brief are in the literature: the exponential time average and its powers,

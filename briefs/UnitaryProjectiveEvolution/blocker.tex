@@ -324,8 +324,8 @@ Each item is a purely mathematical statement for Lean.
   $\|A_nB_n\rho - \Phi_t\Phi_s\rho\|_1 \le \|B_n\rho - \Phi_s\rho\|_1
   + \|A_n\Phi_s\rho - \Phi_t\Phi_s\rho\|_1 \to 0$, and $A_nB_n$ runs over subdivisions of
   $[0,s+t]$.\newline
-  Lean: not formalized. Short, from \lean{AffineOnDensityOperators.traceENorm_sub_le} and
-  \lean{isDensityOperator_of_tendsto_traceENorm}.
+  Lean: \lean{IsSubdivisionLimit.map_add}, for $s, t \ge 0$ (formalization log,
+  ``Limits over subdivisions'').
 \item \textbf{Subdivisions of the cutoff resolvents.} Let $U_t = e^{tH/(i\hbar)}$ for a
   self-adjoint, possibly unbounded $H$, with $T_t\rho = U_t\rho U_t^\dagger$, and let $\Psi_\tau$
   be the cutoff resolvents~(23) with $M_\tau$ decreasing in $\tau$. Then
@@ -336,10 +336,9 @@ Each item is a purely mathematical statement for Lean.
   Telescoping with the bound~(14) gives an error of at most
   $\sum_i 80\,m^2\tau_i^2/\hbar^2 \le 80\,m^2\,t\max_i\tau_i/\hbar^2$. Such $\rho$ are dense, and
   contraction extends the limit to every density operator.\newline
-  Lean: not formalized. From \lean{laplaceResolvent_cutoffGroup_eq},
-  \lean{traceENorm_laplaceResolvent_sub_unitaryChannel_le},
-  \lean{exists_isDensityOperator_mul_eq} and the telescoping bound behind
-  \lean{traceENorm_sub_unitaryChannel_le_of_step}.
+  Lean: \lean{isSubdivisionLimit_cutoffResolvent}, with the telescoping bound
+  \lean{traceENorm_subdivProd_laplaceResolvent_sub_le}. $M_\tau$ need not decrease: since
+  $M_\tau \to \infty$, all steps shorter than some $u > 0$ have $M_{\tau_i} \ge m$.
 \item \textbf{A certain branch ends at the limit.} Let $\Psi$ be state-adaptive projective and
   $Q_0, \dots, Q_n$ a branch of $n$ steps of $\Psi$ with probability $w$. Then
   $\|\Psi^nQ_0 - Q_n\|_1 \le 2(1-w)$. Hence, if $(\Psi_{t/n})^n\rho \to \Phi_t\rho$ and branches
@@ -381,11 +380,11 @@ $\Rightarrow$ DR-PROJ, and P3 with Proposition~17 for the unitary implementation
 \end{enumerate}
 
 \paragraph{When the blockers close.} Both brief issues close once the brief adopts these
-readings, or the alternatives. In Lean, \lean{IsProjectiveLimit} then takes the limit over
-subdivisions. With P1 and P2, \lean{IsProjectiveLimit.isEvolution} no longer assumes composition
-for irrational ratios, and $\Phi_0 = I$ becomes part of the definition, so DR-UNIT
-$\Leftrightarrow$ DR-PROJ holds without the extra clauses of
-\lean{drUnit_iff_drProj_and_map_zero_and_map_add}. \lean{DrProj} already matches the guess on
+readings, or the alternatives. The Lean side of the guess on durations is done:
+\lean{IsSubdivisionProjectiveLimit} takes the limit over subdivisions, $\Phi_0 = I$ is part of the
+definition, P1 and P2 are proved, and DR-UNIT $\Leftrightarrow$ DR-PROJ holds without the extra
+clauses of \lean{drUnit_iff_drProj_and_map_zero_and_map_add} (\lean{drUnit_iff_drProjSub}).
+\lean{DrProjSub} keeps the reconstruction of \lean{DrProj}, which already matches the guess on
 reconstruction; adding the branch form and P3 is short.
 
 %======================================================================
