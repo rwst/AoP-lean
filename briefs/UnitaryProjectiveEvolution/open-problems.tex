@@ -71,6 +71,10 @@ eq.~(22).
   $\mathcal{D}(H_0)$, which are dense, then DR-PROJ holds while DR-UNIT would force
   $H_1 = H_2 + c$. (Brief, Sec.~4, after eq.~(29); Log, ``Problems found''.)
 \item \blocker{brief issue}\textbf{What perfect reconstruction means.} \emph{Research.}
+  With reconstruction stated through branches, as proposed in \lean{blocker.tex}, it is
+  equivalent to the inverse relations below, and Theorem~18 is formalized in that form
+  (\lean{drUnit_iff_drProjBranch}); the item remains a brief issue until the brief states
+  reconstruction in that form.
   DR-PROJ only asks that the probabilities of
   the reconstructed sequences tend to one. The formalization instead assumes a second projective
   limit $\Phi'_t$ with $\Phi'_t(\Phi_t P) = P$ and $\Phi_t(\Phi'_t P) = P$ on pure states. It is

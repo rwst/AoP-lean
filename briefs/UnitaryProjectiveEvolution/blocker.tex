@@ -345,8 +345,11 @@ Each item is a purely mathematical statement for Lean.
   from a pure $P$ have probability tending to one and end at states that converge to $R$, then
   $R = \Phi_tP$. With the reconstruction of the guess this gives $\Phi'_t(\Phi_tP) = P$ and
   $\Phi_t(\Phi'_tP) = P$, so $\Phi_t$ is a bijection of the pure states.\newline
-  Lean: the bound is \lean{traceENorm_iterate_sub_le_of_isBranch}; the bijection is
-  \lean{DrProj.drEv}. The step from branches to limits is not stated, but follows at once.
+  Lean: the bound is \lean{traceENorm_iterate_sub_le_of_isBranch}, the step from branches to
+  limits is \lean{eq_of_tendsto_isBranch}, and the bijection is \lean{DrProj.drEv}. The
+  reconstruction of the guess is \lean{PerfectReconstruction}, and \lean{perfectReconstruction_iff}
+  shows that it is $\Phi'_t(\Phi_tP) = P$ (formalization log, ``Reconstruction through
+  branches'').
 \end{enumerate}
 
 \noindent
@@ -384,8 +387,10 @@ readings, or the alternatives. The Lean side of the guess on durations is done:
 \lean{IsSubdivisionProjectiveLimit} takes the limit over subdivisions, $\Phi_0 = I$ is part of the
 definition, P1 and P2 are proved, and DR-UNIT $\Leftrightarrow$ DR-PROJ holds without the extra
 clauses of \lean{drUnit_iff_drProj_and_map_zero_and_map_add} (\lean{drUnit_iff_drProjSub}).
-\lean{DrProjSub} keeps the reconstruction of \lean{DrProj}, which already matches the guess on
-reconstruction; adding the branch form and P3 is short.
+The Lean side of the guess on reconstruction is done as well: \lean{DrProjBranch} states
+reconstruction through branches, P3 is \lean{eq_of_tendsto_isBranch}, and DR-UNIT
+$\Leftrightarrow$ DR-PROJ holds in this form (\lean{drUnit_iff_drProjBranch}). The reconstructed
+branch ends at $P$ in the limit, its final states tending to $P$ in trace norm.
 
 %======================================================================
 \section{What the literature says}\label{sec:literature}

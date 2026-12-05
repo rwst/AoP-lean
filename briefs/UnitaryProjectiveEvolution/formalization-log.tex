@@ -722,12 +722,77 @@ Theorem~18 & \lean{drUnit_iff_drProjSub} \\
   mesh $\delta$ is then at most $80\|H_m\|^2\sum_i\tau_i^2 \le 80\|H_m\|^2t\delta$, as in
   \lean{blocker.tex}; density and contraction extend the limit.
 \item Reconstruction is a second limit over subdivisions, as in the Guess; for DR-UNIT it is
-  given by the cutoff resolvents of $t \mapsto U_{-t}$. The branch form of reconstruction and P3
-  are not added: \lean{DrProjSub} keeps the inverse relations of \lean{DrProj}.
+  given by the cutoff resolvents of $t \mapsto U_{-t}$. \lean{DrProjSub} keeps the inverse
+  relations of \lean{DrProj}; the branch form of reconstruction is in
+  Section~\ref{sec:unitary-projective-branches}.
 \end{itemize}
 
 \paragraph{Problems found.} None. The equivalence \lean{drUnit_iff_drProjSub} has no hypothesis
 beyond QST:H, unlike \lean{drUnit_iff_drProj_and_map_zero_and_map_add}.
+
+\subsection{Reconstruction through branches}\label{sec:unitary-projective-branches}
+
+This subsection formalizes the resolution of the brief issue ``What perfect reconstruction means''
+proposed in \lean{blocker.tex} (the Guess), together with P3. Reconstruction is stated through
+branches, as in the brief: from the predicted state $\Phi_tP$ of every pure $P$, a branch of
+$(\Psi'_{t/n})^n$ has probability tending to one and ends at $P$, and the same with prediction and
+reconstruction exchanged. By P3 this is the same as the inverse relations of
+\lean{DrProjSub}, so Theorem~18 holds with this reading as well.
+
+\paragraph{Files.}\leavevmode
+\begin{itemize}
+\item File: \lean{briefs/UnitaryProjectiveEvolution/UnitaryProjectiveEvolution/Reconstruction.lean}
+\item Imports: \lean{UnitaryProjectiveEvolution.Subdivision} (for \lean{DrProjSub} and
+  \lean{drUnit_iff_drProjSub}; it brings \lean{InfiniteDimensional})
+\end{itemize}
+
+\paragraph{Setting.} As in Section~\ref{sec:unitary-projective-subdivisions}. Branches are those
+of \lean{IsBranch}: sequences of pure states, each an outcome of the projective measurement on the
+previous one, with probability the product of the outcome probabilities.
+\begin{itemize}
+\item \lean{PerfectReconstruction}~$\Phi$~$\Psi'$~$t$: for every pure $P$ there are, for all
+  large $n$, branches $Q_{n,0}, \dots, Q_{n,n}$ of $n$ steps of $\Psi'_{t/n}$ with
+  $Q_{n,0} = \Phi P$, whose probabilities tend to one and with $\|Q_{n,n} - P\|_1 \to 0$.
+\item \lean{DrProjBranch}~$\Phi$: there are limits over subdivisions $\Phi$ of $\Psi$ and
+  $\Phi'$ of $\Psi'$, with perfect prediction, such that for every $t > 0$ both
+  \lean{PerfectReconstruction}~$\Phi_t$~$\Psi'$~$t$ and
+  \lean{PerfectReconstruction}~$\Phi'_t$~$\Psi$~$t$ hold.
+\end{itemize}
+
+\paragraph{Results.}
+\begin{xltabular}{\textwidth}{@{}BL@{}}
+\toprule
+Brief and \lean{blocker.tex} & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Brief and \lean{blocker.tex} & Lean \\
+\midrule
+\endhead
+P3, a certain branch ends at the limit: if $(\Psi_{t/n})^nP \to \Phi_tP$ and branches from $P$
+  have probability tending to one and final states tending to $R$, then $R = \Phi_tP$ &
+  \lean{eq_of_tendsto_isBranch}, with \lean{traceENorm_iterate_sub_le_of_isBranch} \\
+P3 for limits over subdivisions & \lean{IsSubdivisionProjectiveLimit.eq_of_tendsto_isBranch} \\
+Reconstruction through branches is $\Phi'_t(\Phi_tP) = P$ on pure states &
+  \lean{perfectReconstruction_iff} \\
+The two forms of reconstruction agree & \lean{drProjSub_iff_drProjBranch} \\
+Theorem~18 & \lean{drUnit_iff_drProjBranch} \\
+\bottomrule
+\end{xltabular}
+
+\paragraph{Differences from the proposal.}
+\begin{itemize}
+\item The reconstructed branch ends at $P$ in the limit: its final states tend to $P$ in trace
+  norm. A branch that ends exactly at $P$ for every $n$ would fail already for the cutoff
+  resolvents, whose branches follow the largest outcome and only approach the unitary evolution.
+\item The reconstructed branch starts from the limit $\Phi_tP$, as in the Guess, not from the end
+  of the $n$-th predicted branch. Starting from the end would need prediction that is uniform in
+  the initial state, which \lean{PerfectPrediction} does not give.
+\item The converse of P3, from the inverse relations to branches, uses the perfect prediction of
+  $\Psi'$ from the pure state $\Phi_tP$: its branches end at $\Phi'_t(\Phi_tP) = P$ by P3.
+\end{itemize}
+
+\paragraph{Problems found.} None.
 
 \section*{Related literature}
 
