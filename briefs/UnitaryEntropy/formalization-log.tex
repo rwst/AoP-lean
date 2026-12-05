@@ -167,7 +167,8 @@ Theorem 2 ($\Leftarrow$), complete & \lean{schrodinger_of_preserves} \\
   $U(t)$ unitary for every $t$, $U(t_0) = 1$ and $U'(t_0) = (i\hbar)^{-1} H U(t_0)$ for a
   self-adjoint $H$. This is the Schr\"odinger equation at $t_0$, which is what EVDIFF at $t_0$
   gives. For a two-parameter evolution, one propagator solves it at every time
-  (Section~\ref{sec:unitary-entropy-every-time}).
+  (Section~\ref{sec:unitary-entropy-every-time}; in any dimension, with strong derivatives,
+  Section~\ref{sec:unitary-entropy-every-time-any-dim}).
 \item Wigner's theorem is used in its non-bijective form (Geh\'er), so the bijectivity of the
   correspondence of pure states via the reconstructed past (Step~1) is not needed.
 \item $\Phi_t(\rho) = U(t)\rho U(t)^\dagger$ for mixed $\rho$ follows from the pure states once
@@ -254,7 +255,8 @@ Theorem 2, at every time & \lean{drSceq_iff_drInfo_and_evDiff} \\
 
 \paragraph{Differences from the brief.}
 \begin{itemize}
-\item Finite dimension only; see the next paragraph for why the argument does not extend.
+\item Finite dimension only; see the next paragraph for why the argument does not extend, and
+  Section~\ref{sec:unitary-entropy-every-time-any-dim} for the any-dimensional version.
 \item EVDIFF asks for differentiability of $t \mapsto \Phi_{r\to t}(\rho)$ only at $t > r$,
   two-sided. There is no differentiability in the initial time and no one-sided derivative at
   $t = r$; a reference time $r < \tau$ gives the two-sided derivative of $U$ at $\tau$. A jump
@@ -285,7 +287,8 @@ Theorem 2, at every time & \lean{drSceq_iff_drInfo_and_evDiff} \\
   Going from ``at each time'' to one differentiable propagator for all times needs the local
   phase choices to be glued, and locally they are fixed only up to a continuous phase function.
   Fixing the determinant reduces this freedom to an $n$-th root of unity, which connectedness
-  removes. The determinant needs finite dimension, so the infinite-dimensional case stays open.
+  removes. The determinant needs finite dimension; in any dimension the phases are glued by a
+  smooth cut-off instead (Section~\ref{sec:unitary-entropy-every-time-any-dim}).
 \end{itemize}
 
 \subsection{Hilbert spaces of any dimension}\label{sec:unitary-entropy-any-dim}
@@ -883,6 +886,123 @@ All hypotheses of \lean{schrodinger_of_preserves_vonNeumannEntropy} hold, and no
   strongly differentiable one; Step~3 then goes through on vectors, as in
   Section~\ref{sec:unitary-entropy-any-dim}.
 \end{itemize}
+
+\subsection{The equation at every time in any dimension}\label{sec:unitary-entropy-every-time-any-dim}
+
+\paragraph{Files.}\leavevmode
+\begin{itemize}
+\item File: \lean{briefs/UnitaryEntropy/UnitaryEntropy/EveryTimeInfinite.lean}
+\item Imports: \lean{UnitaryEntropy.InfiniteDimensional} and
+  \lean{ForPhyslib/QuantumMechanics/Wigner/Propagator.lean} (two unitaries with the same action
+  on pure states differ by a phase, \lean{Wigner.eq_inner_smul_of_proj_eq}).
+\item New \lean{ForMathlib} files:
+  \lean{ForMathlib/Analysis/Calculus/UnitExtension.lean} (a differentiable function of modulus
+  one on an open set agrees on a compact interval inside it with a differentiable function of
+  modulus one on $\mathbb{R}$), and
+  \lean{ForMathlib/Analysis/Normed/Operator/Compact/StrongDerivative.lean} (a strong derivative
+  becomes a derivative in operator norm after a compact operator; built on TauCeti's
+  \lean{ContinuousLinearMap.tendsto_comp_zero_of_isCompactOperator}).
+\item \lean{Wigner.exists_unitary_differentiableAt_apply} now also gives strong
+  differentiability at every $t$ near $t_0$ at which the family is differentiable.
+\end{itemize}
+
+\paragraph{Setting.} $E$ is a complex Hilbert space of any dimension. A two-parameter evolution
+$\Phi_{t_0\to t_1}$, $t_0 \le t_1$ (\lean{IsEvolutionOp}), maps density operators to density
+operators and equal mixtures to equal mixtures, with $\Phi_{t\to t} = I$, the composition law,
+and $(\rho, t_0, t_1) \mapsto \Phi_{t_0\to t_1}(\rho)$ jointly continuous in operator norm.
+DR-INFO (\lean{DrInfoPast}) is: every $\Phi_{t_0\to t_1}$ preserves the entropy, and every
+density operator is $\Phi_{t_0\to t_1}(\sigma)$ for a density operator $\sigma$. EVDIFF
+(\lean{EvDiffOp}) is: $t \mapsto \Phi_{r\to t}(\rho)$ is differentiable in operator norm at every
+$t > r$. DR-SCEQ (\lean{DrSceqStrong}) is: unitaries $U(t)$ with $U(0) = 1$, such that for every
+$\psi$ and every $t$, $t \mapsto U(t)\psi$ has derivative $(i\hbar)^{-1}H(t)U(t)\psi$, with
+$H(t)$ bounded and self-adjoint, and $\Phi_{t_0\to t_1}(\rho) = W\rho W^\dagger$ with
+$W = U(t_1)U(t_0)^\dagger$.
+
+\paragraph{Results.}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Statement & Lean \\
+\midrule
+Each $\Phi_{r\to t}$ is unitary & \lean{exists_unitary} \\
+A propagator near each time & \lean{exists_isPropagatorOn_ball} \\
+Two propagators differ by a differentiable phase and a constant unitary &
+  \lean{IsPropagatorOn.exists_eq_smul_mul} \\
+Extension of a phase from a compact interval & \lean{Complex.exists_unit_extend} \\
+Gluing two overlapping propagators & \lean{IsPropagatorOn.piecewise},
+  \lean{IsPropagatorOn.glue_right}, \lean{IsPropagatorOn.glue} \\
+A propagator on every bounded interval, on $\mathbb{R}$ & \lean{exists_isPropagatorOn_Ioo},
+  \lean{exists_isPropagatorOn_univ} \\
+Theorem 2 ($\Leftarrow$) at every time & \lean{drSceqStrong_of_drInfoPast_of_evDiffOp} \\
+Strong derivative after a compact operator &
+  \lean{ContinuousLinearMap.hasDerivAt_comp_of_isCompactOperator} \\
+$s \mapsto U(s)\rho U(s)^\dagger$ is norm-differentiable & \lean{differentiableAt_conj} \\
+Theorem 2 ($\Rightarrow$) at every time & \lean{drInfoPast_and_evDiffOp_of_drSceqStrong} \\
+Theorem 2 at every time, any dimension & \lean{drSceqStrong_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Proof.}
+\begin{itemize}
+\item Every $\Phi_{r\to t}$ is unitary. By Wigner's theorem and the reconstructed past it is
+  induced by a unitary or an anti-unitary, and it maps pure states to pure states. Near any
+  $t'$ the maps between $t'$ and nearby times are unitary
+  (\lean{eventually_exists_unitary_of_unitary_or_antiunitary}). By the composition law,
+  $\Phi_{r\to t}$ is then unitary iff $\Phi_{r\to t'}$ is, in both directions
+  (\lean{implemented_of_comp}): a unitary is injective on pure states. So the set of such $t$
+  is open and closed in $[r, \infty)$. Unlike the finite-dimensional proof, this does not use
+  that a map cannot be induced by both a unitary and an anti-unitary.
+\item A \emph{propagator} on a set $J$ (\lean{IsPropagatorOn}) is a family of unitaries $U(t)$,
+  $t \mapsto U(t)x$ differentiable at every $t \in J$, with $U(t_1)U(t_0)^\dagger$ inducing
+  $\Phi_{t_0\to t_1}$ for $t_0 \le t_1$ in $J$. Near $\tau$, with $r = \tau - 1$, conjugating
+  $\Phi_{r\to t}$ by a unitary that induces $\Phi_{r\to\tau}$ gives the identity at $\tau$, and the
+  explicit section $x \mapsto |\braket{Ue|e}|^{-1}\ket{Ux}\braket{Ue|e}$, with the phase fixed by
+  $\braket{e|U(t)e} > 0$, is strongly differentiable near $\tau$. A section $V$ of
+  $t \mapsto \Phi_{r\to t}$ is a propagator by the composition law.
+\item Two propagators $V$, $W$ on the same set differ by $W(t) = c(t)\,V(t)A$, with the constant
+  unitary $A = V(\tau)^\dagger W(\tau)$ and $c(t) = \braket{V(t)Ae|W(t)e}$ differentiable of
+  modulus one. Unlike the determinant-one sections of finite dimension, $c$ need not be
+  constant.
+\item Gluing. For $V$ on $(a, b)$ and $W$ on $(c, d)$, $a \le c < b \le d$, choose
+  $c < s_1 < s < s_2 < b$. The phase $c(t)$ on $[s_1, s_2]$ extends to a differentiable $l$ of
+  modulus one on $\mathbb{R}$: with a smooth cut-off $\chi$, equal to $1$ up to $s_2$ and $0$
+  after $s_2 + \delta$, normalize $\chi(t)c(t) + (1-\chi(t))c(s_2)$, which is nonzero where
+  $|c(t) - c(s_2)| < 1$; then extend to the left in the same way. The propagator
+  $\bar l(t)\,W(t)A^\dagger$ equals $V$ on $[s_1, s_2]$, and switching from $V$ to it at $s$
+  gives a propagator on $(a, d)$; across $s$ the composition law joins the two.
+\item The set of $t$ for which a propagator lives on an open interval containing $0$ and $t$ is
+  open, and closed by gluing with a local propagator near a limit point; so it is
+  $\mathbb{R}$, and two such intervals glue to one containing $[-T, T]$. Propagators on
+  $(-(n+1), n+1)$, each corrected by an extended phase and a constant unitary to agree with the
+  previous one on $[-n, n]$, converge to a propagator on $\mathbb{R}$; it is normalized by
+  $U(t)U(0)^\dagger$.
+\item $H(t) = i\hbar\,U'(t)U(t)^\dagger$ is bounded by Banach--Steinhaus and self-adjoint because
+  $s \mapsto U(s)U(t)^\dagger$ is unitary and equals $1$ at $t$; mixed states follow from pure
+  ones as in Section~\ref{sec:unitary-entropy-any-dim}.
+\item ($\Rightarrow$) Conjugation by unitaries preserves the entropy, and $W^\dagger\rho W$ is
+  the reconstructed past. For EVDIFF, write $\rho = R^2$ with $R = \sqrt\rho$, which is
+  Hilbert--Schmidt and so compact. Then $U(s)\rho U(s)^\dagger = (U(s)R)(U(s)R)^\dagger$, and
+  $s \mapsto U(s)R$ is differentiable in operator norm: the difference quotients of $U$ converge
+  strongly, are bounded along every sequence by Banach--Steinhaus, and so converge uniformly on
+  the compact closure of the image of the unit ball under $R$.
+\end{itemize}
+
+\paragraph{Differences from the brief.}
+\begin{itemize}
+\item The derivative of $U(t)$ is a strong derivative. An operator-norm derivative is not
+  available in general (Section~\ref{sec:unitary-entropy-norm}), but the Schr\"odinger equation
+  holds on every state, with bounded $H(t)$.
+\item DR-INFO includes the reconstructed past; without it, entropy preservation gives only
+  isometries (\lean{shift_preserves_not_unitary}).
+\item Unitarity of $U(t)$ is part of DR-SCEQ. For the converse direction it is not derived from
+  the equation, which in infinite dimension gives an isometry from $U(0) = 1$ but not
+  surjectivity without further regularity of $H(t)$.
+\end{itemize}
+
+\paragraph{Problems found in the brief.} None beyond those of the finite-dimensional part
+(Section~\ref{sec:unitary-entropy-every-time}) and of the strong derivative
+(Section~\ref{sec:unitary-entropy-norm}).
 
 \subsection{Unbounded Hamiltonians}\label{sec:unitary-entropy-unbounded}
 

@@ -35,7 +35,8 @@ is the same unitary, and `t ↦ U t x` is differentiable at `t₀` for each `x`.
   `t₀` and the identity there is induced near `t₀` by unitaries `U t` with `U t₀ = 1` and
   `t ↦ U t` differentiable at `t₀`, and at every `t` near `t₀` where the family is.
 - `QuantumMechanics.Wigner.exists_unitary_differentiableAt_apply`: in any dimension, the same with
-  `t ↦ U t x` differentiable at `t₀` for every `x`.
+  `t ↦ U t x` differentiable at `t₀` for every `x`, and at every `t` near `t₀` where the family
+  is.
 
 ## iii. Table of contents
 
@@ -272,7 +273,8 @@ theorem exists_unitary_differentiableAt [FiniteDimensional ℂ E] [CompleteSpace
 for `t` near `t₀`, let `Φ t₀` fix every rank-one projection, and let `t ↦ Φ t P` be
 differentiable at `t₀` for every rank-one projection `P`. Then there is a family of unitaries
 `U t`, with `U t₀ = 1` and `t ↦ U t x` differentiable at `t₀` for every `x`, that induces `Φ t`
-for `t` near `t₀`. -/
+for `t` near `t₀`. It is differentiable in this sense at every `t` near `t₀` at which
+`t ↦ Φ t P` is differentiable for every rank-one projection `P`. -/
 theorem exists_unitary_differentiableAt_apply [CompleteSpace E]
     {Φ : ℝ → (E →L[ℂ] E) → E →L[ℂ] E} {t₀ : ℝ}
     (hU : ∀ᶠ t in 𝓝 t₀, ∃ V : E ≃ₗᵢ[ℂ] E,
@@ -281,12 +283,14 @@ theorem exists_unitary_differentiableAt_apply [CompleteSpace E]
     (hd : ∀ ψ : E, ‖ψ‖ = 1 → DifferentiableAt ℝ (fun t => Φ t (rankOne ℂ ψ ψ)) t₀) :
     ∃ U : ℝ → E →L[ℂ] E, (∀ t, U t ∈ unitary (E →L[ℂ] E)) ∧ U t₀ = 1 ∧
       (∀ᶠ t in 𝓝 t₀, ∀ ψ : E, ‖ψ‖ = 1 → Φ t (rankOne ℂ ψ ψ) = rankOne ℂ (U t ψ) (U t ψ)) ∧
-      ∀ x, DifferentiableAt ℝ (fun t => U t x) t₀ := by
+      (∀ x, DifferentiableAt ℝ (fun t => U t x) t₀) ∧
+      ∀ᶠ t in 𝓝 t₀, (∀ ψ : E, ‖ψ‖ = 1 → DifferentiableAt ℝ (fun s => Φ s (rankOne ℂ ψ ψ)) t) →
+        ∀ x, DifferentiableAt ℝ (fun s => U s x) t := by
   classical
   by_cases hE : ∃ e : E, ‖e‖ = 1
   swap
   · exact ⟨fun _ => 1, fun _ => one_mem _, rfl, .of_forall fun t ψ hψ => absurd ⟨ψ, hψ⟩ hE,
-      fun _ => differentiableAt_const _⟩
+      fun _ => differentiableAt_const _, .of_forall fun _ _ _ => differentiableAt_const _⟩
   obtain ⟨e, he⟩ := hE
   have h₁ : phaseNorm (Φ t₀) e = 1 := by
     rw [phaseNorm_eq (V := LinearIsometryEquiv.refl ℂ E) h₀]
@@ -305,7 +309,7 @@ theorem exists_unitary_differentiableAt_apply [CompleteSpace E]
   have hev : ∀ᶠ t in 𝓝 t₀, ∃ V, P t V := by
     filter_upwards [hU, hpos] with t ⟨V, hV⟩ ht
     exact ⟨V, hV, ht⟩
-  refine ⟨U, fun t => ?_, ?_, ?_, fun x => ?_⟩
+  refine ⟨U, fun t => ?_, ?_, ?_, fun x => ?_, ?_⟩
   · by_cases h : ∃ V, P t V
     · simp only [U, h, ↓reduceDIte]
       exact (phase_smul_mem_unitary h.choose_spec.1 h.choose_spec.2).1
@@ -321,5 +325,10 @@ theorem exists_unitary_differentiableAt_apply [CompleteSpace E]
       |>.congr_of_eventuallyEq ?_
     filter_upwards [hev] with t h
     exact hUapp t h x
+  · filter_upwards [hev.eventually_nhds] with t hevt hdt x
+    refine (differentiableAt_unitaryApply hdt e x hevt.self_of_nhds.choose_spec.2)
+      |>.congr_of_eventuallyEq ?_
+    filter_upwards [hevt] with s h
+    exact hUapp s h x
 
 end QuantumMechanics.Wigner

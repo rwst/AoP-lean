@@ -343,7 +343,7 @@ theorem schrodinger_of_preserves_vonNeumannEntropy {Φ : ℝ → (E →L[ℂ] E)
       (∀ᶠ t in 𝓝 t₀, ∀ ψ : E, ‖ψ‖ = 1 → Φ t (proj ψ) = proj (U t ψ)) ∧
       (∀ᶠ t in 𝓝 t₀, ∀ ρ, IsDensityOperator ρ → Φ t ρ = U t * ρ * star (U t)) ∧
       ∀ ψ : E, HasDerivAt (fun t => U t ψ) ((Complex.I * ħ)⁻¹ • H (U t₀ ψ)) t₀ := by
-  obtain ⟨U, hU, hU₀, hΦ, hUd⟩ := exists_unitary_differentiableAt_apply
+  obtain ⟨U, hU, hU₀, hΦ, hUd, -⟩ := exists_unitary_differentiableAt_apply
     (eventually_exists_unitary_of_preserves hD hS hpast hmix h₀ fun ρ hρ =>
       (hdiff ρ hρ).continuousAt)
     (fun _ hψ => h₀ _ (isDensityOperator_proj hψ))

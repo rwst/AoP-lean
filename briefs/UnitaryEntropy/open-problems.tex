@@ -61,9 +61,11 @@ formalization is missing, or \emph{Research}, when the question itself is open.
 
 \section*{From the formalization}
 \noindent Beyond finite dimension the formalization has a part in any dimension; it leaves
-open the items ``Unbounded time-dependent Hamiltonians'' and ``Equation at every time in
-infinite dimension'' below. Cooper's model of the pure part of a semigroup of isometries is
-formalized (log, any-dimension part, ``Problems found in the brief''). Whether a phase choice
+open the item ``Unbounded time-dependent Hamiltonians'' below. Cooper's model of the pure part of
+a semigroup of isometries is formalized (log, any-dimension part, ``Problems found in the
+brief''), and so is the Schr\"odinger equation at every time in any dimension, with strong
+derivatives (\lean{EveryTimeInfinite.drSceqStrong_iff}; log, ``The equation at every time in any
+dimension''). Whether a phase choice
 makes $t\mapsto U(t)$ differentiable in operator norm in infinite dimension is settled
 negatively: on
 $\ell^2(\mathbb{N})$, a phase $e^{it}$ on the basis vector $e_{\lceil 1/|t|\rceil+1}$ satisfies
@@ -189,14 +191,6 @@ propagator'').
     TauCeti's convergence result covers only the commuting approximants of one time-independent
     operator.
   \end{enumerate}
-\item \textbf{Equation at every time in infinite dimension.} \emph{Formalization gap.} In finite dimension, one
-  differentiable unitary $U(t)$ for all times solves the Schr\"odinger equation at every time,
-  and $\Phi_{t_0\to t_1}$ is conjugation by $U(t_1)U(t_0)^\dagger$
-  (\lean{TwoParameter.drSceq_iff_drInfo_and_evDiff}). The proof fixes the determinant of the local
-  unitaries, which leaves only a root of unity to match when gluing them. In any dimension the
-  determinant is not defined, and the local unitaries are only strongly differentiable, and in
-  general cannot be chosen norm-differentiable (\lean{movingPhase_counterexample}), so the global
-  propagator is not built there. (Log, ``The equation at every time''.)
 \end{enumerate}
 
 \end{document}
