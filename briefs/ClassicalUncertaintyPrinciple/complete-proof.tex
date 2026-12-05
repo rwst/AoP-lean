@@ -1,0 +1,1263 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+% The Lean table is longer than a page
+\usepackage{xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Ent}{S}
+\newcommand{\KL}[2]{D(#1\,\|\,#2)}
+\newcommand{\negml}{\eta}
+\newcommand{\pb}[2]{\{#1, #2\}}
+\newcommand{\hb}{\hbar}
+
+\title{Complete proofs for the brief\\
+  \emph{Classical uncertainty relation}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Classical
+  uncertainty relation}~\cite{brief}: Definition~2, Propositions~3, 5 and~6, Theorems~8, 9,
+  11 and~12, and the remarks of its Section~5, together with the quantum case of its conclusion.
+  The statements and proofs are those checked in Lean, written out in prose and stated in the
+  generality in which they are checked. Standard results are cited, not proved again. Three
+  kinds of places are marked. \gen marks where the statement or the argument is more general than
+  in the brief. \gap marks a step that the brief leaves out. \corr marks where the brief's
+  argument or statement fails as written, together with the repair. In short: every formalized
+  claim of the brief holds with the constants as stated. Proposition~5 is proved with an explicit
+  transport map in place of the theorem of Greene and Shiohama. The case of entropy $-\infty$ in
+  Proposition~6 needs a different approximation from the one the brief names. In the quantum
+  case the zero entropy of pure states does not carry the uncertainty relation; two quantum
+  entropic bounds stronger than zero entropy do, and Lieb's bound on the Wehrl entropy is proved
+  for every normalized wave function with finite second moments.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Setting}
+\label{sec:setting}
+
+\paragraph{Densities and ensembles.} Let $(X, \mu)$ be a measure space. A \emph{probability
+density} is a function $\rho \ge 0$ with $\int\rho\,d\mu = 1$. Write $\negml(x) = -x\log x$
+($\negml(0) = 0$). An \emph{ensemble} is a probability density with $\negml(\rho)$ integrable.
+Its \emph{entropy} relative to a cell of size $c > 0$ is
+\[
+  \Ent_c[\rho] = -\int\rho\log(c\rho)\,d\mu = \int\negml(\rho)\,d\mu - \log c ,
+\]
+in nats. A variable $f\colon X \to \R$ has, under $\rho$, the mean $\E[f] = \int f\rho\,d\mu$,
+the variance $\sigma_f^2 = \int(f - \E[f])^2\rho\,d\mu$ and the standard deviation $\sigma_f$.
+Integrals are Bochner integrals: when they do not converge, they are $0$ by convention, and every
+statement below carries the hypotheses that exclude this.
+
+\gen [B]FINENT is built into the notion of ensemble. Densities of infinite or undefined entropy
+are described, for a probability density $\rho$, by the two halves
+\[
+  \Ent^+[\rho] = \int(-\rho\log\rho)^+\,d\mu, \qquad \Ent^-[\rho] = \int(\rho\log\rho)^+\,d\mu
+\]
+in $[0, \infty]$ of the entropy integral: the entropy is $+\infty$ if $\Ent^+ = \infty >
+\Ent^-$, $-\infty$ if $\Ent^- = \infty > \Ent^+$, and undefined if both are infinite.
+
+\paragraph{Phase space.} One degree of freedom (DOF) has phase space $\R^2 = \R\times\R$, points
+$x = (q, p)$, Lebesgue measure, and cell $h > 0$ (CST); $\hb = h/2\pi$. The Poisson bracket of
+differentiable $f, g$ is $\pb fg = \partial_q f\,\partial_p g - \partial_p f\,\partial_q g$, with
+Fréchet derivatives; it is the Jacobian determinant of $T = (f, g)$ (Lemma~\ref{lem:det}). The
+Gaussian density of mean $a$ and variance $v > 0$ is $g_{a,v}(t) = (2\pi v)^{-1/2}e^{-(t -
+a)^2/2v}$, and $G_{a,v,b,w}(q, p) = g_{a,v}(q)g_{b,w}(p)$ is a \emph{product of Gaussians}. For
+a density $\rho$ on $\R^2$ with finite second moments, $G_\rho$ is the product of Gaussians with
+the means and variances of $q$ and $p$ under $\rho$, and
+\[
+  \KL{\rho}{G_\rho} = \int\rho\log(\rho/G_\rho)
+\]
+is the Kullback--Leibler divergence from it.
+
+\paragraph{New variables.} A pair $f, g\colon\R^2\to\R$ is a pair of \emph{new variables} if
+$f, g$ are differentiable, $T = (f, g)$ is injective and $\pb fg \ne 0$ everywhere. Its density
+is
+\[
+  \rho_{fg}(T(x)) = \rho(x)/|\pb fg(x)|, \qquad \rho_{fg} = 0 \text{ off the range of } T .
+\]
+This is the brief's $\rho_{fg}$, with $\rho_{qp} = \rho_{fg}(T)\,J_T$, $J_T = |\det DT|$.
+
+\begin{definition}[admissible coordinates; Definition~2 of the brief]\label{def:adm}
+  A pair $(f, g)$ is \emph{admissible} for $\rho$ if $f, g$ are $C^1$, $T = (f, g)$ is
+  injective, $\pb fg \ne 0$ everywhere, and $\rho\log|\pb fg|$ is integrable.
+\end{definition}
+
+The brief asks for a $C^1$ diffeomorphism onto an open region with $C^1$ inverse and
+$\E[|\ln J_T|] < \infty$; Proposition~\ref{prop:def2} shows that the two definitions agree.
+
+\paragraph{The conditions.} For a density $\rho$ on $\R^2$:
+\begin{itemize}
+\item ZENT: $\Ent_h[\rho] \ge 0$.
+\item CUR: $\sigma_q\sigma_p \ge \hb/e$, and $\sigma_q\sigma_p = \hb/e$ if and only if
+  $\Ent_h[\rho] = 0$ and $\rho$ is a.e.\ a product of Gaussians.
+\item GCUR: for every admissible $(f, g)$ with $f^2\rho$ and $g^2\rho$ integrable,
+  \[
+    \sigma_f\sigma_g \ge \frac{\hb}{e}\,e^{\E[\log|\pb fg|]},
+  \]
+  with equality if and only if $\Ent_h[\rho] = 0$ and $\rho_{fg}$ is a.e.\ a product of
+  Gaussians.
+\end{itemize}
+The brief states CUR and GCUR with the extended variance $\inf_a\E[(X - a)^2] \in [0, \infty]$;
+these forms are treated in Section~\ref{sec:extended}, where they are shown to be equivalent to
+the ones above. The quantity of Proposition~6 is, for coordinates $T = (f, g)$,
+\[
+  U_\rho(T) = \log\frac{2\pi e\,\sigma_f\sigma_g}{h} - \E[\log|\pb fg|] .
+\]
+
+\gen The physical units of $f, g$ are not modelled, so the brief's requirement that they carry
+the units of $q, p$ plays no role.
+
+%======================================================================
+\section{Tools}
+\label{sec:tools}
+
+\begin{lemma}[Gibbs' inequality]\label{lem:gibbs}
+  \begin{enumerate}
+  \item For $a \ge 0$ and $b > 0$, $\negml(a) \le -a\log b + b - a$, with equality iff $a = b$.
+  \item Let $\rho$ be a probability density on $(X, \mu)$ with $\negml(\rho)$ integrable, and let
+    $G \ge 0$ be integrable with $\int G \le 1$, positive wherever $\rho$ is, and with $\rho\log G$
+    integrable. Then $\int\negml(\rho) \le -\int\rho\log G$. If $G > 0$ a.e.\ and equality holds,
+    then $\rho = G$ a.e.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) is $\log y \le y - 1$ for $y = b/a$, with equality only at $y = 1$ (and direct for
+  $a = 0$). (2) Integrate (1) with $b = G$ where $\rho > 0$:
+  $\int\negml(\rho) \le -\int\rho\log G + \int G - 1 \le -\int\rho\log G$. At equality the
+  nonnegative integrand $-\rho\log G + G - \rho - \negml(\rho)$ vanishes a.e., so $\rho = G$ a.e.\
+  by the equality case of (1). This is $\KL{\rho}{G} \ge 0$~\cite[Thm.~8.6.1]{CT}.
+\end{proof}
+
+\begin{lemma}[Gaussians]\label{lem:gauss}
+  Let $v, w > 0$.
+  \begin{enumerate}
+  \item $\log g_{a,v}(t) = -\frac12\log(2\pi v) - (t - a)^2/2v$.
+  \item $G_{a,v,b,w}$ is an ensemble with means $a, b$, variances $v, w$, and
+    $\Ent_h[G_{a,v,b,w}] = \log(2\pi e\sqrt v\sqrt w) - \log h$.
+  \item For the centred $G = G_{0,v,0,w}$ and real $\alpha, \beta, \gamma, \delta$:
+    $\int(\alpha q + \beta p)G = 0$ and $\int(\alpha q + \beta p)(\gamma q + \delta p)G = \alpha\gamma
+    v + \beta\delta w$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Standard Gaussian integrals~\cite[Sect.~8.4]{CT}; (2) follows from (1), the variances and
+  $\int G = 1$.
+\end{proof}
+
+\begin{lemma}[Jacobian]\label{lem:det}
+  For linear $f', g'\colon\R^2\to\R$, $\det(f', g') = f'(1,0)g'(0,1) - f'(0,1)g'(1,0)$. Hence
+  $|\det DT| = |\pb fg|$ for $T = (f, g)$.
+\end{lemma}
+
+\begin{lemma}[change of variables for densities]\label{lem:cov}
+  Let $\Phi\colon E\to E$ be an injective map of a finite-dimensional real space with additive
+  Haar measure, differentiable with invertible derivative $\Phi'(x)$ everywhere, and let $\rho\ge
+  0$. Put $\rho_\Phi(\Phi(x)) = \rho(x)/|\det\Phi'(x)|$ and $\rho_\Phi = 0$ off the range of $\Phi$.
+  Then:
+  \begin{enumerate}
+  \item $\int\varphi\,\rho_\Phi = \int\varphi(\Phi)\rho$ for every $\varphi$, with
+    integrability of either side equivalent to that of the other;
+  \item $\int\negml(\rho_\Phi) = \int\bigl(\negml(\rho) + \rho\log|\det\Phi'|\bigr)$, and, if
+    $\rho\log|\det\Phi'|$ is integrable, $\negml(\rho_\Phi)$ is integrable iff $\negml(\rho)$ is.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Both parts are the area formula $\int_{\Phi(E)} u = \int|\det\Phi'|\,u(\Phi)$ for injective
+  differentiable $\Phi$~\cite[Sect.~3.3]{EG}, applied to $u = \varphi\rho_\Phi$ and $u =
+  \negml(\rho_\Phi)$, with the pointwise identity $|\det\Phi'|\negml(\rho_\Phi(\Phi)) =
+  \negml(\rho) + \rho\log|\det\Phi'|$. Part~(2) is the transformation law of differential
+  entropy that the brief cites~\cite[Lemma~2]{RC}.
+\end{proof}
+
+\begin{lemma}[Young's inequality]\label{lem:young}
+  For $a \ge 0$, $c > 0$ and real $b$, $ab \le a\log(a/c) - a + ce^b$. Hence, for $\rho\ge 0$
+  integrable, $\eta > 0$, $\psi \ge 0$ with $\rho\log(\rho/\eta)$ and $\eta e^\psi$ integrable,
+  $\rho\psi$ is integrable and $\int\rho\psi \le \KL\rho\eta - \int\rho + \int\eta e^\psi$.
+\end{lemma}
+
+\begin{proof}
+  $ab - ce^b$ is maximal at $e^b = a/c$. Integrate. This is the ``entropy variational
+  inequality'' that the brief invokes in Proposition~6~\cite[Thm.~3.3]{Rez}.
+\end{proof}
+
+\begin{lemma}[global inverse function theorem]\label{lem:gift}
+  Let $f\colon E\to E$ be $C^n$, $n \ge 1$, on a finite-dimensional space, injective, with
+  $\det Df \ne 0$ everywhere. Then $f$ is an open embedding, and $f$ has a left inverse that is
+  $C^n$ on the open set $f(E)$. Conversely, if $f$ has a left inverse $g$ differentiable at $f(x)$
+  and $f$ is differentiable at $x$, then $\det Df(x) \ne 0$.
+\end{lemma}
+
+\begin{proof}
+  By the local inverse function theorem $f$ is a local $C^n$ diffeomorphism, hence open; being
+  injective, it is an open embedding, and its inverse on $f(E)$ is locally the local inverses.
+  Conversely $Dg(f(x))\,Df(x) = I$.
+\end{proof}
+
+\begin{lemma}[positive variance]\label{lem:varpos}
+  Let $\rho$ be an ensemble on $(X, \mu)$, $f, g$ measurable with $f^2\rho, g^2\rho$ integrable,
+  and $J > 0$ with $\rho\log J$ integrable such that $J\,G(f, g)$ is integrable with integral at
+  most $1$ for every product of Gaussians $G$ (a \emph{Gaussian weight}). Then $\sigma_f^2 > 0$
+  and $\sigma_g^2 > 0$.
+\end{lemma}
+
+\begin{proof}
+  \gap The brief assumes positive variances implicitly. By Lemma~\ref{lem:gibbs} with the weight
+  $J\,G_{a,v,b,w}(f, g)$ and Lemma~\ref{lem:gauss}(1),
+  \[
+    \int\negml(\rho) \le \tfrac12\log(2\pi v) + \tfrac12\log(2\pi w) + \frac{\E[(f - a)^2]}{2v}
+      + \frac{\E[(g - b)^2]}{2w} - \E[\log J] .
+  \]
+  If $\sigma_f^2 = 0$, take $a = \E[f]$, so that the third term vanishes for every $v$; then
+  letting $v \to 0$ bounds the finite left side by $-\infty$. Concretely, $v = e^t/2\pi$ with
+  $t = 2(\int\negml(\rho) - K - 1)$, $K$ the sum of the remaining terms at $b = 0$, $w = 1$, gives
+  $\int\negml(\rho) \le \int\negml(\rho) - 1$.
+\end{proof}
+
+%======================================================================
+\section{The Gaussian bound}
+\label{sec:gaussbound}
+
+The core of Theorem~9 is one inequality on an arbitrary measure space.
+
+\begin{theorem}[Gaussian bound]\label{thm:gaussbound}
+  Under the hypotheses of Lemma~\ref{lem:varpos}, for every $h > 0$,
+  \[
+    \frac{\hb}{e}\,e^{\Ent_h[\rho] + \E[\log J]} \le \sigma_f\sigma_g .
+  \]
+\end{theorem}
+
+\begin{proof}
+  The variances are positive (Lemma~\ref{lem:varpos}). Take for $G$ the product of Gaussians with
+  $a = \E[f]$, $b = \E[g]$, $v = \sigma_f^2$, $w = \sigma_g^2$. The bound in the proof of
+  Lemma~\ref{lem:varpos} becomes
+  \[
+    \int\negml(\rho) \le \tfrac12\log(2\pi\sigma_f^2) + \tfrac12\log(2\pi\sigma_g^2) + 1 -
+      \E[\log J] = \log(2\pi e\,\sigma_f\sigma_g) - \E[\log J] .
+  \]
+  Subtract $\log h$ and exponentiate: $\sigma_f\sigma_g \ge (h/2\pi e)e^{\Ent_h[\rho] +
+  \E[\log J]}$, and $h/2\pi e = \hb/e$.
+\end{proof}
+
+\gen The brief obtains the minimality of the Gaussian from $\KL{\rho_{fg}}{G_{fg}} \ge 0$ in
+the coordinates $(f, g)$. Here Gibbs' inequality is applied in the original coordinates, against
+the Gaussian pulled back with the weight $J$. Only the marginal variances enter, so no
+covariance matrix is needed, and the bound holds on any measure space.
+
+\begin{corollary}[canonical coordinates]\label{cor:canon}
+  Let $\rho$ be an ensemble on $\R^2$ with finite second moments of $q$ and $p$. Then
+  $\sigma_q\sigma_p \ge (\hb/e)e^{\Ent_h[\rho]}$, with equality if and only if $\rho$ is a.e.\ a
+  product of Gaussians.
+\end{corollary}
+
+\begin{proof}
+  $J = 1$ is a Gaussian weight for $(q, p)$, since every product of Gaussians has integral $1$.
+  If equality holds, then equality holds in Gibbs' inequality against $G_\rho$, and $\rho = G_\rho$
+  a.e.\ by Lemma~\ref{lem:gibbs}. Conversely, for $\rho = G_{a,v,b,w}$ a.e., the means and
+  variances are $a, b, v, w$, and Lemma~\ref{lem:gauss}(2) gives equality.
+\end{proof}
+
+\begin{lemma}[the Poisson bracket is a Gaussian weight]\label{lem:pbweight}
+  Let $f, g$ be differentiable with $(f, g)$ injective. Then $|\pb fg|$ is a Gaussian weight for
+  $(f, g)$: $\int|\pb fg|\,G(f, g) = \int_{\mathrm{range}(f,g)}G \le 1$.
+\end{lemma}
+
+\begin{proof}
+  The area formula for the injective map $(f, g)$, with Lemma~\ref{lem:det}.
+\end{proof}
+
+\begin{corollary}\label{cor:gcurineq}
+  Let $f, g$ be differentiable, $(f, g)$ injective, $\pb fg \ne 0$ everywhere, $\rho$ an ensemble
+  with $f^2\rho$, $g^2\rho$ and $\rho\log|\pb fg|$ integrable. Then
+  $\sigma_f\sigma_g \ge (\hb/e)e^{\Ent_h[\rho] + \E[\log|\pb fg|]}$, and under ZENT,
+  $\sigma_f\sigma_g \ge (\hb/e)e^{\E[\log|\pb fg|]}$.
+\end{corollary}
+
+\gen Differentiability suffices here; $C^1$, an open range and an inverse are not used.
+
+%======================================================================
+\section{Proposition 3: the exact identity}
+\label{sec:prop3}
+
+\begin{lemma}[the density in new variables]\label{lem:densityFG}
+  Let $(f, g)$ be new variables and $\rho$ an ensemble.
+  \begin{enumerate}
+  \item $\rho_{fg}(f, g)\,|\pb fg| = \rho$, and $\int\varphi\,\rho_{fg} = \int\varphi(f, g)\rho$
+    for every $\varphi$, integrability included. In particular $\rho_{fg}$ has the means and
+    standard deviations of $f$ and $g$ under $\rho$.
+  \item If $\rho\log|\pb fg|$ is integrable, $\rho_{fg}$ is an ensemble and
+    $\Ent_h[\rho_{fg}] = \Ent_h[\rho] + \E[\log|\pb fg|]$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Lemma~\ref{lem:cov} for $\Phi = (f, g)$, with Lemma~\ref{lem:det}.
+\end{proof}
+
+\begin{lemma}[the KL divergence to the matched Gaussian]\label{lem:gaussdiv}
+  For an ensemble $\rho$ on $\R^2$ with finite second moments,
+  \[
+    \KL{\rho}{G_\rho} = \log(2\pi e\,\sigma_q\sigma_p) - \int\negml(\rho) \ge 0, \qquad
+    \log\frac{2\pi e\,\sigma_q\sigma_p}{h} = \Ent_h[\rho] + \KL{\rho}{G_\rho} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  By Lemma~\ref{lem:gauss}(1), $-\int\rho\log G_\rho = \log(2\pi e\sigma_q\sigma_p)$, which is the
+  brief's $\int\rho_{fg}\log G_{fg} = \int G_{fg}\log G_{fg}$. Nonnegativity is
+  Lemma~\ref{lem:gibbs} (the variances are positive by Lemma~\ref{lem:varpos}).
+\end{proof}
+
+\begin{proposition}[Proposition~3 of the brief]\label{prop:3}
+  Let $(f, g)$ be new variables, and $\rho$ an ensemble with $f^2\rho$, $g^2\rho$ and
+  $\rho\log|\pb fg|$ integrable. Then
+  \[
+    \log\frac{2\pi e\,\sigma_f\sigma_g}{h} = \Ent_h[\rho] + \E[\log|\pb fg|] +
+      \KL{\rho_{fg}}{G_{fg}},
+  \]
+  that is, eq.~(4) of the brief,
+  \[
+    \sigma_f\sigma_g = \frac{h}{2\pi e}\,e^{\Ent_h[\rho]}\,e^{\E[\log J_T]}\,
+      e^{\KL{\rho_{fg}}{G_{fg}}} ,
+  \]
+  with $G_{fg} = G_{\rho_{fg}}$. In particular $U_\rho(T) = \Ent_h[\rho] + \KL{\rho_{fg}}{G_{fg}}
+  \ge \Ent_h[\rho]$ for admissible $T$ with finite variances.
+\end{proposition}
+
+\begin{proof}
+  Apply Lemma~\ref{lem:gaussdiv} to the ensemble $\rho_{fg}$, whose standard deviations are
+  $\sigma_f, \sigma_g$ and whose entropy is given by Lemma~\ref{lem:densityFG}(2). This is the
+  brief's proof; the finiteness of $\Ent[\rho_{fg}]$ is Lemma~\ref{lem:densityFG}(2).
+\end{proof}
+
+\gen The coordinates need only be differentiable, injective with nonvanishing bracket; the
+brief's admissibility is used only through the integrability of $\rho\log J_T$.
+
+\begin{lemma}[coordinates with a Gaussian density]\label{lem:gaussframe}
+  Let $(f, g)$ be new variables, $\rho$ an ensemble, and $\rho_{fg} = G_{a,v,b,w}$ a.e. Then
+  $f^2\rho$, $g^2\rho$ and $\rho\log|\pb fg|$ are integrable, and if moreover
+  $\Ent_h[\rho_{fg}] = 0$, then $\sigma_f\sigma_g = h/2\pi e$ and $\Ent_h[\rho] =
+  -\E[\log|\pb fg|]$.
+\end{lemma}
+
+\begin{proof}
+  The moments of $\rho_{fg}$ are those of $(f, g)$ under $\rho$ (Lemma~\ref{lem:densityFG}). By
+  Lemma~\ref{lem:densityFG}(1), $\log|\pb fg| = \log\rho - \log G(f, g)$ where $\rho > 0$; both
+  terms are $\rho$-integrable, the second by Lemma~\ref{lem:gauss}(1) and the second moments. The
+  last claims are Lemma~\ref{lem:densityFG}(2) and Lemma~\ref{lem:gauss}(2) with $\Ent_h = 0$,
+  that is $\sqrt v\sqrt w = h/2\pi e$.
+\end{proof}
+
+This is the admissibility part of the brief's proof of Proposition~5 (``$\E[|\ln J_T|] \le
+\E[|\ln\rho_{qp}|] + \E[|\ln G_{fg}|]$''), for any coordinates in which $\rho_{fg}$ is Gaussian.
+
+%======================================================================
+\section{Definition 2}
+\label{sec:def2}
+
+\begin{proposition}\label{prop:def2}
+  $(f, g)$ is admissible for $\rho$ (Definition~\ref{def:adm}) if and only if $T = (f, g)$ is
+  $C^1$, its range $U$ is open and connected, $T$ has a left inverse that is $C^1$ on $U$, and
+  $\rho\log|\det DT|$ is integrable. If $f, g$ are $C^n$, $n \ge 1$, the inverse is $C^n$.
+\end{proposition}
+
+\begin{proof}
+  ``Only if'': Lemma~\ref{lem:gift}, with $\det DT = \pb fg$; $U$ is connected as the continuous
+  image of the plane. ``If'': $T$ is injective because it has a left inverse, and $\det DT \ne 0$
+  by the converse part of Lemma~\ref{lem:gift}.
+\end{proof}
+
+So Definition~\ref{def:adm} is the brief's Definition~2; the other results never use the
+inverse.
+
+%======================================================================
+\section{Proposition 5: transport to a Gaussian}
+\label{sec:prop5}
+
+The brief takes the coordinates of Proposition~5 from the volume-transport theorem of Greene and
+Shiohama~\cite[Thm.~1]{GS}, which needs global flows with smooth dependence on the initial point.
+In the plane they can be written down.
+
+\begin{theorem}[polar transport]\label{thm:polar}
+  Let $\rho > 0$ be a $C^n$ probability density on $\R^2$, $n \ge 1$ ($n = \infty$ allowed), and
+  $v > 0$. There is a $C^n$ bijection $T$ of $\R^2$ with $\rho = G_{0,v,0,v}(T)\,|\det DT|$.
+\end{theorem}
+
+\begin{proof}[Construction]
+  $T$ is a Knothe--Rosenblatt map~\cite{Kno,Ros} in polar coordinates $(r, \theta)$. Let $m(r) =
+  \int_{-\pi}^{\pi}\rho(r\cos\theta, r\sin\theta)\,d\theta$ and $M(r) = \int_0^r s\,m(s)\,ds$, the
+  $\rho$-mass of the disc of radius $r$; $M$ increases strictly from $0$ to $1$.
+  \begin{itemize}
+  \item The radius goes to $R(r) = \sqrt{-2v\log(1 - M(r))}$, so that the disc of radius $r$ and
+    the Gaussian disc of radius $R(r)$ have the same mass, $1 - e^{-R^2/2v}$.
+  \item On each circle the angle goes to $\Theta(r, \theta) = 2\pi\int_0^\theta\rho\,d\varphi/m(r)
+    + c(r)$, so that arcs go to arcs of the same conditional mass. The rotation $c(r)$ makes the
+    displacement $\Theta - \theta$ have mean zero on each circle.
+  \end{itemize}
+  Then $T$ is a bijection, and $\det DT = \rho/G(T)$ by the two mass identities. The fibres are
+  circles, which are compact, so $m$, $M$ and $\Theta$ inherit the regularity of $\rho$; a
+  Cartesian Knothe--Rosenblatt map can fail to be $C^1$, because a marginal of a smooth positive
+  density can be discontinuous. At the origin polar coordinates are singular; there $T$ is
+  written in Cartesian form $T(y) = a(y)\,e^{iD(y)}y$ (complex multiplication), where
+  \[
+    a(y) = \sqrt{2v\,K(y)\,L(|y|^2K(y))}, \quad K(y) = \int_0^1 t\,m(t|y|)\,dt, \quad L(u) =
+    \frac{-\log(1 - u)}{u},
+  \]
+  and $D(y)$ is the primitive with mean zero of the angular density on the circle through $y$,
+  an integral over a compact set of an expression smooth in $y$. $L$ is analytic on $u < 1$, so
+  $a$ and $D$ are $C^n$, and so is $T$, at the origin as well. Without the rotation $c(r)$ the
+  displacement has a part of order $r$ that is constant on each circle, and $T$ is $C^1$ but not
+  $C^2$ at the origin whenever $\partial_p\rho(0) \ne 0$. The density identity at the origin
+  follows from the one elsewhere by continuity.
+\end{proof}
+
+\begin{proposition}[Proposition~5 of the brief]\label{prop:5}
+  Let $\rho > 0$ be a $C^n$ ensemble on $\R^2$, $n \ge 1$. There are admissible $C^n$
+  coordinates $(f, g)$ in which $\rho_{fg}$ is the product of two centred Gaussians of variance
+  $h/2\pi e$, with $\Ent_h[\rho_{fg}] = 0$; in them $\sigma_f\sigma_g = h/2\pi e$ and
+  $\Ent_h[\rho] = -\E[\log J_T]$.
+\end{proposition}
+
+\begin{proof}
+  Take $T = (f, g)$ from Theorem~\ref{thm:polar} with $v = h/2\pi e$. Then $\det DT \ne 0$, since
+  $\rho > 0$, and $\rho_{fg}(T(x)) = \rho(x)/|\det DT(x)| = G(T(x))$, so $\rho_{fg} = G$ on the
+  whole plane. Its entropy is $\log(2\pi e v) - \log h = 0$ (Lemma~\ref{lem:gauss}(2)).
+  Lemma~\ref{lem:gaussframe} gives the admissibility, $\sigma_f\sigma_g = h/2\pi e$ and
+  $\Ent_h[\rho] = -\E[\log J_T]$.
+\end{proof}
+
+\gen The density need only be $C^n$, $n \ge 1$, and the coordinates are $C^n$; for $n = \infty$
+they are the brief's smooth coordinates. The proof replaces the appeal to Greene and Shiohama by
+an explicit map.
+
+%======================================================================
+\section{Proposition 6: Gaussian frames}
+\label{sec:prop6}
+
+\subsection{Finite entropy}
+
+\begin{lemma}[approximation in relative entropy]\label{lem:approx}
+  Let $E$ be a finite-dimensional real space with additive Haar measure, $\rho$ a probability
+  density with $\rho\log\rho$ integrable, and $\gamma > 0$ a $C^n$ probability density. For every
+  $\varepsilon > 0$ there is a positive $C^n$ probability density $\eta$ with
+  $\rho\log(\rho/\eta)$ integrable and $\KL{\rho}{\eta} < \varepsilon$. Then $\rho\log\eta$ is
+  integrable as well.
+\end{lemma}
+
+\begin{proof}
+  \gap The brief takes such $\eta$ for granted. A finite entropy gives no moment of $\rho$, so no
+  fixed reference density and no single smoothing scale control $\KL\rho\eta$; the density is
+  built shell by shell. Let $A_k = \{k \le |x| < k + 1\}$, $\varphi_m$ a normalized $C^\infty$
+  bump of radius $1/(m + 1)$, $t = \min(1/2, \varepsilon/10)$, and
+  \[
+    \eta = (1 - t)\sum_k(1_{A_k}\rho) * \varphi_{N_k} + t\gamma .
+  \]
+  The sum is locally finite, so $\eta$ is $C^n$, positive, of mass~$1$. By Lebesgue's
+  differentiation theorem, $(1_{A_k}\rho) * \varphi_m \to \rho$ a.e.\ on $A_k$, so the scale
+  $N_k$ can be chosen such that $(1_{A_k}\rho) * \varphi_{N_k} \ge (1 - t)\rho$ on $A_k$ outside a
+  set $B_k$ on which the integral of $F_k = |\rho\log\rho| + \rho|\log(tc_k)|$ is below
+  $t/2^{k+1}$, where $c_k > 0$ is the minimum of $\gamma$ on the ball of radius $k + 1$. Off
+  $\bigcup B_k$, $\eta \ge (1 - t)^2\rho$ and $\rho\log(\rho/\eta) \le -2\rho\log(1 - t) \le
+  8t\rho$; on $B_k$, $\eta \ge tc_k$ and $\rho\log(\rho/\eta) \le F_k$. Hence
+  $\KL\rho\eta \le 8t + t < \varepsilon$. Finally $\rho\log\eta = \rho\log\rho -
+  \rho\log(\rho/\eta)$.
+\end{proof}
+
+\begin{lemma}[the Gaussian moment identity]\label{lem:moment}
+  Let $\rho$ be an ensemble on $\R^2$ with finite second moments, and $\gamma_v = G_{0,v,0,v}$.
+  Then $\rho\log(\rho/\gamma_v)$ is integrable and $\KL{\rho}{G_\rho} \le \KL{\rho}{\gamma_v}$.
+\end{lemma}
+
+\begin{proof}
+  The difference is $\int\rho\log(G_\rho/\gamma_v)$, which by Lemma~\ref{lem:gauss}(1) is a sum
+  over the two coordinates of $\frac12\log(v/\sigma^2) + \E[x^2]/2v - \frac12 \ge
+  \frac12(y - 1 - \log y) \ge 0$, with $y = \sigma^2/v$ and $\E[x^2] \ge \sigma^2$.
+\end{proof}
+
+This is the brief's ``Gaussian moment identity'', used as the inequality it implies.
+
+\begin{theorem}[Proposition~6 of the brief, finite entropy]\label{thm:frames}
+  Every ensemble $\rho$ on $\R^2$ has \emph{Gaussian frames}: for every $\varepsilon > 0$ there
+  are admissible coordinates $(f, g)$ with finite variances and $\KL{\rho_{fg}}{G_{fg}} <
+  \varepsilon$. Hence
+  \[
+    \inf_T U_\rho(T) = \Ent_h[\rho] ,
+  \]
+  the infimum over admissible coordinates with finite variances, and it is approached.
+\end{theorem}
+
+\begin{proof}
+  Following the brief's sketch, with its open steps filled in. Let $\gamma = G_{0,1,0,1}$.
+  \begin{enumerate}
+  \item By Lemma~\ref{lem:approx} there is a positive $C^1$ probability density $\eta$ with
+    $\KL\rho\eta < \varepsilon$.
+  \item By Theorem~\ref{thm:polar} there is a $C^1$ bijection $T$ with $\eta = \gamma(T)\,|\det
+    DT|$. So $(f, g) = T$ are new variables, $\eta_{fg} = \gamma$, and
+    $\rho_{fg}(T) = \rho/|\det DT|$.
+  \item Finite variances: with $\psi = |T|^2/4$, $\int\eta e^\psi = \int\gamma(u)e^{|u|^2/4}\,du <
+    \infty$ by Lemma~\ref{lem:cov}, so Lemma~\ref{lem:young} gives $\rho|T|^2$ integrable.
+  \item Admissibility: $\log|\det DT| = \log\eta - \log\gamma(T) = \log\eta + \log 2\pi +
+    |T|^2/2$, which is $\rho$-integrable by Lemma~\ref{lem:approx} and step~3.
+  \item Invariance of relative entropy: by Lemma~\ref{lem:cov}(1),
+    $\KL{\rho_{fg}}{\gamma} = \int\rho\log\bigl(\rho/(|\det DT|\gamma(T))\bigr) = \KL\rho\eta$.
+  \item By Lemma~\ref{lem:moment}, $\KL{\rho_{fg}}{G_{fg}} \le \KL{\rho_{fg}}{\gamma} <
+    \varepsilon$.
+  \end{enumerate}
+  The infimum follows from Proposition~\ref{prop:3}: $\Ent_h[\rho] \le U_\rho(T) < \Ent_h[\rho] +
+  \varepsilon$ in these coordinates.
+\end{proof}
+
+\gen The density is arbitrary; no smoothness or positivity is assumed. The coordinates are
+$C^1$, which is what admissibility asks for; with $\eta$ smooth they can be taken smooth.
+
+\subsection{\texorpdfstring{Entropy $+\infty$ or undefined}{Entropy +infinity or undefined}}
+
+\begin{proposition}\label{prop:plusinf}
+  Let $\rho$ be a probability density on $\R^2$ and $(f, g)$ admissible with $f^2\rho$ and
+  $g^2\rho$ integrable. Then $\Ent^+[\rho] < \infty$. Hence, if $\Ent^+[\rho] = \infty$ (entropy
+  $+\infty$ or undefined), every admissible frame has an infinite variance, and $\rho$ is not an
+  ensemble.
+\end{proposition}
+
+\begin{proof}
+  Let $J = |\pb fg|$ and $\gamma = G_{0,1,0,1}$. Lemma~\ref{lem:gibbs}(1) with $b = J\gamma(f, g)$
+  and Lemma~\ref{lem:gauss}(1) give, pointwise,
+  \[
+    \negml(\rho) \le \rho|\log J| + \rho\log 2\pi + \tfrac12(f^2 + g^2)\rho + J\gamma(f, g) .
+  \]
+  The right side is nonnegative and integrable: the last term by Lemma~\ref{lem:pbweight}. So
+  $\int(\negml(\rho))^+ < \infty$.
+\end{proof}
+
+\gen The brief argues through the entropy $\Ent[\rho_{fg}]$ in the new coordinates, which need
+not be defined; Gibbs' inequality is applied here directly to $J\gamma(f, g)$, and the change of
+variables is used only for $\int J\gamma(f, g) \le 1$.
+
+\subsection{\texorpdfstring{Entropy $-\infty$}{Entropy -infinity}}
+
+\corr For $\Ent[\rho] = -\infty$ the brief's ``same approximation'' does not apply as it stands:
+$\KL\rho\eta = \infty$ for every $\eta$ with $\E[|\ln\eta|] < \infty$, since $\KL\rho\eta =
+\int\rho\log\rho - \int\rho\log\eta$. The proof below approximates the truncations $\min(\rho, j)$
+instead.
+
+\begin{lemma}\label{lem:trunc}
+  Let $\rho$ be a probability density on a finite-dimensional space with $\Ent^+[\rho] < \infty$.
+  \begin{enumerate}
+  \item For $j \ge 1$, $\rho\log\min(\rho, j)$ is integrable, between $-(-\rho\log\rho)^+$ and
+    $\rho\log j$.
+  \item If $\Ent^-[\rho] = \infty$, then $\int\rho\log\min(\rho, j) \to \infty$ as $j \to
+    \infty$.
+  \item For any probability density $\rho$, $j > 0$ with $\rho\log\min(\rho, j)$ integrable (by
+    (1) for $j \ge 1$), $\varepsilon > 0$ and a positive bounded $C^n$ probability density
+    $\gamma$, there is a positive $C^n$ probability density $\eta$ with $\rho\log\eta$ integrable
+    and $\int\rho\log\eta > \int\rho\log\min(\rho, j) - \varepsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) is pointwise. (2) is monotone convergence for the positive parts, $\rho\log\min(\rho, j)
+  \uparrow\rho\log\rho$, whose positive parts integrate to $\Ent^- = \infty$, while the negative
+  parts stay below $\Ent^+$. (3) The construction of Lemma~\ref{lem:approx}, applied to $\sigma =
+  \min(\rho, j)$ of mass $Z \le 1$, as $\eta = (1 - t)\sum_k(1_{A_k}\sigma) * \varphi_{N_k} +
+  (1 - (1 - t)Z)\gamma$, with the exceptional sets now made small in the weight $\rho(|\log\sigma| +
+  |\log(tc_k)|)$. Off them $\eta \ge (1 - t)^2\sigma$, on them $\eta \ge tc_k$, and everywhere
+  $\eta \le 3j + \sup\gamma$, since at most three smoothed shells meet at a point; so
+  $\rho\log\eta$ is integrable and $\int\rho\log\eta \ge \int\rho\log\sigma + 2\log(1 - t) -
+  \delta$, with $\delta$ the weight of the exceptional sets. Small $t$ and $\delta$ give the
+  claim.
+\end{proof}
+
+\begin{lemma}[bounded coordinates with a given Jacobian]\label{lem:bounded}
+  For a positive $C^1$ probability density $\eta$ on $\R^2$ there are $C^1$ coordinates $(f, g)$,
+  injective, with $|\pb fg| = \eta$ and $|f|, |g| \le 1$.
+\end{lemma}
+
+\begin{proof}
+  Let $T$ transport $\eta$ to the standard Gaussian (Theorem~\ref{thm:polar}) and put $f =
+  \Phi(T_1)$, $g = \Phi(T_2)$ with $\Phi(u) = \int_0^u g_{0,1}$, strictly increasing with
+  $|\Phi| \le 1$. Then $\pb fg = g_{0,1}(T_1)g_{0,1}(T_2)\det DT = \pm\eta$.
+\end{proof}
+
+\begin{proposition}[Proposition~6 of the brief, entropy $-\infty$]\label{prop:minusinf}
+  Let $\rho$ be a probability density on $\R^2$ with $\Ent^+[\rho] < \infty = \Ent^-[\rho]$. For
+  every $M$ there are admissible $(f, g)$ with $|f|, |g| \le 1$ and $U_\rho(f, g) < M$. Hence
+  $U_\rho$ is unbounded below on admissible coordinates with finite variances, and GCUR fails,
+  also in its extended form.
+\end{proposition}
+
+\begin{proof}
+  Let $c = |\log(2\pi e/h)|$. By Lemma~\ref{lem:trunc}(2) choose $j$ with
+  $\int\rho\log\min(\rho, j) > c - M + 1$, and by Lemma~\ref{lem:trunc}(3) a positive $C^1$
+  density $\eta$ with $\int\rho\log\eta > c - M$. Take $(f, g)$ from Lemma~\ref{lem:bounded}; it
+  is admissible, since $\rho\log|\pb fg| = \rho\log\eta$ is integrable. Bounded coordinates have
+  $\sigma_f, \sigma_g \le 1$, so $\log(2\pi e\sigma_f\sigma_g/h) \le c$ and $U_\rho(f, g) \le c -
+  \int\rho\log\eta < M$. A negative $U_\rho$ is a violation of the inequality of GCUR:
+  $\sigma_f\sigma_g < (\hb/e)e^{\E[\log|\pb fg|]}$.
+\end{proof}
+
+\gen The brief reaches a bounded rectangle with a fixed uniform density; here the bounded target
+is reached through the standard Gaussian, and the coordinates take values in $[-1, 1]$, so the
+bound on the variances is $1$ rather than $1/4$.
+
+%======================================================================
+\section{The conditions and Theorems 8, 9, 11, 12}
+\label{sec:theorems}
+
+\begin{theorem}[Theorem~9 of the brief]\label{thm:9}
+  Let $\rho$ be an ensemble on $\R^2$ with ZENT. Then GCUR holds, with its equality case; under
+  ZENT, equality forces $(f, g)$ to be onto up to a null set. If $q^2\rho$ and $p^2\rho$ are
+  integrable, CUR holds, with its equality case, and eq.~(10) of the brief:
+  \[
+    \sigma_q\sigma_p = \frac{\hb}{e}\,e^{\Ent_h[\rho]}\,e^{\KL{\rho}{G_{qp}}} .
+  \]
+\end{theorem}
+
+\begin{proof}
+  The inequality is Corollary~\ref{cor:gcurineq}. For the equality case, Proposition~\ref{prop:3}
+  gives $\sigma_f\sigma_g = (\hb/e)e^{\E[\log J]}\,e^{\Ent_h + D}$ with $\Ent_h \ge 0$ and $D =
+  \KL{\rho_{fg}}{G_{fg}} \ge 0$, so equality holds iff $\Ent_h = 0$ and $D = 0$, and $D = 0$ iff
+  $\rho_{fg}$ is a.e.\ a product of Gaussians (Corollary~\ref{cor:canon} for $\rho_{fg}$).
+  $\rho_{fg}$ vanishes off the range of $(f, g)$, and a product of Gaussians is positive, so the
+  complement of the range is null. CUR is GCUR for the admissible pair $(q, p)$, with $\pb qp = 1$
+  and $\rho_{qp} = \rho$; eq.~(10) is Lemma~\ref{lem:gaussdiv}.
+\end{proof}
+
+\begin{theorem}[Theorem~8 of the brief]\label{thm:8}
+  For every $h > 0$, the product $\rho$ of two centred Gaussians with $\sigma_q = \sigma_p =
+  \sqrt{h/4\pi e}$ is an ensemble with finite second moments and $\Ent_h[\rho] = -\log 2$, and it
+  violates ZENT, CUR and GCUR.
+\end{theorem}
+
+\begin{proof}
+  By Lemma~\ref{lem:gauss}(2), $\Ent_h[\rho] = \log(2\pi e\cdot h/4\pi e) - \log h = -\log 2$,
+  and $\sigma_q\sigma_p = h/4\pi e = \hb/2e < \hb/e$. GCUR fails at the admissible pair $(q, p)$.
+\end{proof}
+
+The brief allows any $\sigma_q > 0$ with $\sigma_p = h/4\pi e\sigma_q$; the same two lines,
+which hold for every $v, w$, prove that case. The Lean statement fixes $\sigma_q = \sigma_p$.
+
+\begin{theorem}[Theorem~11 of the brief]\label{thm:11}
+  Let $h, s > 0$, $c = h/4\pi es$, $k = 2\sqrt2\,c/s$, and let $\rho$ be the density of $q = sX$,
+  $p = c(2\sqrt2X + Y)$ for independent standard Gaussians $X, Y$:
+  $\rho(q, p) = G_{0,s^2,0,c^2}(q, p - kq)$. Then $\rho$ is an ensemble with finite second
+  moments, $\sigma_q = s$, $\sigma_p = 3c$, $\sigma_q\sigma_p = 3h/4\pi e$, CUR holds with its
+  equality criterion, $\Ent_h[\rho] = -\log 2$, so ZENT fails, and GCUR fails in the coordinates
+  $(q, p - kq)$.
+\end{theorem}
+
+\begin{proof}
+  $\rho$ is the density, in the new variables $(q, p + kq)$ with bracket $1$, of the product
+  $G_{0,s^2,0,c^2}$, so Lemma~\ref{lem:densityFG} applies. By Lemma~\ref{lem:gauss}(3),
+  $\int(\alpha q + \beta p)^2\rho = (\alpha + \beta k)^2s^2 + \beta^2c^2$ and the linear means
+  vanish; so $\sigma_q = s$, $\sigma_p^2 = k^2s^2 + c^2 = 9c^2$, and $\sigma_{p - kq} = c$. The
+  entropy is that of the product, $\log(2\pi e\,sc/h) = -\log 2$. CUR: $3sc = 3h/4\pi e >
+  h/2\pi e = \hb/e$, and both sides of its equality clause are false. GCUR: $(q, p - kq)$ is
+  admissible with bracket $1$ and $\sigma_q\sigma_{p - kq} = sc = h/4\pi e < \hb/e$.
+\end{proof}
+
+\gap A second example that CUR does not imply ZENT: the uniform density on two squares of side
+$\sqrt h/2$ centred far apart, $[L, L + \varepsilon]^2 \cup [-L - \varepsilon, -L]^2$ with $L =
+\sqrt h$, $\varepsilon = \sqrt h/2$, has area $h/2$ and so entropy $\log\frac12 < 0$, while each
+coordinate is $\ge L$ on one square and $\le -L$ on the other, whence $\sigma_q^2, \sigma_p^2 \ge
+L^2\min(|A|, |B|)/|A \cup B| = h/2$ and $\sigma_q\sigma_p \ge h/2 \ge \hb/e$.
+
+\begin{theorem}[Theorem~12 of the brief]\label{thm:12}
+  For an ensemble $\rho$ on $\R^2$, GCUR implies ZENT. So ZENT and GCUR are equivalent over
+  ensembles.
+\end{theorem}
+
+\begin{proof}
+  GCUR says $U_\rho(T) \ge 0$ for admissible $T$ with finite variances. By
+  Theorem~\ref{thm:frames}, $0 \le U_\rho(T) < \Ent_h[\rho] + \varepsilon$ for every $\varepsilon
+  > 0$. The converse is Theorem~\ref{thm:9}.
+\end{proof}
+
+\gen The brief's first case, a positive smooth density, needs only a positive $C^1$ density
+(Proposition~\ref{prop:5} with $n = 1$ gives a frame with $D = 0$); the general case needs no
+regularity at all. Only the inequality of GCUR is used.
+
+%======================================================================
+\section{Extended variances}
+\label{sec:extended}
+
+The brief's extended variance is $\sigma_X^2 = \inf_a\E[(X - a)^2] \in [0, \infty]$, a lower
+integral, defined even when $X$ has no mean. CUR and GCUR with it compare values in $[0, \infty]$.
+
+\begin{lemma}\label{lem:extvar}
+  Let $\rho$ be a probability density and $f$ measurable.
+  \begin{enumerate}
+  \item If $f^2\rho$ is integrable, $\E[(f - a)^2] = \sigma_f^2 + (\E[f] - a)^2$, so the extended
+    variance is $\sigma_f^2$, attained at the mean.
+  \item The extended variance is finite iff $f^2\rho$ is integrable.
+  \item If $(f, g)$ is admissible, the extended variances of $f$ and $g$ are not $0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Expand the square. (2) $f^2 \le 2(f - a)^2 + 2a^2$. (3) $\rho_{fg}$ is a density on the
+  plane, and $f^{-1}(c)$ is the preimage of the line $\{c\}\times\R$, which has no area; so $f$ is
+  not a.e.\ constant, and its variance, finite or not, is positive.
+\end{proof}
+
+\begin{proposition}\label{prop:extended}
+  Let $\rho$ be an ensemble.
+  \begin{enumerate}
+  \item GCUR with extended variances is equivalent to GCUR.
+  \item If $q^2\rho, p^2\rho$ are integrable, CUR with extended variances is equivalent to CUR;
+    otherwise CUR with extended variances holds, for every probability density.
+  \item Theorems~\ref{thm:9} and~\ref{thm:12} hold for the extended forms; Theorem~\ref{thm:9}
+    for CUR needs no moment hypothesis.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  For finite variances the two forms agree by Lemma~\ref{lem:extvar}(1). If a variance is
+  infinite, the other one is not $0$ (Lemma~\ref{lem:extvar}(3)), so $\sigma_f\sigma_g = \infty$:
+  the inequality holds, the left side of the equality clause is false, and so is the right side,
+  since a Gaussian $\rho_{fg}$ forces finite variances (Lemma~\ref{lem:gaussframe}).
+\end{proof}
+
+%======================================================================
+\section{Several degrees of freedom}
+\label{sec:dof}
+
+\gen The brief imposes ZENT and GCUR ``for each independent DOF'' on its marginal,
+``independently of its representation''. Let the phase space be $(\R^2)^{n+1}$, with DOF $i$
+the pair $(q_i, p_i)$ and marginal $\rho_i$, the integral of $\rho$ over the other DOFs.
+
+\begin{lemma}\label{lem:marginal}
+  Let $\rho$ be an ensemble on $(\R^2)^{n+1}$ with finite second moments of all coordinates.
+  Then every marginal $\rho_i$ is an ensemble, and its means and variances are those of $q_i,
+  p_i$ under $\rho$.
+\end{lemma}
+
+\begin{proof}
+  The moments are Fubini. Finite entropy of $\rho$ alone does not give finite entropy of
+  $\rho_i$, since the marginal may spread out. Write $x$ for DOF $i$ and $y$ for the others, and
+  let $\gamma(y)$, $\gamma'(x)$ be standard Gaussians; $\rho\log\gamma$ and $\rho\log\gamma'$ are
+  integrable by the second moments. Then $\negml(\rho_i)$ is squeezed between
+  \[
+    \int\negml(\rho(x, y))\,dy + \int\rho(x, y)\log\gamma(y)\,dy \le \negml(\rho_i(x)) \le
+      -\rho_i(x)\log\gamma'(x) + \gamma'(x) - \rho_i(x) ,
+  \]
+  the first by Lemma~\ref{lem:gibbs}(2) in $y$ against $\rho_i(x)\gamma$, the second by
+  Lemma~\ref{lem:gibbs}(1). Both bounds are integrable in $x$.
+\end{proof}
+
+\begin{proposition}\label{prop:dof}
+  Let every marginal of $\rho$ be an ensemble. ZENT for every marginal is equivalent to GCUR for
+  every marginal, also with extended variances, and implies CUR for every marginal; with finite
+  second moments, the CUR inequality for DOF $i$ reads $\sigma_{q_i}\sigma_{p_i} \ge \hb/e$ with
+  $\sigma$ under $\rho$, and its equality case says that $\rho_i$ is a product of Gaussians.
+\end{proposition}
+
+\begin{proof}
+  Theorems~\ref{thm:9} and~\ref{thm:12} and Proposition~\ref{prop:extended} for each $\rho_i$,
+  with Lemma~\ref{lem:marginal}.
+\end{proof}
+
+\begin{definition}
+  The symplectic form is $\omega(x, y) = \sum_i(q_i(x)p_i(y) - p_i(x)q_i(y))$. A \emph{canonical
+  transformation} is a differentiable bijection $\Phi$ of $(\R^2)^{n+1}$ with
+  $\omega(D\Phi\,u, D\Phi\,v) = \omega(u, v)$ at every point. The density in the coordinates $y =
+  \Phi(x)$ is $\rho\circ\Phi^{-1}$.
+\end{definition}
+
+\begin{proposition}\label{prop:canonical}
+  Let $\Phi$ be a canonical transformation.
+  \begin{enumerate}
+  \item $|\det D\Phi| = 1$, and $\Phi$ preserves Lebesgue measure (Liouville's theorem).
+  \item $\rho\circ\Phi^{-1}$ is an ensemble with the entropy of $\rho$; its marginals are ensembles
+    if the coordinates of $\Phi$ have finite second moments under $\rho$.
+  \item ZENT in every canonical coordinate system implies ZENT in the given one, and, if all
+    those marginals are ensembles, it is equivalent to GCUR in every canonical coordinate system,
+    also with extended variances.
+  \item The momentum shear $p_i \mapsto p_i + \sum_jS_{ij}q_j$, $S$ symmetric, is canonical; it
+    mixes the DOFs when $S$ is not diagonal.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) A linear map preserving a nondegenerate bilinear form has $\det^2 = 1$; a differentiable
+  bijection with $|\det D\Phi| = 1$ preserves every additive Haar measure, by the area formula.
+  (2) follows from (1) and Lemma~\ref{lem:marginal}. (3) Take $\Phi = \mathrm{id}$ for the first
+  claim, and apply Proposition~\ref{prop:dof} to each $\rho\circ\Phi^{-1}$. (4) The shear is
+  $x \mapsto x + Sx$ with $S$ of square $0$, so its inverse is the shear by $-S$, and
+  $\omega(u + Su, v + Sv) - \omega(u, v) = \sum_{ij}S_{ij}(q_i(u)q_j(v) - q_j(u)q_i(v)) = 0$ for
+  symmetric $S$.
+\end{proof}
+
+The brief's [B]FINENT for marginals is a hypothesis here: that the marginals are ensembles.
+
+%======================================================================
+\section{The remarks of the brief}
+\label{sec:remarks}
+
+\paragraph{The uniform ensemble (after CST).} On any measure space, for $0 < \mu(U) < \infty$ and
+$c > 0$, the uniform density on $U$ is an ensemble with $\Ent_c = \log(\mu(U)/c)$, zero exactly
+when $\mu(U) = c$; on $(\R^2)^n$ with $c = h^n$ this is the brief's statement.
+
+\paragraph{Convexity of the ensemble space.} Let $\rho, \sigma$ be ensembles on any measure space,
+$0 \le \lambda \le 1$, $\rho_\lambda = \lambda\rho + (1 - \lambda)\sigma$. Then $\rho_\lambda$ is
+an ensemble and
+\[
+  0 \le \Ent_c[\rho_\lambda] - \lambda\Ent_c[\rho] - (1 - \lambda)\Ent_c[\sigma] \le
+    \negml(\lambda) + \negml(1 - \lambda) .
+\]
+\emph{Proof.} Pointwise, with $m = \lambda a + (1 - \lambda)b$: $\lambda\negml(a) + (1 -
+\lambda)\negml(b) \le \negml(m)$ by concavity, and $\negml(m) \le \lambda\negml(a) + (1 -
+\lambda)\negml(b) + a\negml(\lambda) + b\negml(1 - \lambda)$, since $-\lambda a\log m \le
+-\lambda a\log(\lambda a)$ and likewise for $b$. Integrate; the cell $c$ cancels since all masses
+are $1$. \gen This holds for $0 \le \lambda \le 1$. As in the brief, for $0 < \lambda < 1$ the
+middle term is $\lambda\KL{\rho}{\rho_\lambda} + (1 - \lambda)\KL{\sigma}{\rho_\lambda}$, with
+$0 \le \KL\rho{\rho_\lambda} \le -\ln\lambda$ and $0 \le \KL\sigma{\rho_\lambda} \le -\ln(1 -
+\lambda)$, from $a - m \le a\ln(a/m) \le -a\ln\lambda$ for $\lambda a \le m$; the log-density
+ratios are integrable, their positive parts bounded by $-\ln\lambda$ and their negative parts by
+$\rho - \rho_\lambda$.
+
+\paragraph{Mixtures of entropies $\pm\infty$.} If $\rho, \sigma$ have disjoint supports,
+$\Ent^+[\rho] = \infty$ and $\Ent^-[\sigma] = \infty$, then for $0 < \lambda < 1$ both halves of
+the entropy integral of $\rho_\lambda$ are infinite: its entropy is undefined, as the brief says.
+
+\paragraph{Densities of entropy $+\infty$, $-\infty$ and undefined.} \gap The brief does not give
+examples. Put on each box $[n, n + 1)\times[b_n, b_n + a_n)$ the height $c_n = e^{s2^{n+1}}$ with
+width $a_n = 2^{-(n+1)}/c_n$: the box has mass $2^{-(n+1)}$ and contributes $a_nc_n\cdot(-\log
+c_n) = -s$ to the entropy integral. For $s = -1$ the entropy is $+\infty$ ($\Ent^- = 0$), for $s =
+1$ it is $-\infty$ ($\Ent^+ = 0$), and an equal mixture of the two, placed in $p \ge 0$ and $p <
+0$, has undefined entropy.
+
+\paragraph{Infinite and undefined entropy.} If $\Ent^+[\rho] = \infty$ (entropy $+\infty$ or
+undefined), CUR and GCUR with extended variances hold automatically: every admissible frame has
+an infinite variance (Proposition~\ref{prop:plusinf}), so the inequality holds and both sides of
+the equality clause fail. In particular the undefined-entropy example satisfies GCUR for every
+$h$. If $\Ent[\rho] = -\infty$, GCUR fails (Proposition~\ref{prop:minusinf}); the box example
+with $s = 1$ violates it for every $h > 0$. So the generalized relations alone do not guarantee
+that the entropy exists, as the brief says.
+
+\paragraph{Entropy and variance.} The product of two standard Cauchy densities
+$1/\pi(1 + t^2)$ is an ensemble whose extended variances are both infinite.
+
+\paragraph{Bounded coordinate ranges.} The coordinates $(\Phi(q), \Phi(p))$, $\Phi(u) =
+\int_0^ug_{0,1}$, are $C^1$, injective, with open bounded range, and a $C^1$ diffeomorphism onto
+it. Every probability density has finite variances in them, as in any bounded coordinates. Their
+bracket is $g_{0,1}(q)g_{0,1}(p)$, with $\log$ equal to $-\log 2\pi - (q^2 + p^2)/2$, so they are
+admissible for $\rho$ iff $\E[q^2 + p^2] < \infty$: for the standard Gaussian, but not for the
+product of two Cauchy densities. This shows the three points of the remark.
+
+%======================================================================
+\section{The Lagrange computation of the first version}
+\label{sec:lagrange}
+
+The brief's first version found the Gaussian as a critical point of
+$L = \sigma_q^2\sigma_p^2 + \lambda_1(\int\rho - 1) + \lambda_2(\Ent_h[\rho] - S)$. This is kept
+as a second proof that the Gaussians are the critical points; the revised brief does not use it.
+
+\begin{proposition}\label{prop:lagrange}
+  Let $\rho$ be an ensemble on $\R^2$ with finite second moments, and vary it along $\rho(1 +
+  t\varphi)$, $\varphi$ bounded and measurable, so $\delta\rho = \rho\varphi$.
+  \begin{enumerate}
+  \item $\delta L = \int\delta\rho\,\bigl[(q - \mu_q)^2\sigma_p^2 + \sigma_q^2(p - \mu_p)^2 +
+    \lambda_1 - \lambda_2(\log(h\rho) + 1)\bigr]$.
+  \item If $\rho > 0$ a.e., $\delta L = 0$ in every direction iff $\rho$ is a.e.\ the product of
+    Gaussians with the means and variances of $\rho$, $\lambda_2 = -2\sigma_q^2\sigma_p^2$ and
+    $\lambda_1 = \lambda_2(1 + \log(\hb/\sigma_q\sigma_p))$; then $\sigma_q\sigma_p =
+    (\hb/e)e^{\Ent_h[\rho]}$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) The variance has derivative $\int(f - \E f)^2\rho\varphi$ (the variation of the mean drops
+  out), and the entropy $-\int\rho\varphi(\log(h\rho) + 1)$, by dominated convergence along
+  $\rho(1 + t\varphi)$, which stays nonnegative for small $t$. (2) $\delta L = 0$ for all bounded
+  $\varphi$ means that the bracket vanishes $\rho$-a.e., so a.e. The case $\lambda_2 = 0$ is
+  excluded because the variances are positive, $\lambda_2 > 0$ because $\rho$ would not be
+  integrable; then $\log(h\rho)$ is quadratic, and the normalization and the variances fix the
+  constants. The last claim is Corollary~\ref{cor:canon}.
+\end{proof}
+
+\gap The variations $\rho\varphi$ vanish where $\rho$ does, so $\rho > 0$ a.e.\ must be assumed:
+the entropy has no derivative in directions that move mass to $\{\rho = 0\}$. A critical point is
+not shown to be a minimum; that comes from Gibbs' inequality (Corollary~\ref{cor:canon}).
+
+%======================================================================
+\section{The quantum case}
+\label{sec:quantum}
+
+\corr The conclusion says that the lower bound ``is already present in quantum mechanics, where
+pure states have zero entropy and mixed states have non-negative entropy''. The von Neumann
+entropy is $\ge 0$ for every state and $= 0$ for every pure state, whatever its
+$\sigma_q\sigma_p$, so this bound constrains no uncertainty product; and the classical argument
+turns $\Ent \ge 0$ into $\hb/e$, not $\hb/2$. Two quantum entropic bounds stronger than zero
+entropy give exactly $\hb/2$ through the Gaussian bound. Let $\rho_q, \rho_p$ be densities on
+$\R$, in quantum mechanics $|\psi|^2$ and $|\hat\psi|^2$, with entropies $\Ent_1$.
+
+\begin{lemma}\label{lem:pair}
+  For ensembles $\rho_q, \rho_p$ on $\R$ with finite second moments,
+  $\sigma_q\sigma_p \ge e^{\Ent_1[\rho_q] + \Ent_1[\rho_p]}/2\pi e$, with equality iff both are
+  a.e.\ Gaussian.
+\end{lemma}
+
+\begin{proof}
+  The product $\rho_q(q)\rho_p(p)$ is an ensemble on $\R^2$ with $\Ent_h = \Ent_1[\rho_q] +
+  \Ent_1[\rho_p] - \log h$ (the entropy of a product is the sum); apply Corollary~\ref{cor:canon}
+  with $h = 1$. A product equals a product of Gaussians a.e.\ iff both factors are Gaussians a.e.
+\end{proof}
+
+\begin{theorem}[Heisenberg from the bound of Bia\l{}ynicki-Birula and Mycielski]\label{thm:bbm}
+  Let $\rho_q, \rho_p$ be ensembles with finite second moments and $\Ent_1[\rho_q] +
+  \Ent_1[\rho_p] \ge \log(\pi e\hb)$~\cite{BBM}. Then $\sigma_q\sigma_p \ge \hb/2$, with equality
+  iff $\rho_q, \rho_p$ are a.e.\ Gaussians with $\sigma_q\sigma_p = \hb/2$.
+\end{theorem}
+
+\begin{proof}
+  Lemma~\ref{lem:pair}, and $e^{\log(\pi e\hb)}/2\pi e = \hb/2$.
+\end{proof}
+
+\gap Classically, ZENT and subadditivity give only $\Ent_1[\rho_q] + \Ent_1[\rho_p] \ge \log h =
+\log(2\pi\hb)$ for the marginals of a phase-space ensemble with finite second moments (the
+marginals are ensembles by Lemma~\ref{lem:marginal}, and $\Ent_1[\rho] \le \Ent_1[\rho_q] +
+\Ent_1[\rho_p]$), and by Lemma~\ref{lem:pair} this is CUR again. The two bounds differ by
+$\log(\pi e\hb) - \log h = \log(e/2)$, the ratio of $\hb/2$ to $\hb/e$.
+
+\paragraph{The Wehrl entropy.} For $s > 0$ let $Q_s$ be an ensemble on phase space with finite
+second moments, variances $\sigma_q^2 + s\hb/2$ and $\sigma_p^2 + \hb/2s$, and $\Ent_h[Q_s] \ge 1$
+(\emph{Lieb's bound}). In quantum mechanics $Q_s$ is the Husimi function of $\psi$ for the
+coherent states squeezed by $s$, divided by $h$; its entropy is Wehrl's ``classical entropy'' of
+the state, with cells of size $h$~\cite[Sect.~I.C]{Weh}. Wehrl showed it is at least the von
+Neumann entropy, so $\ge 0$, and conjectured the sharp bound $1$, which Lieb proved~\cite{Lie}. It
+is the quantum counterpart of the brief's ZENT.
+
+\begin{theorem}[Heisenberg from Lieb's bound]\label{thm:wehrl}
+  If $\rho_q, \rho_p \ge 0$ and $Q_s$ is as above for every $s > 0$, then $\sigma_q\sigma_p \ge
+  \hb/2$. If $\rho_q, \rho_p$ are ensembles and $\sigma_q\sigma_p = \hb/2$, then at $s =
+  \sigma_q/\sigma_p$, $\Ent_h[Q_s] = 1$ and $Q_s$ is a.e.\ a product of Gaussians.
+\end{theorem}
+
+\begin{proof}
+  Corollary~\ref{cor:canon} and $\Ent_h[Q_s] \ge 1$ give $\sigma_{Q_s,q}\sigma_{Q_s,p} \ge
+  (\hb/e)e^1 = \hb$, that is $(\sigma_q^2 + s\hb/2)(\sigma_p^2 + \hb/2s) \ge \hb^2$ for every
+  $s > 0$. For $x, y \ge 0$ and $c > 0$, if $(x^2 + sc)(y^2 + c/s) \ge (2c)^2$ for all $s > 0$,
+  then $xy \ge c$: at $s = x/y$ the left side is $(xy + c)^2$, and the cases $x = 0$ or $y = 0$
+  are excluded by suitable $s$. Take $c = \hb/2$. At equality, the chain at $s = \sigma_q/\sigma_p$
+  is tight, which forces $\Ent_h[Q_s] = 1$ and equality in Corollary~\ref{cor:canon}.
+\end{proof}
+
+The argument is Grabowski's~\cite{Gra}, in the form of Ohya and Petz~\cite[\S16]{OP}, which goes
+through the marginals of $Q_s$. With $\Ent_h[Q_s] \ge 0$ the same steps give only
+$\sigma_q\sigma_p \ge (2/e - 1)\hb/2 < 0$.
+
+\paragraph{Lieb's bound for wave functions.} \gap The brief does not treat wave functions. Let
+$\psi \in L^2(\R)$, $\|\psi\|_2 = 1$, $\hat\psi(\xi) = \int e^{-2\pi iy\xi}\psi(y)\,dy$, and
+put $\rho_q = |\psi|^2$, $\rho_p(p) = |\hat\psi(p/h)|^2/h$. For $a > 0$ let $V_a\psi(x, \omega) =
+\int e^{-2\pi iy\omega}\psi(y)\varphi_a(y - x)\,dy$ be the short-time Fourier transform with the
+Gaussian window $\varphi_a(x) = a^{-1/2}\varphi(x/a)$, $\varphi(x) = 2^{1/4}e^{-\pi x^2}$, and
+\[
+  Q_s(q, p) = |V_a\psi(q, p/h)|^2/h, \qquad a = \sqrt{sh} ,
+\]
+the squared overlap of $\psi$ with the coherent states of position variance $s\hb/2$ and momentum
+variance $\hb/2s$, divided by $h$.
+
+\begin{theorem}[Lieb]\label{thm:lieb}
+  If $\rho_q$ and $\rho_p$ have finite second moments, then for every $s > 0$, $Q_s$ is an
+  ensemble with finite second moments, variances $\sigma_q^2 + s\hb/2$ and $\sigma_p^2 +
+  \hb/2s$, and $\Ent_h[Q_s] \ge 1$. Hence $\sigma_q\sigma_p \ge \hb/2$ for every such $\psi$.
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}
+  \item \emph{Lieb's inequality}~\cite{Lie,NT,Fra}: for $F$ entire with $u = |F|^2e^{-\pi|z|^2}$,
+    $\int u = 1$, $u \le 1$ and $u \to 0$ at infinity, $-\int u\log u \ge 1$. The proof
+    formalized is Frank's~\cite[Thm.~10]{Fra} in the normalization of Nicola and
+    Tilli~\cite{NT}: with $\mu(t) = |\{u > t\}|$, the function $\mu(t) + \log t$ is antitone, from
+    $\Delta\log u = -4\pi$ where $u > 0$, the coarea formula and the isoperimetric
+    inequality~\cite[Sects.~3.4, 5.6]{EG}; the layer-cake formula and Chebyshev's integral
+    inequality~\cite{HLP} then give $-\int u\log u \ge T - \log T \ge 1$, $T = \max u$. Frank uses
+    Sard's theorem, Green's theorem on the smooth superlevel sets and the real analyticity of $u$;
+    here the divergence identity $\int_{\{u = t\}}|\nabla u|\,dH^1 = 4\pi t\,\mu(t)$ is proved for
+    almost every $t$ instead, by integrating $\Delta\log u = -4\pi$ against test functions of $u$.
+  \item \emph{The short-time Fourier transform}~\cite[Ch.~3]{Gro}: with $F$ the Bargmann
+    transform of $\psi$, $|V_1\psi(x, -\omega)| = |F(x + i\omega)|e^{-\pi|z|^2/2}$, so $u =
+    |V_1\psi|^2$ is as in step~1: $u \le 1$ by Cauchy--Schwarz, $\int u = 1$ by Moyal's identity,
+    $u \to 0$ at infinity. So $-\iint|V_1\psi|^2\log|V_1\psi|^2 \ge 1$, and the same for $V_a$,
+    since the dilation $(x, \omega) \mapsto (x/a, a\omega)$ preserves area.
+  \item \emph{Entropy}: substituting $p = h\omega$, $\Ent_h[Q_s] = -\iint|V_a\psi|^2\log
+    |V_a\psi|^2 \ge 1$. It is finite: $Q_s \le 1/h$, and $|\negml(u)| \le \lambda u +
+    e^{-\lambda - 1} + |\log h|\,u$ for $0 \le u \le 1/h$, with $\lambda = q^2 + p^2$.
+  \item \emph{Marginals and variances}: $\int Q_s\,dp = \rho_q * g_{0,s\hb/2}$ and $\int
+    Q_s\,dq = \rho_p * g_{0,\hb/2s}$, the second through $V\psi(x, \omega) =
+    e^{-2\pi ix\omega}V\hat\psi(\omega, -x)$ and Plancherel's theorem; the Fourier transform of
+    the window of width $a$ is the window of width $1/a$. A density smeared by a centred Gaussian
+    of variance $v$ has the variance increased by $v$, so the variances are as stated.
+  \end{enumerate}
+  The last claim is Theorem~\ref{thm:wehrl}, which needs $\rho_q, \rho_p$ only nonnegative; the
+  densities of a wave function can have infinite entropy and so need not be ensembles.
+\end{proof}
+
+%======================================================================
+\section{What is not proved}
+\label{sec:notproved}
+
+\begin{itemize}
+\item The bound of Bia\l{}ynicki-Birula and Mycielski for wave functions~\cite{BBM} is a
+  hypothesis of Theorem~\ref{thm:bbm}. Its proof needs Beckner's sharp Hausdorff--Young
+  inequality~\cite{Bec}, which is not in Mathlib. Heisenberg's relation itself is proved, by
+  Theorem~\ref{thm:lieb}.
+\item The brief's sentence on the von Neumann entropy is not formalized; Section~\ref{sec:quantum}
+  explains why it cannot carry the uncertainty relation.
+\item The theorem of Greene and Shiohama is not formalized; Proposition~5 uses
+  Theorem~\ref{thm:polar} instead, which suffices in the plane.
+\item That ZENT in every canonical coordinate system is strictly stronger than ZENT in the given
+  one is not shown.
+\item Theorem~8 is stated in Lean for $\sigma_q = \sigma_p$; the general case follows from the
+  same two lemmas. The correlation $\E[qp] = 2\sqrt2\,sc$ of Theorem~11 is not stated.
+\item The equality case of Lieb's bound for wave functions (coherent states) is not proved;
+  Theorem~\ref{thm:wehrl} derives the equality statement from the hypothesis.
+\item Entropies are real numbers; infinite and undefined entropies are described by $\Ent^\pm$.
+  For several DOFs there is at least one DOF, and [B]FINENT for the marginals is a hypothesis.
+\end{itemize}
+
+%======================================================================
+\section{Lean}
+\label{sec:lean}
+
+Everything above, except what the previous section lists, is checked in Lean~4 with Mathlib, in
+the repository \url{https://github.com/rwst/AoP-lean}, directory
+\lean{briefs/ClassicalUncertaintyPrinciple/} (namespace \lean{ClassicalUncertaintyPrinciple}),
+with general material in \lean{ForMathlib/}; the formalization log in that directory lists the
+files. The results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}BL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Section~\ref{sec:setting} & \lean{IsEnsemble}, \lean{entropy}, \lean{mean}, \lean{var},
+  \lean{sd}, \lean{hbar}, \lean{IsDensity}, \lean{entropyPos}, \lean{entropyNeg},
+  \lean{poissonBracket}, \lean{gaussProd}, \lean{matchedGauss}, \lean{gaussianDivergence},
+  \lean{IsNewVariables}, \lean{densityFG}, \lean{IsAdmissible}, \lean{LowerEntropicBound},
+  \lean{UncertaintyRelation}, \lean{GeneralizedUncertaintyRelation},
+  \lean{coordinateUncertainty} \\
+Lemma~\ref{lem:gibbs} & \lean{MeasureTheory.integral_negMulLog_le},
+  \lean{MeasureTheory.integral_negMulLog_le_of_imp_pos},
+  \lean{MeasureTheory.ae_eq_of_integral_negMulLog_eq} \\
+Lemma~\ref{lem:gauss} & \lean{log_gaussianPDFReal}, \lean{isEnsemble_gaussProd},
+  \lean{entropy_gaussProd}, \lean{sd_mul_sd_gaussProd},
+  \lean{integral_linear_mul_linear_gaussProd}, \lean{integral_linear_mul_gaussProd} \\
+Lemma~\ref{lem:det} & \lean{det_prod}, \lean{abs_det_prod_fderiv} \\
+Lemma~\ref{lem:cov} & \lean{MeasureTheory.pushDensity},
+  \lean{MeasureTheory.integral_mul_pushDensity},
+  \lean{MeasureTheory.integral_negMulLog_pushDensity} \\
+Lemma~\ref{lem:young} & \lean{Real.mul_le_mul_log_sub_add_exp},
+  \lean{MeasureTheory.integrable_mul_of_integrable_mul_log_div} \\
+Lemma~\ref{lem:gift} & \lean{ContDiff.isOpenEmbedding_of_injective},
+  \lean{ContDiff.exists_contDiffOn_leftInverse_of_det_ne_zero},
+  \lean{det_fderiv_ne_zero_of_leftInverse} \\
+Lemma~\ref{lem:varpos} & \lean{IsGaussWeight}, \lean{Hyp}, \lean{Hyp.var_pos_fst},
+  \lean{Hyp.var_pos_snd} \\
+Theorem~\ref{thm:gaussbound} & \lean{Hyp.hbar_div_exp_mul_exp_le} \\
+Corollary~\ref{cor:canon} & \lean{hbar_div_exp_mul_exp_entropy_le}, \lean{sd_mul_sd_eq_iff} \\
+Lemma~\ref{lem:pbweight} & \lean{isGaussWeight_poissonBracket} \\
+Corollary~\ref{cor:gcurineq} & \lean{hbar_div_exp_mul_exp_entropy_add_le},
+  \lean{hbar_div_exp_mul_exp_le_sd_mul_sd} \\
+Lemma~\ref{lem:densityFG} & \lean{IsNewVariables.densityFG_mul_abs_poissonBracket},
+  \lean{IsNewVariables.integral_mul_densityFG}, \lean{IsNewVariables.isEnsemble_densityFG},
+  \lean{IsNewVariables.entropy_densityFG}, \lean{IsNewVariables.sd_densityFG_fst} \\
+Lemma~\ref{lem:gaussdiv} & \lean{gaussianDivergence_eq}, \lean{gaussianDivergence_nonneg},
+  \lean{log_eq_entropy_add_gaussianDivergence} \\
+Proposition~\ref{prop:3} & \lean{IsNewVariables.log_eq_entropy_add},
+  \lean{IsNewVariables.sd_mul_sd_eq}, \lean{entropy_le_coordinateUncertainty} \\
+Lemma~\ref{lem:gaussframe} & \lean{IsNewVariables.integrable_fst_sq_of_densityFG_ae_eq},
+  \lean{IsNewVariables.integrable_mul_log_of_densityFG_ae_eq},
+  \lean{IsNewVariables.sd_mul_sd_eq_of_entropy_densityFG_eq_zero} \\
+Proposition~\ref{prop:def2} & \lean{isAdmissible_iff},
+  \lean{exists_contDiffOn_leftInverse_of_poissonBracket_ne_zero} \\
+Theorem~\ref{thm:polar} & \lean{PolarTransport.exists_transport_gaussian},
+  \lean{PolarTransport.IsPosDensity.transport_eq_smul_rot} \\
+Proposition~\ref{prop:5} & \lean{exists_isAdmissible_densityFG_eq_gaussProd} \\
+Lemma~\ref{lem:approx} & \lean{MeasureTheory.exists_contDiff_integral_mul_log_div_lt},
+  \lean{MeasureTheory.integrable_mul_log_of_integrable_mul_log_div} \\
+Lemma~\ref{lem:moment} & \lean{gaussianDivergence_le_integral_mul_log_div} \\
+Theorem~\ref{thm:frames} & \lean{HasGaussianFrames}, \lean{hasGaussianFrames},
+  \lean{isGLB_coordinateUncertainty}, \lean{isGLB_coordinateUncertainty_of_hasGaussianFrames} \\
+Proposition~\ref{prop:plusinf} & \lean{IsAdmissible.entropyPos_lt_top},
+  \lean{IsAdmissible.extendedSd_mul_eq_top_of_entropyPos_eq_top},
+  \lean{not_isEnsemble_of_entropyPos_eq_top} \\
+Lemma~\ref{lem:trunc} & \lean{integrable_mul_log_min}, \lean{exists_lt_integral_mul_log_min},
+  \lean{MeasureTheory.exists_contDiff_integral_mul_log_min_sub_lt} \\
+Lemma~\ref{lem:bounded} & \lean{exists_bounded_coordinates}, \lean{gaussPrim} \\
+Proposition~\ref{prop:minusinf} & \lean{exists_isAdmissible_coordinateUncertainty_lt},
+  \lean{not_bddBelow_coordinateUncertainty},
+  \lean{not_extendedGeneralizedUncertaintyRelation_of_entropyNeg_eq_top},
+  \lean{not_generalizedUncertaintyRelation_of_entropyNeg_eq_top} \\
+Theorem~\ref{thm:9} & \lean{generalizedUncertaintyRelation_of_lowerEntropicBound},
+  \lean{uncertaintyRelation_of_lowerEntropicBound},
+  \lean{IsNewVariables.sd_mul_sd_eq_hbar_div_exp_mul_exp_iff},
+  \lean{volume_compl_range_eq_zero}, \lean{sd_mul_sd_eq_hbar_div_exp_mul_exp_mul_exp},
+  \lean{GeneralizedUncertaintyRelation.uncertaintyRelation} \\
+Theorem~\ref{thm:8} & \lean{exists_ensemble_not_conditions} \\
+Theorem~\ref{thm:11} & \lean{correlatedGaussian}, \lean{exists_uncertaintyRelation_not_lowerEntropicBound}; the two squares:
+  \lean{exists_not_lowerEntropicBound} \\
+Theorem~\ref{thm:12} & \lean{lowerEntropicBound_of_generalizedUncertaintyRelation},
+  \lean{lowerEntropicBound_iff_generalizedUncertaintyRelation},
+  \lean{lowerEntropicBound_iff_generalizedUncertaintyRelation_of_contDiff},
+  \lean{hasGaussianFrames_of_contDiff} \\
+Lemma~\ref{lem:extvar} & \lean{extendedVar}, \lean{extendedVar_eq_ofReal_var},
+  \lean{extendedVar_ne_top_iff}, \lean{IsAdmissible.extendedVar_fst_ne_zero} \\
+Proposition~\ref{prop:extended} & \lean{extendedGeneralizedUncertaintyRelation_iff},
+  \lean{extendedUncertaintyRelation_iff}, \lean{extendedUncertaintyRelation_of_not_integrable},
+  \lean{extendedGeneralizedUncertaintyRelation_of_lowerEntropicBound},
+  \lean{extendedUncertaintyRelation_of_lowerEntropicBound},
+  \lean{lowerEntropicBound_iff_extendedGeneralizedUncertaintyRelation} \\
+Lemma~\ref{lem:marginal} & \lean{marginal}, \lean{isEnsemble_marginal}, \lean{mean_marginal},
+  \lean{var_marginal}, \lean{MeasureTheory.integrable_negMulLog_integral_prod} \\
+Proposition~\ref{prop:dof} &
+  \lean{lowerEntropicBoundPhaseSpace_iff_generalizedUncertaintyRelationPhaseSpace},
+  \lean{lowerEntropicBoundPhaseSpace_iff_extendedGeneralizedUncertaintyRelationPhaseSpace},
+  \lean{uncertaintyPrinciplePhaseSpace_of_lowerEntropicBoundPhaseSpace},
+  \lean{extendedUncertaintyRelationPhaseSpace_of_lowerEntropicBoundPhaseSpace},
+  \lean{sd_mul_sd_eq_hbar_div_exp_iff_marginal} \\
+Proposition~\ref{prop:canonical} & \lean{symplecticForm}, \lean{IsCanonicalTransformation},
+  \lean{IsCanonicalTransformation.measurePreserving},
+  \lean{IsCanonicalTransformation.entropy_canonicalDensity},
+  \lean{IsCanonicalTransformation.isEnsemble_marginal},
+  \lean{LowerEntropicBoundCanonical.lowerEntropicBoundPhaseSpace},
+  \lean{lowerEntropicBoundCanonical_iff_generalizedUncertaintyRelationCanonical},
+  \lean{isCanonicalTransformation_momentumShear},
+  \lean{LinearMap.BilinForm.det_sq_eq_one_of_comp_eq},
+  \lean{MeasureTheory.measurePreserving_of_abs_det_fderiv_eq_one} \\
+Section~\ref{sec:remarks}, uniform & \lean{entropy_uniform}, \lean{entropy_uniform_eq_zero_iff},
+  \lean{entropy_uniform_phaseSpace} \\
+Section~\ref{sec:remarks}, convexity & \lean{isEnsemble_mix}, \lean{entropy_mix_bounds},
+  \lean{entropy_mix_sub_eq}, \lean{entropy_mix_sub_eq_bounds},
+  \lean{integrable_mul_log_div_of_le}, \lean{entropy_mix_undefined} \\
+Section~\ref{sec:remarks}, infinite entropy & \lean{exists_isDensity_entropy},
+  \lean{boxExample}, \lean{undefinedEntropyExample},
+  \lean{extendedGeneralizedUncertaintyRelation_of_entropyPos_eq_top},
+  \lean{extendedUncertaintyRelation_of_entropyPos_eq_top},
+  \lean{exists_entropy_undefined_extendedGeneralizedUncertaintyRelation},
+  \lean{exists_not_extendedGeneralizedUncertaintyRelation} \\
+Section~\ref{sec:remarks}, variance and bounded ranges & \lean{exists_isEnsemble_extendedVar_eq_top},
+  \lean{isAdmissible_gaussPrim_iff}, \lean{integrable_sq_mul_of_isBounded_range},
+  \lean{exists_coordinates_isBounded_range} \\
+Proposition~\ref{prop:lagrange} & \lean{lagrangian}, \lean{hasDerivAt_lagrangian},
+  \lean{hasDerivAt_lagrangian_zero_iff}, \lean{sd_mul_sd_eq_of_hasDerivAt_lagrangian},
+  \lean{MeasureTheory.hasDerivAt_integral_negMulLog_mul_one_add} \\
+Lemma~\ref{lem:pair} & \lean{pairDensity}, \lean{entropy_pairDensity},
+  \lean{exp_entropy_add_div_le_sd_mul_sd}, \lean{sd_mul_sd_eq_exp_entropy_add_div_iff} \\
+Theorem~\ref{thm:bbm} & \lean{EntropicUncertainty}, \lean{heisenberg_of_entropicUncertainty},
+  \lean{sd_mul_sd_eq_hbar_div_two_iff}; the classical counterpart:
+  \lean{log_le_entropy_marginalFst_add_entropy_marginalSnd},
+  \lean{uncertaintyPrinciple_of_lowerEntropicBound_marginal}, \lean{log_pi_exp_hbar_sub_log},
+  \lean{MeasureTheory.integral_negMulLog_le_add} \\
+Theorem~\ref{thm:wehrl} & \lean{WehrlBound}, \lean{le_mul_of_forall_sq_le_mul},
+  \lean{heisenberg_of_wehrlBound}, \lean{heisenberg_of_wehrlBound_of_nonneg},
+  \lean{entropy_eq_one_of_wehrlBound} \\
+Theorem~\ref{thm:lieb} & \lean{posDensity}, \lean{momDensity}, \lean{husimi},
+  \lean{wehrlBound_husimi}, \lean{heisenberg_of_norm_eq_one}, \lean{husimi_moments},
+  \lean{isEnsemble_husimi}, \lean{one_le_entropy_husimi}, \lean{moments_of_lintegral_comp_eq};
+  step~1: \lean{Complex.one_le_lintegral_negMulLog_fockDensity},
+  \lean{Complex.ae_setLIntegral_enorm_fderiv_eq},
+  \lean{Complex.antitoneOn_volumeReal_setOf_lt_add_log}; step~2: \lean{Real.stft},
+  \lean{Real.bargmann}, \lean{Real.one_le_lintegral_negMulLog_norm_stft_sq},
+  \lean{Real.one_le_lintegral_negMulLog_norm_stftDilated_sq}; step~4:
+  \lean{Real.stft_eq_stft_fourier} \\
+\end{xltabular}
+
+\section*{Related literature}
+
+The coordinate-transformation law of differential entropy is~\cite[Lemma~2]{RC}; the
+Gaussian maximizes entropy at fixed variances~\cite[Thm.~8.6.5]{CT}. Lieb's bound and its
+modern proofs are~\cite{Lie,NT,Fra}; the step from it to Heisenberg's relation
+is~\cite{Gra,OP}; the bound of Bia\l{}ynicki-Birula and Mycielski rests on Beckner's
+inequality~\cite{BBM,Bec}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Classical uncertainty relation}, technical brief, Assumptions
+  of Physics, \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{Bec} W.~Beckner, \emph{Inequalities in Fourier analysis}, Ann.\ of Math.\ \textbf{102}
+  (1975) 159--182.
+\bibitem{BBM} I.~Bia\l{}ynicki-Birula and J.~Mycielski, \emph{Uncertainty relations for
+  information entropy in wave mechanics}, Commun.\ Math.\ Phys.\ \textbf{44} (1975) 129--132.
+\bibitem{CT} T.~M.~Cover and J.~A.~Thomas, \emph{Elements of Information Theory}, 2nd edition,
+  Wiley, Hoboken, 2006.
+\bibitem{EG} L.~C.~Evans and R.~F.~Gariepy, \emph{Measure Theory and Fine Properties of
+  Functions}, revised edition, CRC Press, Boca Raton, 2015.
+\bibitem{Fra} R.~L.~Frank, \emph{Sharp inequalities for coherent states and their optimizers},
+  Adv.\ Nonlinear Stud.\ \textbf{23} (2023) 20220050, arXiv:2210.14798.
+\bibitem{Gra} M.~Grabowski, \emph{Wehrl--Lieb's inequality for entropy and the uncertainty
+  relation}, Rep.\ Math.\ Phys.\ \textbf{20} (1984) 153--155.
+\bibitem{GS} R.~E.~Greene and K.~Shiohama, \emph{Diffeomorphisms and volume-preserving embeddings
+  of noncompact manifolds}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{255} (1979) 403--414.
+\bibitem{Gro} K.~Gröchenig, \emph{Foundations of Time-Frequency Analysis}, Birkhäuser, Boston,
+  2001.
+\bibitem{HLP} G.~H.~Hardy, J.~E.~Littlewood and G.~Pólya, \emph{Inequalities}, 2nd edition,
+  Cambridge University Press, 1952.
+\bibitem{Kno} H.~Knothe, \emph{Contributions to the theory of convex bodies}, Michigan Math.\ J.\
+  \textbf{4} (1957) 39--52.
+\bibitem{Lie} E.~H.~Lieb, \emph{Proof of an entropy conjecture of Wehrl}, Commun.\ Math.\ Phys.\
+  \textbf{62} (1978) 35--41.
+\bibitem{NT} F.~Nicola and P.~Tilli, \emph{The Faber--Krahn inequality for the short-time Fourier
+  transform}, Invent.\ Math.\ \textbf{230} (2022) 1--30, arXiv:2106.03423.
+\bibitem{OP} M.~Ohya and D.~Petz, \emph{Quantum Entropy and Its Use}, Springer, Berlin, 1993.
+\bibitem{Rez} F.~Rezakhanlou, \emph{Lectures on the Large Deviation Principle} (2017),
+  \url{https://math.berkeley.edu/~rezakhan/LD.pdf}.
+\bibitem{RC} O.~Rioul and M.~H.~M.~Costa, \emph{On some almost properties}, 2016 Information
+  Theory and Applications Workshop (ITA), 1--5.
+\bibitem{Ros} M.~Rosenblatt, \emph{Remarks on a multivariate transformation}, Ann.\ Math.\
+  Statist.\ \textbf{23} (1952) 470--472.
+\bibitem{Weh} A.~Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ \textbf{50}
+  (1978) 221--260.
+\end{thebibliography}
+
+\end{document}
