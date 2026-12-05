@@ -1,0 +1,1095 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+% The Lean table is longer than a page
+\usepackage{xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+\newcommand{\corr}{\textsf{[Correction]}\ }
+
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Dens}{\mathcal{D}}
+\newcommand{\Bop}{\mathcal{B}(E)}
+\newcommand{\Sone}{\mathcal{S}_1}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\nn}[1]{\|#1\|_1}
+
+\title{Complete proofs for the brief\\
+  \emph{Unitary evolution as infinitesimal projective processes}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives complete proofs of the claims of the technical brief \emph{Unitary evolution as
+  infinitesimal projective processes}~\cite{brief}: Propositions~2, 13 and~17, Theorem~18, and the
+  remarks of its Section~5. The statements and proofs are those checked in Lean, written out in
+  prose and stated in the generality in which they are checked. Standard results are cited, not
+  proved again. Three kinds of places are marked. \gen marks where the statement or the argument
+  is more general than in the brief. \gap marks a step that the brief leaves out. \corr marks
+  where the brief's argument fails as written, together with the repair. In short:
+  Propositions~2 and~13 hold in every dimension, with explicit constants. DR-UNIT
+  $\Rightarrow$ DR-PROJ holds as stated, for unbounded generators. In DR-PROJ $\Rightarrow$ DR-UNIT
+  two clauses of DR-PROJ need a precise reading. Composition for durations of irrational ratio
+  does not follow from the limit along $t/n$ by the brief's argument; it does follow, with
+  $\Phi_0 = I$, when the limit is taken over all subdivisions of $[0,t]$. Perfect reconstruction
+  must invert the evolution on pure states, which can be stated through branches as the brief
+  does. With these readings Theorem~18 holds in every dimension, with no further assumption.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Setting}
+\label{sec:setting}
+
+Throughout, $E$ is a complex Hilbert space, with inner product $\braket{x|y}$ linear in $y$, and
+$\Bop$ is the algebra of bounded operators on $E$. Equation numbers refer to the brief.
+
+\gen $E$ may have any dimension, and separability is never used; the brief asks for a separable
+Hilbert space. Results that need finite dimension say so.
+
+\paragraph{Trace norm and states.} For a positive operator $A$ the trace
+$\tr A = \sum_i\braket{e_i|Ae_i} \in [0,\infty]$ does not depend on the Hilbert basis $(e_i)$. For
+any $T \in \Bop$ let $\nn T = \tr|T| \in [0,\infty]$, with $|T| = (T^\dagger T)^{1/2}$. It is
+finite exactly on the trace class $\Sone$, where it is the trace norm. All limits of operators
+below are in this norm. It satisfies the triangle inequality, $\nn{cT} = |c|\,\nn T$,
+$\nn{ATB} \le \|A\|\,\nn T\,\|B\|$, and $\|T\| \le \nn T$~\cite[Thm.~VI.19]{RS1}.
+
+For $\psi \in E$, $P_\psi = \ket\psi\bra\psi$ is $x \mapsto \braket{\psi|x}\,\psi$. A \emph{pure
+state} is $P_\psi$ with $\|\psi\| = 1$. A \emph{density operator} is a positive trace-class operator
+of trace one; $\Dens$ is the set of them. Every $\rho \in \Dens$ has a \emph{canonical expansion}
+$\rho = \sum_i\mu_iP_{b_i}$: a Hilbert basis $(b_i)$ of eigenvectors with eigenvalues
+$\mu_i \ge 0$, $\sum_i\mu_i = 1$, the sum converging in $\Sone$ (Hilbert--Schmidt
+theorem,~\cite[Thm.~VI.16]{RS1}).
+
+\paragraph{Maps of density operators.} The maps below are maps $\Bop \to \Bop$; only their values
+on $\Dens$ matter. $\Phi$ \emph{keeps density operators} if $\Phi(\Dens) \subseteq \Dens$, and
+is \emph{affine} if $\Phi(c\rho + (1-c)\sigma) = c\Phi\rho + (1-c)\Phi\sigma$ for
+$\rho, \sigma \in \Dens$ and $c \in [0,1]$. A family $\Phi_t$, $t \ge 0$, is an \emph{evolution}
+if
+\begin{enumerate}
+\item[(E1)] each $\Phi_t$ keeps density operators and is affine;
+\item[(E2)] $\Phi_0\rho = \rho$ and $\Phi_{s+t}\rho = \Phi_s\Phi_t\rho$ for $s, t \ge 0$ and
+  $\rho \in \Dens$;
+\item[(E3)] for each $\rho \in \Dens$, $t \mapsto \Phi_t\rho$ is continuous at $0^+$ in operator
+  norm.
+\end{enumerate}
+This is the structure of the companion note on the Schr\"odinger equation~\cite{SE}. The brief
+derives it from DR-PROJ; Section~\ref{sec:structure} does so too.
+
+\paragraph{Generators.} We set $\hbar = 1$; the general case is $K = H/\hbar$. For a
+norm-continuous unitary group $V_t = e^{-itK}$, $t \in \mathbb R$, with bounded self-adjoint
+generator $K$, let $T_t\rho = V_t\rho V_t^\dagger$ be its unitary channel and
+$L\rho = -i(K\rho - \rho K) = [K,\rho]/i$ its von Neumann generator, as in eq.~(3). Both act on
+all of $\Bop$, $\|L\| \le 2\|K\|$, $T_t$ commutes with $L$, and $\frac{d}{dt}T_t = LT_t$.
+
+\begin{definition}[DR-UNIT]
+  $\Phi$ satisfies DR-UNIT if there is a strongly continuous unitary group $U_t$,
+  $t \in \mathbb R$, with $\Phi_t\rho = U_t\rho U_t^\dagger$ for $t \ge 0$ and $\rho \in \Dens$.
+  It satisfies DR-EV if every $\Phi_t$ maps the pure states bijectively onto the pure states.
+\end{definition}
+
+DR-PROJ is defined in Section~\ref{sec:conditions}, once its ingredients are in place.
+
+\begin{lemma}[the trace norm]\label{lem:tracenorm}
+  \begin{enumerate}
+  \item \emph{Contraction.} If $\Phi$ keeps density operators and is affine, then
+    $\nn{\Phi\rho - \Phi\sigma} \le \nn{\rho - \sigma}$ for $\rho, \sigma \in \Dens$.
+  \item \emph{Telescoping.} For such $\Phi$, $\nn{\Phi^n\rho - \rho} \le n\,\nn{\Phi\rho - \rho}$.
+  \item \emph{Closedness.} A trace-norm limit of density operators is a density operator, and a
+    trace-norm limit of pure states is a pure state. Trace-norm limits are unique.
+  \item \emph{Rank one.} $\nn{P_x - P_y} \le (\|x\| + \|y\|)\|x - y\|$. For unit vectors $u, \phi$,
+    $\nn{P_\phi - P_u} \le 4\|w\|$ with $w = u - \braket{\phi|u}\phi$.
+  \item \emph{Pure states suffice.} If $D$ is a bounded linear map of $\Bop$ with
+    $\nn{DP_\psi} \le c$ for every pure state, then $\nn{D\rho} \le c$ for every $\rho \in \Dens$.
+  \item \emph{Conjugation.} If $U_a \to U$ strongly along a filter, with $\|U_a\|, \|U\| \le 1$,
+    then $U_a\rho U_a^\dagger \to U\rho U^\dagger$ for every $\rho \in \Dens$.
+  \item \emph{Supported states are dense.} If $P_a$ are orthogonal projections with $P_a \to \one$
+    strongly, then for every $\rho \in \Dens$ and $\varepsilon > 0$ there are $a$ and
+    $\sigma \in \Dens$ with $P_a\sigma = \sigma$ and $\nn{\rho - \sigma} < \varepsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) is Simon's lemma~\cite[proof of Lemma~5.3]{Sim76}: write $\rho - \sigma = \lambda(\rho_+ -
+  \rho_-)$ with $\rho_\pm \in \Dens$ and $\lambda = \frac12\nn{\rho - \sigma}$; affinity gives
+  $\Phi\rho - \Phi\sigma = \lambda(\Phi\rho_+ - \Phi\rho_-)$, of trace norm at most $2\lambda$.
+  (2) By (1), $\nn{\Phi^{k+1}\rho - \Phi^k\rho} \le \nn{\Phi\rho - \rho}$; sum over $k < n$.
+  (3) $\nn{\cdot}$ dominates the operator norm, positivity is closed in operator norm, and
+  $\tr$ is continuous on $\Sone$. A pure state is exactly a positive idempotent of trace norm
+  one, and these three conditions are closed. Uniqueness holds because the operator norm is a
+  norm. (4) The first bound is $P_x - P_y = \ket x\bra{x-y} + \ket{x-y}\bra y$. For the second,
+  let $c = \braket{\phi|u}$, so $\|w\|^2 + |c|^2 = 1$. If $c = 0$ then $\|w\| = 1$ and
+  $\nn{P_\phi - P_u} \le 2$. Otherwise, with $a = c/|c|$, $P_{a\phi} = P_\phi$ and
+  $\|u - a\phi\| \le \|w\| + (1 - |c|) \le \|w\| + \|w\|^2 \le 2\|w\|$; apply the first bound.
+  (5) Sum $D\rho = \sum_i\mu_iDP_{b_i}$ in $\Sone$ over the canonical expansion. (6) is
+  Gr\"umm's theorem~\cite[Thm.~2.19]{Sim05}; directly, by (4) each term of the canonical
+  expansion converges, $\nn{P_{U_ab} - P_{Ub}} \le 2\|U_ab - Ub\|$, and the terms are dominated by
+  $4\mu_i$. (7) $P_a\rho P_a \to \rho$ by (6), so its trace tends to one, and
+  $\sigma = P_a\rho P_a/\tr(P_a\rho P_a)$ will do for suitable $a$.
+\end{proof}
+
+%======================================================================
+\section{Definition 1, outcomes and branches}
+\label{sec:def1}
+
+\begin{definition}[Definition~1 of the brief]\label{def:sap}
+  A \emph{projective decomposition} is a family $(P_a)_{a \in I}$ of orthogonal projections with
+  $P_aP_b = 0$ for $a \ne b$ and $\sum_aP_ax = x$ for every $x$. A map $\Psi$ is
+  \emph{state-adaptive projective} if it keeps density operators, is affine, and for every
+  $\rho \in \Dens$ there is a projective decomposition $(P_a)$, depending on $\rho$, with
+  $\Psi\rho\,x = \sum_aP_a\rho P_a\,x$ for every $x$.
+\end{definition}
+
+\gen The index set $I$ is arbitrary and the sums converge strongly. For $\rho \in \Dens$ the sum
+$\sum_aP_a\rho P_a$ converges in trace norm anyway, and in a separable space at most countably
+many $P_a$ are nonzero, so nothing is lost.
+
+\begin{definition}[outcomes and branches]\label{def:branch}
+  Let $\Psi$ be state-adaptive projective and $P$ a pure state. A pure state $Q$ is an
+  \emph{outcome} of $\Psi$ on $P$ of probability $p \in \mathbb R$ if some projective decomposition
+  $(F_a)$ realizes $\Psi P = \sum_aF_aPF_a$ and $F_aPF_a = pQ$ for one $a$. A \emph{branch} of $n$
+  steps is a sequence of pure states $Q_0, \dots, Q_n$ in which each $Q_{k+1}$ is an outcome on
+  $Q_k$ of probability $p_k$. Its probability is $w = \prod_{k<n}p_k$.
+\end{definition}
+
+The branch refers to a decomposition that realizes $\Psi$ on the current pure state, as the brief
+says: ``the predicted sequence identifies one branch of the repeated projective process''.
+
+\begin{lemma}[the affinity argument]\label{lem:branch}
+  Let $\Psi$ be state-adaptive projective and $Q_0, \dots, Q_n$ a branch of probability $w$. Then
+  $0 \le w \le 1$, $\Psi^nQ_0 - wQ_n$ is positive with trace $1 - w$, and
+  \[
+    \nn{\Psi^nQ_0 - Q_n} \le 2(1-w).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \gap The brief states this in words (``the unconditioned output is therefore a mixture containing
+  this branch with a weight tending to one''). \emph{One outcome.} If $Q$ is an outcome on $P$ of
+  probability $p$, then $p \ge 0$ and $\Psi P - pQ \ge 0$: every term $F_bPF_b$ is positive, so
+  $\braket{x|\Psi Px} = \sum_b\braket{x|F_bPF_bx} \ge \braket{x|F_aPF_ax} = p\braket{x|Qx}$, and
+  $p = \braket{q|F_aPF_aq} \ge 0$ for $Q = P_q$. \emph{Induction.} Let $w_k = \prod_{j<k}p_j$ and
+  suppose $A = \Psi^kQ_0 \in \Dens$ with $A - w_kQ_k \ge 0$. Taking traces, $w_k \le 1$ and
+  $\tr(A - w_kQ_k) = 1 - w_k$, so $A = w_kQ_k + (1-w_k)R$ with $R \in \Dens$ (if $w_k = 1$, take
+  $R = Q_k$: a positive operator of trace zero vanishes). By affinity,
+  \[
+    \Psi A - w_kp_kQ_{k+1} = w_k(\Psi Q_k - p_kQ_{k+1}) + (1-w_k)\Psi R \ge 0 .
+  \]
+  \emph{The bound.} $\Psi^nQ_0 - Q_n = (\Psi^nQ_0 - wQ_n) - (1-w)Q_n$, and the two terms have trace
+  norm $1 - w$ each.
+\end{proof}
+
+Affinity is used only for convex combinations of two density operators, as in the brief's
+``affinity guarantees that the unconditioned repeated process is the mixture of all such outcome
+branches, independently of how any intermediate mixed ensemble is decomposed''.
+
+\begin{lemma}[a certain branch ends at the limit]\label{lem:P3}
+  Let every $\Psi_\tau$, $\tau > 0$, be state-adaptive projective, $t > 0$, and
+  $(\Psi_{t/n})^nP \to \Phi_tP$ for a pure state $P$. If, for all large $n$, $Q^{(n)}$ is a branch
+  of $n$ steps of $\Psi_{t/n}$ with $Q^{(n)}_0 = P$, whose probability $w_n$ tends to one, and
+  $Q^{(n)}_n \to R$, then $R = \Phi_tP$.
+\end{lemma}
+
+\begin{proof}
+  By Lemma~\ref{lem:branch},
+  $\nn{(\Psi_{t/n})^nP - R} \le 2(1 - w_n) + \nn{Q^{(n)}_n - R} \to 0$. Limits are unique.
+\end{proof}
+
+This is P3 of the proposal in \lean{blocker.tex}.
+
+%======================================================================
+\section{Proposition 2: the resolvent is a projective measurement}
+\label{sec:prop2}
+
+Let $V_t = e^{-itK}$ be a norm-continuous unitary group with bounded generator $K$, and $L$, $T_t$
+as in Section~\ref{sec:setting}. For $\tau \in \mathbb R$ define, as in eq.~(7),
+\[
+  \Psi_\tau = \int_0^\infty e^{-s}\,T_{\tau s}\,ds ,
+\]
+a Bochner integral in the bounded operators on $\Bop$, which converges in operator norm because
+$\|T_{\tau s}\| \le 1$ and $s \mapsto T_{\tau s}$ is norm-continuous.
+
+\begin{proposition}\label{prop:resolvent}
+  For every $\tau \in \mathbb R$:
+  \begin{enumerate}
+  \item $(I - \tau L)\Psi_\tau = \Psi_\tau(I - \tau L) = I$, so $\Psi_\tau = (I - \tau L)^{-1}$, and
+    $\Psi_\tau - I = \tau L\Psi_\tau$;
+  \item $\Psi_\tau$ is positive and keeps density operators;
+  \item $\Psi_\tau$ is completely positive.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) The derivative of $s \mapsto e^{-s}T_{\tau s}\rho$ is $-e^{-s}(I - \tau L)T_{\tau s}\rho$, and
+  the boundary term vanishes at infinity, which gives $(I - \tau L)\Psi_\tau\rho = \rho$ as in
+  eqs.~(8)--(9). \gap Since $L$ commutes with every $T_s$, it commutes with $\Psi_\tau$, so
+  $\Psi_\tau$ is also a left inverse of $I - \tau L$. The brief shows only the right inverse; the
+  left inverse is what makes $\Psi_\tau$ \emph{the} inverse. (2) For $\rho \ge 0$,
+  $\braket{x|\Psi_\tau\rho\,x} = \int_0^\infty e^{-s}\braket{x|T_{\tau s}\rho\,x}\,ds \ge 0$.
+  \gap For $\rho \in \Dens$, $s \mapsto e^{-s}T_{\tau s}\rho$ is continuous into $\Sone$
+  (Lemma~\ref{lem:tracenorm}(6)), so the same integral converges in $\Sone$ and the trace, a
+  continuous functional there, gives $\tr\Psi_\tau\rho = \int_0^\infty e^{-s}\,ds = 1$. A basis
+  sum cannot simply be exchanged with the integral without a countable basis. (3) Each $T_t$ is
+  conjugation by a unitary, a $*$-automorphism, hence completely positive, and an integral of
+  completely positive maps is completely positive, since the positive matrices form a closed
+  cone.
+\end{proof}
+
+\gen Proposition~2 assumes $\tau > 0$; everything here holds for every real $\tau$. In finite
+dimension $(I - \tau L)^{-1}$ exists by injectivity alone, which follows from eq.~(11): for
+self-adjoint $\sigma$ with spectral projectors $P_x$, $\sigma = \sum_xP_x(\sigma - \tau L\sigma)P_x$,
+so $(I - \tau L)\sigma = 0$ forces $\sigma = 0$.
+
+\begin{proposition}[Proposition~2 of the brief]\label{prop:prop2}
+  For every $\tau \in \mathbb R$ and $\rho \in \Dens$ there is a Hilbert basis $(b_i)$ of
+  eigenvectors of $\sigma = \Psi_\tau\rho$, $\sigma b_i = \mu_ib_i$ with $\mu_i \ge 0$ and
+  $\sum_i\mu_i = 1$, such that the rank-one projections $P_i = P_{b_i}$ satisfy
+  \[
+    P_i\rho P_i = \mu_iP_i \qquad\text{and}\qquad \Psi_\tau\rho = \sum_iP_i\rho P_i
+  \]
+  (eqs.~(12) and~(4)), the sum converging strongly. In particular $\Psi_\tau$ is state-adaptive
+  projective.
+\end{proposition}
+
+\begin{proof}
+  \gap $\sigma$ is a density operator (Proposition~\ref{prop:resolvent}), hence compact, so it has
+  a canonical expansion; the brief writes the spectral decomposition of $\sigma$ without showing
+  that it exists. For an eigenvector $b$ of the self-adjoint $\sigma$, $\braket{b|L\sigma\,b} = 0$:
+  $\braket{b|\sigma Kb} = \mu\braket{b|Kb} = \braket{b|K\sigma b}$. This is eq.~(11) on an
+  eigenbasis. Since $\rho = \sigma - \tau L\sigma$, $P_i\rho P_i = \braket{b_i|\rho b_i}P_i =
+  \braket{b_i|\sigma b_i}P_i = \mu_iP_i$, and $\sum_i\mu_iP_i = \sigma$. The $P_i$ form a
+  projective decomposition, and $\Psi_\tau$ is affine because it is linear.
+\end{proof}
+
+\gen The decomposition uses the rank-one projectors onto an eigenbasis, not the spectral
+projectors that group equal eigenvalues. Both satisfy Definition~\ref{def:sap}, and ``every $P_a^P$
+with $\lambda_a > 0$ has rank one'' becomes automatic. In infinite dimension the decomposition may
+have infinitely many terms and includes the kernel of $\sigma$. The finite-dimensional
+formalization also proves the brief's version with spectral projectors.
+
+%======================================================================
+\section{Proposition 13: second-order estimates}
+\label{sec:prop13}
+
+\begin{lemma}\label{lem:second}
+  For $\tau \ge 0$ and $\rho \in \Dens$, $\|\Psi_\tau\rho - T_\tau\rho\| \le 8\|K\|^2\tau^2$ in
+  operator norm.
+\end{lemma}
+
+\begin{proof}
+  This is eq.~(16) with constants. By the resolvent identity applied twice,
+  $\Psi_\tau\rho - \rho - \tau L\rho = \tau^2L^2\Psi_\tau\rho$, of norm at most
+  $4\|K\|^2\tau^2\|\Psi_\tau\rho\|$. The function $f(s) = T_s\rho - \rho - sL\rho$ has $f(0) = 0$ and
+  $f'(s) = L(T_s\rho - \rho)$, with $\|T_s\rho - \rho\| \le 2\|K\|\|\rho\|s$; the mean value
+  inequality gives $\|f(\tau)\| \le 4\|K\|^2\|\rho\|\tau^2$. Density operators have operator norm at
+  most one.
+\end{proof}
+
+\begin{lemma}[a Davis--Kahan bound]\label{lem:dk}
+  Let $\sigma\phi = x\phi$ for a unit vector $\phi$ and $x \ge \frac12$, and suppose
+  $\braket{w|\sigma w} \le (1-x)\|w\|^2$ for $w \perp \phi$. If $u$ is a unit vector, then
+  $\|u - \braket{\phi|u}\phi\| \le 2\|\sigma - P_u\|$.
+\end{lemma}
+
+\begin{proof}
+  Let $w = u - \braket{\phi|u}\phi$. Then $\braket{w|\sigma u} = \braket{w|\sigma w} \le
+  (1-x)\|w\|^2$, and also $\braket{w|\sigma u} = \braket{w|u} + \braket{w|(\sigma - P_u)u} \ge
+  \|w\|^2 - \|w\|\|\sigma - P_u\|$. So $x\|w\|^2 \le \|w\|\|\sigma - P_u\|$, and $x \ge \frac12$.
+\end{proof}
+
+\begin{proposition}[Proposition~13 of the brief]\label{prop:prop13}
+  Let $\tau \ge 0$.
+  \begin{enumerate}
+  \item For every $\rho \in \Dens$, $\nn{\Psi_\tau\rho - T_\tau\rho} \le 80\|K\|^2\tau^2$
+    (eq.~(14)).
+  \item Let $P = P_\psi$ be pure and $8\|K\|^2\tau^2 \le \frac12$. In the eigenbasis of
+    Proposition~\ref{prop:prop2} for $\rho = P$, the largest eigenvalue $q = \mu_{i_0}$ satisfies
+    $1 - q \le 8\|K\|^2\tau^2$, its eigenprojector $F = P_{b_{i_0}}$ satisfies
+    $\nn{F - T_\tau P} \le 64\|K\|^2\tau^2$ (eq.~(15)), and $F$ is an outcome of $\Psi_\tau$ on $P$
+    of probability $q$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \gap The brief appeals to ``standard perturbation of an isolated eigenvalue'' without a
+  reference or a gap condition. (2) Let $\sigma = \Psi_\tau P$ and $u = V_\tau\psi$, so
+  $T_\tau P = P_u$ and $\|\sigma - P_u\| \le \delta = 8\|K\|^2\tau^2$ by Lemma~\ref{lem:second}. A
+  largest eigenvalue exists because the $\mu_i \ge 0$ sum to one. Then $q \ge \braket{u|\sigma u}
+  \ge 1 - \delta \ge \frac12$, every other eigenvalue is at most $1 - q$, and so $\braket{w|\sigma
+  w} \le (1-q)\|w\|^2$ for $w \perp b_{i_0}$. Lemma~\ref{lem:dk} and
+  Lemma~\ref{lem:tracenorm}(4) give $\nn{F - P_u} \le 4\cdot2\delta = 64\|K\|^2\tau^2$. By
+  Proposition~\ref{prop:prop2}, $FPF = qF$ for the projective decomposition $(P_{b_i})$, so $F$ is an
+  outcome of probability $q$. (1) For a pure state with $\delta \le \frac12$:
+  $\sigma - qF = (\one - F)\sigma(\one - F) \ge 0$ has trace $1 - q$, so
+  $\nn{\sigma - P_u} \le (1-q) + (1-q) + \nn{F - P_u} \le 80\|K\|^2\tau^2$. If $\delta > \frac12$ the
+  bound is trivial, since both terms have trace norm one. Lemma~\ref{lem:tracenorm}(5), applied to
+  the bounded linear map $\Psi_\tau - T_\tau$, extends the bound to all density operators.
+\end{proof}
+
+\gen The bounds hold for every $\tau \ge 0$, with explicit constants, in trace norm and in every
+dimension. The brief's ``$\|L_K\| \le 2M/\hbar$ on trace-class operators'' is
+$\nn{L X} \le 2\|K\|\,\nn X$. Eq.~(15) is proved for the largest eigenvalue only, the case that
+prediction uses. The finite-dimensional formalization has the operator-norm versions, with
+constants~$8$ and~$48$.
+
+\begin{corollary}[eq.~(20), bounded generator]\label{cor:exp}
+  For $t \ge 0$, $n \ge 1$ and $\rho \in \Dens$,
+  $\nn{(\Psi_{t/n})^n\rho - T_t\rho} \le 80\|K\|^2t^2/n$. For $\tau > 0$,
+  $\nn{(\Psi_\tau\rho - \rho)/\tau - L\rho} \le 4\|K\|^2\tau$.
+\end{corollary}
+
+\begin{proof}
+  Telescoping: if $\nn{x_{k+1} - T_\tau x_k} \le \varepsilon$ for $k < n$, then
+  $\nn{x_n - T_{n\tau}x_0} \le n\varepsilon$, because $T_\tau$ is a trace-norm isometry; take
+  $x_k = (\Psi_{t/n})^k\rho$, which are density operators, and Proposition~\ref{prop:prop13}(1).
+  For the second claim, $(\Psi_\tau - I)\rho/\tau - L\rho = \tau L^2\Psi_\tau\rho$.
+\end{proof}
+
+This is Hille's exponential formula with a rate~\cite[Cor.~III.5.5]{EN}, and Bonifacio's
+eq.~(11)~\cite{Bon83}.
+
+%======================================================================
+\section{Unbounded generators: the cutoffs}
+\label{sec:cutoff}
+
+Let $U_t$ be a strongly continuous unitary group. By Stone's theorem and the spectral
+theorem~\cite[Sect.~VIII.3 and Thm.~VIII.8]{RS1} there is a projection-valued measure $\mu_S$ on
+$\mathbb R$ with $U_t = \int e^{itx}\,d\mu_S(x)$.
+
+\begin{definition}[eq.~(22)]\label{def:level}
+  A \emph{cutoff level} is a function $M_\tau$ with $M_\tau \to \infty$ and $\tau M_\tau^2 \to 0$
+  as $\tau \to 0^+$. For $M \in \mathbb R$ let $c_M(x) = \max(-M, \min(x, M))$,
+  $W^{(M)}_t = \int e^{itc_M(x)}\,d\mu_S(x)$ the \emph{cutoff group}, and
+  $P_m = \mu_S([-m,m])$. The \emph{cutoff resolvent} $\Psi_\tau$ is the resolvent of
+  Section~\ref{sec:prop2} for the group $W^{(M_\tau)}$, at $\tau$ (eq.~(23)).
+\end{definition}
+
+\gen The brief also asks $M_\tau > 0$; $M_\tau \to \infty$ gives it for small $\tau$, which is all
+the estimates use. $M_\tau = \tau^{-1/4}$ is a cutoff level, with $\tau M_\tau^2 = \sqrt\tau$.
+The brief's $H_\tau = f_\tau(H)$ is never formed as an operator of its own: it is the bounded
+generator of $W^{(M_\tau)}$.
+
+\begin{lemma}\label{lem:cutoff}
+  \begin{enumerate}
+  \item $W^{(M)}$ is a norm-continuous unitary group whose generator $K_M$ has $\|K_M\| \le M$
+    for $M \ge 0$.
+  \item $W^{(M)}_tx \to U_tx$ as $M \to \infty$, for all $t$ and $x$.
+  \item $P_m$ is an orthogonal projection, $P_m \to \one$ strongly as $m \to \infty$, and
+    $W^{(M)}_tP_m = W^{(m)}_tP_m = U_tP_m$ for $M \ge m$; $P_m$ commutes with every $W^{(M)}_t$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) The integral is multiplicative and $*$-preserving, so $W^{(M)}$ is a unitary group, and
+  $|e^{itc} - e^{isc}| \le M|t - s|$ for $|c| \le M$ gives $\|W^{(M)}_t - W^{(M)}_s\| \le M|t-s|$;
+  the same Lipschitz bound bounds the generator. (2) $\|(W^{(M)}_t - U_t)x\|^2 =
+  \int|e^{itc_M(y)} - e^{ity}|^2\,d\mu_x(y) \to 0$ by dominated convergence (compare~\cite[Thms.~VIII.20(b),
+  VIII.21]{RS1}). (3) $c_M = c_m$ on $[-m,m]$ for $M \ge m$, and $P_m \to \one$ by
+  $\sigma$-additivity of $\mu_S$; the limit $M \to \infty$ in (2) gives $U_tP_m = W^{(m)}_tP_m$.
+\end{proof}
+
+\begin{lemma}[the core]\label{lem:core}
+  Let $\rho$ be self-adjoint with $P_m\rho = \rho$. Then for $M \ge m$ and every $\tau, s$:
+  $W^{(M)}_s\rho W^{(M)\dagger}_s = W^{(m)}_s\rho W^{(m)\dagger}_s = U_s\rho U_s^\dagger$, the
+  resolvent of $W^{(M)}$ at $\tau$ agrees on $\rho$ with that of $W^{(m)}$, and the latter maps
+  $\rho$ to an operator $\sigma$ with $P_m\sigma = \sigma$.
+\end{lemma}
+
+\begin{proof}
+  $\rho = P_m\rho P_m$, and $W^{(M)}_sP_m = W^{(m)}_sP_m = U_sP_m$ by Lemma~\ref{lem:cutoff}(3),
+  together with the adjoint relation. The resolvents are integrals of the same integrands. $P_m$
+  commutes with $W^{(m)}_s$, so it commutes with the unitary channel and with its integral.
+\end{proof}
+
+\begin{proposition}[eq.~(26) on the core]\label{prop:core}
+  Let $M_\tau$ be a cutoff level and $\Psi_\tau$ the cutoff resolvents. The set $\Dens_c$ of
+  density operators $\rho$ with $P_m\rho = \rho$ for some $m$ is dense in $\Dens$, and for
+  $\rho \in \Dens_c$, $(\Psi_\tau\rho - \rho)/\tau \to L_m\rho$ in trace norm as $\tau \to 0^+$,
+  with $L_m$ the von Neumann generator of $K_m$. If $H$ is the self-adjoint Hamiltonian with
+  $U_t = e^{-itH}$, then $\rho$ maps into the domain of $H$, and
+  $L_m\rho\,\psi = -i(H\rho\psi - \rho H\psi)$ for $\psi$ in the domain: $L_m\rho$ is the brief's
+  $[H,\rho]/i$.
+\end{proposition}
+
+\begin{proof}
+  Density is Lemma~\ref{lem:tracenorm}(7) with Lemma~\ref{lem:cutoff}(3). \gap The brief asserts
+  it without proof. Once $M_\tau \ge m$, $\Psi_\tau\rho$ is the resolvent of the fixed bounded
+  group $W^{(m)}$ (Lemma~\ref{lem:core}), and Corollary~\ref{cor:exp} gives the limit. For the
+  generator: on the range of $P_m$, $U_t = W^{(m)}_t$, so every $x = P_mx$ is in the domain of $H$
+  and $Hx = K_mx$. This uses that $H$ is the forward Hamiltonian of $U$, the generator obtained
+  from the one-sided derivative at $0^+$, as in the companion note on the Schr\"odinger
+  equation~\cite{SE}. So $\rho$ maps into the domain, $H\rho\psi = K_m\rho\psi$, and
+  $\rho H\psi = \rho K_m\psi$ by symmetry of $H$ and of $K_m$, tested against every vector.
+\end{proof}
+
+\gen The infinitesimal condition below does not name the generator: it asks only that
+$(\Psi_\tau\rho - \rho)/\tau$ converge for $\rho$ in a dense set. The brief's ``single, possibly
+unbounded generator $L$'' is identified here, but the proof of Theorem~18 does not need it.
+
+%======================================================================
+\section{The conditions DR-PROJ}
+\label{sec:conditions}
+
+Let $\Psi_\tau$, $\tau > 0$, and $\Phi_t$, $t > 0$ (or $t \ge 0$), be maps of $\Bop$.
+
+\begin{definition}[perfect prediction and projective limits]\label{def:limit}
+  \begin{itemize}
+  \item \emph{Perfect prediction} at $t > 0$: for every pure $P$ there are, for all large $n$,
+    branches $Q^{(n)}$ of $n$ steps of $\Psi_{t/n}$ with $Q^{(n)}_0 = P$, whose probability tends
+    to one and whose final states $Q^{(n)}_n$ converge.
+  \item \emph{Infinitesimal}: there is a dense set $D \subseteq \Dens$ such that
+    $(\Psi_\tau\rho - \rho)/\tau$ converges as $\tau \to 0^+$ for every $\rho \in D$ (eq.~(26)).
+  \item $\Phi$ is a \emph{projective limit} of $\Psi$ if every $\Psi_\tau$ is state-adaptive
+    projective, the family is infinitesimal, $(\Psi_{t/n})^n\rho \to \Phi_t\rho$ for $t > 0$ and
+    $\rho \in \Dens$, and prediction is perfect at every $t > 0$.
+  \item $\Phi$ is a \emph{subdivision limit} of $\Psi$ if every $\Psi_\tau$ is state-adaptive
+    projective, the family is infinitesimal, prediction is perfect at every $t > 0$, and for every
+    $t \ge 0$, $\rho \in \Dens$ and $\varepsilon > 0$ there is $\delta > 0$ such that
+    $\nn{\Psi_{\tau_k}\cdots\Psi_{\tau_1}\rho - \Phi_t\rho} < \varepsilon$ for every subdivision
+    $\tau_1 + \dots + \tau_k = t$ with $0 < \tau_i \le \delta$.
+  \end{itemize}
+\end{definition}
+
+For $t = 0$ the only subdivision is empty, so a subdivision limit has $\Phi_0 = I$ on $\Dens$.
+For large $n$ the equal subdivision into $n$ steps has mesh $t/n \le \delta$, so a subdivision
+limit is a projective limit.
+
+\begin{definition}[DR-PROJ]\label{def:drproj}
+  \begin{itemize}
+  \item DR-PROJ: $\Phi$ is a projective limit of some $\Psi$, and some $\Phi'$ is a projective
+    limit of some $\Psi'$ with $\Phi'_t\Phi_tP = P$ and $\Phi_t\Phi'_tP = P$ for every pure $P$ and
+    $t > 0$.
+  \item DR-PROJ$_{\mathrm{sub}}$: the same with subdivision limits.
+  \item DR-PROJ$_{\mathrm{br}}$: $\Phi$ is a subdivision limit of some $\Psi$, $\Phi'$ a subdivision
+    limit of some $\Psi'$, and for every $t > 0$ reconstruction is perfect in both directions:
+    for every pure $P$ there are, for all large $n$, branches of $n$ steps of $\Psi'_{t/n}$ that
+    start at $\Phi_tP$, whose probability tends to one and whose final states tend to $P$; and
+    the same with $(\Phi,\Psi)$ and $(\Phi',\Psi')$ exchanged.
+  \end{itemize}
+\end{definition}
+
+The brief states DR-PROJ in words: ``Time evolution is the limit of repeated applications of an
+infinitesimal state-adaptive projective process that allows perfect prediction and perfect
+reconstruction [\ldots] the probabilities of the predicted and reconstructed state sequences tend
+to one.'' Two clauses need a reading.
+
+\paragraph{Reconstruction.} \gap ``Perfect reconstruction gives the converse correspondence:
+every pure future state reconstructs a unique pure initial state'' does not say how the
+reconstructed sequence relates to the predicted one. Probabilities alone say nothing about where
+a sequence ends. DR-PROJ reads reconstruction as a second limit that inverts $\Phi_t$ on pure
+states, in both orders; the brief's remark says that ``prediction and reconstruction become
+mutually inverse''. One order is not enough: $\Phi'_t\Phi_t = I$ makes $\Phi_t$ injective on the
+pure states, and $\Phi_t\Phi'_t = I$ makes it onto. DR-PROJ$_{\mathrm{br}}$ says the same through
+branches, and Proposition~\ref{prop:br} shows that the two agree.
+
+\paragraph{Durations.} \corr The brief defines $\Phi_t$ through equal steps $t/n$ and obtains
+composition ``by taking common refinements'' with ``a remaining interval whose duration tends to
+zero''. For $s/t$ irrational a common step $\tau$ gives blocks $\Psi_\tau^k$ that are not of the
+form $(\Psi_{t/k})^k$, and nothing in DR-PROJ controls their limit: comparing $\Psi_a^k$ with
+$\Psi_b^k$ for nearby $a, b$ would need eq.~(26) uniformly along the trajectory, while it holds for
+each $\rho$ separately. The remaining interval is harmless; the step size is the problem. The
+repair is DR-PROJ$_{\mathrm{sub}}$, as proposed in \lean{blocker.tex}: ``the same
+duration-dependent process'' applied over any subdivision whose longest interval tends to zero.
+Section~\ref{sec:structure} proves composition for rational ratios from DR-PROJ and for all
+durations from DR-PROJ$_{\mathrm{sub}}$. Whether DR-PROJ alone implies DR-UNIT in infinite
+dimension is open (Section~\ref{sec:notproved}). In finite dimension it does, with $\Phi_0 = I$
+(Section~\ref{sec:finite}).
+
+\begin{proposition}[reconstruction through branches]\label{prop:br}
+  Let $\Phi$ be a subdivision limit of $\Psi$ and $\Phi'$ one of $\Psi'$, and $t > 0$. Perfect
+  reconstruction from $\Phi_tP$ by $\Psi'$, for every pure $P$, holds if and only if
+  $\Phi'_t\Phi_tP = P$ for every pure $P$. Hence DR-PROJ$_{\mathrm{sub}}$ $\Leftrightarrow$
+  DR-PROJ$_{\mathrm{br}}$.
+\end{proposition}
+
+\begin{proof}
+  $\Phi_tP$ is pure (Proposition~\ref{prop:pure} below). If branches of $\Psi'_{t/n}$ from
+  $\Phi_tP$ have probability tending to one and final states tending to $P$, then
+  $P = \Phi'_t\Phi_tP$ by Lemma~\ref{lem:P3}. Conversely, perfect prediction of $\Psi'$ from the
+  pure state $\Phi_tP$ gives such branches with final states tending to some $R$, and
+  $R = \Phi'_t\Phi_tP = P$ by Lemma~\ref{lem:P3}.
+\end{proof}
+
+\gen The reconstructed branch ends at $P$ in the limit. A branch that ends exactly at $P$ for every
+$n$ would fail already for the cutoff resolvents, whose branches only approach the unitary
+evolution. The branch starts from $\Phi_tP$, not from the end of the $n$-th predicted branch;
+starting there would need prediction uniform in the initial state, which perfect prediction does
+not give.
+
+\gap The brief's perfect prediction asks only that the branch probabilities tend to one; its
+remark on prediction and reconstruction adds that the predicted states converge. This is not an
+extra assumption: by Lemma~\ref{lem:P3} the predicted states converge to $\Phi_tP$ anyway. The
+proofs below never use the convergence clause; it is kept so that the definitions match the
+finite-dimensional ones.
+
+%======================================================================
+\section{DR-UNIT $\Rightarrow$ DR-PROJ}
+\label{sec:unit-proj}
+
+\begin{theorem}[the cutoff resolvents]\label{thm:cutoff}
+  Let $U$ be a strongly continuous unitary group, $M_\tau$ a cutoff level and $\Psi_\tau$ the
+  cutoff resolvents. Then $\Phi_t\rho = U_t\rho U_t^\dagger$ is a subdivision limit of $\Psi$, hence
+  a projective limit. More precisely, at $\tau = t/n$:
+  \begin{enumerate}
+  \item every $\Psi_\tau$ is state-adaptive projective, and the family is infinitesimal;
+  \item $\nn{(\Psi_{t/n})^n\rho - W^{(M_\tau)}_t\rho W^{(M_\tau)\dagger}_t} \le 80\,t\tau M_\tau^2$,
+    and $(\Psi_{t/n})^n\rho \to U_t\rho U_t^\dagger$ (eqs.~(24), (25), (20));
+  \item following the largest outcome at every step gives a branch from every pure $P$ of
+    probability at least $1 - 8\,t\tau M_\tau^2$, whose final state is within $64\,t\tau M_\tau^2$
+    of $W^{(M_\tau)}_tPW^{(M_\tau)\dagger}_t$ and tends to $U_tPU_t^\dagger$ (eq.~(21));
+  \item over every subdivision of $[0,t]$ with mesh $\delta$ the products converge to
+    $U_t\rho U_t^\dagger$ as $\delta \to 0$ (P2 of \lean{blocker.tex}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) Proposition~\ref{prop:prop2} and Proposition~\ref{prop:core}. (2) By
+  Corollary~\ref{cor:exp} and Lemma~\ref{lem:cutoff}(1) the error is at most
+  $80\|K_{M_\tau}\|^2t^2/n \le 80\,t\tau M_\tau^2$, which tends to zero by eq.~(22). The cutoff
+  groups converge strongly (Lemma~\ref{lem:cutoff}(2)), so the conjugations converge in trace norm
+  (Lemma~\ref{lem:tracenorm}(6)); this is eq.~(25). \gap The brief calls eq.~(25) a consequence of
+  strong convergence; it is Gr\"umm's theorem, with the proof of Lemma~\ref{lem:tracenorm}(6).
+  (3) Once $8\|K_{M_\tau}\|^2\tau^2 \le 8\tau\cdot\tau M_\tau^2 \le \frac12$, choose at each step the
+  outcome $F$ of Proposition~\ref{prop:prop13}(2) on the current pure state. The probability is at
+  least $(1 - \delta)^n \ge 1 - n\delta$ with $\delta = 8\|K_{M_\tau}\|^2\tau^2$, by Bernoulli's
+  inequality, and $n\delta \le 8\,t\tau M_\tau^2$. The state errors $64\|K_{M_\tau}\|^2\tau^2$
+  accumulate, by the telescoping of Corollary~\ref{cor:exp}, to $64\,t\tau M_\tau^2$, and the cutoff
+  evolution of $P$ tends to $U_tPU_t^\dagger$ as in (2). (4) Fix $\rho$ and $\varepsilon$. Choose
+  $\sigma \in \Dens_c$, $P_m\sigma = \sigma$, with $\nn{\rho - \sigma} < \varepsilon/3$
+  (Proposition~\ref{prop:core}), and $u > 0$ with $M_\tau \ge m$ for $\tau < u$. On a subdivision
+  with mesh $\delta < u$, every step acts on $\sigma$ as the resolvent of the fixed group $W^{(m)}$
+  and keeps the support in $P_m$ (Lemma~\ref{lem:core}), and $U_t\sigma U_t^\dagger$ is the
+  $W^{(m)}$-evolution of $\sigma$. Telescoping Proposition~\ref{prop:prop13}(1) along the
+  subdivision bounds the error on $\sigma$ by $80\|K_m\|^2\sum_i\tau_i^2 \le 80\|K_m\|^2t\delta$,
+  which is below $\varepsilon/3$ for small $\delta$. The products contract the trace norm
+  (Lemma~\ref{lem:tracenorm}(1)) and so does conjugation by $U_t$, so the error on $\rho$ is below
+  $\varepsilon$.
+\end{proof}
+
+\gen In (4) the brief's proposal asks $M_\tau$ to decrease in $\tau$; it need not, since
+$M_\tau \to \infty$ makes every step shorter than some $u$ a step of $W^{(m)}$. The constants are
+explicit throughout. Eqs.~(24)--(25) are Chernoff's product formula~\cite{Che68} in this case.
+
+\begin{corollary}[DR-UNIT $\Rightarrow$ DR-PROJ]\label{cor:unit-proj}
+  If $\Phi$ satisfies DR-UNIT, then it satisfies DR-PROJ, DR-PROJ$_{\mathrm{sub}}$ and
+  DR-PROJ$_{\mathrm{br}}$.
+\end{corollary}
+
+\begin{proof}
+  Theorem~\ref{thm:cutoff} for $U$, at the level $M_\tau = \tau^{-1/4}$, gives prediction. The
+  reversed group $t \mapsto U_{-t}$ is again strongly continuous and has its own spectral measure;
+  Theorem~\ref{thm:cutoff} for it gives $\Phi'_t\rho = U_{-t}\rho U_{-t}^\dagger$, the
+  reconstruction (``replacing $H$ with $-H$''). Since $U_{-t}U_t = U_tU_{-t} = \one$,
+  $\Phi'_t\Phi_tP = \Phi_t\Phi'_tP = P$. DR-PROJ$_{\mathrm{br}}$ follows by
+  Proposition~\ref{prop:br}.
+\end{proof}
+
+\gen No evolution structure is assumed in this direction.
+
+%======================================================================
+\section{DR-PROJ $\Rightarrow$ DR-UNIT}
+\label{sec:proj-unit}
+
+\begin{proposition}[$\Phi_t$ maps pure states to pure states]\label{prop:pure}
+  If $\Phi$ is a projective limit of $\Psi$, then $\Phi_tP$ is pure for every pure $P$ and
+  $t > 0$.
+\end{proposition}
+
+\begin{proof}
+  Let $Q^{(n)}$ be the predicted branches, of probability $w_n \to 1$. By
+  Lemma~\ref{lem:branch}, $\nn{Q^{(n)}_n - \Phi_tP} \le 2(1 - w_n) + \nn{(\Psi_{t/n})^nP -
+  \Phi_tP} \to 0$, and the pure states are closed (Lemma~\ref{lem:tracenorm}(3)).
+\end{proof}
+
+\gap In finite dimension the pure states are closed because they are the image of the compact
+unit sphere; in infinite dimension they are closed in $\Sone$ as the positive idempotents of
+trace norm one.
+
+\begin{proposition}[DR-PROJ $\Rightarrow$ DR-EV]\label{prop:drev}
+  If $\Phi$ is an evolution satisfying DR-PROJ, then every $\Phi_t$ maps the pure states
+  bijectively onto the pure states.
+\end{proposition}
+
+\begin{proof}
+  For $t = 0$, $\Phi_0 = I$. For $t > 0$: $\Phi_t$ and $\Phi'_t$ map pure states to pure states
+  (Proposition~\ref{prop:pure}). If $\Phi_tP = \Phi_tP'$, then $P = \Phi'_t\Phi_tP = \Phi'_t\Phi_tP'
+  = P'$; and every pure $P$ is $\Phi_t$ of the pure state $\Phi'_tP$.
+\end{proof}
+
+\begin{proposition}[Proposition~17, eq.~(27) and the phases]\label{prop:prop17}
+  If $\Phi$ is an evolution satisfying DR-EV, then $\Phi$ satisfies DR-UNIT.
+\end{proposition}
+
+\begin{proof}
+  This is DR-EV $\Rightarrow$ DR-UNIT in the companion note on the Schr\"odinger
+  equation~\cite[Thm.~6.1]{SE}. By its Proposition~3.1 (Kadison's theorem, in any dimension and
+  without continuity) each $\Phi_t$ is implemented by a unitary or an anti-unitary, which is
+  Proposition~17. Its Theorem~4.2 (Bargmann's theorem for $\mathbb R$) squares $\Phi_{t/2}$ to make
+  every implementer unitary, as in eq.~(27), chooses the phases so that $U_0 = \one$ and
+  $U_{s+t} = U_sU_t$, and gets strong continuity from~(E3).
+\end{proof}
+
+\gap ``The phases of the implementing unitaries may be chosen'' is Bargmann's lifting
+theorem~\cite{Bar54}, which the brief neither proves nor cites; \cite{SE} proves it. The brief's
+route to Proposition~17 goes through the rank-one preserver theorem, which is published only in
+finite dimension~\cite[Cor.~3]{BL93}; Kadison's route avoids it, and Grabowski, Ku\'s and
+Marmo~\cite[Thm.~5]{GKM09} prove Proposition~17 in any dimension. Proposition~17 needs affinity
+under all convex combinations of two density operators, which~(E1) and Definition~\ref{def:sap}
+both assume.
+
+%----------------------------------------------------------------------
+\subsection{The evolution structure from DR-PROJ}
+\label{sec:structure}
+
+The brief derives (E1)--(E3) from DR-PROJ. The proofs follow the brief, with two exceptions noted
+below.
+
+\begin{proposition}\label{prop:structure}
+  Let $\Phi$ be a projective limit of $\Psi$ and $t > 0$.
+  \begin{enumerate}
+  \item $\Phi_t$ keeps density operators, is affine, and contracts the trace norm.
+  \item If $(\Psi_\tau\rho - \rho)/\tau \to L\rho$ for some $\rho \in \Dens$, then $L\rho \in \Sone$
+    and $\nn{\Phi_t\rho - \rho} \le t\,\nn{L\rho}$ (eq.~(28)).
+  \item $\Phi_t\rho \to \rho$ in trace norm as $t \to 0^+$, for every $\rho \in \Dens$.
+  \item $\Phi_{s+t}\rho = \Phi_s\Phi_t\rho$ for $s, t > 0$ with $s/t$ rational (eq.~(29)).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) Each $(\Psi_{t/n})^n$ keeps density operators and is affine, and both properties pass to
+  trace-norm limits (Lemma~\ref{lem:tracenorm}(3)); contraction is Lemma~\ref{lem:tracenorm}(1).
+  This is the brief's ``extend to positive trace-preserving linear maps and are therefore
+  contractions''. (2) $L\rho$ differs by a trace-norm-small operator from the trace-class
+  $(\Psi_\tau\rho - \rho)/\tau$. By Lemma~\ref{lem:tracenorm}(2),
+  \[
+    \nn{\Phi_t\rho - \rho} \le \nn{(\Psi_{t/n})^n\rho - \Phi_t\rho} +
+      t\,\Bigl\|\frac{\Psi_{t/n}\rho - \rho}{t/n}\Bigr\|_1 ,
+  \]
+  and the right side tends to $t\,\nn{L\rho}$. (3) Given $\varepsilon$, choose $\sigma$ in the dense
+  set of the infinitesimal condition with $\nn{\rho - \sigma} < \varepsilon/3$. Then
+  $\nn{\Phi_t\rho - \rho} \le \nn{\Phi_t\rho - \Phi_t\sigma} + \nn{\Phi_t\sigma - \sigma} +
+  \nn{\sigma - \rho} < \varepsilon$ for small $t$, by (1) and (2). (4) Write $s = pu$, $t = qu$
+  with positive integers $p, q$. Along $n = (p+q)m$ the steps have duration $u/m$, and
+  \[
+    \nn{(\Psi_{u/m})^{pm}(\Psi_{u/m})^{qm}\rho - \Phi_{pu}\Phi_{qu}\rho}
+      \le \nn{(\Psi_{u/m})^{qm}\rho - \Phi_{qu}\rho} +
+        \nn{(\Psi_{u/m})^{pm}\Phi_{qu}\rho - \Phi_{pu}\Phi_{qu}\rho} \to 0,
+  \]
+  by contraction of $(\Psi_{u/m})^{pm}$; the left side tends to
+  $\nn{\Phi_{(p+q)u}\rho - \Phi_{pu}\Phi_{qu}\rho}$, a subsequence of the limit defining
+  $\Phi_{(p+q)u}$.
+\end{proof}
+
+\gen The brief obtains continuity from a ``single, possibly unbounded generator $L$'' and
+$\Psi_0 = I$. Neither is needed: eq.~(26) on a dense set and contraction suffice, as the brief's
+``contractivity extends the result to every density operator'' indicates. Continuity holds in
+trace norm, which implies~(E3).
+
+\begin{proposition}[P1: composition from subdivisions]\label{prop:P1}
+  Let every $\Psi_\tau$ keep density operators and be affine, and let $\Phi_t\rho$ be the limit of
+  the products $\Psi_{\tau_k}\cdots\Psi_{\tau_1}\rho$ over subdivisions of $[0,t]$, $t \ge 0$, as in
+  Definition~\ref{def:limit}. Then $\Phi_0 = I$ and $\Phi_{s+t} = \Phi_s\Phi_t$ on $\Dens$ for all
+  $s, t \ge 0$.
+\end{proposition}
+
+\begin{proof}
+  $\Phi_0 = I$ is the empty product. Let $A$ be the product over a subdivision of $[0,t]$ and $B$
+  over one of $[0,s]$, both with mesh $\delta$. Then $BA$ is the product over a subdivision of
+  $[0,s+t]$ with mesh $\delta$, $\Phi_t\rho \in \Dens$ by Lemma~\ref{lem:tracenorm}(3), and
+  \[
+    \nn{BA\rho - \Phi_s\Phi_t\rho} \le \nn{A\rho - \Phi_t\rho} +
+      \nn{B\Phi_t\rho - \Phi_s\Phi_t\rho},
+  \]
+  by contraction of $B$. As $\delta \to 0$, the right side tends to zero and the left to
+  $\nn{\Phi_{s+t}\rho - \Phi_s\Phi_t\rho}$.
+\end{proof}
+
+\gen P1 holds for any family of affine maps that keep density operators; the state-adaptive
+structure and the infinitesimal condition are not used.
+
+\begin{corollary}\label{cor:evolution}
+  A projective limit with $\Phi_0 = I$ that composes for durations of irrational ratio is an
+  evolution. A subdivision limit is an evolution.
+\end{corollary}
+
+\begin{proof}
+  (E1) and (E3) are Proposition~\ref{prop:structure}(1),(3), extended to $t = 0$ by $\Phi_0 = I$.
+  Composition for rational ratios is Proposition~\ref{prop:structure}(4); the cases $s = 0$ or
+  $t = 0$ use $\Phi_0 = I$. For a subdivision limit, (E2) is Proposition~\ref{prop:P1}.
+\end{proof}
+
+%======================================================================
+\section{Theorem 18}
+\label{sec:theorem18}
+
+\begin{theorem}[Theorem~18 of the brief]\label{thm:main}
+  Let $E$ be a complex Hilbert space of any dimension and $\Phi_t$, $t \ge 0$, maps of $\Bop$.
+  \begin{enumerate}
+  \item[(a)] If $\Phi$ is an evolution, DR-UNIT $\Leftrightarrow$ DR-PROJ.
+  \item[(b)] DR-UNIT $\Leftrightarrow$ DR-PROJ together with $\Phi_0 = I$ on $\Dens$ and
+    $\Phi_{s+t} = \Phi_s\Phi_t$ on $\Dens$ for $s, t > 0$ with $s/t$ irrational.
+  \item[(c)] DR-UNIT $\Leftrightarrow$ DR-PROJ$_{\mathrm{sub}}$.
+  \item[(d)] DR-UNIT $\Leftrightarrow$ DR-PROJ$_{\mathrm{br}}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  DR-UNIT implies each right-hand side by Corollary~\ref{cor:unit-proj}; in (b), a unitary group
+  has $\Phi_0 = I$ and composes. Conversely: (a) Propositions~\ref{prop:drev}
+  and~\ref{prop:prop17}. (b) Corollary~\ref{cor:evolution} makes $\Phi$ an evolution; apply (a).
+  (c) A subdivision limit is a projective limit and an evolution (Corollary~\ref{cor:evolution});
+  apply (a). (d) Proposition~\ref{prop:br} and (c).
+\end{proof}
+
+Forms (c) and (d) need nothing beyond QST:H and the condition. Form (a) is the reading in which
+the brief's own derivation of the evolution structure is not needed; form (b) isolates the two
+clauses that DR-PROJ, read with the limit along $t/n$, does not supply. $\Phi_0 = I$ is one of
+them because a projective limit defines $\Phi_t$ only for $t > 0$; the brief obtains it from
+$\Psi_0 = I$, which DR-PROJ does not state.
+
+%======================================================================
+\section{Finite dimension}
+\label{sec:finite}
+
+In finite dimension the gap on durations closes by a different route, and Theorem~18 needs only
+$\Phi_0 = I$. Here the infinitesimal condition asks that $(\Psi_\tau\rho - \rho)/\tau$ converge for
+every $\rho \in \Dens$; with $L$ bounded, this is eq.~(26) on its domain.
+
+\begin{proposition}\label{prop:exp}
+  Let $\dim E < \infty$ and $\Phi$ a projective limit of $\Psi$. There is a linear map $B$ of
+  $\Bop$ with $\Phi_t\rho = e^{tB}\rho$ for every $t > 0$ and $\rho \in \Dens$. If moreover
+  $\Phi_0 = I$, then $\Phi$ is an evolution, and DR-UNIT $\Leftrightarrow$ DR-PROJ with
+  $\Phi_0 = I$.
+\end{proposition}
+
+\begin{proof}
+  The density operators span $\Bop$ and contain a basis $(\beta_j)$. An affine map of $\Dens$
+  agrees on $\Dens$ with the linear map $T$ fixed by $T\beta_j = \Psi\beta_j$: affine maps of a
+  convex set extend affinely, and the trace-one hyperplane carries the extension to a linear map.
+  So $\Psi_\tau = T_\tau$ on $\Dens$, and $(\Psi_\tau)^n = T_\tau^n$ there. Convergence of
+  $(T_\tau - I)/\tau$ on the basis is convergence in operator norm, to some $B$. Then
+  $T_{t/n}^n \to e^{tB}$ by telescoping: $\|X^n - Y^n\| \le n\|X - Y\|\max(\|X\|,\|Y\|)^{n-1}$
+  with $X = T_{t/n}$, $Y = e^{tB/n}$, and $\|X - Y\| = o(1/n)$. So $\Phi_t = e^{tB}$ on $\Dens$,
+  which gives affinity, continuity and $\Phi_{s+t} = \Phi_s\Phi_t$ for all durations at once.
+  Theorem~\ref{thm:main}(a) gives the rest.
+\end{proof}
+
+This replaces the brief's eq.~(28) and the common refinements; it is the finite-dimensional case of
+Chernoff's formula. In infinite dimension the same works under Chernoff's
+hypothesis~\cite[Thm.~III.5.2, Cor.~III.5.4]{EN} that the closure of the generator generates a
+contraction semigroup, which DR-PROJ does not state.
+
+%======================================================================
+\section{The remarks of Section 5}
+\label{sec:remarks}
+
+\paragraph{The finite process is not unitary.} Let $\dim E < \infty$, $\tau \ne 0$, and let $K$ not
+be a multiple of the identity (``generally''). Then some pure state $P_\psi$ is mapped by
+$\Psi_\tau$ to a density operator that is not pure, and $(I - \tau L)P_\psi$ is not positive. If
+$K = c\one$, then $L = 0$ and $\Psi_\tau = I$; so for $\tau \ne 0$, $\Psi_\tau$ maps pure states to
+pure states exactly when $K$ is a multiple of the identity.
+
+\begin{proof}
+  Some unit $\psi$ is not an eigenvector of $K$, and then $LP_\psi \ne 0$. \emph{Mixed.} $L$ is
+  skew for the Hilbert--Schmidt product, $\tr((LA)^\dagger B) = -\tr(A^\dagger LB)$, so with
+  $\sigma = \Psi_\tau\rho$ and $\rho = \sigma - \tau L\sigma$,
+  $\tr(\rho^\dagger\rho) = \tr(\sigma^\dagger\sigma) + \tau^2\tr((L\sigma)^\dagger L\sigma)$. The
+  purity strictly decreases unless $L\sigma = 0$, which would give $\sigma = \rho$ and $L\rho = 0$;
+  a pure state has purity one. \emph{Not positive.} With $u = K\psi - \braket{\psi|K\psi}\psi \ne 0$
+  and $v = \psi - i(\tau\|u\|^2)^{-1}u$, $\braket{v|(I - \tau L)P_\psi\,v} = -1$.
+\end{proof}
+
+``Irreversible'' is read as ``not undone by a positive map'', and ``mixed'' as ``not pure''. That
+reconstruction uses $(I + \tau L)^{-1}$, and that only the limit is unitary, is
+Corollary~\ref{cor:unit-proj}.
+
+\paragraph{The qubit picture.} Let $\dim E < \infty$ and $\mathcal C_\tau = (I + \tau L)\Psi_\tau$, the
+Cayley transform. By the resolvent identity $\mathcal C_\tau = 2\Psi_\tau - I$, so
+$\Psi_\tau = (I + \mathcal C_\tau)/2$ for every real $\tau$. $\mathcal C_\tau$ is unitary for the
+complex Hilbert--Schmidt product: $\tr((\mathcal C_\tau A)^\dagger\mathcal C_\tau B) =
+\tr(A^\dagger B)$, since $\tr(((I - sL)x)^\dagger(I - sL)y) = \tr(x^\dagger y) +
+s^2\tr((Lx)^\dagger Ly)$ is even in $s$. Hence it is orthogonal on the self-adjoint operators. For a
+qubit with $K = c + \frac12 n\cdot\sigma$, $L$ acts on the Bloch vector $a$ of
+$\rho_a = \frac12(\one + a\cdot\sigma)$ as $a \mapsto n \times a$, a skew-symmetric matrix
+$[n]_\times$; $\mathcal C_\tau$ acts as its Cayley transform $(\one + \tau[n]_\times)(\one -
+\tau[n]_\times)^{-1} \in SO(3)$, a rotation about $n$, and $\Psi_\tau\rho_a = \rho_b$ with $b$ the
+midpoint of $a$ and its rotated image. \gen This holds for every $a \in \mathbb R^3$. The rotation
+angle $2\arctan(\tau|n|)$ is not formalized, nor that the density operators are exactly the
+$\rho_a$ with $|a| \le 1$; the midpoint picture does not need either.
+
+\paragraph{Unbounded generators.} Let $U$ be a strongly continuous unitary group, with no cutoff,
+and $\Psi_\tau\rho\,x = \int_0^\infty e^{-s}U_{\tau s}\rho U_{\tau s}^\dagger x\,ds$, a Bochner
+integral in $E$ for each $x$. For $\tau > 0$:
+\begin{enumerate}
+\item $\Psi_\tau$ is completely positive, keeps density operators, and is state-adaptive
+  projective (Proposition~2 for it).
+\item $(\Psi_{t/n})^n\rho \to U_t\rho U_t^\dagger$ for every $\rho \in \Dens$ (the resolvent
+  exponential formula), and eq.~(26) holds on the core $\Dens_c$.
+\item Prediction is perfect from every pure state $P_\psi$ with
+  $\|U_u\psi - \psi\| \le C|u|$, in particular from every $\psi$ in the domain of $H$, with
+  $C = \|H\psi\|$: the branch of largest outcomes has probability at least $1 - 8C^2t^2/n$.
+\end{enumerate}
+
+\begin{proof}
+  (1) In operator norm $s \mapsto T_s$ is only strongly continuous, so the integral is pointwise.
+  A $k \times k$ matrix $(M_{ij})$ of operators is positive exactly when $\sum_{ij}\braket{x_i|M_{ij}x_j}
+  \ge 0$ for all $x \in E^k$; for $(\Psi_\tau M_{ij})$ this sum is the integral of the
+  corresponding sums for the completely positive $T_{\tau s}$. The trace is as in
+  Proposition~\ref{prop:resolvent}, since $s \mapsto T_s\rho$ is still continuous into $\Sone$.
+  Eq.~(11) has no meaning when $L\sigma$ is not an operator; it is replaced by the derivative of
+  $u \mapsto T_u\sigma\,x$ at $0$, which is $(\sigma x - \rho x)/\tau$ by the shifted Laplace
+  integral. For an eigenvector $\sigma b = \mu b$, $\braket{b|(T_u\sigma - \sigma)U_ub} = 0$, so
+  $\braket{b|T_u\sigma\,b} - \mu = o(u)$, and comparing derivatives gives $\braket{b|\rho b} = \mu$;
+  then Proposition~\ref{prop:prop2} goes through. (2) On $\Dens_c$, $\Psi_\tau$ is the resolvent of
+  $W^{(m)}$ for every $\tau$ and keeps $\Dens_c$ (Lemma~\ref{lem:core}), so Corollary~\ref{cor:exp}
+  applies there, and contraction extends it to $\Dens$. (3) Testing $\Psi_\tau P_\psi$ on $\psi$
+  gives a largest eigenvalue $q \ge 1 - 2C^2\tau^2$, since $1 - |\braket{\psi|U_u\psi}|^2 \le
+  \|U_u\psi - \psi\|^2$ and $\int_0^\infty s^2e^{-s}\,ds = 2$. Its eigenvector
+  $\phi = q^{-1}\int_0^\infty e^{-s}\braket{U_{\tau s}\psi|\phi}U_{\tau s}\psi\,ds$ has a Lipschitz
+  orbit with constant $C/q$. Along the branch of largest outcomes the constant stays below $2C$
+  once $8C^2t^2/n \le \frac12$, which gives the bound; the final state converges by
+  Lemma~\ref{lem:P3} and (2).
+\end{proof}
+
+So the untruncated family has every property of a projective limit except perfect prediction
+from every pure state. Whether prediction fails outside the domain is not settled; the brief does
+not claim that it does, only that the truncations ``ensure'' it.
+
+\paragraph{The thermodynamic analogy.} The brief states no result linking the two limits; the
+following is a reading of it. Let $\dim E = d < \infty$ and $\|A\|_2^2 = \tr(A^\dagger A)$. One step
+loses purity $\tau^2\|L\Psi_\tau\rho\|_2^2 \le 4\|K\|^2\tau^2\|\rho\|_2^2$, by the identity of the
+first remark and $\|LA\|_2 \le 2\|K\|\|A\|_2$. Over $n$ steps of duration $t/n$ the loss of
+$(\Psi_{t/n})^n\rho$ is at most $4\|K\|^2t^2\|\rho\|_2^2/n$, and along any sequence of pure states,
+as along a branch, the summed loss is at most $4\|K\|^2t^2/n$. For the von Neumann entropy,
+$S(\sigma) \le 8d(1 - \tr\sigma^2)^{3/4}$, from $-x\log x \le 8(x(1-x))^{3/4}$ on $[0,1]$. So one
+step on a pure state produces entropy at most $8d\,a\sqrt a$ with $a = 2\|K\||\tau|$, and the
+entropy summed along any sequence of pure states is at most $8d\,c\sqrt{c/n}$, $c = 2\|K\||t|$,
+which tends to zero: the quasi-static limit is reversible. The entropy bound carries the dimension
+and its exponent is not optimal; the true order is $\tau^2\log(1/\tau)$ per step.
+
+%======================================================================
+\section{What is not proved}
+\label{sec:notproved}
+
+\begin{itemize}
+\item Theorem~18 with DR-PROJ read literally, the limit along $t/n$ only, in infinite dimension.
+  The step that fails is composition for durations of irrational ratio. The gap may be real: two
+  self-adjoint extensions $H_1 \ne H_2$ of a symmetric operator with deficiency indices $(1,1)$,
+  with cutoff resolvents of $H_1$ at rational and of $H_2$ at irrational $\tau$, seem to satisfy
+  DR-PROJ, since $t/n$ is rational exactly when $t$ is, but not DR-UNIT. This sketch is not
+  checked. Zeno product formulas show that such limits can select a self-adjoint
+  extension~\cite{EI05,EINZ07}.
+\item The alternative repair: composition from Chernoff's hypothesis~\cite{Che68},
+  \cite[Cor.~III.5.4]{EN}, if the brief's ``single, possibly unbounded generator'' is read to
+  include it.
+\item Whether the brief's weaker wording of reconstruction, probabilities alone, already makes
+  $\Phi_t$ a bijection of the pure states.
+\item In finite dimension reconstruction may not be needed: each $\Psi_\tau$ fixes $\one/d$, so
+  $\Phi_t$ is unital and maps pure states to pure states, and a linear map of the Hermitian matrices
+  that does so is a unitary or anti-unitary conjugation or constant~\cite[Lemma~4]{FLPS11}.
+  This is not checked in Lean.
+\item Eqs.~(5)--(6), the scalar motivation, and the brief's grouping into spectral projectors in
+  infinite dimension.
+\item Perfect prediction for the untruncated resolvent from states outside the domain of $H$, and
+  the entropy of the unconditioned iterates $(\Psi_{t/n})^n\rho$ for mixed $\rho$.
+\end{itemize}
+
+%======================================================================
+\section{Lean}
+\label{sec:lean}
+
+Everything above, except what the previous section lists, is checked in Lean~4 with Mathlib, in
+the repository \url{https://github.com/rwst/AoP-lean}. The brief's files are in
+\lean{briefs/UnitaryProjectiveEvolution/}: \lean{UnitaryProjectiveEvolution.lean} (finite
+dimension), and in \lean{UnitaryProjectiveEvolution/} the files \lean{InfiniteDimensional.lean},
+\lean{UnboundedResolvent.lean}, \lean{Subdivision.lean} and \lean{Reconstruction.lean}. The general
+material is in \lean{ForPhyslib/QuantumMechanics/} (\lean{TraceNorm}, \lean{SpectralCutoff},
+\lean{VonNeumannResolvent} and the directory \lean{VonNeumannResolvent/}) and in
+\lean{ForMathlib}. Proposition~\ref{prop:prop17} is from the brief on the Schr\"odinger equation.
+The results depend on no axioms beyond \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The correspondence is:
+
+\begin{xltabular}{\textwidth}{@{}BL@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+Setting & \lean{traceENorm}, \lean{IsDensityOperator}, \lean{AffineOnDensityOperators},
+  \lean{IsEvolution}, \lean{DrUnit}, \lean{DrEv}, \lean{vonNeumannGenerator},
+  \lean{unitaryChannel} \\
+Lemma~\ref{lem:tracenorm} & \lean{AffineOnDensityOperators.traceENorm_sub_le},
+  \lean{AffineOnDensityOperators.traceENorm_iterate_sub_le},
+  \lean{isDensityOperator_of_tendsto_traceENorm}, \lean{isPure_of_tendsto_traceENorm},
+  \lean{eq_of_tendsto_traceENorm}, \lean{traceENorm_proj_sub_le},
+  \lean{traceENorm_proj_sub_proj_le}, \lean{traceENorm_apply_le_of_forall_proj},
+  \lean{tendsto_traceENorm_conj}, \lean{exists_isDensityOperator_mul_eq} \\
+Definitions~\ref{def:sap}, \ref{def:branch} & \lean{IsProjectiveDecomposition},
+  \lean{IsStateAdaptiveProjective}, \lean{IsOutcome}, \lean{IsBranch} \\
+Lemma~\ref{lem:branch} & \lean{IsOutcome.nonneg}, \lean{exists_isDensityOperator_sub_smul},
+  \lean{nonneg_iterate_sub_of_isBranch}, \lean{traceENorm_iterate_sub_le_of_isBranch} \\
+Lemma~\ref{lem:P3} & \lean{eq_of_tendsto_isBranch},
+  \lean{IsSubdivisionProjectiveLimit.eq_of_tendsto_isBranch} \\
+Proposition~\ref{prop:resolvent} & \lean{laplaceResolvent}, \lean{laplaceResolvent_sub},
+  \lean{laplaceResolvent_vonNeumannStep}, \lean{laplaceResolvent_nonneg},
+  \lean{isDensityOperator_laplaceResolvent}, \lean{laplaceResolventCP},
+  \lean{vonNeumannResolvent_eq_laplaceResolvent} \\
+Proposition~\ref{prop:prop2} & \lean{inner_vonNeumannGenerator_apply_eq_zero},
+  \lean{exists_hilbertBasis_laplaceResolvent}, \lean{isStateAdaptiveProjective_laplaceResolvent};
+  finite dimension: \lean{pinching_vonNeumannResolvent},
+  \lean{isStateAdaptiveProjective_vonNeumannResolvent} \\
+Lemmas~\ref{lem:second}, \ref{lem:dk} & \lean{norm_laplaceResolvent_sub_unitaryChannel_le},
+  \lean{norm_unitaryChannel_sub_sub_le}, \lean{norm_sub_inner_smul_le_of_eigen} \\
+Proposition~\ref{prop:prop13} & \lean{exists_max_laplaceResolvent_proj},
+  \lean{traceENorm_laplaceResolvent_sub_unitaryChannel_le},
+  \lean{exists_isOutcome_laplaceResolvent}; finite dimension:
+  \lean{exists_spectralProj_max_eq_proj} \\
+Corollary~\ref{cor:exp} & \lean{traceENorm_laplaceResolvent_iterate_sub_le},
+  \lean{traceENorm_sub_unitaryChannel_le_of_step},
+  \lean{traceENorm_inv_smul_laplaceResolvent_sub_le} \\
+Definition~\ref{def:level}, Lemma~\ref{lem:cutoff} & \lean{IsCutoffLevel},
+  \lean{isCutoffLevel_cutoffLevel}, \lean{cutoffGroup}, \lean{cutoffResolvent},
+  \lean{norm_cutoffGroup_generator_le}, \lean{tendsto_cutoffGroup_apply},
+  \lean{spectralCutoffProj}, \lean{tendsto_spectralCutoffProj_apply},
+  \lean{cutoffGroup_mul_spectralCutoffProj}, \lean{expGroup_mul_spectralCutoffProj},
+  \lean{StronglyContinuousUnitaryGroup.exists_expIntegral} \\
+Lemma~\ref{lem:core} & \lean{laplaceResolvent_cutoffGroup_eq}, \lean{conj_eq_unitaryChannel},
+  \lean{mul_laplaceResolvent_cutoffGroup} \\
+Proposition~\ref{prop:core} & \lean{infinitesimal_cutoffResolvent},
+  \lean{tendsto_inv_smul_cutoffResolvent_sub}, \lean{cutoffResolvent_generator},
+  \lean{exists_mem_domain_of_spectralCutoffProj}, \lean{forwardHamiltonian_expGroup} \\
+Definitions~\ref{def:limit}, \ref{def:drproj} & \lean{PerfectPrediction},
+  \lean{IsProjectiveLimit}, \lean{IsSubdivisionLimit}, \lean{IsSubdivisionProjectiveLimit},
+  \lean{subdivProd}, \lean{IsSubdivision}, \lean{DrProj}, \lean{DrProjSub},
+  \lean{PerfectReconstruction}, \lean{DrProjBranch} \\
+Proposition~\ref{prop:br} & \lean{perfectReconstruction_iff},
+  \lean{drProjSub_iff_drProjBranch} \\
+Theorem~\ref{thm:cutoff} & \lean{isProjectiveLimit_cutoffResolvent},
+  \lean{tendsto_cutoffResolvent_iterate}, \lean{perfectPrediction_cutoffResolvent},
+  \lean{isSubdivisionLimit_cutoffResolvent},
+  \lean{traceENorm_subdivProd_laplaceResolvent_sub_le}, \lean{subdivProd_cutoffResolvent_eq} \\
+Corollary~\ref{cor:unit-proj} & \lean{timeReversal}, \lean{exists_isProjectiveLimit},
+  \lean{exists_isSubdivisionProjectiveLimit}, \lean{DrUnit.drProj}, \lean{DrUnit.drProjSub} \\
+Propositions~\ref{prop:pure}, \ref{prop:drev} & \lean{IsProjectiveLimit.isPure},
+  \lean{DrProj.drEv} \\
+Proposition~\ref{prop:prop17} & \lean{DrEv.drUnit}, \lean{DrProj.drUnit} \\
+Proposition~\ref{prop:structure} & \lean{IsProjectiveLimit.isDensityOperator},
+  \lean{IsProjectiveLimit.affine}, \lean{IsProjectiveLimit.traceENorm_sub_le},
+  \lean{IsProjectiveLimit.traceENorm_sub_le_mul}, \lean{IsProjectiveLimit.tendsto_traceENorm_sub},
+  \lean{IsProjectiveLimit.continuousWithinAt}, \lean{IsProjectiveLimit.map_add_mul},
+  \lean{IsProjectiveLimit.map_add_of_not_irrational} \\
+Proposition~\ref{prop:P1} & \lean{IsSubdivisionLimit.map_zero}, \lean{IsSubdivisionLimit.map_add},
+  \lean{traceENorm_subdivProd_sub_le} \\
+Corollary~\ref{cor:evolution} & \lean{IsProjectiveLimit.isEvolution},
+  \lean{IsSubdivisionProjectiveLimit.isEvolution} \\
+Theorem~\ref{thm:main} & (a) \lean{drUnit_iff_drProj}; (b)
+  \lean{drUnit_iff_drProj_and_map_zero_and_map_add}; (c) \lean{drUnit_iff_drProjSub}; (d)
+  \lean{drUnit_iff_drProjBranch} \\
+Proposition~\ref{prop:exp} & \lean{IsProjectiveLimit.exists_eq_exp},
+  \lean{AffineOnDensities.exists_linearMap}, \lean{tendsto_pow_exp_of_tendsto_smul_sub_one},
+  \lean{drUnit_iff_drProj_and_map_zero} \\
+Section~\ref{sec:remarks}, not unitary & \lean{exists_isPure_not_isPure_vonNeumannResolvent},
+  \lean{forall_isPure_vonNeumannResolvent_iff}, \lean{re_trace_star_mul_self_eq_vonNeumannResolvent},
+  \lean{not_nonneg_vonNeumannStep_proj} \\
+Section~\ref{sec:remarks}, qubit & \lean{vonNeumannResolvent_eq_midpoint},
+  \lean{trace_star_vonNeumannCayley_mul}, \lean{trace_star_vonNeumannGenerator_mul},
+  \lean{exists_vonNeumannCayley_blochOperator}, \lean{skewCayley_mem_specialOrthogonalGroup} \\
+Section~\ref{sec:remarks}, unbounded & \lean{isStateAdaptiveProjective_resolvent},
+  \lean{exists_completelyPositiveMap_resolvent}, \lean{tendsto_resolvent_iterate},
+  \lean{infinitesimal_resolvent}, \lean{perfectPrediction_resolvent},
+  \lean{perfectPrediction_resolvent_of_mem_domain} \\
+Section~\ref{sec:remarks}, thermodynamics & \lean{hsNormSq_sub_hsNormSq_vonNeumannResolvent_le},
+  \lean{tendsto_hsNormSq_sub_hsNormSq_vonNeumannResolvent_iterate},
+  \lean{tendsto_sum_one_sub_hsNormSq_vonNeumannResolvent_proj},
+  \lean{Wigner.IsDensity.vonNeumannEntropy_le},
+  \lean{tendsto_sum_vonNeumannEntropy_vonNeumannResolvent_proj} \\
+\bottomrule
+\end{xltabular}
+
+\section*{Related literature}
+
+The formalization log in the brief's directory, section ``Related literature'', covers the
+literature in detail. In short: $\Psi_\tau$ and eq.~(20) are Bonifacio's finite-difference
+Liouville equation~\cite{Bon83}; Proposition~17 is~\cite[Thm.~5]{GKM09}; squaring and the phases
+are Bargmann's~\cite{Bar54}; eqs.~(24)--(25) are Chernoff's product formula~\cite{Che68} and
+Gr\"umm's theorem~\cite{Sim05}. Proposition~2, the reading of the resolvent as a projective
+measurement adapted to the incoming state, and the equivalence of Theorem~18 were not found in the
+literature.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Unitary evolution as infinitesimal projective processes},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{SE} R.~Stephan, \emph{Complete proofs for the brief ``Multiple equivalent
+  characterizations of the Schr\"odinger equation''}, file
+  \lean{briefs/SchroedingerEvolution/complete-proof.tex} in
+  \url{https://github.com/rwst/AoP-lean}.
+\bibitem{Bar54} V.~Bargmann, \emph{On unitary ray representations of continuous groups}, Ann.\
+  of Math.\ \textbf{59} (1954), 1--46.
+\bibitem{BL93} E.~M.~Baruch and R.~Loewy, \emph{Linear preservers on spaces of Hermitian or real
+  symmetric matrices}, Linear Algebra Appl.\ \textbf{183} (1993), 89--102.
+\bibitem{Bon83} R.~Bonifacio, \emph{A coarse grained description of time evolution: irreversible
+  state reduction and time-energy relation}, Lett.\ Nuovo Cimento \textbf{37} (1983), 481--489.
+\bibitem{Che68} P.~R.~Chernoff, \emph{Note on product formulas for operator semigroups}, J.\
+  Funct.\ Anal.\ \textbf{2} (1968), 238--242.
+\bibitem{EN} K.-J.~Engel and R.~Nagel, \emph{One-Parameter Semigroups for Linear Evolution
+  Equations}, Graduate Texts in Mathematics \textbf{194}, Springer, 2000.
+\bibitem{EI05} P.~Exner and T.~Ichinose, \emph{A product formula related to quantum Zeno
+  dynamics}, Ann.\ Henri Poincar\'e \textbf{6} (2005), 195--215; arXiv:math-ph/0302060.
+\bibitem{EINZ07} P.~Exner, T.~Ichinose, H.~Neidhardt and V.~A.~Zagrebnov, \emph{Zeno product
+  formula revisited}, Integral Equations Operator Theory \textbf{57} (2007);
+  arXiv:math-ph/0411036.
+\bibitem{FLPS11} S.~Friedland, C.-K.~Li, Y.-T.~Poon and N.-S.~Sze, \emph{The automorphism group of
+  separable states in quantum information theory}, J.\ Math.\ Phys.\ \textbf{52} (2011), 042203;
+  arXiv:1012.4221.
+\bibitem{GKM09} J.~Grabowski, M.~Ku\'s and G.~Marmo, \emph{Wigner's theorem and geometry of
+  extreme positive maps}, J.\ Phys.\ A \textbf{42} (2009), 345301; arXiv:0904.4589.
+\bibitem{RS1} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, revised and enlarged edition, Academic Press, New York, 1980.
+\bibitem{Sim76} B.~Simon, \emph{Quantum dynamics: from automorphism to Hamiltonian}, in
+  \emph{Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann}, Princeton
+  University Press, 1976, 327--349.
+\bibitem{Sim05} B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd edition, American
+  Mathematical Society, 2005.
+\end{thebibliography}
+
+\end{document}
