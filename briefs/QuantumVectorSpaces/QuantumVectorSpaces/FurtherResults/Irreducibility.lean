@@ -48,7 +48,7 @@ observables". Here:
 ## References
 
 * J. E. Roberts, The Dirac bra and ket formalism, J. Math. Phys. 7 (1966) 1097–1104, Sec. 2,
-  p. 1099: "We simply suppose that `𝒪' = 𝒪_l'`, where `𝒪'` denotes the set of all bounded
+  p. 1098: "We simply suppose that `𝒪' = 𝒪_l'`, where `𝒪'` denotes the set of all bounded
   operators commuting with `𝒪`", the set of all observables, and `𝒪_l` that of the labelled ones.
 * J.-P. Antoine, Dirac formalism and symmetry problems in quantum mechanics. II. Symmetry
   problems, J. Math. Phys. 10 (1969) 2276–2290: the space is required to be invariant under a

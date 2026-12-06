@@ -30,7 +30,7 @@ this directory.
      uniquely fixed as the coarsest one, finer than the Hilbert topology, that makes each of
      them continuous; it is locally convex and complete, and Fréchet if the labels are
      countable. This is Definition 1 (third bullet) and Corollary 2.
-   - Completeness condition (p. 1099): the labeled observables have the same commutant as all
+   - Completeness condition (p. 1098): the labeled observables have the same commutant as all
      observables, O' = O_l'. It excludes the qubit pathology named in Sec. 5; the other one,
      position alone on S(R), is not complete (in Lean, FurtherResults/Irreducibility).
    PDF: roberts1966dirac.pdf
@@ -74,7 +74,8 @@ this directory.
    introduction of the JINR preprint E5-4606] (in Lean)
    Bears on: Corollary 2. Algebras of operators on a common invariant domain (Op*-algebras)
    and their topologies.
-   PDF: Lassner1972.pdf
+   PDF: lassner1972.pdf (published version); Lassner1972.pdf is the JINR Dubna preprint
+   E5-4606 (1969), whose lemma numbers differ (31 below)
 
 8. G. Lassner, W. Timmermann, Normal states on algebras of unbounded operators, Rep. Math.
    Phys. 3 (1972) 295-305. [read: introduction]
@@ -196,3 +197,259 @@ this directory.
     nilpotent Lie group, the smooth vectors are isomorphic to S(R^(d/2)), d the dimension of the
     coadjoint orbit; so they are second countable, and do not remember d.
     PDF: BeltitaBeltita2009-0910.4746.pdf
+
+Added 2026-12-06, second literature search (formalization-log.tex, Sec. "Literature").
+
+26. P. Kristensen, L. Mejlbo, E. Thue Poulsen, Commun. Math. Phys. 1 (1965) 175 (item 6),
+    pp. 177-185. [read]
+    Bears on: Definition 1, Corollary 2, [B]COBS, Example 3, "Number of defining observables",
+    "Symmetric vs self-adjoint".
+    - p. 177: "Instead of requiring the carrier space to be a Hilbert space, we require the
+      operators to be everywhere defined and continuous"; "the topology determined by the
+      totality of all such expectation values is a locally convex topology on the carrier space
+      (the expectation values are semi-norms)"; self-adjointness replaced by "the requirement
+      that they be symmetric with respect to the scalar product on the carrier space".
+    - Thm. 2.16, p. 183: the seminorms ||k phi||, k in the algebra of the b_i, b_i*, give "the
+      weakest topology on S such that all b_i and b_i* are continuous"; determined by the norms
+      (phi, h^r phi), h = sum b_i b_i*.
+    - p. 179: the maximal space "can be identified with SCHWARTZ' space"; p. 181 spaces of type
+      S^n; p. 185 S^n as Schwartz space in n dimensions.
+    - Thm. 3.32, p. 197: for the free field the topology is given by the seminorms
+      ((Phi, H^r Phi)), so metrizable.
+    PDF: KristensenMejlboPoulsen-I.pdf
+
+27. A. Bohm, The Rigged Hilbert Space and Quantum Mechanics, Lecture Notes in Physics 78
+    (Springer 1978). [read: Introduction, Ch. I-II, notes]
+    Bears on: Definition 1, Corollary 2, [B]STDIST, "Symmetric vs self-adjoint".
+    - pp. 1-2: "all (separable infinite dimensional) Hilbert spaces are isomorphic [...] This
+      means that all physical systems would be equivalent".
+    - p. 5: "The mathematical image of a physical system is an algebra A of linear operators in
+      a linear scalar product space. The linear space is equipped with the weakest nuclear
+      topology that makes this algebra an algebra of continuous operators." Credits
+      Kristensen-Mejlbo-Poulsen (note 31) with the earlier suggestion.
+    - p. 8, (3a): "H is essentially self adjoint" as a further assumption.
+    - p. 21: "Phi describes states with arbitrarily high but finite energy".
+    - p. 22: "no questions with respect to the domain of definition arise"; "an algebra is an
+      algebra of continuous operators iff the generators are continuous operators".
+    - p. 27: Nelson's theorem, all symmetric generators e.s.a. if the Nelson operator is.
+    PDF: BöhmBöhmDollard.djv (despite the name, this is LNP 78)
+
+28. J. E. Roberts, J. Math. Phys. 7 (1966) 1097 (item 2), further passages. [read]
+    - p. 1098: "the mathematical structures assigned to these quantum systems are mutually
+      isomorphic. Yet we can clearly distinguish between the different physical systems";
+      the completeness condition O' = O_l' is on p. 1098 (corrected from p. 1099).
+    - Thm. 1, pp. 1099-1100: "Phi should have the coarsest such topology making each operator
+      A0 in O0 a continuous mapping"; (b) on p. 1100: "If O is countable then Phi is a reflexive
+      Fréchet space."
+    Commun. Math. Phys. 3 (1966) 98 (item 3): Def. 2, p. 99 (initial topology); Prop. 11,
+    p. 102; Prop. 13, p. 103 (seminorms ||A0 phi||, Phi complete); p. 116 (whether the usual
+    observables are essentially self-adjoint on Phi).
+
+29. J.-P. Antoine, J. Math. Phys. 10 (1969) 53 (item 4), further passages. [read]
+    - p. 56: "all irreducible systems with any finite number of degrees of freedom are
+      equivalent; physically, this is obviously wrong"; O_l' = O' and "at least one complete
+      set of commuting observables".
+    - p. 60: the topology may be "a nonmetrizable topology (i.e., with a noncountable base of
+      neighborhoods)".
+    - pp. 61-62: sums and products "without consideration of domains"; Roberts's "general and
+      canonical solution [...] requiring the coarsest topology".
+
+30. I. E. Segal, Mathematical Problems of Relativistic Physics, AMS Lectures in Applied
+    Mathematics II (1963), Ch. I. [read: p. 9; p. 3 by a search agent]
+    Bears on: [B]STDIST. p. 9: "a labelling of the observables, a kind of
+    physical-mathematical dictionary [...] irrespective of the number of degrees of freedom of
+    the system". Cited by Roberts.
+    PDF: Segal1963-MathProblemsRelativisticPhysics.pdf
+
+31. G. Lassner, preprint E5-4606 (item 7). [read in part, by a search agent; Example 5.1
+    re-read]
+    Bears on: Corollary 2; Definition 1 (completeness); "Number of defining observables".
+    Lemma 3.1, pp. 8-9: t_A, "the weakest locally convex topology in D with respect to which
+    every operator A in the algebra is a continuous linear mapping [...] into D in H", is
+    given by the seminorms ||A phi||, and every A acts continuously on D[t_A]. Lemma 3.3,
+    p. 10: the completion is the intersection of the D(A-bar). Example 5.1: on the finite
+    combinations of an orthonormal basis, "the strongest possible locally convex topology".
+
+32. R. T. Powers, Self-adjoint algebras of unbounded operators, Commun. Math. Phys. 21 (1971)
+    85-124; read in the preprint NYO-2171-325 (1970). [read: Secs. II, V]
+    Bears on: Definition 1 (completeness), Example 3 Remark. Def. 2.4: "We say pi is a closed
+    representation [...] if D(pi) is complete in the induced topology"; Sec. V, Example 2: for
+    the Schrödinger representation "the induced topology on D(pi) is equivalent to the Schwartz
+    space topology".
+    PDF: Powers1971-report-NYO-2171-325.pdf
+
+33. S. P. Gudder, W. Scruggs, Unbounded representations of *-algebras, Pacific J. Math. 70
+    (1977) 369-382, Thm. 1(1), p. 370. [read by a search agent]
+    Bears on: Definition 1 (completeness). Closed iff complete in the graph topology.
+    PDF: GudderScruggs1977.pdf
+
+34. J. M. Jauch, Systems of observables in quantum mechanics, Helv. Phys. Acta 33 (1960)
+    711-726, p. 714. [read]
+    Bears on: "Completeness of the Lie algebra". A set of commuting operators is complete if
+    the algebra it generates is maximal abelian.
+    PDF: Jauch1960-HPA33.pdf (Jauch1960.pdf is an identical copy)
+
+35. D. Wallace, In defence of naiveté, arXiv:quant-ph/0112148 (Synthese 151 (2006)). [read]
+    Bears on: [B]STDIST. "For any fixed dimension, all Hilbert spaces are isomorphic, so it is
+    through the observables that we are able to give physical meaning to a theory."
+    PDF: Wallace2006-quant-ph0112148.pdf
+
+36. M. Reed, B. Simon, Methods of Modern Mathematical Physics II (1975), appendix to Sec. X.1,
+    pp. 153-159, and Notes p. 320. [read by a search agent from page images]
+    Bears on: "Symmetric vs self-adjoint" (Hamiltonian analogy). "quantum-mechanically
+    complete" (p. 154); classical and quantum completeness agree under conditions on V
+    (Thm. X.9) but not in general (Examples 1-2, after Sears 1949 and Rauch-Reed 1973).
+    PDF: ReedSimonII.pdf (no text layer)
+
+37. M. J. Gotay, H. B. Grundling, G. M. Tuynman, Obstruction results in quantization theory,
+    J. Nonlinear Sci. 6 (1996) 469, arXiv:dg-ga/9605001, Remark 3. [read]
+    Bears on: "Symmetric vs self-adjoint". "we simply do not demand that the corresponding
+    quantum operators be essentially selfadjoint [...] as is well known, this is a
+    controversial point."
+    PDF: Gotay1996-dg-ga-9605001.pdf
+
+38. M. Braverman, O. Milatovic, M. Shubin, Essential self-adjointness of Schrödinger-type
+    operators on manifolds, Russ. Math. Surveys 57 (2002) 641, arXiv:math/0201231, p. 2. [read]
+    Bears on: "Symmetric vs self-adjoint". "The difference between symmetric and self-adjoint
+    operators is often ignored by physicists, even very good ones, but this difference is very
+    important"; essential self-adjointness "is often referred to as quantum completeness".
+    PDF: BravermanMilatovicShubin2002-math0201231.pdf
+
+39. G. Carcassi, C. A. Aidala, arXiv:1807.07896, Theorem V.3. [read: statement]
+    Bears on: "Second countability vs separability" (the brief's "From Physical Mathematics").
+    PDF: CarcassiAidala2018-1807.07896.pdf
+
+Added 2026-12-06, from PDFs supplied afterwards. [read: the passages named]
+
+40. R. T. Powers, Commun. Math. Phys. 21 (1971) 85-124 (journal version of 32). p. 88
+    induced topology; Def. 2.4, p. 89, closed representation = domain complete; Sec. V,
+    Example 2, pp. 100-101, induced topology on S(R^s) "equivalent to the Schwartz space
+    topology" (after B. Simon, item 17).
+    PDF: Powers1971-unbound.pdf
+
+41. R. T. Powers, Selfadjoint algebras of unbounded operators. II, Trans. Amer. Math. Soc. 187
+    (1974) 261-293, Introduction and Sec. IV, p. 277, Theorem 4.5.
+    Bears on: "Symmetric vs self-adjoint". Nelson's self-adjoint representations of
+    enveloping algebras "which cannot be exponentiated to give a unitary representation of the
+    Lie group"; exponentiable iff an order condition holds.
+    PDF: Powers1974-unbound.pdf
+
+42. G. Lassner, Topological algebras of operators, Rep. Math. Phys. 3 (1972) 279-293
+    (journal version of 7 and 31). Lemma 3.1, pp. 281-282 (t_A, seminorms ||A phi||, A acts
+    continuously on D[t_A]); Lemma 3.2, p. 282 (completion = intersection of the D(A-bar));
+    Example 4.1, p. 287: on the finite combinations of an orthonormal basis the diagonal
+    operators a_mu,nu = delta_mu,nu y_nu give "the strongest possible locally convex topology"
+    (the counterexample of the log, "Differences").
+    PDF: lassner1972.pdf
+
+43. K. Schmüdgen, Unbounded Operator Algebras and Representation Theory (Akademie-Verlag /
+    Birkhäuser 1990).
+    Def. 2.2.1, Remark 2 and Lemma 2.2.2, p. 39 (graph topology, "the weakest locally convex
+    topology [...] relative to which each operator in A is a continuous mapping" into H; each
+    element continuous on the domain); Lemma 2.2.7 and Def. 2.2.8, p. 40 (metrizable graph
+    topology generated by a sequence of operators; closed = complete); Prop. 2.2.12, p. 41;
+    Example 2.5.2, pp. 54-55 (graph topology of the Weyl algebra on S(R^n) = Schwartz topology,
+    generated by ||a^m .||, a = I + sum p_l^2 + q_l^2); Notes to Ch. 2, p. 63 (graph topology
+    "introduced independently by Lassner [1] and Powers [1]").
+    PDF: Schmüdgen-Book-1990.djvu
+
+44. J.-P. Jurzak, Simple facts about algebras of unbounded operators, J. Funct. Anal. 21
+    (1976) 469-482, p. 469.
+    Bears on: Sec. 1 (the approach of the brief). "the idea of replacing the underlying
+    Hilbert space by a smaller space on which operators are continuous seems fruitless". The
+    rest concerns topologies on the algebra.
+    PDF: jurzak1976.pdf
+
+45. O. Melsheimer, Rigged Hilbert space formalism as an extended mathematical formalism for
+    quantum systems. I. General theory, J. Math. Phys. 15 (1974) 902-916.
+    p. 902: the topology of Phi "is to a certain extent arbitrary and cannot be properly
+    justified by physical arguments"; rejects Antoine's identification of Phi with the
+    preparable states. pp. 904-906: Roberts's initial topology; Prop. 5, p. 906: finitely
+    many e.s.a. generators give a reflexive Fréchet space.
+    PDF: Melsheimer1974-I.pdf
+
+46. O. Melsheimer, ... II. Transformation theory in nonrelativistic quantum mechanics, J. Math.
+    Phys. 15 (1974) 917-925.
+    p. 917: the algebra of observables of one particle is the enveloping algebra of an
+    irreducible representation of the central extension of the Galilei group (the group form,
+    further-results.tex Sec. 2). p. 923: "Up to now one has not been able to prove that all
+    elements of the enveloping algebra A(P_i, Q_i) [...] are e.s.a. operators on Phi".
+    "Transformation theory" is Dirac's change of representation, not changes of frame.
+    PDF: Melsheimer1974-II.pdf
+
+47. A. Böhm, Associative algebra in the problem of mass formulas, J. Math. Phys. 8 (1967)
+    1551-1558, Appendix B.I, p. 1557.
+    Bears on: Corollary 2 (group form). The enveloping algebra of a Lie group is continuous in
+    the norms (phi, (Delta + 1)^p phi) of the Nelson operator; nuclearity open in general.
+    PDF: Böhm1967.pdf
+
+48. A. O. Barut, A. Böhm, Dynamical groups and mass formula, Phys. Rev. 139 (1965)
+    B1107-B1112, Sec. I.
+    Bears on: [B]STDIST. "The representation of the dynamical group will give us the quantized
+    states of the system."
+    PDF: barut1965.pdf
+
+49. V. Bargmann, On a Hilbert space of analytic functions and an associated integral transform,
+    Part II, Commun. Pure Appl. Math. 20 (1967) 1-101, Sec. 0.6, p. 4; Theorem 1.7, p. 22.
+    Bears on: Example 3 (unitary equivalence of all S(R^n), log "Differences"). S(R^n) is
+    characterized by sum (n + |m|)^k |(phi_m, y)|^2 < infinity for all k, credited to Schwartz
+    (Théorie des distributions II, pp. 117-118). Part I (CPAM 14 (1961) 187,
+    bargmann1961.pdf) was checked and does not bear on the brief.
+    PDF: bargmann1967.pdf
+
+50. A. Bohm, M. Gadella, Dirac Kets, Gamow Vectors and Gel'fand Triplets, Lecture Notes in
+    Physics 348 (Springer 1989), Ch. I, pp. 1-13.
+    Bears on: Definition 1. Repeats LNP 78 (27), but p. 3 has "a nuclear topology" where LNP 78
+    has "the weakest nuclear topology", and p. 4 adds "(whether the requirements that its
+    topology be nuclear and even the weakest puts sufficient restrictions is unknown)".
+    PDF: BohmGadella-Book.djvu
+
+51. I. E. Segal, Postulates for general quantum mechanics, Ann. Math. 48 (1947) 930-948,
+    p. 930.
+    Bears on: [B]STDIST, as the view Segal 1963 (30) revises: "the objective features of a
+    physical system [...] are completely determined by the algebra of observables".
+    PDF: segal1947.pdf
+
+52. P. A. M. Dirac, The conditions for a quantum field theory to be relativistic, Rev. Mod.
+    Phys. 34 (1962) 592-596, p. 592. Cited by Roberts (2).
+    Bears on: [B]STDIST, Example 3 (unitary equivalence). "a physicist cannot look upon two
+    representations connected by a unitary transformation as necessarily equivalent".
+    PDF: dirac1962.pdf
+
+53. E. Nelson, Analytic vectors, Ann. Math. 70 (1959) 572-615. Theorem 5, p. 602 (a Lie
+    algebra of skew-symmetric operators with sum X_i^2 e.s.a. on a common invariant domain
+    integrates); Sec. 10, pp. 603-605, counterexample: "a Lie algebra of skew-symmetric
+    operators having a common invariant domain, such that each operator is essentially
+    skew-adjoint but not giving rise to a unitary group representation" (p. 605).
+    Bears on: "Symmetric vs self-adjoint".
+    PDF: nelson1959.pdf
+
+54. J. Rauch, M. Reed, Two examples illustrating the differences between classical and quantum
+    mechanics, Commun. Math. Phys. 29 (1973) 105-111, p. 105.
+    Bears on: "Symmetric vs self-adjoint" (Hamiltonian analogy). "In the first example, V(x) is
+    classically incomplete at infinity but quantum mechanically complete; in the second, V(x)
+    is classically complete at infinity but quantum mechanically incomplete." (The abstract
+    states the two examples the other way round.)
+    PDF: RauchReed1973.pdf
+
+55. N. N. Bogolubov, A. A. Logunov, I. T. Todorov, Introduction to Axiomatic Quantum Field
+    Theory (Benjamin 1975), Exercise 1.11, p. 38. [read from page images; no text layer]
+    Bears on: "Symmetric vs self-adjoint". T = p x^3 + x^3 p on L2(R): f(x) = x^(-3/2)
+    exp(-1/(4x^2)) satisfies T* f = -i f; "the operator T in the example above does not admit
+    any self-adjoint extension in H". Source of Lemos's example (14).
+    PDF: BogolubovLogunovTodorov-Book.djvu
+
+56. R. Meise, D. Vogt, Introduction to Functional Analysis (Clarendon Press, Oxford 1997).
+    [read: the statements named]
+    Bears on: further-results.tex Sec. 5 (cited there as [mv], before without numbers).
+    Closed graph theorem 24.31, p. 289 (de Wilde: E with a web, F ultrabornological); with
+    24.15-24.16 (ultrabornological, also inductive limits) and 24.28-24.29 (webs, also direct
+    sums and quotients) it covers countable inductive limits of Banach spaces. The text called it
+    Grothendieck's; corrected to de Wilde's. Prop. 23.23, p. 272 (Fréchet spaces are barrelled)
+    and Prop. 23.27, p. 273 (uniform boundedness on barrelled spaces): bounded sets in the
+    strong dual of a Fréchet space are equicontinuous.
+    PDF: MeiseVogt-Book.djvu
+
+Not accessed (full titles):
+  - A. Bohm, Rigged Hilbert space and mathematical description of physical systems, Lectures
+    in Theoretical Physics (Boulder) 9A, 255 (1966 lectures; year of print not checked).

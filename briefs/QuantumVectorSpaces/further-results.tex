@@ -161,7 +161,7 @@ $e^{ix}$ commutes with position, on $\Phi_X$ as on $\mathcal S(\mathbb R)$.
 
 This is a form of the condition Roberts imposes on labelled Hilbert spaces: ``We simply suppose
 that $\mathcal O' = \mathcal O_l'$, where $\mathcal O'$ denotes the set of all bounded operators
-commuting with $\mathcal O$''~\cite[Sec.~2, p.~1099]{roberts}, where $\mathcal O$ is the set of all
+commuting with $\mathcal O$''~\cite[Sec.~2, p.~1098]{roberts}, where $\mathcal O$ is the set of all
 observables and $\mathcal O_l$ that of the labelled ones. Without superselection rules
 $\mathcal O' = \mathbb C 1$, and the condition says that the labelled observables have only the
 scalars in their commutant. Definition~\ref{def:irreducible} states this on $V$ itself, with
@@ -972,7 +972,9 @@ description can also be checked without~\cite{lcp}. Both $S^{1/2}_{1/2}(\mathbb 
 coefficient space are countable inductive limits of Banach spaces. By~\cite{gpr} the
 coefficient map is a bijection between them. The map and its inverse have closed graphs,
 because every coefficient $f \mapsto \langle h_k, f\rangle$ is continuous on both spaces. By
-Grothendieck's closed graph theorem for such spaces~\cite{mv}, both are continuous.
+de Wilde's closed graph theorem~\cite[Thm.~24.31]{mv}, both are continuous: countable inductive
+limits of Banach spaces are ultrabornological and have a web~\cite[24.15, 24.16, 24.28,
+24.29]{mv}.
 
 \paragraph{Why the Schwartz spaces do not remember $n$.} The same argument for
 $\mathcal S(\mathbb R^n)$ gives a power series space of infinite type with exponents
@@ -1035,8 +1037,8 @@ $U_r = \{z \in \mathbb C^n/2\pi\mathbb Z^n : |\operatorname{Im} z_i| < r\}$, $r 
   bijection by the first step and the uniqueness of Fourier coefficients. Both spaces are
   countable inductive limits of Banach spaces, and every coefficient functional is continuous on
   both: $|\hat g(k)| \le \sup_{\mathbb T^n}|g|$, which is at most the norm of $g$ in
-  $H^\infty(U_r)$. So the Fourier map and its inverse have closed graphs, and by Grothendieck's
-  closed graph theorem~\cite{mv} both are continuous. The weighted $\ell^2$ spaces give the same
+  $H^\infty(U_r)$. So the Fourier map and its inverse have closed graphs, and by de Wilde's
+  closed graph theorem~\cite[Thm.~24.31]{mv} both are continuous. The weighted $\ell^2$ spaces give the same
   inductive limit, since
   $\sum_k |c_k|^2e^{2|k|/(2l)} \le \sup_k(|c_k|e^{|k|/l})^2\sum_k e^{-|k|/l}$ and
   $\sup_k |c_k|e^{|k|/l} \le (\sum_k |c_k|^2e^{2|k|/l})^{1/2}$. In other words
@@ -1205,7 +1207,8 @@ by a linear bijection that, together with its inverse, maps every step ball into
 some step ball. Every isomorphism of the locally convex spaces has this property: it maps
 bounded sets to bounded sets, and in the strong dual of the Fr\'echet space $\Lambda_0(a)$ every
 bounded set is equicontinuous (Banach--Steinhaus), hence lies in the polar of a neighbourhood of
-zero, which is a multiple of a step ball~\cite{mv}. This passage is not formalized.
+zero, which is a multiple of a step ball (a Fr\'echet space is barrelled~\cite[Prop.~23.23]{mv},
+and pointwise bounded sets of functionals on a barrelled space are equicontinuous~\cite[Prop.~23.27]{mv}). This passage is not formalized.
 \begin{itemize}
   \item \lean{DualPowerSeriesSpace.union}, \lean{DualPowerSeriesSpace.ball},
     \lean{DualPowerSeriesSpace.IsStepBounded}: the union of the steps
