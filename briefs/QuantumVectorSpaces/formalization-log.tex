@@ -69,6 +69,8 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   \lean{briefs/QuantumVectorSpaces/further-results.tex}, with their Lean files under
   \lean{briefs/QuantumVectorSpaces/QuantumVectorSpaces/FurtherResults/} (modules
   \lean{QuantumVectorSpaces.FurtherResults.*}). No module of the brief imports them.
+\item Companion: \lean{briefs/QuantumVectorSpaces/complete-proof.tex} gives the proofs of this log
+  in prose, with the omissions and corrections marked.
 \item Library: \lean{QuantumVectorSpaces}
 \item \raggedright Imports: \lean{SchwartzNorms}
   (the $L^2$ seminorm family on $\mathcal{S}(\mathbb{R})$);
@@ -286,8 +288,9 @@ Example 3, $\mathcal{S}(\mathbb{R}^n)$ and $\mathcal{S}(\mathbb{R}^m)$ isomorphi
   vanishing combination with $P_k$ is $i\hbar$ times the coefficient of $X^k$, and with $X^k$
   it is $-i\hbar$ times the coefficient of $P_k$. Their commutators are multiples of $I$, so
   their Lie algebra is their linear span, of dimension $2n + 1$
-  (\lean{finrank_lieAlgebra_obsN}). For unitary equivalences the claim fails; this is not
-  formalized. The Hermite functions $h_\alpha$
+  (\lean{finrank_lieAlgebra_obsN}). For unitary equivalences the claim fails; the ingredients are
+  formalized (\lean{SchwartzMap.exists_unitary_schwartzEquiv} in \lean{ForMathlib}, and
+  \lean{topology_schwartzN}), their combination is not. The Hermite functions $h_\alpha$
   ($\alpha \in \mathbb{N}^n$) form an orthonormal basis of $L^2(\mathbb{R}^n)$, and $f$ lies in
   $\mathcal{S}(\mathbb{R}^n)$ exactly when its coefficients $c_\alpha$ satisfy
   $\sum_\alpha |c_\alpha|^2 (1 + |\alpha|)^{2k} < \infty$ for all $k$, these sums giving the
