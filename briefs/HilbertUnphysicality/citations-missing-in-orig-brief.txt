@@ -146,7 +146,205 @@ E. FOR SEC. 6, "FIX THE MATHEMATICAL MODEL": CANDIDATES IN PRINT
     [B]STDIST: the structure that distinguishes systems lies in the observables.
     PDF: ZanardiLidarLloyd2004-quant-ph0308043.pdf
 
+F. ADDED 2026-12-06 (priority check; see formalization-log.tex, "Literature")
+
+20. L. van Luijk, Energy-limited quantum dynamics, arXiv:2405.10259. [read, Sec. 2]
+    Bears on: Proposition 2; further-results.tex Sec. 1. Footnote 7: rho_n = (1 - 1/E_n) sigma
+    + (1/E_n) gamma_n; "rho_n and E[rho_n] converge but E[lim_n rho_n] != lim_n E[rho_n]" (the
+    same jump as Proposition 2, for mixed states). Eq. (2.8): lower semicontinuity of the energy.
+    PDF: vanLuijk2025-2405.10259.pdf
+
+21. G. Barthe et al., Complete relational logic for infinite-dimensional quantum programs with
+    unbounded assertions, arXiv:2510.07051. [read, App. A.4.3]
+    Bears on: Proposition 2. Example 50: "The expectation value can 'escape' to infinity even
+    if the state converges strongly." Theorem 49: lower semicontinuity.
+    PDF: Barthe2025-2510.07051.pdf
+
+22. B. Mielnik, Generalized quantum mechanics, Commun. Math. Phys. 37 (1974) 221-256. [read,
+    p. 236]
+    Bears on: [B]COBS. "discontinuous functions of the pure state corresponding to
+    over-idealized measuring devices inconsistent with the 'physical topology'". No unbounded
+    observables.
+    PDF: Mielnik1974.pdf
+
+23. M. Reed, B. Simon, Methods of Modern Mathematical Physics I, Sec. III.5. [read]
+    Bears on: Proposition 1 (Hellinger-Toeplitz, same closed-graph proof).
+    PDF: ReedSimonI.djvu
+
+24. Y. Ohnuki, S. Watanabe, Characterization of point transformations in quantum mechanics,
+    J. Anal. Appl. 1 (2003) 193-205, arXiv:1209.1185. [read, Thm 2.1, Lemma 4.6]
+    Bears on: Proposition 3. The new coordinate is self-adjoint on {u : u, f(x)u in L^2} and is
+    U* M U with the half-density unitary: the domain depends on the frame, stated without comment.
+    PDF: OhnukiWatanabe2003-1209.1185.pdf
+
+25. M. J. Gotay, Obstructions to quantization, arXiv:math-ph/9809011. [read, Sec. 5.1]
+    Bears on: Proposition 3. Point transformations f^i(q)p_i + g(q) are quantized (Cor. 9) only
+    for polynomial f^i, g, on the Schwartz space.
+    PDF: Gotay1998-math-ph-9809011.pdf
+
+26. G. A. Goldin, D. H. Sharp, A universal kinematical group for quantum mechanics,
+    arXiv:2404.18274. [read, Sec. 2.3]
+    Bears on: [B]WDQ. The frame group is restricted to diffeomorphisms that "always approach
+    the identity rapidly at infinity".
+    PDF: GoldinSharp2024-2404.18274.pdf
+
+27. D. Wallace, In defence of naivete: the conceptual status of Lagrangian QFT,
+    arXiv:quant-ph/0112148. [read, Sec. 2.2]
+    Bears on: [B]STDIST. "all Hilbert spaces are isomorphic, so it is through the observables
+    that we are able to give physical meaning to a theory".
+    PDF: Wallace2006-quant-ph0112148.pdf
+
+28. H. Halvorson (appendix by M. Mueger), Algebraic quantum field theory, arXiv:math-ph/0602036.
+    [read, Remark 4.1]
+    Bears on: [B]STDIST. "all separable Hilbert spaces are isomorphic -- there is no difference
+    between Fock space and the single particle space".
+    PDF: HalvorsonMuger2006-math-ph0602036.pdf
+
+29. S. M. Carroll, Reality as a vector in Hilbert space, arXiv:2103.09780 [read, p. 4]; A. Singh,
+    S. M. Carroll, arXiv:1806.10134 [read, Sec. I]; O. C. Stoica, arXiv:2310.15090 [read, Sec. III-IV].
+    Bears on: [B]STDIST. "Hilbert space itself is featureless"; Stoica: even state plus
+    Hamiltonian does not fix the structure.
+    PDF: Carroll2021-2103.09780.pdf, SinghCarroll2018-1806.10134.pdf, Stoica2023-2310.15090.pdf
+
+30. S. J. van Enk, D. A. Steck, All Hilbert spaces are the same: consequences for generalized
+    coordinates and momenta, arXiv:2502.08494. [read, Sec. I]
+    Bears on: [B]STDIST. "it may be useful to state what determines the physical differences
+    between different physical systems"; answer: the Hamiltonian and its conjugate pairs.
+    PDF: VanEnkSteck2025-2502.08494.pdf
+
+31. P. A. M. Dirac, Lectures on Quantum Field Theory, Yeshiva University, 1966, Lecture 1. [read,
+    OCR copy on archive.org, not stored]
+    Bears on: Sec. 6. "in quantum field theory the state vectors are not in Hilbert space";
+    mathematicians made "a wrong guess when they thought that Hilbert spaces were adequate for
+    physical purposes". Motive: field theory.
+
+32. J. von Neumann, letter to G. Birkhoff (1935), quoted in I. D. Toader, arXiv:2310.14634, and
+    A. Drago, arXiv:2102.00861. [secondary]
+    Bears on: Sec. 6. "I do not believe absolutely in Hilbert space any more"; motive: the
+    lattice of projections, not unbounded operators.
+    PDF: Toader2023-2310.14634.pdf, Drago2021-2102.00861.pdf
+
+33. P. A. M. Dirac, Quantum electrodynamics without dead wood, Phys. Rev. 139 (1965) B684-B690.
+    [read, pp. B684-B685]
+    Bears on: Sec. 5 (Schroedinger equation), Sec. 6. In QED the state vector "gets knocked
+    right out of Hilbert space in any time interval, however short"; it "must therefore be in
+    some more general space than a Hilbert space". Motive: QED, not unbounded observables.
+    PDF: dirac1965.pdf
+
+34. M. Redei, Why John von Neumann did not like the Hilbert space formalism of quantum mechanics
+    (and what he liked instead), Stud. Hist. Phil. Mod. Phys. 27 (1996) 493-510 [read, Sec. 1,
+    Sec. 6]; Quantum Logic in Algebraic Approach, Kluwer 1998, Ch. 7 [read, end of chapter].
+    Bears on: Sec. 6; Proposition 1. Von Neumann's motives: a priori probability (finite trace
+    of a type II_1 factor) and modularity. P. 508: "the very pathological properties of the set
+    of all unbounded operators on a Hilbert space" were "another reason" (Murray-von Neumann
+    1936), not analysed further.
+    PDF: Redei1996.pdf (file name with accent), Redei-Book.djvu (file name with accent)
+
+35. N. J. Goldstein, State spaces: infinite dimensions from finite, Quantum Stud.: Math. Found.
+    13, 11 (2026), doi:10.1007/s40509-025-00381-8. [read, Sec. 1, Example 1, Sec. 7]
+    Bears on: Sec. 6; [B]COBS. Cites CCA: the state space "may not fill up the entire P(H)";
+    state spaces are projectivized inner product spaces, not necessarily complete. Against
+    COBS-type arguments: relabelling eigenvalues can make an observable bounded or unbounded
+    while "the underlying quantum system is unaffected".
+    PDF: Goldstein2026.pdf
+
+36. P. Kristensen, L. Mejlbo, E. T. Poulsen, Tempered distributions in infinitely many dimensions
+    I. Canonical field operators, Commun. Math. Phys. 1 (1965) 175-214. [read, Sec. 1]
+    Bears on: [B]COBS, Sec. 6. Earliest source found for the remedy: CCR operators "cannot be
+    bounded and everywhere defined, as shown by Wielandt", so "we require the operators to be
+    everywhere defined and continuous"; the topology of all expectation values is locally convex
+    ("the expectation values are semi-norms"); Hilbert space is "an uncomfortably wide
+    structure" (p. 177).
+    PDF: KristensenMejlboPoulsen-I.pdf
+
+37. K. Kraus, J. Schroeter, Expectation values of unbounded observables, Int. J. Theor. Phys. 7
+    (1973) 431-442. [read, Sec. 1-3]
+    Bears on: [B]COBS; further-results.tex Sec. 1. <A>_f is the limit of truncations A_mn
+    "because each real measuring instrument for A has a finite scale" (eqs. (1.4)-(1.5)); it
+    exists iff f is in the form domain (Lemma 1); extended to density matrices (Thm 1). No
+    continuity statement.
+    PDF: kraus1973.pdf
+
+38. B. S. DeWitt, Point transformations in quantum mechanics, Phys. Rev. 85 (1952) 653-661.
+    [read, abstract and Sec. 1-3]
+    Bears on: Proposition 3. Point transformations as a subgroup of the unitaries, quantum
+    analogues "covariant under general coordinate transformations". No domains.
+    PDF: dewitt1952.pdf
+
+39. F. J. Murray, J. von Neumann, On rings of operators, Ann. Math. 37 (1936) 116-229. [read,
+    Introduction and Sec. 16.3]
+    Bears on: Proposition 1, Sec. 5 (commutators), Sec. 6. Unbounded operators on a Hilbert space
+    "behave very pathologically from the point of view of operator algebra: Thus if A, B [...],
+    then A + B and AB cannot be formed in general" (p. 122); II_1 factors "indicate a way out
+    of the paradoxes of unbounded operator theory" (p. 116); case I_infinity "is highly
+    pathological in this respect" (p. 225).
+    PDF: MurrayVonNeumann1936.pdf
+
+40. J. von Neumann, Selected Letters, ed. M. Redei, AMS/LMS History of Mathematics 27, 2005.
+    [read: letters to Birkhoff of Nov. 6 and Nov. 13, [1935?]; Introductory Comments Sec. 4, 6]
+    Bears on: Sec. 6; Proposition 3. Nov. 13 (p. 59): "I do not believe absolutely in Hilbert
+    space any more". Nov. 6 (p. 55): unbounded self-adjoint X, Y with Domain X . Domain Y = 0
+    (from J. Reine Angew. Math. 161, pp. 230-234); "It is the existence of 'pathological'
+    operators - like X, Y above - in Hilbert space, which destroys the B-lattice character."
+    Redei (p. 25): this pathology "was one of the main reasons" for preferring II_1.
+    PDF: Redei-VonNeumann-Letters2005.djvu (file name with accent)
+
+41. M. Benedicks, J. Math. Anal. Appl. 106 (1985) 180-183, Theorem 2 [read]; W. O. Amrein,
+    A. M. Berthier, J. Funct. Anal. 24 (1977) 258-267 [read, Sec. 1].
+    Bears on: classical-cutoff remark. m(A) < oo and m(B) < oo imply f = 0; motive in
+    Amrein-Berthier: "the joint measurement of incompatible observables in quantum mechanics".
+    PDF: benedicks1985.pdf, AmreinBerthier1977.pdf
+
+42. R. Haag, J. A. Swieca, When does a quantum field theory describe particles?, Commun. Math.
+    Phys. 1 (1965) 308-320. [read, Sec. I]
+    Bears on: classical-cutoff remark (relativistic): "it is not possible to define a class of
+    states strictly localized in a finite region of space" (p. 309, Reeh-Schlieder).
+    PDF: HaagSwieca1965.pdf
+
+43. B. H. Feintzeig, On the choice of algebra for quantization, Philos. Sci. 85 (2018) 102-125.
+    [read, abstract and Sec. 1; preprint]
+    Bears on: Sec. 6. For C*-algebras: one can change the algebra of quantities "in order to rule
+    out unphysical states". Bounded quantities only.
+    PDF: Feintzeig_preprint.pdf
+
+44. A. F. M. ter Elst, M. Sauter, Nonseparability and von Neumann's theorem for domains of
+    unbounded operators, arXiv:1504.07790. [read, Sec. 1, end of Sec. 5]
+    Bears on: Proposition 3, [B]WDQ. Thm 1.1 = von Neumann 1929, Satz 18: for unbounded
+    self-adjoint A on separable H there is a unitary U with D(U*AU) n D(A) = {0}. Quotes von
+    Neumann (p. 229): "Noch eher sind diejenigen unitaeren Matrizen als pathologisch zu
+    bezeichnen, die unsere paradoxen [...] Aequivalenzen vermitteln, trotzdem gerade diese
+    beschraenkt sind!" Fails as stated for nonseparable H (Ex. 2.2).
+    PDF: terElstSauter2015-1504.07790.pdf
+
+45. J. Earman, Quantum physics in non-separable Hilbert spaces (preprint, 2020). [read, Sec. 1,
+    Ex. 2 on PDF p. 16]
+    Bears on: [B]STDIST (separability assumption of QSTO:H); Proposition 3 (restates von
+    Neumann's theorem). "unless one believes that (quantum) Nature must be simple, a better
+    reason for restricting to separable Hilbert spaces must be found".
+    PDF: Earman2020.pdf
+
+46. J. von Neumann, Zur Theorie der unbeschraenkten Matrizen, J. Reine Angew. Math. 161 (1929)
+    208-236. [read: Einleitung, Kap. V end (p. 229), Satz 18 (p. 232) and remark (p. 234)]
+    Bears on: Proposition 3, [B]WDQ. Satz 18: for every unbounded H.O. R there is a unitary U
+    such that for no f != 0 both Rf and URU^{-1}f are defined. "Noch eher sind diejenigen
+    unitaeren Matrizen als pathologisch zu bezeichnen, die unsere paradoxen k. u. Aequivalenzen
+    vermitteln, trotzdem gerade diese beschraenkt sind!" (p. 229); "wenn man also hierin eine
+    Pathologie sieht, so hat man dieselbe bei den unitaeren Operatoren zu suchen" (p. 234).
+    PDF: VonNeumann1929-Matrizen.pdf (VonNeumann1929.pdf is a different paper, Math. Z. 30)
+
+Read and not relevant here: K. Fredenhagen, J. Hertel, Commun. Math. Phys. 80 (1981) 555
+(FredenhagenHertel1981.pdf); D. Wallace, Stud. Hist. Phil. Mod. Phys. 42 (2011) 116
+(Wallace2011.pdf); J. Earman, The status of the Born rule and the role of Gleason's theorem
+(2022, Earman2022.pdf), which concerns the Born rule, not this brief.
+
+Corrections to A-E from the same check: Gieres (9) was read, Sec. 2.2.3 Thm 1, Sec. 3.2 Thm 2 and
+the appendix; he does not make the remarks on point-wise values or on the domain of the
+Schroedinger equation. Lemos (3), Sec. II.A eqs. (13)-(16), contains the covariant reading of
+further-results.tex Sec. 3, parts (1)-(2); now cited there. CCA (1) does not contain Proposition 2;
+its sequence first appears in (2), Theorem 3. Zanardi-Lidar-Lloyd (19) read p. 1.
+
 NOT VERIFIED, DO NOT CITE YET
-- von Neumann's 1935 remark on Hilbert space (via M. Rédei, Stud. Hist. Phil. Mod. Phys. 27
-  (1996) 493-510): secondary sources only; his motive was not unbounded operators.
-- Dirac 1965/1966 on Hilbert space: publications exist, not read.
+- Earman, PhilSci-Archive 18363: whether this is item 45 is not confirmed.
+- Kraus-Schroeter is in vol. 7 (checked on the PDF); a citing paper gives vol. 8 in error.
+- Textbooks of Hall, Teschl, Galindo-Pascual, Prugovecki, Jauch: not checked for a
+  Proposition-2-type example.

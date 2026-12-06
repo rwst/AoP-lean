@@ -268,6 +268,14 @@ decision. Antoine~\cite[Sec.~II]{antoine} already requires the state space of a 
 space to be invariant under the representation of a given symmetry group; Corollary~\ref{cor:frames}
 shows that the group cannot be all changes of frame.
 
+For arbitrary unitaries in place of changes of frame there is a classical analogue. By von
+Neumann's theorem~\cite[Satz~18]{vn29}, for every unbounded self-adjoint $A$ on a separable
+Hilbert space there is a unitary $U$ with $D(U^*AU) \cap D(A) = \{0\}$ (stated
+in~\cite[Theorem~1.1]{terelst}). A single smooth change of frame never does this for the
+position: compactly supported states lie in $D(X)$ and in $U_e^{-1}D(Y)$ for every $e$.
+Theorem~\ref{thm:cutoff} shows that all smooth frames together cut $D(X)$ down to these
+states, and Theorem~\ref{thm:evolution} that the free evolution then leaves only~$0$.
+
 \subsection{Lean}
 
 Module:\\ \lean{HilbertUnphysicality.FurtherResults.FrameCutoffs},\\ namespace
@@ -305,6 +313,12 @@ multiplication by $a$ to multiplication by $a \circ e^{-1}$. For $a(x) = x$ this
 multiplication by $e^{-1}(y)$; for $a = e$ it is $Y$. So $Y = U_e\, e(X)\, U_e^{-1}$: asking for
 finite variance of $Y$ in the frame $e$ is asking for finite variance of $e(X)$ in the frame
 $x$, which is the form used in the proof of Theorem~\ref{thm:cutoff}.
+
+The covariant reading is Lemos's reply to~\cite{cca} (\cite[Sec.~II.A, eqs.~(13)--(16)]{lemos}):
+the position in the frame $y$ is $UXU^\dagger$, ``the multiplication operator by $f^{-1}(y)$'',
+with the same expectation as $X$. Parts~(1) and~(2) of Theorem~\ref{thm:covariant} are his,
+with the domain made explicit; part~(3) and Theorem~\ref{thm:schwartzevolution} are not in his
+paper.
 
 \begin{theorem}\label{thm:covariant}
   Let $e$ be a smooth change of frame.
@@ -387,8 +401,14 @@ Module:\\ \lean{HilbertUnphysicality.FurtherResults.CovariantPosition},\\ namesp
   Quantum Stud.: Math. Found. \textbf{12}, 13 (2025), arXiv:2308.06669.
 \bibitem{reverse} G.~Carcassi, T.~Thrien, C.~A.~Aidala, Reverse physics for quantum mechanics,
   arXiv:2608.27543.
+\bibitem{lemos} N.~A.~Lemos, Are Hilbert spaces unphysical? Hardly, my dear!, Found. Phys.
+  \textbf{55}, 46 (2025), arXiv:2501.03294.
 \bibitem{antoine} J.-P.~Antoine, Dirac formalism and symmetry problems in quantum mechanics.
   II.~Symmetry problems, J. Math. Phys. \textbf{10} (1969) 2276--2290.
+\bibitem{vn29} J.~von Neumann, Zur Theorie der unbeschr\"ankten Matrizen, J. Reine Angew.
+  Math. \textbf{161} (1929) 208--236.
+\bibitem{terelst} A.~F.~M.~ter Elst, M.~Sauter, Nonseparability and von Neumann's theorem for
+  domains of unbounded operators, arXiv:1504.07790.
 \bibitem{schmudgen} K.~Schmüdgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space},
   Graduate Texts in Mathematics~265, Springer, 2012.
 \bibitem{simon} B.~Simon, Tosio Kato's work on non-relativistic quantum mechanics,

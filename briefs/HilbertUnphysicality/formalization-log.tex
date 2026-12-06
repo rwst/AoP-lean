@@ -141,6 +141,9 @@ The brief is available at \url{https://assumptionsofphysics.org/resources/briefs
   \lean{TauCeti/Analysis/Fourier/Uniqueness.lean} (uniqueness of Fourier coefficients on an
   interval).\newline
   It is kept out of the comparator lane, which stays unchanged.
+\item The proof of Theorem~5 and of the remarks around it as formalized, written out in prose
+  with the differences and the steps added to the brief marked, is in
+  \lean{briefs/HilbertUnphysicality/complete-proof.tex}.
 \item Not in this log: results that go beyond the brief, by R.~Stephan, are in
   \lean{briefs/HilbertUnphysicality/further-results.tex}, with their Lean files under
   \lean{briefs/HilbertUnphysicality/HilbertUnphysicality/FurtherResults/} (modules
@@ -741,5 +744,198 @@ all of the above & \lean{pointwise_values} \\
   is specified. The formalization proves both in the readings given in
   ``Differences''.
 \end{itemize}
+
+\subsection{Literature}
+
+The brief cites no sources; \lean{citations-missing-in-orig-brief.txt} lists the works below
+with the passages read. The mathematics of Propositions~1, 2 and~4 is textbook material, as the
+brief says. Of the three physical arguments, only the one for [B]STDIST is in print before the
+paper behind the brief, Carcassi, Calder\'on and Aidala (Quantum Stud.: Math.\ Found.\ 12
+(2025) 13, arXiv:2308.06669; below CCA). We found no earlier source that uses a sequence like
+that of Proposition~2 against the Hilbert-space topology, or a change of frame like that of
+Proposition~3 against the Hilbert-space model. Since CCA there is a published exchange: Lemos
+(Found.\ Phys.\ 55 (2025) 46, arXiv:2501.03294), the reply of Carcassi, Rozite and Aidala
+(arXiv:2507.09738), and Lu (arXiv:2603.10601, arXiv:2609.28136). Goldstein (Quantum Stud.:
+Math.\ Found.\ 13 (2026) 11, Example~1 and Sec.~7) takes up CCA's point that the state space
+``may not fill up the entire $P(H)$'', and builds state spaces as projectivizations of inner
+product spaces that need not be complete; against [B]COBS he notes that relabelling the
+eigenvalues can make an observable bounded or unbounded while ``the underlying quantum system
+is unaffected''. Carcassi, Thrien and Aidala
+(arXiv:2608.27543, Theorem~3) restate the brief.
+\begin{itemize}
+\item \emph{Proposition~1.} The first half is the Hellinger--Toeplitz theorem with its
+  closed-graph proof (Reed and Simon, \emph{Methods of Modern Mathematical Physics~I},
+  Sec.~III.5, who add that it ``is the cause of much technical pain because in quantum
+  mechanics there are operators (like the energy) which are unbounded''). Gieres (Rep.\ Prog.\
+  Phys.\ 63 (2000) 1893, arXiv:quant-ph/9907069, Sec.~2.2.3, Theorem~1) puts it in the
+  physical context: ``A large part of the mathematical subtleties of quantum mechanics
+  originates from the following result''.
+\item \emph{[B]COBS and Proposition~2.} The premise is older than the conclusion.
+  Heathcote (Philos.\ Sci.\ 57 (1990) 523) notes that unit vectors outside $D(Q)$ have no
+  position expectation, but argues against restricting the states: the domains of different
+  observables differ, restricted operators are not self-adjoint, and removing rays disturbs
+  the lattice of propositions. Werner (Found.\ Phys.\ 13 (1983) 859) asks which uniformity on
+  the states is physical (``the usual quantum mechanical formalism contains no physical
+  uniformity on the state space''), but only for bounded observables, and answers with a
+  coarser topology. Mielnik (Commun.\ Math.\ Phys.\ 37 (1974) 221, p.~236) treats
+  ``discontinuous functions of the pure state'' as ``over-idealized measuring devices
+  inconsistent with the `physical topology' '', again without unbounded observables. On the
+  side of the brief's solution, the earliest source we found is Kristensen, Mejlbo and Poulsen
+  (Commun.\ Math.\ Phys.\ 1 (1965) 175, p.~177). Since operators satisfying the canonical
+  commutation relations ``cannot be bounded and everywhere defined, as shown by Wielandt'',
+  they ``require the operators to be everywhere defined and continuous'' on a locally convex
+  carrier space, note that ``the topology determined by the totality of all such expectation
+  values'' is such a topology (``the expectation values are semi-norms''), and find Hilbert
+  space ``an uncomfortably wide structure''. De la Madrid (Eur.\ J.\ Phys.\ 26 (2005) 287,
+  arXiv:quant-ph/0502053, Sec.~4.1) notes that $P$, $Q$ and $H$, ``which are not continuous
+  with respect the topology of the Hilbert space $L^2$, are now continuous with respect to the
+  topology $\tau_\Phi$'' of the rigged Hilbert space, without the discontinuity of the
+  expectation as a motive. CCA itself does not have Proposition~2: its appendix builds a
+  Cauchy sequence with $\|X\psi_i\| \to \infty$ to argue against completeness. The sequence is
+  first in arXiv:2608.27543 (Theorem~3: ``Convergence to a state does not imply that
+  observable expectations converge to those of that state''). Since then, two papers give the
+  same mechanism for mixed states, without physical conclusions: van Luijk (arXiv:2405.10259,
+  Sec.~2, footnote~7, $\rho_n = (1 - E_n^{-1})\sigma + E_n^{-1}\gamma_n$, so that ``$\rho_n$
+  and $E[\rho_n]$ converge but $E[\lim_n\rho_n] \ne \lim_n E[\rho_n]$'', the same jump as in
+  Proposition~2) and Barthe et al.\ (arXiv:2510.07051, App.~A.4.3, Example~50: ``The
+  expectation value can `escape' to infinity even if the state converges strongly''). The
+  brief's reason, that convergence of distributions does not give convergence of means, was
+  not found as an argument; Wehrl (Rev.\ Mod.\ Phys.\ 50 (1978) 221, Sec.~II.D) adds
+  convergence of the energies as a separate hypothesis to trace-norm convergence.
+
+  That the expectation of a semibounded observable is lower semicontinuous (\lean{further-results.tex},
+  Sec.~1) is Schm\"udgen (\emph{Unbounded Self-adjoint Operators on Hilbert Space}, GTM~265,
+  Prop.~10.1) and Simon (arXiv:1711.00528, Thm.~10.14, after Kato and Davies); van Luijk
+  (eq.~(2.8)) and Barthe et al.\ (Theorem~49) use it for the energy of mixed states. The
+  truncations in its proof are those by which Kraus and Schr\"oter (Int.\ J.\ Theor.\ Phys.\ 7
+  (1973) 431, eqs.~(1.4)--(1.5) and Lemma~1) define the expectation of an unbounded
+  observable, ``because each real measuring instrument for $A$ has a finite scale''; it exists
+  exactly on the form domain. They do not discuss continuity.
+\item \emph{Classical cutoffs.} CCA (Sec.~VIII and its footnote~12) gives the quantum half by
+  the Paley--Wiener theorem: ``we cannot have compact support in both position and momentum''.
+  The stronger theorem for supports of finite measure is Benedicks' (J.\ Math.\ Anal.\ Appl.\
+  106 (1985) 180, Theorem~2; Folland and Sitaram, J.\ Fourier Anal.\ Appl.\ 3 (1997) 207,
+  Theorem~7.2); Amrein and Berthier (J.\ Funct.\ Anal.\ 24 (1977) 258) give the motive, ``the
+  joint measurement of incompatible observables in quantum mechanics''. In relativistic field
+  theory a cutoff in position alone is already impossible: ``it is not possible to define a
+  class of states strictly localized in a finite region of space'' (Haag and Swieca, Commun.\
+  Math.\ Phys.\ 1 (1965) 308, p.~309, after Reeh and Schlieder). Lu
+  (arXiv:2603.10601, p.~5) uses that ``if $\psi$ has compact support, $\exp(-iH_0t)\psi$ does
+  not have compact support for any $t \ne 0$'' against CCA, which is the second ingredient of
+  \lean{further-results.tex}, Sec.~2. A cutoff in one quantity, for instance the energy, is not
+  excluded by any of these; van Luijk (arXiv:2405.10259, p.~2) notes its cost, that ``the
+  truncation completely butchers algebraic relations between observables''. The
+  formalization's reading, no cutoff in position and momentum together
+  (\lean{quantum_no_cutoff}), is the one the literature supports.
+\item \emph{[B]WDQ and Proposition~3.} The example is CCA's (Sec.~III, eqs.~(1)--(3)), given
+  without a source. Its footnote~10 already observes that a classical change of coordinates
+  can also turn finite moments into infinite ones, and its appendix (Sec.~VIII) notes that on
+  the Schwartz space the change of coordinates is ``automatically ruled out''. Before CCA the
+  domain fact appears without comment. DeWitt (Phys.\ Rev.\ 85 (1952) 653) represents the point
+  transformations by a subgroup of the unitary operators, with quantum analogues ``covariant
+  under general coordinate transformations'', and does not discuss domains. Ohnuki and Watanabe (J.\ Anal.\ Appl.\ 1 (2003) 193,
+  arXiv:1209.1185, Theorem~2.1(a) and Lemma~4.6) show that the new coordinate of a point
+  transformation is self-adjoint on $\{u : u, f_\alpha u \in L^2\}$ and unitarily equivalent to
+  a multiplication operator by the half-density unitary, so its domain depends on the frame.
+  Gotay (arXiv:math-ph/9809011, Sec.~5.1, Cor.~9) quantizes the point transformations
+  $f^i(q)p_i + g(q)$ only for polynomial $f^i$, $g$, on the Schwartz space. Antoine (J.\ Math.\
+  Phys.\ 10 (1969) 53 and 2276) requires the rigged space to be invariant under the symmetry
+  group, for finite-dimensional Lie groups; Goldin and Sharp (arXiv:2404.18274, Sec.~2.3)
+  admit only diffeomorphisms that ``always approach the identity rapidly at infinity''. None
+  of them states that finite variance depends on the frame. The abstract form of the problem
+  is von Neumann's theorem (Zur Theorie der unbeschr\"ankten Matrizen, J.\ Reine Angew.\
+  Math.\ 161 (1929) 208, Satz~18, p.~232): ``Es gibt zu jedem nicht beschr\"ankten H.\,O.\
+  $R$ einen unit\"aren Operator $U$, so da\ss{} f\"ur kein $f \neq 0$ $Rf$, $URU^{-1}f$ beide
+  sinnvoll sind'', that is, $D(URU^{-1}) \cap D(R) = \{0\}$ (on a separable Hilbert space; it
+  fails as stated without separability, ter Elst and Sauter, arXiv:1504.07790, Example~2.2). This
+  is what arXiv:2608.27543 (Theorem~3) says of the positions of two frames, that ``their
+  domains can, in principle, even be disjoint''. Von Neumann put the pathology in the
+  unitaries: ``Noch eher sind diejenigen unit\"aren Matrizen als pathologisch zu bezeichnen,
+  die unsere paradoxen [\ldots] \"Aquivalenzen vermitteln, trotzdem gerade diese beschr\"ankt
+  sind!'' (p.~229), and after the proof of Satz~18 (p.~234): ``wenn man also hierin eine
+  Pathologie sieht, so hat man dieselbe bei den unit\"aren Operatoren zu suchen''. Earman (\emph{Quantum physics in
+  non-separable Hilbert spaces}, preprint, 2020, p.~16 of the PDF) restates the theorem, and
+  von Neumann's letter to Birkhoff of 6~November [1935?] (\emph{Selected Letters}, ed.\ R\'edei,
+  AMS 2005, p.~55) uses it. A single smooth change of frame never separates the domains of
+  the positions, since compactly supported states lie in both; \lean{further-results.tex},
+  Sec.~2, shows what all of them together do.
+
+  Lemos (Sec.~II.A, eqs.~(13)--(16)) replies that the change of variables is a change of
+  basis, so the position in the frame $y$ is $UXU^\dagger$, ``the multiplication operator by
+  $f^{-1}(y)$'', with $\langle Y\rangle = \langle X\rangle$; that from a finite $\langle
+  x\rangle$ one can get an infinite $\langle y\rangle$ ``is correct but is of no
+  consequence''. This is parts~(1) and~(2) of the covariant reading in
+  \lean{further-results.tex}, Sec.~3. Carcassi, Rozite and Aidala answer that the brief's
+  transformation is active, not a change of basis. Lu (arXiv:2603.10601, Sec.~3) objects that
+  ``$\langle x\rangle_\psi$ must be finite while $\langle e^x\rangle_\psi$ can be infinite. Yet
+  they are measured by the same procedure'', and in arXiv:2609.28136 (Sec.~2) calls the change
+  from finite to infinite expectations unproblematic in either reading.
+\item \emph{[B]STDIST and Proposition~4.} Roberts (J.\ Math.\ Phys.\ 7 (1966) 1097, Sec.~2,
+  p.~1098) states the argument: with all rays as states and all self-adjoint operators as
+  observables, ``the mathematical structures assigned to these quantum systems are mutually
+  isomorphic. Yet we can clearly distinguish between the different physical systems''. His
+  fix is the labelled Hilbert space, whose isomorphisms must carry the labelled observables
+  into each other. Later statements of the fact, each with the observables as the remedy:
+  Earman (2020, Sec.~1) adds that all infinite-dimensional separable
+  Hilbert spaces being ``the `same' '' is no reason to assume separability, which QSTO:H does
+  and Proposition~4 needs: ``unless one believes that (quantum) Nature must be simple, a
+  better reason for restricting to separable Hilbert spaces must be found''.
+  Wallace (arXiv:quant-ph/0112148, Sec.~2.2: ``all Hilbert spaces are isomorphic, so it is
+  through the observables that we are able to give physical meaning to a theory''); Halvorson
+  (arXiv:math-ph/0602036, Remark~4.1: ``all separable Hilbert spaces are isomorphic --- there
+  is no difference between Fock space and the single particle space''); Carroll
+  (arXiv:2103.09780, p.~4: ``Hilbert space itself is featureless''); van Enk and Steck
+  (arXiv:2502.08494, Sec.~I), who ask ``what determines the physical differences between
+  different physical systems'' and answer with the Hamiltonian and its conjugate pairs.
+  Zanardi, Lidar and Lloyd (Phys.\ Rev.\ Lett.\ 92 (2004) 060402) and Cotler, Penington and
+  Ranard (arXiv:1702.06142) make the tensor-product structure depend on the observables; Stoica
+  (arXiv:2310.15090) argues that even the state with its Hamiltonian does not fix it. Lemos
+  (Sec.~III) replies that ``a quantum system is not defined
+  solely by the Hilbert space but also by the observables, particularly the Hamiltonian''; Gieres
+  (Sec.~3.2, Theorem~2) calls isomorphic Hilbert spaces ``completely equivalent mathematical
+  structures''. An algebraic answer is Buchholz (J.\ Funct.\ Anal.\ 266 (2014) 3286,
+  arXiv:1307.6416, Theorem~3.7): in the resolvent algebra the number of degrees of freedom is
+  an isomorphism invariant.
+\item \emph{``Schwartz spaces present the same problem''.} The mathematical fact
+  $\mathcal{S}(\mathbb{R}^n) \cong s$ is in Meise and Vogt (\emph{Introduction to Functional
+  Analysis}, 1997); we found no physics source that draws the consequence.
+\item \emph{Sec.~5, Additional remarks.} The remark on commutators is in Gieres (Sec.~2.2.3 and
+  the appendix: ``this fundamental relation cannot be discussed without worrying about the
+  domains of definition of operators'') and in de la Madrid (Sec.~1: ``commutation relations
+  not well defined on the whole'' Hilbert space). For the remarks on point-wise values and on
+  the domain of the Schr\"odinger equation we found no source that makes them as physical
+  objections; de la Madrid calls the rigged Hilbert space ``the natural setting for the
+  solutions of the Schr\"odinger equation''. Dirac (Phys.\ Rev.\ 139 (1965) B684, p.~B685)
+  makes a stronger claim for quantum electrodynamics: the interaction ``is so violent that if
+  we start with a particular state vector in Hilbert space to represent the initial state, it
+  gets knocked right out of Hilbert space in any time interval, however short'', so the
+  Schr\"odinger equation has no solution in Hilbert space at all.
+\item \emph{Sec.~6, Conclusion.} Dirac (\emph{Lectures on Quantum Field Theory}, Yeshiva
+  University, 1966, Lecture~1) concludes that ``in quantum field theory the state vectors are
+  not in Hilbert space'' and that mathematicians made ``a wrong guess when they thought that
+  Hilbert spaces were adequate for physical purposes'', for reasons of field theory, and
+  leaves the replacement unspecified; already in 1965 (p.~B685) he concludes that the state
+  vector ``must therefore be in some more general space than a Hilbert space''. Von Neumann
+  wrote to Birkhoff on 13~November [1935?] ``I do not believe absolutely in Hilbert space any
+  more'' (\emph{Selected Letters}, ed.\ R\'edei, AMS 2005, p.~59). R\'edei (Stud.\ Hist.\ Phil.\
+  Mod.\ Phys.\ 27 (1996) 493; \emph{Quantum Logic in Algebraic Approach}, Kluwer 1998, Ch.~7)
+  gives as the main motives an a priori probability, the finite trace of a type~II$_1$ factor,
+  and a modular lattice of projections. Unbounded operators were a motive too, and closer to
+  the brief. Murray and von Neumann (Ann.\ Math.\ 37 (1936) 116, Introduction, p.~122) write
+  that the closed densely defined operators on a Hilbert space ``behave very pathologically
+  from the point of view of operator algebra: Thus if $A, B$ [\ldots], then $A + B$ and $AB$
+  cannot be formed in general'', and expect the type~II$_1$ factors to ``indicate a way out of
+  the paradoxes of unbounded operator theory'' (p.~116). The letter of 6~November [1935?]
+  (p.~55) blames the failure of modularity on ``the existence of `pathological' operators ---
+  like $X$, $Y$ above --- in Hilbert space'', two unbounded self-adjoint operators whose
+  domains meet only in~$0$; R\'edei's comments on it (p.~25) call this pathology ``one of the
+  main reasons'' for von Neumann's preference. Roberts (1966) and de la Madrid (2005) are the
+  earlier proposals to fix the model rather than work around it. Feintzeig (Philos.\ Sci.\ 85
+  (2018) 102), for C*-algebras of bounded quantities, shows that one can change the algebra of
+  quantities ``in order to rule out unphysical states''.
+\end{itemize}
+Read and found not to bear on the brief: Fredenhagen and Hertel (Commun.\ Math.\ Phys.\ 80
+(1981) 555), Wallace (Stud.\ Hist.\ Phil.\ Mod.\ Phys.\ 42 (2011) 116). Not checked: the textbooks of Hall, Teschl, Galindo--Pascual, Prugove\v{c}ki and Jauch, which may
+contain an example like that of Proposition~2.
 
 \end{document}

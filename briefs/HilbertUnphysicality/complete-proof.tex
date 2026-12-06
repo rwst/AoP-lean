@@ -1,0 +1,551 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Sch}{\mathcal S}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+
+\title{Complete proof of Theorem~5 of the brief\\
+  \emph{Unphysicality of Hilbert spaces for quantum mechanics}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{6 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives the complete proof of Theorem~5 of the technical brief \emph{Unphysicality
+  of Hilbert spaces for quantum mechanics}~\cite{brief}: over the Hilbert-space formulation
+  QSTO:H, the conditions [B]COBS, [B]WDQ and [B]STDIST are not guaranteed. It also proves the
+  remarks that accompany the theorem: that Schwartz spaces present the same problem, that
+  classical mechanics allows a cutoff on all variables and quantum mechanics does not, and the
+  three remarks of the brief's Section~5. The statements and proofs are those checked in Lean,
+  written out in prose; where a step is a textbook result, it is cited instead of proved. Two
+  kinds of places are marked. \gen marks where the statement or the argument is more general
+  than in the brief. \gap marks a step, a reading or a proof that the brief leaves out. Each of
+  these steps holds, so the brief's results stand as stated.
+\end{abstract}
+
+\section{Setting and conditions}
+
+Throughout, $\Hil$ is a complex Hilbert space, with inner product $\braket{x|y}$ linear in
+$y$. An \emph{operator} $A$ on $\Hil$ is a linear map defined on a subspace $\D(A)$; it is
+\emph{symmetric} if $\braket{Ax|y} = \braket{x|Ay}$ on $\D(A)$, and \emph{self-adjoint} if
+$\D(A)$ is dense and $A = A^*$. It is \emph{unbounded on its domain} if for every $C$ there is
+$x \in \D(A)$ with $\|Ax\| > C\|x\|$. For $x \in \D(A)\setminus\{0\}$ the expectation of $A$ is
+$E_A(x) = \operatorname{Re}\braket{x|Ax}/\|x\|^2$.
+
+The brief's background condition is:
+
+\begin{definition}[QSTO:H]
+  The states of a quantum system are the rays of a separable complex Hilbert space $\Hil$,
+  the ensembles are the density operators on $\Hil$ (positive, trace class, trace one), the
+  observables are the self-adjoint operators, the conditional probability is the Born rule
+  $p(\psi|\phi) = |\braket{\phi|\psi}|^2/(\|\psi\|^2\|\phi\|^2)$, and the entropy is
+  $S(\rho) = -\operatorname{tr}(\rho\log\rho) \in [0, \infty]$.
+\end{definition}
+
+The three conditions are stated in the brief in words, each with a minimum form. Theorem~5
+claims that they are \emph{not guaranteed}; this is read as: for each condition there is a
+system to which QSTO:H applies and for which the minimum form fails.
+
+\begin{definition}[minimum forms]\leavevmode
+  \begin{itemize}
+  \item {[B]COBS} for an observable $A$: $E_A$ is continuous on $\D(A)\setminus\{0\}$, with
+    the topology of $\Hil$.
+  \item {[B]WDQ} for a change of frame between two observers, with positions $X$ and $Y$ and
+    unitary $U$ taking the first observer's description to the second's: $\psi \in \D(X)$
+    implies $U\psi \in \D(Y)$.
+  \item {[B]STDIST} for $n \ne m$ continuous degrees of freedom: there is no unitary
+    $L^2(\R^n) \to L^2(\R^m)$ that carries the QSTO:H model of one system onto that of the
+    other.
+  \end{itemize}
+\end{definition}
+
+\gap The current brief gives [B]STDIST no minimum form (``systems with a different number of
+degrees of freedom are distinct''); the one above is that of the previous version, ``should
+not have the same mathematical representation'', which the proof of Theorem~5 still uses.
+For [B]WDQ the unitary must be the one of the change of frame: for an arbitrary unitary the
+failure would be trivial.
+
+\section{The four propositions}
+
+\subsection{Proposition 1}
+
+\begin{proposition}[Proposition~1]\label{prop:1}\leavevmode
+  \begin{enumerate}
+  \item A linear map $T\colon E \to F$ between normed spaces that is unbounded is not
+    continuous.
+  \item (Hellinger--Toeplitz) A symmetric operator defined on all of $\Hil$ is bounded.
+  \item A symmetric operator that is unbounded on its domain is not defined on all of $\Hil$.
+  \end{enumerate}
+  In particular an unbounded self-adjoint $A$ has $\D(A) \ne \Hil$ and is not continuous on
+  $\D(A)$ with the norm of $\Hil$.
+\end{proposition}
+
+\begin{proof}
+  (1) A continuous linear map between normed spaces is bounded. (2) is the Hellinger--Toeplitz
+  theorem~\cite[Sec.~III.5, Corollary]{RS1}, proved by the closed graph theorem as in the
+  brief. (3) follows from (2) applied to $A$ on $\D(A) = \Hil$.
+\end{proof}
+
+\gen Part~(1) holds for any normed spaces over a nontrivially normed field, and
+part~(2) needs only symmetry, not self-adjointness. The brief's explicit sequence $y_n$ is one
+proof of~(1).
+
+\subsection{Proposition 2: the number operator}
+
+\begin{lemma}[diagonal operators]\label{lem:diagonal}
+  Let $\iota$ be any index set and $a\colon \iota \to \R$. The operator
+  $D_a\,x = (a_i x_i)_i$ on $\ell^2(\iota)$, with maximal domain
+  $\D(D_a) = \{x : \sum_i a_i^2|x_i|^2 < \infty\}$, is self-adjoint.
+\end{lemma}
+
+\begin{proof}
+  This is the brief's proof for $N$, which uses only that the entries are real. The domain
+  contains the finitely supported vectors, so it is dense; $D_a$ is symmetric. If
+  $z \in \D(D_a^*)$, testing against the basis vectors gives $(D_a^*z)_i = a_iz_i$, so
+  $z \in \D(D_a)$ and $D_a^*z = D_az$.
+\end{proof}
+
+\gen The brief proves this for $\iota = \N_0$ and $a_n = n$.
+
+\begin{proposition}[Proposition~2]\label{prop:2}
+  On $\ell^2(\N_0)$ let $N = D_a$ with $a_n = n$. Then $N$ is self-adjoint and unbounded on
+  its domain. Define $E_N(x) = \sum_n n|x_n|^2/\|x\|^2 \in [0,\infty]$ for $x \ne 0$. Then
+  $E_N(x) = \operatorname{Re}\braket{x|Nx}/\|x\|^2$ on $\D(N)\setminus\{0\}$, and $E_N$ is not
+  continuous at $e_0$ on $\D(N)\setminus\{0\}$.
+\end{proposition}
+
+\begin{proof}
+  Self-adjointness is Lemma~\ref{lem:diagonal}, and $\|Ne_n\| = n$. With the brief's
+  $x_j = \sqrt{1 - 1/j}\,e_0 + \sqrt{1/j}\,e_j$, every $x_j$ lies in $\D(N)\setminus\{0\}$,
+  $x_j \to e_0$, $E_N(x_j) = 1$ for $j \ge 1$ and $E_N(e_0) = 0$.
+\end{proof}
+
+\gen $E_N$ is defined on all of $\ell^2\setminus\{0\}$, with values in $[0, \infty]$, and
+agrees with the brief's $E_N$ on $\D(N)$; discontinuity is stated for the subspace
+$\D(N)\setminus\{0\}$, which is the minimum form of [B]COBS.
+
+\subsection{Proposition 3: a change of frame}
+
+\begin{lemma}[change of variables]\label{lem:cov}
+  Let $g\colon \R \to \R$ be a bijection such that $g$ and $g^{-1}$ are differentiable. Then
+  $(U_g\psi)(y) = \sqrt{|g'(y)|}\,\psi(g(y))$ defines a unitary $U_g$ of $L^2(\R)$, with inverse
+  $U_{g^{-1}}$. For every measurable $a\colon \R \to \R$ and $\psi \in L^2(\R)$,
+  $a\psi \in L^2$ if and only if $(a\circ g)\,U_g\psi \in L^2$, and then
+  $U_g(a\psi) = (a \circ g)\,U_g\psi$.
+\end{lemma}
+
+\begin{proof}
+  The change of variables formula for a differentiable injective map~\cite[Thm.~7.26]{Rudin}
+  gives $\int |a(g(y))|^2|\psi(g(y))|^2|g'(y)|\,dy = \int |a(x)|^2|\psi(x)|^2\,dx$; with
+  $a = 1$ this shows that $U_g$ is an isometry. $U_{g^{-1}}U_g = 1$ by the chain rule, as in
+  the brief, so $U_g$ is onto. The identity for $a$ is pointwise.
+\end{proof}
+
+\gen The brief uses a smooth increasing $g$; the lemma needs only differentiability of $g$ and
+$g^{-1}$, and covers decreasing $g$ by the absolute value.
+
+\begin{lemma}[multiplication operators]\label{lem:mult}
+  Let $(X, \mu)$ be a measure space and $a\colon X \to \R$ measurable. Multiplication by $a$ on
+  $L^2(\mu)$, with maximal domain $\D(M_a) = \{\psi : a\psi \in L^2\}$, is self-adjoint.
+\end{lemma}
+
+\begin{proof}
+  For $\sigma$-finite $\mu$ this is~\cite[Example~3.8]{Schmudgen}. In general: $\D(M_a)$ is
+  dense, since $1_{\{|a| \le n\}}\psi \to \psi$; $M_a$ is symmetric; and for
+  $y \in \D(M_a^*)$, testing $M_a^*$ against $1_{\{|a|\le n\}}(ay - M_a^*y)$ gives
+  $M_a^*y = ay$ almost everywhere on each set $\{|a| \le n\}$, hence everywhere, so
+  $y \in \D(M_a)$.
+\end{proof}
+
+\gen No $\sigma$-finiteness is needed. The brief takes self-adjointness of $X$ and $Y$ for
+granted.
+
+\begin{proposition}[Proposition~3]\label{prop:3}
+  Let $f(x) = \tan(\tfrac\pi2\operatorname{erf}x)$. Then $f$ is a strictly increasing bijection
+  of $\R$, and $g = f^{-1}$ is differentiable with $g' > 0$. Let $U = U_g$, and let
+  $X = Y = M_{\mathrm{id}}$ on $\D = \{\psi : x\psi \in L^2(\R)\}$. Let
+  $\psi(x) = (e^{-x^2}/\sqrt\pi)^{1/2}$ and $\phi(y) = (\pi(1 + y^2))^{-1/2}$. Then
+  \begin{enumerate}
+  \item $\|\psi\| = \|\phi\| = 1$, $U\psi = \phi$, $\psi \in \D(X)$ and $\phi \notin \D(Y)$;
+  \item $X$ and $Y$ are self-adjoint;
+  \item $UXU^{-1}$ is multiplication by $g$, with domain $U\D(X)$; it is self-adjoint, and
+    $UXU^{-1} \ne Y$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  The properties of $f$ and $g$ are the brief's computation, $f' > 0$ and
+  $f(x) \to \pm\infty$. (1) is the brief's computation; at the level of densities it reads
+  $|\phi(f(x))|^2 f'(x) = |\psi(x)|^2$, or after integration
+  $\arctan(f(x))/\pi = \operatorname{erf}(x)/2$. (2) is Lemma~\ref{lem:mult}. (3)
+  Lemma~\ref{lem:cov} with $a(x) = x$ gives $U\D(X) = \{\chi : g\chi \in L^2\}$ and
+  $UXU^{-1}\chi = g\chi$; self-adjointness is preserved by unitary conjugation. Finally
+  $U\psi \in U\D(X)$ but $U\psi = \phi \notin \D(Y)$, so the two operators have different
+  domains.
+\end{proof}
+
+\gap The brief calls $f$ smooth; only differentiability is proved and used. That
+$UXU^{-1} \ne Y$ is implicit in the brief.
+
+\subsection{Proposition 4}
+
+\begin{proposition}[Proposition~4]\label{prop:4}
+  Any two separable infinite-dimensional complex Hilbert spaces are unitarily isomorphic. In
+  particular $L^2(\R^n) \cong L^2(\R^m)$ for all $n, m \ge 1$.
+\end{proposition}
+
+\begin{proof}
+  The first statement is~\cite[Thm.~II.7]{RS1}, by the brief's argument. $L^2(\R^n)$ is
+  separable~\cite[Thm.~4.13]{Brezis} and infinite-dimensional, as it contains the indicators of
+  infinitely many disjoint unit cubes.
+\end{proof}
+
+\begin{lemma}[a unitary carries the model]\label{lem:carries}
+  Let $U\colon \Hil \to \mathcal K$ be a unitary between complex Hilbert spaces. Then $U$
+  induces a bijection of rays and preserves the Born rule; $\rho \mapsto U\rho U^{-1}$ is a
+  bijection of the bounded operators that maps density operators exactly onto density
+  operators and preserves the von Neumann entropy; and $T \mapsto UTU^{-1}$, with domain
+  $U\D(T)$, is a bijection of the operators that maps self-adjoint operators exactly onto
+  self-adjoint operators.
+\end{lemma}
+
+\begin{proof}
+  $U$ preserves inner products, hence the Born rule. Conjugation by $U$ preserves positivity,
+  the trace-class property and the trace, and maps $\rho$ to an operator with the same
+  eigenvalues and multiplicities, so the same entropy. $(UTU^{-1})^* = UT^*U^{-1}$, so
+  self-adjointness is preserved. Each map has the inverse given by $U^{-1}$.
+\end{proof}
+
+\gap The brief states these facts without proof. \gen They hold for every unitary, not only
+for the one of Proposition~\ref{prop:4}, and with the entropy allowed to be infinite.
+
+\section{Theorem 5}
+
+\begin{theorem}[Theorem~5]\label{thm:main}
+  Over QSTO:H, [B]COBS, [B]WDQ and [B]STDIST are not guaranteed:
+  \begin{enumerate}
+  \item {[B]COBS} fails for the number operator $N$ of the harmonic oscillator;
+  \item {[B]WDQ} fails for one spatial degree of freedom and the change of frame
+    $y = f(x)$ of Proposition~\ref{prop:3};
+  \item {[B]STDIST} fails for any $n \ne m$ continuous degrees of freedom.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  (1) $N$ is an observable of QSTO:H by Proposition~\ref{prop:2}, and $E_N$ is not continuous
+  on $\D(N)\setminus\{0\}$. (2) By Proposition~\ref{prop:3}, $X$ and $Y$ are observables,
+  $\psi \in \D(X)$ and $U\psi \notin \D(Y)$. (3) By Proposition~\ref{prop:4} there is a unitary
+  $U\colon L^2(\R^n) \to L^2(\R^m)$, and by Lemma~\ref{lem:carries} it carries the QSTO:H
+  model.
+\end{proof}
+
+The brief's remark that a normalized $\psi$ lies in $\D(O)$ exactly when
+$E[O^2|\psi] < \infty$ is used only for the position. There $\|X\psi\|^2 = \int x^2|\psi|^2\,dx$,
+so the remark is the definition of $\D(X)$, and the general statement is not needed.
+
+\section{Schwartz spaces present the same problem}
+
+The proof of Theorem~5 ends with ``This third failure is not related to the problems of
+continuity, as Schwartz spaces present the same problem.''
+
+\begin{theorem}\label{thm:schwartz}
+  For all $n, m \ge 1$ there is a unitary $U\colon L^2(\R^n) \to L^2(\R^m)$ that maps
+  $\Sch(\R^n)$ onto $\Sch(\R^m)$, as an isomorphism of topological vector spaces. By
+  Lemma~\ref{lem:carries}, $U$ carries the QSTO:H model.
+\end{theorem}
+
+\begin{proof}
+  \gap The brief gives no proof and does not say which structure on $\Sch(\R^n)$ is meant; the
+  theorem gives the strongest reading, the rigged Hilbert space
+  $\Sch(\R^n) \subseteq L^2(\R^n)$. Let $h_\alpha$, $\alpha \in \N^n$, be the Hermite
+  functions, an orthonormal basis of $L^2(\R^n)$. By the $N$-representation
+  theorem~\cite[Thm.~V.13]{RS1}, $\varphi \mapsto (\braket{h_\alpha|\varphi})_\alpha$ is a
+  topological isomorphism of $\Sch(\R^n)$ onto the space of rapidly decreasing multisequences,
+  with the seminorms $\sup_\alpha(1 + |\alpha|)^K|c_\alpha|$. Choose a bijection
+  $\sigma\colon \N^n \to \N^m$ such that $1 + |\sigma(\alpha)|$ and $1 + |\alpha|$ are bounded
+  by polynomials in each other; iterated Cantor pairings give one, since the Cantor pairing
+  $\pi(a,b)$ satisfies $\max(a,b) \le \pi(a,b) \le (a + b + 1)^2$. Then
+  $Uh_\alpha = h_{\sigma(\alpha)}$ extends to a unitary, and it maps rapidly decreasing
+  coefficient sequences onto rapidly decreasing ones, with each seminorm bounded by finitely
+  many others.
+\end{proof}
+
+The Lean proof does not use~\cite{RS1}: it proves the coefficient characterization from
+the operator $\sum_i(x_i + \partial_i)(x_i - \partial_i) + 2$, which multiplies $c_\alpha$ by
+$2(|\alpha| + 1 + n)$, together with a Sobolev bound for the values, Parseval's identity and
+the ladder relations. As in Theorem~\ref{thm:main}, $U$ does not carry the positions and
+momenta; the systems are told apart only by the observables.
+
+\section{Classical cutoffs}
+
+In the proof of Theorem~5 the brief says that classically ``one can, in principle, put a cutoff
+on all variables and work only with joint probability distributions in that compact region'',
+with ``compact support, which bound all moments'', and that ``Quantum mechanics does not allow
+that''. \gap Neither the classical states nor the quantum statement is specified in the brief.
+The following readings are choices made in the formalization.
+
+\begin{proposition}[the classical cutoff]\label{prop:classical}
+  Let $K \subseteq \R^n \times \R^n$ be compact and let $\mathcal P_K$ be the set of probability
+  measures on phase space with $\mu(K^c) = 0$, with the topology of weak convergence.
+  \begin{enumerate}
+  \item ([B]COBS) For every continuous $h$, every $\mu \in \mathcal P_K$ integrates $h$, and
+    $\mu \mapsto \int h\,d\mu$ is continuous on $\mathcal P_K$.
+  \item ([B]WDQ) For every continuous $\varphi$ of phase space and $\mu \in \mathcal P_K$, the
+    image measure is concentrated on the compact set $\varphi(K)$, so it integrates every
+    continuous function: all moments stay finite.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) $h$ agrees on $K$ with the bounded continuous function obtained by clamping $h$ to
+  $[\min_K h, \max_K h]$, and weak convergence is convergence of the integrals of bounded
+  continuous functions. (2) $\varphi(K)$ is compact, and $\mu(\varphi^{-1}(\varphi(K))^c) \le
+  \mu(K^c) = 0$; apply (1) to the image measure.
+\end{proof}
+
+\begin{theorem}[no quantum cutoff]\label{thm:nocutoff}
+  Let $\psi \in L^2(\R)$ vanish almost everywhere outside a bounded interval, and let its
+  Fourier transform $\F\psi$ vanish on a nonempty open set. Then $\psi = 0$. In particular no
+  nonzero state has a cutoff on both position and momentum.
+\end{theorem}
+
+\begin{proof}
+  $\psi$ is integrable, so $\F\psi$ extends to an entire function (the easy half of the
+  Paley--Wiener theorem~\cite[Thm.~19.3]{Rudin}). It vanishes on an open set, hence everywhere,
+  and $\psi = 0$ by injectivity of the Fourier transform.
+\end{proof}
+
+\gen The theorem needs only that $\F\psi$ vanish on some nonempty open set, not outside a
+bounded one. The stronger theorem of Benedicks~\cite[Thm.~2]{Benedicks}, for supports of finite
+measure, is not needed. A cutoff on position alone is allowed: smooth compactly supported states
+have finite moments of all orders in position and momentum. So ``does not allow that'' holds for
+a cutoff on position and momentum together, which is what a cutoff on all variables includes.
+
+\section{The additional remarks of Section 5}
+
+\subsection{The Schrödinger equation holds only on the domain of \texorpdfstring{$H$}{H}}
+
+\gap The brief says that the equation is valid only on $\D(H)$. This is read dynamically.
+
+\begin{theorem}\label{thm:schrodinger}
+  Let $H$ be self-adjoint and unbounded on its domain, and $\hbar \ne 0$. Then
+  $\D(H) \ne \Hil$; the evolution $U(t) = e^{-itH/\hbar}$ is a unitary group defined on all of
+  $\Hil$; for $\psi \in \D(H)$ the orbit $\psi(t) = U(t)\psi$ satisfies
+  $i\hbar\,\psi'(t) = H\psi(t)$; and for $\psi \notin \D(H)$ it is differentiable at no time.
+\end{theorem}
+
+\begin{proof}
+  $\D(H) \ne \Hil$ is Proposition~\ref{prop:1}(3). The rest is~\cite[Thm.~VIII.7]{RS1}: the
+  difference quotient of $U(\cdot)\psi$ at $0$ converges exactly when $\psi \in \D(H)$. At a
+  time $t$ the orbit is $s \mapsto U(s)U(t)\psi$ near $s = 0$, and $U(t)$ maps $\D(H)$ onto
+  itself, so the same holds at every $t$.
+\end{proof}
+
+\gen The theorem covers every self-adjoint Hamiltonian. It applies to $P^2/2m + V$ whenever
+this operator has a self-adjoint realization that is unbounded on its domain. The
+formalization proves that it has one for:
+\begin{itemize}
+\item the free particle, $V = 0$, where $H_0 = \F^{-1}(2\pi^2\xi^2)\F$ is a multiplication
+  operator in momentum space (Lemma~\ref{lem:mult});
+\item the harmonic oscillator, in the number basis ($H = N$, Lemma~\ref{lem:diagonal}) and in
+  position space, where $H = \sum_n(n + \tfrac12)\ket{\psi_n}\bra{\psi_n}$ in the Hermite
+  basis equals the operator sum $H_0 + V$, with $V$ multiplication by $x^2/2$, on
+  $\D(H_0) \cap \D(V)$, and
+  $H\varphi = -\tfrac12\varphi'' + \tfrac12x^2\varphi$ for Schwartz functions $\varphi$;
+\item bounded measurable $V$, and more generally $V \in L^2 + L^\infty$, by the Kato--Rellich
+  theorem~\cite[Thm.~8.8]{Schmudgen}, with $\D(H) = \D(H_0)$;
+\item every real $V$ that is square integrable near each point of an open set whose
+  complement is null, which includes every continuous $V$ and every $V$ continuous off~$0$.
+  Here $H_0 + V$ on $\D(H_0) \cap \D(V)$ is densely defined, symmetric, unbounded, and commutes
+  with complex conjugation. So it has a self-adjoint extension by von Neumann's
+  theorem~\cite[Prop.~13.25(iii)]{Schmudgen}, and the theorem holds for each such extension.
+\end{itemize}
+For the oscillator the evolution is also built explicitly, as $e^{-itn}$ on the $n$-th
+coordinate, and is the one of Stone's theorem.
+
+For the potential part of the remark, $V(y) = y^2$ and the state $\phi$ of
+Proposition~\ref{prop:3} give $\phi \in L^2$ but $V\phi \notin L^2$.
+
+\subsection{Commutator relations must be restricted}
+
+\begin{proposition}\label{prop:ccr}
+  Let $\hbar \ne 0$.
+  \begin{enumerate}
+  \item On a nonzero Hilbert space there are no bounded $X, P$, and so, by
+    Proposition~\ref{prop:1}(2), no everywhere-defined symmetric $X, P$, with
+    $XP - PX = i\hbar I$.
+  \item On $L^2(\R)$, with $\hbar = 1$, let $X$ be multiplication by $x$ and
+    $P = \F^{-1}(2\pi\xi)\F$, and let $[X,P] = XP - PX$ on its natural domain
+    $\{\psi \in \D(X) \cap \D(P) : P\psi \in \D(X),\ X\psi \in \D(P)\}$. Then
+    $\D([X,P]) \ne L^2(\R)$, $\D([X,P])$ contains $\Sch(\R)$ and so is dense, and
+    $[X,P]\psi = i\psi$ on all of $\D([X,P])$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) In a nontrivial normed algebra no commutator is a nonzero multiple of the identity, by
+  the Wielandt--Wintner theorem~\cite{Wielandt, Wintner}. (2) $\D([X,P]) \subseteq \D(X) \ne
+  L^2$. Schwartz functions lie in every domain involved. For the identity, embed $L^2(\R)$ in
+  the tempered distributions, where $X$ is multiplication by $x$, $P = -i\,d/dx$, and the
+  Leibniz rule $\tfrac{d}{dx}(xu) = u + xu'$ gives $[X,P]u = iu$; the embedding is injective.
+\end{proof}
+
+\gap The brief states only that the relation is ``not literally true'' and ``must be
+restricted''. The proposition proves both halves: the relation cannot hold everywhere, and it
+holds on the whole natural domain, not only on a core.
+
+\subsection{Point-wise values are not well defined}
+
+\begin{proposition}\label{prop:pointwise}
+  For every $\psi \in L^2(\R)$, $x_0 \in \R$ and $c \in \C$ there is a representative of
+  $\psi$ with value $c$ at $x_0$; so neither $\psi(x_0)$ nor $|\psi(x_0)|^2$ is determined by
+  $\psi$. Moreover, no continuous linear functional on $L^2(\R)$ agrees with
+  $\varphi \mapsto \varphi(x_0)$ on $\Sch(\R)$.
+\end{proposition}
+
+\begin{proof}
+  Points are null sets, so changing a representative at one point gives another
+  representative. For the second part, smooth bumps of value $1$ at $x_0$ and shrinking support
+  have $L^2$ norm tending to $0$, so a continuous functional would map them to $0$, not $1$.
+\end{proof}
+
+\gen The second part is not in the brief: the value at a point cannot be fixed by a continuous
+choice either, even on Schwartz functions. That $|\psi(x)|^2$ is ``conceptually uniquely
+defined'' is the physical intuition the brief contrasts with, not a mathematical claim.
+
+\section{Lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, files
+\lean{briefs/HilbertUnphysicality/HilbertUnphysicality.lean} and, in
+\lean{briefs/HilbertUnphysicality/HilbertUnphysicality/}, \lean{SchwartzSpaces.lean},
+\lean{ClassicalCutoffs.lean}, \lean{KatoRellich.lean} and \lean{RealPotential.lean} (namespace
+\lean{HilbertUnphysicality}). The results depend on no axioms beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The cited textbook results are formalized too,
+in this repository's \lean{ForMathlib} or in its dependencies: the Hermite basis and the
+Kato--Rellich theorem come from TauCeti, the spectral theorem behind Stone's theorem from
+Physlib. The correspondence is:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Here & Lean \\
+\midrule
+Proposition~\ref{prop:1} & \lean{not_continuous_of_unbounded}, \lean{bounded_of_isSymmetric},
+  \lean{domain_ne_top_of_unbounded} \\
+Lemma~\ref{lem:diagonal} & \lean{lp.isSelfAdjoint_diagonal} (in \lean{ForMathlib}) \\
+Proposition~\ref{prop:2} & \lean{isSelfAdjoint_numberOp}, \lean{exists_lt_norm_numberOp},
+  \lean{expN_eq_inner}, \lean{expN_not_continuousWithinAt}, \lean{not_continuousOn_expN} \\
+Lemma~\ref{lem:cov} & \lean{Lp.compDiffeo}, \lean{Lp.compDiffeo_mulOp},
+  \lean{Lp.compDiffeo_mem_mulDomain_iff} (in \lean{ForMathlib}) \\
+Lemma~\ref{lem:mult} & \lean{L2.isSelfAdjoint_mulOp} (in \lean{ForMathlib}) \\
+Proposition~\ref{prop:3} & \lean{strictMono_frameChange}, \lean{surjective_frameChange},
+  \lean{hasDerivAt_frameIso_symm}, \lean{frameUnitary_gaussState},
+  \lean{gaussState_mem_positionDomain}, \lean{frameUnitary_gaussState_not_mem},
+  \lean{isSelfAdjoint_positionOp}, \lean{conjLinearPMap_frameUnitary_positionOp},
+  \lean{conjLinearPMap_frameUnitary_positionOp_ne} \\
+Proposition~\ref{prop:4} & \lean{nonempty_linearIsometryEquiv_of_separable} (in
+  \lean{ForMathlib}), \lean{L2_euclidean_iso} \\
+Lemma~\ref{lem:carries} & \lean{CarriesQSTO}, \lean{carriesQSTO} \\
+Theorem~\ref{thm:main} & \lean{theorem5} \\
+Theorem~\ref{thm:schwartz} & \lean{SchwartzMap.exists_unitary_schwartzEquiv},
+  \lean{schwartz_stdist} \\
+Proposition~\ref{prop:classical} & \lean{classical_cutoff_cobs}, \lean{classical_cutoff_wdq} \\
+Theorem~\ref{thm:nocutoff} & \lean{Real.ae_eq_zero_of_fourier_eqOn_zero} (in \lean{ForMathlib}),
+  \lean{quantum_no_cutoff} \\
+Theorem~\ref{thm:schrodinger} & \lean{schrodinger_only_on_domain},
+  \lean{oscillator_schrodinger_only_on_domain}, \lean{bounded_schrodinger_only_on_domain},
+  \lean{memLp_schrodinger_only_on_domain}, \lean{realPotential_schrodinger_only_on_domain},
+  \lean{not_memLp_sq_mul_frameUnitary_gaussState} \\
+Proposition~\ref{prop:ccr} & \lean{not_exists_ccr_bounded}, \lean{not_exists_ccr_symmetric},
+  \lean{commutator_relations} \\
+Proposition~\ref{prop:pointwise} & \lean{exists_representative_apply_eq},
+  \lean{not_exists_continuous_eval}, \lean{pointwise_values} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Related literature}
+
+The arguments of the brief go back to Carcassi, Calder\'on and Aidala~\cite{CCA}, and the
+conditions to~\cite{reverse}. Before them, [B]STDIST is Roberts' observation that with all rays
+and all self-adjoint operators ``the mathematical structures assigned to these quantum systems
+are mutually isomorphic''~\cite{Roberts}. A topology on the states in which the expectations
+of the canonical operators are continuous, the remedy behind [B]COBS, is in Kristensen, Mejlbo
+and Poulsen~\cite{KMP}. The abstract form of the failure of [B]WDQ is von Neumann's theorem
+that for every unbounded self-adjoint $R$ some unitary $U$ gives
+$\D(URU^{-1}) \cap \D(R) = \{0\}$~\cite[Satz~18]{vN29}. The literature, and the replies to the
+brief's argument, are collected in the formalization log.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Unphysicality of Hilbert spaces for quantum mechanics},
+  technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{CCA} G.~Carcassi, F.~Calder\'on, C.~A.~Aidala, \emph{The unphysicality of Hilbert
+  spaces}, Quantum Stud.: Math.\ Found.\ \textbf{12} (2025) 13, arXiv:2308.06669.
+\bibitem{reverse} G.~Carcassi, T.~Thrien, C.~A.~Aidala, \emph{Reverse physics for quantum
+  mechanics}, arXiv:2608.27543.
+\bibitem{RS1} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics~I: Functional
+  Analysis}, revised ed., Academic Press, 1980.
+\bibitem{Schmudgen} K.~Schm\"udgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space},
+  Graduate Texts in Mathematics~265, Springer, 2012.
+\bibitem{Rudin} W.~Rudin, \emph{Real and Complex Analysis}, 3rd ed., McGraw-Hill, 1987.
+\bibitem{Brezis} H.~Brezis, \emph{Functional Analysis, Sobolev Spaces and Partial Differential
+  Equations}, Springer, 2011.
+\bibitem{Benedicks} M.~Benedicks, \emph{On Fourier transforms of functions supported on sets of
+  finite Lebesgue measure}, J.\ Math.\ Anal.\ Appl.\ \textbf{106} (1985) 180--183.
+\bibitem{Wielandt} H.~Wielandt, \emph{\"Uber die Unbeschr\"anktheit der Operatoren der
+  Quantenmechanik}, Math.\ Ann.\ \textbf{121} (1949) 21.
+\bibitem{Wintner} A.~Wintner, \emph{The unboundedness of quantum-mechanical matrices}, Phys.\
+  Rev.\ \textbf{71} (1947) 738--739.
+\bibitem{Roberts} J.~E.~Roberts, \emph{The Dirac bra and ket formalism}, J.\ Math.\ Phys.\
+  \textbf{7} (1966) 1097--1104.
+\bibitem{KMP} P.~Kristensen, L.~Mejlbo, E.~T.~Poulsen, \emph{Tempered distributions in
+  infinitely many dimensions I. Canonical field operators}, Commun.\ Math.\ Phys.\ \textbf{1}
+  (1965) 175--214.
+\bibitem{vN29} J.~von Neumann, \emph{Zur Theorie der unbeschr\"ankten Matrizen}, J.\ Reine
+  Angew.\ Math.\ \textbf{161} (1929) 208--236.
+\end{thebibliography}
+
+\end{document}
