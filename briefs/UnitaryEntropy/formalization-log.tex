@@ -1653,4 +1653,151 @@ arguments that are new relative to this log:
   Section~\ref{sec:unitary-entropy-any-dim}.
 \end{itemize}
 
+\subsection{Literature}\label{sec:unitary-entropy-literature}
+
+The brief cites no sources. Every step of Theorem~2 is in print. The derivation of unitary
+evolution from the entropy of two-state mixtures goes back to Peres (1989). Hulpke et~al.\ (2006)
+follow the brief's route with entropy conservation. The time-independent theorem as a whole is
+stated by Herbut (2005), from results of Davies (1976). Two points were not found in the
+literature: the time-dependent version that the brief states, with EVDIFF and a Hamiltonian
+$H(t)$, and a differentiable choice of the phases of $U(t)$. Carcassi, Thrien and Aidala
+(arXiv:2608.27543, Theorem~8) restate the theorem for time-independent evolution, and they
+remark that a differentiable propagator extends it to the time-dependent case. They cite none of
+the works below. The literature shared with the brief ``Multiple equivalent characterizations of
+the Schr\"odinger equation'' (Kadison, Simon, Wigner, Bargmann, Geh\'er and the
+entropy-preserver theorems) is described in its log and only summarized here.
+\begin{itemize}
+\item \emph{Corollary~1.} The entropy of $\tfrac12\rho_\psi + \tfrac12\rho_\phi$ is the quantum
+  Jensen--Shannon divergence of the two pure states. Lamberti, Majtey, Borr\`as, Casas and
+  Plastino write it out as a function of $|\braket{\psi|\phi}|$ (Phys.\ Rev.\ A 77 (2008)
+  052311, eqs.~(17)--(18)). Moln\'ar and Timmermann (J.\ Phys.\ A 42 (2009) 015301, eq.~(2),
+  pp.~4--5) prove $S(\tfrac12(p+q)) = f(\sqrt{\operatorname{tr} pq})$ with $f$ strictly decreasing
+  on $[0,1]$. They take the eigenvalues $1 \pm |\braket{x|y}|$ of $p+q$ from its Gram matrix, as
+  Jozsa and Schlienz do (Phys.\ Rev.\ A 62 (2000) 012301). For any weight, the eigenvalues of
+  $\lambda P_u + (1-\lambda)P_v$ are $\tfrac12 \pm [\tfrac14 - \lambda(1-\lambda)(1-x)]^{1/2}$,
+  with $x = |\braket{u|v}|^2$ and $dS/dx < 0$ (Peres, below, eq.~(9.65)). Within the project the
+  statement is Proposition~10 of Carcassi, Calder\'on and Aidala (arXiv:2308.06669).
+\item \emph{DR-SCEQ $\Rightarrow$ DR-INFO.} Wehrl (Rev.\ Mod.\ Phys.\ 50 (1978) 221,
+  Sec.~I.B, eq.~(1.12), p.~227) notes that $e^{-iHt}\rho\,e^{iHt}$ has the eigenvalues of $\rho$,
+  so $S(\rho(t)) = S(\rho)$: ``In the classical case, the analogous statement is a consequence of
+  Liouville's theorem''. For a strongly continuous family of bounded $H(t)$, the propagator exists
+  by the Dyson expansion: Reed--Simon~II, Theorem~X.69, p.~282, which is
+  \lean{exists_propagator_of_continuous_apply}. The perturbations $H_0 + V(t)$ of
+  \lean{further-results.tex} are the ``interaction representation'' on p.~283 and Problem~66
+  there. Unbounded $H(t)$ are treated by Kato (J.\ Math.\ Soc.\ Japan 5 (1953) 208).
+\item \emph{Step~1.} ``For the pure states, and only for them, $S = 0$'' (Wehrl, Sec.~II.A,
+  p.~236).
+\item \emph{Step~2.} Peres (Phys.\ Rev.\ Lett.\ 63 (1989) 1114) gives the argument, and repeats it
+  in \emph{Quantum Theory: Concepts and Methods} (Kluwer 1993), Sec.~9-4, pp.~278--279,
+  eqs.~(9.64)--(9.67). Since $dS/dx < 0$, the second law requires $x(t) \le x(0)$ for every pair.
+  For a complete orthonormal set, $\sum_k |\braket{u_k|v}|^2 = 1$, so if one overlap decreased,
+  another would increase. Hence overlaps are preserved, and ``it then follows from Wigner's theorem
+  [\dots] that, with an appropriate choice of phases, the mapping $v(0) \to v(t)$ is unitary (the
+  anti-unitary alternative is ruled out by continuity)''. His argument differs from the brief's in
+  four ways.
+  \begin{itemize}
+  \item Peres assumes that pure states evolve to pure states (a nonlinear Schr\"odinger equation
+    on rays), so Step~1 is absent.
+  \item He uses non-decrease of the entropy rather than conservation.
+  \item He concludes only that the evolution is linear, with no Hamiltonian.
+  \item The completeness step needs the evolved $u_k(t)$ to be complete again. This holds in
+    finite dimension, but in infinite dimension it is the surjectivity that
+    \lean{shift_preserves_not_unitary} shows cannot be dropped.
+  \end{itemize}
+  Fedida and Kent (arXiv:2509.07096, section ``Peres' argument'') restate the argument and
+  question its assumptions for nonlinear theories.
+
+  Hulpke, Poulsen, Sanpera, Sen(De), Sen and Lewenstein (Found.\ Phys.\ 36 (2006) 477, Sec.~I.B)
+  take the brief's route with conservation. They assume that the von Neumann entropy is preserved
+  and that the evolution is linear on mixtures. Zero entropy sends pure states to pure states.
+  Equal eigenvalues of the mixtures $p\rho_{\phi_1} + (1-p)\rho_{\phi_2}$ before and after give
+  $|\braket{\psi_1|\psi_2}| = |\braket{\phi_1|\phi_2}|$ (their eq.~(9)), and Wigner's theorem
+  follows. Anti-unitaries are discarded because ``two consecutive antilinear operators act as a
+  linear operator''; this is the halving argument of the revised brief. They credit the result to
+  Peres's book, p.~278. Their map need not preserve the trace, and they do not discuss dimension
+  or surjectivity. They equate unitarity with the Schr\"odinger equation, without a counterpart of Step~3.
+
+  Moln\'ar and Timmermann (above) show that bijective maps on the states of a finite-dimensional
+  space that preserve the Jensen--Shannon divergence are unitary or anti-unitary conjugations.
+  The pure-state part of their proof (p.~5) is Corollary~1 and Step~2 almost word for word:
+  injectivity of $f$ gives $\operatorname{tr}\phi(p)\phi(q) = \operatorname{tr} pq$, and then
+  Wigner's theorem applies. They detect pure states by orthogonality (divergence $1$), not by
+  $S = 0$, and they assume no affinity. Virosztek (Lett.\ Math.\ Phys.\ 106 (2016),
+  arXiv:1601.06529) extends this to Jensen and Bregman divergences. Finite-dimensional theorems
+  for maps preserving the entropy of convex combinations are by He, Yuan and Hou (2015), Karder and
+  Petek (2017), Ga\'al and Nagy (2018), and Underwood and Hance (arXiv:2608.29373). The
+  non-bijective Wigner theorem used here is Geh\'er's (Phys.\ Lett.\ A 378 (2014) 2054).
+\item \emph{From pure states to a conjugation, without transition probabilities.} Davies
+  (\emph{Quantum Theory of Open Systems}, Academic Press 1976, Theorem~2.3.1, pp.~21--24) proves
+  that a positive linear map of the trace class that sends pure states to pure states has one of
+  three forms: $\rho \mapsto B\rho B^*$ with $B$ bounded and linear, $\rho \mapsto B\rho^* B^*$ with
+  $B$ conjugate-linear, or the degenerate form $\rho \mapsto \operatorname{tr}(\rho A)\ket\phi\bra\phi$. With trace
+  preservation $B$ is an isometry, the conclusion of \lean{exists_isometry_of_preserves}, which
+  the formalization reaches through Wigner's theorem. DR-INFO excludes the degenerate case, which
+  sends every mixed state to a pure one. Davies credits the theorem to his 1969 paper, which uses
+  a result of St{\o}rmer (1963). Corollary~2.3.2 (p.~25) adds a positive inverse and obtains a
+  unitary or anti-unitary. Theorem~2.3.4 (p.~26) states that a strongly continuous one-parameter
+  group of trace-preserving positive maps is $\rho \mapsto e^{-iHt}\rho\,e^{iHt}$ with $H$
+  self-adjoint. Its ``surprisingly difficult proof'' is omitted, with references to Kadison (1965)
+  and Varadarajan (1970).
+\item \emph{The theorem as a whole.} Herbut (arXiv:quant-ph/0507218, 2005) reads Davies's
+  Theorems~2.3.1 and~2.3.4 as follows: purely unitary dynamics of an isolated system is equivalent
+  to four conditions.
+  \begin{itemize}
+  \item The evolution is a single-valued, time-dependent map of the density matrices.
+  \item It preserves mixtures.
+  \item It preserves pure states.
+  \item It is continuous in time.
+  \end{itemize}
+  He replaces the third condition by ``the von Neumann entropy does not change in evolution''.
+  This is Theorem~2 with continuity in place of EVDIFF and without the Hamiltonian. Theorem~2.3.4
+  needs a group, that is, time-independent evolution with inverses, and without one
+  Theorem~2.3.1 gives only isometries. The shift semigroup (\lean{shift_semigroup_counterexample},
+  Section~\ref{sec:unitary-entropy-any-dim}) satisfies all four conditions and is not unitary.
+  So Herbut's reading holds for the revised brief, under EVTI, but not as stated in infinite
+  dimension. Underwood and Hance (arXiv:2608.29373) add that the Schr\"odinger equation then
+  follows by Stone's theorem. Simon (``Quantum dynamics: from automorphism to Hamiltonian'',
+  1976, Theorem~2.4) gives the whole chain from a measurable one-parameter group of automorphisms
+  to a Hamiltonian.
+\item \emph{Excluding the anti-unitary case.} Bargmann (J.\ Math.\ Phys.\ 5 (1964) 862,
+  Sec.~1.5, p.~864) introduces
+  $\Delta(a_1, a_2, a_3) = (a_1, a_2)(a_2, a_3)(a_3, a_1)$, a function of the rays that a symmetry
+  sends to $\Delta$ or $\bar\Delta$. In dimension at least $2$, ``$\Delta$ is not always real and
+  may serve to distinguish linear from antilinear mappings''. This is the triple-product argument
+  of \lean{PhaseEqOnSphere.false_of_unitary_of_antiunitary}. Continuity at the identity excludes
+  anti-unitaries in Wigner (Ann.\ of Math.\ 40 (1939) 149) and Bargmann (Ann.\ of Math.\ 59 (1954)
+  1). Squares exclude them in Simon (Lemma~7.4) and in Hulpke et~al.
+\item \emph{Choice of phase.} Bargmann (1954, Theorem~1.1, pp.~6--7), after Wigner (1939,
+  pp.~169--170), fixes a unit vector $h$ and chooses near the identity of a group the
+  representative $U_r$ with $(h, U_r h) > 0$. This representative is unique and strongly
+  continuous. The formula for $U(t)$ in ``Problems found in the brief'' of the finite-dimensional
+  part uses the same normalization, $\braket{b_i|U(t)b_i} > 0$, and is differentiable whenever
+  the $\Phi_t$ are (\lean{Wigner.exists_unitary_differentiableAt}). The normalization appears in
+  the literature only for groups and only with continuity. The global lift for $(\mathbb R, +)$ is
+  Landsman, Theorem~5.59, and Simon, Sec.~8.
+\item \emph{Step~3.} For a one-parameter unitary group, Stone's theorem gives the Schr\"odinger
+  equation: Landsman (\emph{Foundations of Quantum Theory}, Springer 2017), Sec.~5.12,
+  Corollary~5.75. We found no source that derives a time-dependent $H(t)$ from a differentiable
+  two-parameter family of Wigner maps. For the converse direction, see Reed--Simon~II,
+  Sec.~X.12, Kato (1953) and Howland's extended space (Math.\ Ann.\ 207 (1974) 315; see
+  Section~\ref{sec:unitary-entropy-unbounded}). The norm-differentiable unitary family that Step~3
+  assumes forces a bounded generator. For groups this is the theorem on uniformly continuous
+  semigroups (Engel and Nagel, \emph{One-Parameter Semigroups for Linear Evolution Equations},
+  Theorem~I.3.7). Section~\ref{sec:unitary-entropy-norm} shows that EVDIFF does not provide such a
+  family.
+\item \emph{The classical parallel in the conclusion.} Liouville's theorem gives conservation of
+  the Gibbs entropy (Wehrl, p.~227). The converse is derived within the project: Hamilton's
+  equations follow from conservation of the information entropy and of the independence of
+  degrees of freedom. Carcassi derives them from determinism and reversibility (arXiv:1304.1886, 2013), and
+  Carcassi and Aidala from conservation of information entropy (arXiv:2004.11569, 2020).
+  Outside the project, Underwood (arXiv:2011.03493, 2020) shows that a law conserves information
+  if and only if it has deterministic state trajectories. In his thesis (arXiv:1906.03670) he
+  derives symplectic structure from information conservation in canonical coordinates. The
+  equivalence is formalized in \lean{further-results.tex}.
+\item \emph{Information conservation as a principle.} Horodecki, Horodecki, Sen(De) and Sen
+  (Found.\ Phys.\ 35 (2005) 2041) derive no-cloning and no-deleting from conservation of
+  information, for dynamics that is linear on mixtures. Underwood and Hance read their own theorem
+  as the step from this principle to (anti-)unitarity.
+\end{itemize}
+
 \end{document}

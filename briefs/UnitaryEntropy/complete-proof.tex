@@ -1,0 +1,920 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,xltabular}
+\usepackage{braket}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=6em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+% Markers for the differences from the brief
+\newcommand{\gen}{\textsf{[Generalization]}\ }
+\newcommand{\gap}{\textsf{[Not in the brief]}\ }
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Real}{\operatorname{Re}}
+\newcommand{\Imag}{\operatorname{Im}}
+
+\title{Complete proof of Corollary~1 and Theorem~2 of the brief\\
+  \emph{Schr\"odinger equation is equivalent to information conservation}}
+\author{Ralf Stephan for the AoP collaboration}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  This note gives the complete proofs of Corollary~1 and Theorem~2 of the technical brief
+  \emph{Schr\"odinger equation is equivalent to information conservation}~\cite{brief}. The
+  statements and the proofs are those checked in Lean, written out in prose, in the generality
+  in which they are checked: a complex Hilbert space of any dimension, a time-dependent
+  evolution, and the Schr\"odinger equation at every time. Where a step is a published result,
+  it is cited instead of proved. Two kinds of places are marked. \gen marks where the statement
+  or the argument is more general than in the brief. \gap marks a step or a hypothesis that the
+  brief leaves out. The theorem holds, with three readings that the brief leaves open: DR-INFO
+  must provide a reconstructed past for every ensemble, which in infinite dimension cannot be
+  dropped; the Hamiltonian $H(t)$ is bounded, since EVDIFF on every state forces this; and the
+  Schr\"odinger equation holds on every state vector, while the propagator itself need not be
+  differentiable in operator norm. Section~\ref{sec:limits} shows by examples that none of the
+  three can be avoided.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setting and conditions}\label{sec:setting}
+
+Throughout, $E$ is a complex Hilbert space with inner product $\braket{x|y}$, linear in $y$,
+and $\B(E)$ is the algebra of bounded operators with the operator norm. For $x, y \in E$,
+$\ket x\bra y$ is the operator $z \mapsto \braket{y|z}\,x$.
+
+\gen $E$ may have any dimension, and it need not be separable. The brief's condition QST:H asks
+for a separable space; no step below uses separability.
+
+\paragraph{Density operators and entropy.} The trace of a positive operator $T$ is
+$\tr T = \sum_i \braket{e_i|Te_i} \in [0, \infty]$ for a Hilbert basis $(e_i)$. For every
+$R \in \B(E)$ and Hilbert bases $(e_i)$, $(f_j)$, Parseval gives
+$\sum_i\|R^\dagger e_i\|^2 = \sum_{i,j}|\braket{f_j|R^\dagger e_i}|^2 = \sum_j\|Rf_j\|^2$, a sum of
+nonnegative terms that may be infinite. So $\tr(RR^\dagger) = \tr(R^\dagger R)$, and, with
+$R = T^{1/2}$, $\tr T$ does not depend on the basis. A
+\emph{density operator} is a positive operator $\rho$ with $\tr\rho = 1$; it is then trace
+class~\cite[Sec.~VI.6]{RS1}. $\D(E)$ is the set of density operators. Every
+$\rho \in \D(E)$ has $\|\rho\| \le 1$ and spectrum in $[0,1]$. The \emph{von Neumann entropy}
+is
+\[
+  S(\rho) = \tr\eta(\rho) \in [0, \infty], \qquad \eta(x) = -x\log x, \ \eta(0) = 0,
+\]
+with $\eta(\rho)$ defined by the continuous functional calculus. It is positive because
+$\eta \ge 0$ on $[0,1]$.
+
+\gen Entropies are compared in $[0, \infty]$. In infinite dimension $S(\rho) = \infty$ occurs,
+and the brief's ``$S(\rho_I) = S(\rho_F)$'' is read with this value allowed.
+
+For a unit vector $\psi$, $\rho_\psi = \ket\psi\bra\psi$ is the \emph{pure state} of $\psi$. The
+\emph{equal mixture} of $\rho, \sigma$ is $\tfrac12\rho + \tfrac12\sigma$. The Born rule of
+QST:H is $p(\psi|\phi) = |\braket{\psi|\phi}|^2$ for unit vectors. A map $\Phi$ of operators is
+\emph{induced on pure states} by a map $W\colon E \to E$ if $\Phi(\rho_\psi) = \rho_{W\psi}$ for
+every unit vector $\psi$. A \emph{unitary} is a surjective linear isometry, and an
+\emph{anti-unitary} is a surjective conjugate-linear isometry.
+
+\paragraph{The conditions.} The evolution is a family of maps $\Phi_{t_0\to t_1}$, $t_0 \le t_1$,
+of operators. The conditions of the brief are formalized as follows.
+
+\begin{definition}\label{def:conditions}
+  \begin{itemize}
+  \item \emph{Evolution} (QST:H + [B]EVMIX). Each $\Phi_{t_0\to t_1}$ maps $\D(E)$ into $\D(E)$
+    and equal mixtures to equal mixtures,
+    $\Phi_{t_0\to t_1}(\tfrac12\rho + \tfrac12\sigma) = \tfrac12\Phi_{t_0\to t_1}(\rho) +
+    \tfrac12\Phi_{t_0\to t_1}(\sigma)$; $\Phi_{t\to t} = I$ and
+    $\Phi_{t_1\to t_2}\circ\Phi_{t_0\to t_1} = \Phi_{t_0\to t_2}$ on $\D(E)$; and
+    $(\rho, t_0, t_1) \mapsto \Phi_{t_0\to t_1}(\rho)$ is continuous on
+    $\{(\rho, t_0, t_1) : \rho \in \D(E),\ t_0 \le t_1\}$, in operator norm.
+  \item \emph{DR-INFO.} For all $t_0 \le t_1$: $S(\Phi_{t_0\to t_1}(\rho)) = S(\rho)$ for every
+    $\rho \in \D(E)$, and every $\rho \in \D(E)$ is $\Phi_{t_0\to t_1}(\sigma)$ for some
+    $\sigma \in \D(E)$, its \emph{reconstructed past}.
+  \item \emph{EVDIFF.} For every $r \in \R$ and $\rho \in \D(E)$, $t \mapsto \Phi_{r\to t}(\rho)$
+    is differentiable in operator norm at every $t > r$.
+  \item \emph{DR-SCEQ} (for a real number $\hbar$). There are self-adjoint $H(t) \in \B(E)$ and
+    unitaries $U(t) \in \B(E)$, $t \in \R$, with $U(0) = 1$, such that for every $\psi \in E$ and
+    every $t$
+    \[
+      \frac{d}{dt}U(t)\psi = \frac{1}{i\hbar}H(t)U(t)\psi,
+    \]
+    and $\Phi_{t_0\to t_1}(\rho) = W\rho W^\dagger$ with $W = U(t_1)U(t_0)^\dagger$ for all
+    $t_0 \le t_1$ and $\rho \in \D(E)$.
+  \end{itemize}
+\end{definition}
+
+Comments on these readings:
+\begin{itemize}
+\item \gen [B]EVMIX asks for affine maps. Only equal mixtures are assumed here; affinity follows
+  (Lemma~\ref{lem:affine}). The brief does not say in which topology the evolution is jointly
+  continuous. Operator norm is the weakest of the usual choices: continuity in trace norm
+  implies it, since $\|T\| \le \|T\|_1$.
+\item \gap The brief does not define the reconstructed past. DR-INFO is read as: every ensemble
+  has a past ensemble that evolves into it. Then $S(\rho_P) = S(\rho_F)$ is the first half of
+  the condition applied to $\rho_P$. In finite dimension the past is automatic; in infinite
+  dimension it cannot be dropped (Example~\ref{ex:shift}).
+\item EVDIFF is stated in operator norm, with the two-sided derivative at every $t > r$; nothing
+  is assumed about the initial time $r$ or about $t = r$. This is weaker than differentiability
+  in trace norm. The direction DR-SCEQ $\Rightarrow$ EVDIFF is proved in operator norm only.
+\item \gap The brief's DR-SCEQ is the equation for state vectors only. It does not say how the
+  equation determines the evolution of the density operators. The formal condition contains the
+  propagator and states that $\Phi_{t_0\to t_1}$ is conjugation by it. $H(t)$ is bounded; for
+  unbounded $H(t)$ see Section~\ref{sec:unbounded}. The derivative of $U(t)$ is taken on each
+  vector separately (a \emph{strong} derivative); an operator-norm derivative is not available
+  in general (Example~\ref{ex:moving}).
+\end{itemize}
+
+\section{Corollary 1}\label{sec:cor1}
+
+\begin{theorem}[Corollary~1 of the brief]\label{thm:cor1}
+  Let $\psi, \phi \in E$ be unit vectors and $\lambda = |\braket{\psi|\phi}|^2$. Then
+  \[
+    S\bigl(\tfrac12\rho_\psi + \tfrac12\rho_\phi\bigr) = F(\lambda), \qquad
+    F(\lambda) = \eta\Bigl(\frac{1+\sqrt\lambda}{2}\Bigr) + \eta\Bigl(\frac{1-\sqrt\lambda}{2}\Bigr)
+    = h\Bigl(\frac{1+\sqrt\lambda}{2}\Bigr),
+  \]
+  with $h(x) = \eta(x) + \eta(1-x)$ the binary entropy. $F$ is strictly decreasing on $[0,1]$. In
+  particular, for $\mu \in [0,1]$, $p(\psi|\phi) = \mu$ if and only if
+  $S(\tfrac12\rho_\psi + \tfrac12\rho_\phi) = F(\mu)$.
+\end{theorem}
+
+\gen $E$ has any dimension. The brief states the result on $P(\mathcal H)$ with the logarithm in
+base~$2$; base $2$ multiplies $F$ by $1/\log 2$, which changes neither monotonicity nor
+invertibility.
+
+\gap The ``if and only if'' needs $\mu \in [0,1]$: outside this interval $\sqrt\mu$ and the
+logarithms are not meaningful. The brief says that the formula follows from ``a straightforward
+calculation''. The calculation below does not diagonalize the mixture, so the degenerate cases
+$\lambda = 0$ (a double eigenvalue $\tfrac12$) and $\lambda = 1$ (a pure state) need no
+separate treatment.
+
+\begin{lemma}\label{lem:cubic}
+  Let $P = \rho_\psi$, $Q = \rho_\phi$ and $\rho = \tfrac12(P + Q)$. Then
+  \[
+    \rho^2 = \tfrac14\bigl(P + Q + \braket{\psi|\phi}\ket\psi\bra\phi
+      + \braket{\phi|\psi}\ket\phi\bra\psi\bigr), \qquad
+    \rho^3 = \rho^2 - \frac{1-\lambda}{4}\,\rho .
+  \]
+\end{lemma}
+
+\begin{proof}
+  $PQ = \braket{\psi|\phi}\ket\psi\bra\phi$ and $QP = \braket{\phi|\psi}\ket\phi\bra\psi$, which
+  gives $\rho^2$, since $P^2 = P$ and $Q^2 = Q$. Further $PQP = \lambda P$ and $QPQ = \lambda Q$.
+  Hence
+  $8\rho^3 = (P+Q)(P+Q+PQ+QP) = (1+\lambda)(P+Q) + 2(PQ+QP)$, and
+  $8\rho^2 - 2(1-\lambda)\rho = 2(P+Q+PQ+QP) - (1-\lambda)(P+Q)$ is the same operator.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cor1}]
+  Let $a = (1+\sqrt\lambda)/2$ and $b = (1-\sqrt\lambda)/2$, so $a + b = 1$ and
+  $ab = (1-\lambda)/4$. By Lemma~\ref{lem:cubic}, $p(\rho) = 0$ for $p(x) = x^3 - x^2 +
+  \frac{1-\lambda}{4}x = x(x-a)(x-b)$. By the spectral mapping theorem for polynomials, the
+  spectrum of $\rho$ lies in the zero set $\{0, a, b\}$ of $p$.
+
+  Choose real $\alpha, \beta$ with $\eta(x) = \alpha x + \beta x^2$ for $x \in \{a, b\}$. They exist:
+  if $a$ and $b$ are distinct and nonzero, this is a $2\times 2$ Vandermonde system; if $a = b$
+  or one of them is $0$, it is a single equation with a nonzero coefficient ($a \ge \tfrac12$).
+  Since $\eta(0) = 0$, the identity also holds at $x = 0$. Hence $\eta$ and
+  $x \mapsto \alpha x + \beta x^2$ agree on the spectrum of $\rho$, and
+  $\eta(\rho) = \alpha\rho + \beta\rho^2$.
+
+  For a Hilbert basis $(e_i)$, Parseval gives $\sum_i\braket{e_i|x}\braket{y|e_i} =
+  \braket{y|x}$, so the diagonal of $\ket x\bra y$ sums to $\braket{y|x}$. By
+  Lemma~\ref{lem:cubic}, the diagonals of $\rho$ and $\rho^2$ sum to $1$ and to
+  $\tfrac14(2 + 2\lambda) = (1+\lambda)/2$. Therefore
+  \[
+    S(\rho) = \alpha + \beta\,\frac{1+\lambda}{2}
+      = \alpha(a + b) + \beta(a^2 + b^2) = \eta(a) + \eta(b) = F(\lambda),
+  \]
+  using $a^2 + b^2 = (a+b)^2 - 2ab = (1+\lambda)/2$.
+
+  Monotonicity: $\lambda \mapsto (1+\sqrt\lambda)/2$ is strictly increasing from $[0,1]$ onto
+  $[\tfrac12, 1]$, and $h$ is strictly decreasing on $[\tfrac12, 1]$. So $F$ is strictly
+  decreasing on $[0,1]$, hence injective there. Since $p(\psi|\phi) = \lambda \in [0,1]$, the
+  last claim follows.
+\end{proof}
+
+The brief's revised version proves the identity geometrically, on the Bloch sphere of the
+plane spanned by $\psi$ and $\phi$, and the monotonicity through the sign of $F'$. The geometric
+proof is checked in Lean in the brief \emph{The Born rule is equivalent to the von Neumann
+entropy}; the Lean proof of monotonicity above avoids the derivative.
+
+\section{Lemmas on density operators}\label{sec:lemmas}
+
+\begin{lemma}[conjugation by an isometry]\label{lem:conj}
+  Let $V \in \B(E)$ with $V^\dagger V = 1$ and let $\rho \in \D(E)$. Then $V\rho V^\dagger \in \D(E)$
+  and $S(V\rho V^\dagger) = S(\rho)$.
+\end{lemma}
+
+\begin{proof}
+  For positive $X$, put $R = VX^{1/2}$; then $\tr(VXV^\dagger) = \tr(RR^\dagger) =
+  \tr(R^\dagger R) = \tr(X^{1/2}V^\dagger VX^{1/2}) = \tr X$. So $V\rho V^\dagger$ is positive with
+  trace one. The map $X \mapsto VXV^\dagger$ is a $*$-homomorphism of $\B(E)$, not unital unless
+  $V$ is unitary, because $V^\dagger V = 1$. A $*$-homomorphism commutes with the continuous
+  functional calculus of every function $f$ with $f(0) = 0$. With $f = \eta$ this gives
+  $\eta(V\rho V^\dagger) = V\eta(\rho)V^\dagger$, whose trace is $\tr\eta(\rho)$.
+\end{proof}
+
+\gen Only $V^\dagger V = 1$ is used. For unitary $V$ this is the brief's ``unitary conjugation
+preserves eigenvalues'' (Wehrl~\cite[eq.~(1.12), p.~227]{Wehrl}); the functional calculus
+avoids eigenvalue expansions and covers $S = \infty$.
+
+\begin{lemma}[Step~1 of the brief]\label{lem:pure}
+  For $\rho \in \D(E)$, $S(\rho) = 0$ if and only if $\rho = \rho_\psi$ for a unit vector $\psi$.
+\end{lemma}
+
+\begin{proof}
+  This is standard~\cite[Sec.~II.A, p.~236]{Wehrl}; we give the proof without eigenvalue
+  expansions. If $S(\rho) = 0$, the positive operator $\eta(\rho)$ has trace $0$, so
+  $\eta(\rho) = 0$, and by the spectral mapping theorem $\eta$ vanishes on the spectrum of $\rho$.
+  On $[0,1]$, $\eta$ vanishes only at $0$ and $1$. So $\rho^2 = \rho$, and $\rho$ is an orthogonal
+  projection of trace one, i.e.\ of rank one: $\rho = \rho_\psi$. Conversely $\rho_\psi$ has
+  spectrum in $\{0,1\}$, so $\eta(\rho_\psi) = 0$.
+\end{proof}
+
+\begin{lemma}[equal mixtures give affinity]\label{lem:affine}
+  Let $\Phi\colon \D(E) \to \D(E)$ preserve equal mixtures. Then
+  $\Phi(s\rho + (1-s)\sigma) = s\Phi(\rho) + (1-s)\Phi(\sigma)$ for all $\rho, \sigma \in \D(E)$
+  and $s \in [0,1]$.
+\end{lemma}
+
+\begin{proof}
+  Fix $\rho, \sigma$. The function $g(s) = \Phi(s\rho + (1-s)\sigma) - s\Phi(\rho) - (1-s)\Phi(\sigma)$
+  on $[0,1]$ satisfies $g(\frac{s+u}{2}) = \frac12 g(s) + \frac12 g(u)$, vanishes at $0$ and $1$,
+  and is bounded, since density operators have norm at most one. If $g(s) \ne 0$ for some $s$,
+  then the midpoint identity with $0$ or $1$ doubles $|g|$ at a new point of $[0,1]$: for
+  $s \le \tfrac12$, $g(2s) = 2g(s)$, and for $s \ge \tfrac12$, $g(2s-1) = 2g(s)$. Repeating
+  this contradicts boundedness. So $g = 0$.
+\end{proof}
+
+\gen No continuity of $\Phi$ is assumed, and the argument runs along segments, so it also works
+in infinite dimension, where $\D(E)$ has empty interior.
+
+\begin{lemma}[from pure to mixed states]\label{lem:mixed}
+  Let $\Phi\colon\D(E) \to \D(E)$ be affine in the sense of Lemma~\ref{lem:affine}, and let a
+  unitary $W$ induce $\Phi$ on pure states. Then $\Phi(\rho) = W\rho W^\dagger$ for every
+  $\rho \in \D(E)$.
+\end{lemma}
+
+\begin{proof}
+  $\rho$ is compact and self-adjoint, so $\rho = \sum_i\mu_i\rho_{e_i}$ with an orthonormal
+  family $(e_i)$, $\mu_i > 0$ and $\sum_i\mu_i = 1$~\cite[Sec.~VI.5]{RS1}. Affinity and
+  induction give $\Phi(\rho') = W\rho'W^\dagger$ for every finite convex combination $\rho'$ of
+  pure states. Let $F$ be a finite set of indices with weight $m = \sum_{i\in F}\mu_i < 1$ (if
+  $m = 1$ there is nothing to prove). Then $\rho = m\rho_F + (1-m)\sigma_F$ with the density
+  operators $\rho_F = m^{-1}\sum_{i\in F}\mu_i\rho_{e_i}$ and
+  $\sigma_F = (1-m)^{-1}\sum_{i\notin F}\mu_i\rho_{e_i}$. By affinity
+  \[
+    \Phi(\rho) - W\rho W^\dagger = (1-m)\bigl(\Phi(\sigma_F) - W\sigma_FW^\dagger\bigr),
+  \]
+  of norm at most $2(1-m)$. Since $m$ can be taken arbitrarily close to $1$, the difference is
+  $0$.
+\end{proof}
+
+\gap The brief shows that the evolution of pure states is induced by a unitary and then
+writes down the Schr\"odinger equation, which concerns vectors. That the evolution of every
+density operator is the conjugation follows from these two lemmas. For positive linear maps of
+the trace class that send pure states to pure states, Davies~\cite[Thm.~2.3.1,
+Cor.~2.3.2]{Davies} obtains the conjugation form directly.
+
+\begin{lemma}\label{lem:phase}
+  If unitaries $V, W$ induce the same map on pure states, then $W = cV$ with $|c| = 1$; for any
+  unit vector $e$, $c = \braket{Ve|We}$.
+\end{lemma}
+
+\begin{proof}
+  $V^\dagger W$ maps every unit vector $x$ to a multiple $c(x)x$. A linear map for which every
+  vector is an eigenvector is a scalar; the scalar has modulus one because $V^\dagger W$ is
+  unitary, and it equals $\braket{e|V^\dagger We}$.
+\end{proof}
+
+\section{From transition probabilities to a unitary}\label{sec:wigner}
+
+A \emph{Wigner map} is a map $f$ from the unit vectors of $E$ to $E$ with
+$|\braket{f(v)|f(w)}| = |\braket{v|w}|$ for all unit vectors $v, w$.
+
+\begin{theorem}[Wigner's theorem, non-bijective form]\label{thm:wigner}
+  For every Wigner map $f$ there is a linear or a conjugate-linear isometry $V\colon E \to E$
+  such that $f(v) = c(v)\,Vv$ with $|c(v)| = 1$ for every unit vector $v$. If every unit vector
+  is equal, up to a phase, to some $f(v)$, then $V$ is onto, so it is a unitary or an
+  anti-unitary.
+\end{theorem}
+
+This is Geh\'er's theorem~\cite{Geher}; neither bijectivity nor continuity of $f$ is assumed.
+The Lean proof follows Geh\'er's, with a Hilbert basis $(b_k)$ in place of a finite one. The
+images $f(b_k)$ are orthonormal but need not span $E$, so they define an isometry $V$ with
+$Vb_k = f(b_k)$, not a unitary. By Parseval,
+$\|V^\dagger f(v)\|^2 = \sum_k|\braket{f(b_k)|f(v)}|^2 = \sum_k|\braket{b_k|v}|^2 = 1 =
+\|f(v)\|^2$, so $f(v)$ lies in the range of $V$, and $V^\dagger\circ f$ is a Wigner map that fixes
+every ray $\C b_k$. A diagonal unitary $b_k \mapsto \delta_kb_k$ and, if necessary, the
+coordinatewise conjugation in $(b_k)$ then make the map fix the rays of $(b_{i_0} - b_k)/\sqrt2$
+and $(b_{i_0} + ib_k)/\sqrt2$ for a fixed index $i_0$ and all $k$. A Wigner map that fixes these
+rays fixes every ray: by the three-circle argument coordinate by coordinate when
+$\braket{b_{i_0}|v} \ne 0$, and by the equality case of Cauchy--Schwarz otherwise.
+
+\begin{proposition}[Steps~1 and~2 of the brief]\label{prop:steps12}
+  Let $\Phi\colon\D(E) \to \D(E)$ preserve the entropy and equal mixtures.
+  \begin{enumerate}
+  \item $\Phi$ maps pure states to pure states, and if $\Phi(\rho_\psi) = \rho_{\psi'}$ and
+    $\Phi(\rho_\phi) = \rho_{\phi'}$, then $p(\psi'|\phi') = p(\psi|\phi)$.
+  \item $\Phi$ is induced on pure states by a linear or a conjugate-linear isometry.
+  \item If every pure state is the image of a pure state, $\Phi$ is induced on pure states by a
+    unitary or an anti-unitary. This holds when every density operator is the image of a
+    density operator.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) By Lemma~\ref{lem:pure}, $S(\Phi(\rho_\psi)) = S(\rho_\psi) = 0$, so $\Phi(\rho_\psi)$ is
+  pure. Further, $\Phi(\tfrac12\rho_\psi + \tfrac12\rho_\phi) = \tfrac12\rho_{\psi'} +
+  \tfrac12\rho_{\phi'}$ has the entropy of $\tfrac12\rho_\psi + \tfrac12\rho_\phi$, and
+  Theorem~\ref{thm:cor1} turns equal entropies into equal transition probabilities.
+
+  (2) Choose for each unit $\psi$ a unit $f(\psi)$ with $\Phi(\rho_\psi) = \rho_{f(\psi)}$. By
+  (1), $f$ is a Wigner map. Theorem~\ref{thm:wigner} gives $V$ with $f(\psi) = c\,V\psi$, and
+  $\rho_{cV\psi} = \rho_{V\psi}$.
+
+  (3) The hypothesis says that every unit vector is, up to a phase, some $f(v)$; apply the second
+  part of Theorem~\ref{thm:wigner}. If $\rho_\phi = \Phi(\sigma)$, then
+  $S(\sigma) = S(\rho_\phi) = 0$, so $\sigma$ is pure by Lemma~\ref{lem:pure}.
+\end{proof}
+
+\gen The brief's Step~1 says that pure states ``correspond bijectively''. Injectivity is not
+needed, since Wigner's theorem is used in its non-bijective form. Surjectivity on pure states
+is needed in infinite dimension, and it comes from the reconstructed past in DR-INFO. Without
+the past, (2) is all that remains (Example~\ref{ex:shift}).
+
+\begin{lemma}[Bargmann's triple product]\label{lem:triple}
+  For unit vectors $a, b, c$ let $\Delta(a,b,c) = \braket{a|b}\braket{b|c}\braket{c|a}$. Then
+  for every $x \in E$,
+  \[
+    \braket{x|\rho_a\rho_b\rho_c\rho_a\,x} = |\braket{a|x}|^2\,\Delta(a,b,c).
+  \]
+  A unitary $W$ satisfies $\Delta(Wa,Wb,Wc) = \Delta(a,b,c)$, and an anti-unitary satisfies
+  $\Delta(Wa,Wb,Wc) = \overline{\Delta(a,b,c)}$. For orthonormal $e_1, e_2$, the triple
+  $a = e_1$, $b = (e_1 - e_2)/\sqrt2$, $c = (e_1 - ie_2)/\sqrt2$ has
+  $\Delta = (1+i)/4$.
+\end{lemma}
+
+\begin{proof}
+  $\rho_a\rho_b\rho_c\rho_a x = \braket{a|x}\braket{c|a}\braket{b|c}\braket{a|b}\,a$; take the
+  inner product with $x$. The behaviour under $W$ follows from $\braket{Wu|Wv} = \braket{u|v}$
+  or $\overline{\braket{u|v}}$. For the triple, $\braket{a|b} = \braket{c|a} = 1/\sqrt2$ and
+  $\braket{b|c} = \tfrac12\braket{e_1 - e_2|e_1 - ie_2} = (1+i)/2$.
+\end{proof}
+
+$\Delta$ is Bargmann's invariant~\cite[Sec.~1.5]{Bargmann64}, which ``may serve to distinguish
+linear from antilinear mappings''. The identity with a fixed vector $x$ replaces the trace
+$\tr(\rho_a\rho_b\rho_c) = \Delta(a,b,c)$, so the next proposition needs no trace-class
+estimates.
+
+\begin{proposition}[excluding the anti-unitary case]\label{prop:antiunitary}
+  Let $\Phi_t$, $t \in \R$, be maps of operators, each induced on pure states by a unitary or an
+  anti-unitary, such that $\Phi_{t_0}$ is the identity on pure states and $t \mapsto \Phi_t(P)$
+  is continuous at $t_0$ in operator norm for every pure state $P$. Then for all $t$ near $t_0$,
+  $\Phi_t$ is induced on pure states by a unitary.
+\end{proposition}
+
+\begin{proof}
+  If $\dim E \le 1$, there is at most one ray, and the identity induces every map that sends
+  pure states to pure states. Otherwise take orthonormal $e_1, e_2$, the triple $a, b, c$ of
+  Lemma~\ref{lem:triple} and $x = e_1$, and let
+  \[
+    g(t) = \Imag\braket{x|\Phi_t(\rho_a)\Phi_t(\rho_b)\Phi_t(\rho_c)\Phi_t(\rho_a)\,x}.
+  \]
+  $g$ is continuous at $t_0$, and $g(t_0) = \Imag\Delta(a,b,c) = \tfrac14$ by
+  Lemma~\ref{lem:triple}, since $|\braket{a|x}| = 1$. If $\Phi_t$ is induced by an anti-unitary
+  $W$, Lemma~\ref{lem:triple} gives
+  $g(t) = |\braket{Wa|x}|^2\,\Imag\overline{\Delta(a,b,c)} = -\tfrac14|\braket{Wa|x}|^2 \le 0$.
+  So near $t_0$, where $g > 0$, the inducing map is unitary.
+\end{proof}
+
+\gap The brief says that ``joint continuity and $\Phi_{t_0\to t_0} = I$ exclude the anti-unitary
+case''. The argument above needs only continuity at $t_0$ on three pure states, and gives the
+conclusion only near $t_0$. Theorem~\ref{thm:main} extends it to all times by connectedness
+(Lemma~\ref{lem:allunitary}).
+
+\begin{proposition}[a differentiable choice of phase]\label{prop:phase}
+  Let $\Phi_t$, $t \in \R$, be maps of operators such that for $t$ near $t_0$, $\Phi_t$ is induced
+  on pure states by a unitary, $\Phi_{t_0}$ is the identity on pure states, and
+  $t \mapsto \Phi_t(P)$ is differentiable at $t_0$ in operator norm for every pure state $P$. Then
+  there are unitaries $U(t)$ with $U(t_0) = 1$ that induce $\Phi_t$ on pure states for $t$ near
+  $t_0$, such that $t \mapsto U(t)x$ is differentiable at $t_0$ for every $x \in E$. Moreover, at
+  every $t$ near $t_0$ at which all $s \mapsto \Phi_s(P)$ are differentiable, all
+  $s \mapsto U(s)x$ are differentiable.
+\end{proposition}
+
+\begin{proof}
+  If $E = 0$, take $U(t) = 1$. Otherwise fix a unit vector $e$. Extend $\Phi_t$ to all rank-one
+  operators: $\tilde\Phi_t(\ket v\bra v) = \|v\|^2\Phi_t(\rho_{v/\|v\|})$ (and $0$ for $v = 0$),
+  and, by the polarization identity
+  $\ket x\bra y = \frac14\sum_{k=0}^3 i^k\ket{x + i^ky}\bra{x + i^ky}$,
+  \[
+    T_t(x,y) = \frac14\sum_{k=0}^3 i^k\,\tilde\Phi_t\bigl(\ket{x + i^ky}\bra{x + i^ky}\bigr).
+  \]
+  If a unitary $V$ induces $\Phi_t$, then $\tilde\Phi_t(\ket v\bra v) = \ket{Vv}\bra{Vv}$ and, $V$
+  being linear, $T_t(x,y) = \ket{Vx}\bra{Vy}$. Hence
+  \[
+    T_t(x,e)\,e = \braket{Ve|e}\,Vx, \qquad n(t) := \Real\braket{e|\Phi_t(\rho_e)\,e} =
+    |\braket{Ve|e}|^2 .
+  \]
+  Put $U(t)x = n(t)^{-1/2}\,T_t(x,e)\,e$ where $n(t) > 0$, and $U(t) = 1$ elsewhere. Where
+  $n(t) > 0$, $U(t) = \frac{\braket{Ve|e}}{|\braket{Ve|e}|}V$ is a unitary inducing $\Phi_t$, and
+  it does not depend on the choice of $V$; it is normalized by $\braket{e|U(t)e} > 0$. At $t_0$,
+  $V = 1$ gives $n(t_0) = 1$ and $U(t_0) = 1$. Since $n$ is differentiable, hence continuous, at
+  $t_0$, $n > 0$ near $t_0$. For fixed $x$, $U(t)x$ is a finite expression in the values
+  $\Phi_t(P)$ on pure states, applied to the fixed vector $e$, and in $n(t)^{-1/2}$; so it is
+  differentiable at every $t$ near $t_0$ at which these values are.
+\end{proof}
+
+\gap Wigner's theorem fixes each $U(t)$ only up to a phase, and the brief's Step~3 differentiates
+$U(t)$. The normalization $\braket{e|U(t)e} > 0$ is Bargmann's~\cite[Thm.~1.1]{Bargmann54},
+there for continuous group representations. In finite dimension the sum
+$\sum_k T_t(b_k, b_i)\ket{b_i}\bra{b_k}$ over an orthonormal basis gives the same operator, and
+then $t \mapsto U(t)$ is differentiable in operator norm. In infinite dimension the sum does
+not converge in operator norm, and no choice of phases makes $U$ norm-differentiable in general
+(Example~\ref{ex:moving}).
+
+\section{Step 3: from unitaries to a Hamiltonian}\label{sec:step3}
+
+\begin{lemma}\label{lem:strong}
+  Let $U(t) \in \B(E)$ and let $t \mapsto U(t)x$ be differentiable at $t_0$ for every $x$. Then
+  $Ax = \frac{d}{dt}U(t)x\big|_{t_0}$ defines a bounded operator $A$. If moreover every $U(t)$ is
+  unitary and $U(t_0) = 1$, then $A^\dagger = -A$, and for $\hbar \ne 0$, $H = i\hbar A$ is
+  bounded and self-adjoint with $A = (i\hbar)^{-1}H$.
+\end{lemma}
+
+\begin{proof}
+  $A$ is linear. Along any sequence $t_n \to t_0$, the difference quotients
+  $(U(t_n) - U(t_0))/(t_n - t_0)$ converge pointwise, so they are uniformly bounded by the
+  uniform boundedness principle~\cite[Ch.~III]{RS1}, and so is their pointwise limit $A$.
+  Differentiating $\braket{U(t)x|U(t)y} = \braket{x|y}$ at $t_0$ gives
+  $\braket{Ax|y} + \braket{x|Ay} = 0$. Finally $H^\dagger = -i\hbar A^\dagger = i\hbar A = H$.
+\end{proof}
+
+\gap The brief writes $U_{t_0\to t_0+dt} = I + A(t_0)\,dt + o(dt)$, an expansion in operator
+norm, which forces a bounded generator. EVDIFF does not provide a norm-differentiable $U$ in
+infinite dimension (Example~\ref{ex:moving}); the strong derivative suffices, and the uniform
+boundedness principle makes $A$ bounded. The brief also needs $\hbar \ne 0$ to write
+$A = H/(i\hbar)$.
+
+\section{Theorem 2 at one time}\label{sec:local}
+
+The brief's proof differentiates the evolution at one time $t_0$. The next theorem is this
+argument. It needs neither the composition law nor joint continuity, and only differentiability
+at $t_0$.
+
+\begin{theorem}[Theorem~2, DR-INFO + EVDIFF $\Rightarrow$ DR-SCEQ, at one time]\label{thm:local}
+  Let $\hbar \ne 0$ and let $\Phi_t$, $t \in \R$, map $\D(E)$ into $\D(E)$ such that for every
+  $t$, $\Phi_t$ preserves the entropy and equal mixtures and every density operator is
+  $\Phi_t(\sigma)$ for some $\sigma \in \D(E)$. Let $\Phi_{t_0} = I$ on $\D(E)$, and let
+  $t \mapsto \Phi_t(\rho)$ be differentiable at $t_0$ in operator norm for every $\rho \in \D(E)$.
+  Then there are unitaries $U(t)$ with $U(t_0) = 1$ and a bounded self-adjoint $H$ such that
+  \begin{enumerate}
+  \item $\Phi_t(\rho) = U(t)\rho U(t)^\dagger$ for all $\rho \in \D(E)$ and all $t$ near $t_0$;
+  \item $\frac{d}{dt}U(t)\psi\big|_{t_0} = (i\hbar)^{-1}H\,U(t_0)\psi$ for every $\psi \in E$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  By Proposition~\ref{prop:steps12}(3), each $\Phi_t$ is induced on pure states by a unitary or
+  an anti-unitary. Differentiability at $t_0$ gives continuity at $t_0$, so by
+  Proposition~\ref{prop:antiunitary} the maps $\Phi_t$ near $t_0$ are induced by unitaries.
+  Proposition~\ref{prop:phase} chooses them as $U(t)$, with $U(t_0) = 1$ and $t \mapsto U(t)x$
+  differentiable at $t_0$. Lemma~\ref{lem:strong} gives $H$, which is~(2). For~(1), $\Phi_t$ is
+  affine by Lemma~\ref{lem:affine}, and Lemma~\ref{lem:mixed} extends the pure states to all of
+  $\D(E)$.
+\end{proof}
+
+\gen In finite dimension the reconstructed past is automatic, and the same hypotheses give
+$U'(t_0) = (i\hbar)^{-1}HU(t_0)$ in operator norm (Section~\ref{sec:lean}).
+
+\section{Theorem 2 at every time}\label{sec:main}
+
+\begin{theorem}[Theorem~2 of the brief]\label{thm:main}
+  Let $\Phi_{t_0\to t_1}$ be an evolution (Definition~\ref{def:conditions}) and $\hbar \ne 0$.
+  Then DR-SCEQ holds if and only if DR-INFO and EVDIFF hold. The implication DR-SCEQ
+  $\Rightarrow$ DR-INFO + EVDIFF holds for every $\hbar$, without the hypothesis that
+  $\Phi_{t_0\to t_1}$ is an evolution.
+\end{theorem}
+
+\gap Theorem~\ref{thm:local} gives a Hamiltonian at each time $t_0$, with unitaries chosen near
+$t_0$. DR-SCEQ asks for one family $U(t)$ that solves the equation at every time. The local
+families are fixed only up to a phase that may vary with $t$. Gluing them is the content of
+Lemmas~\ref{lem:allunitary}--\ref{lem:global}, which the brief does not address.
+
+\subsection*{Proof of DR-INFO + EVDIFF $\Rightarrow$ DR-SCEQ}
+
+Assume that $\Phi$ is an evolution satisfying DR-INFO and EVDIFF. By
+Proposition~\ref{prop:steps12}(3), every $\Phi_{t_0\to t_1}$ is induced on pure states by a
+unitary or an anti-unitary, and it maps pure states to pure states.
+
+\begin{lemma}\label{lem:allunitary}
+  For all $r \le t$, $\Phi_{r\to t}$ is induced on pure states by a unitary.
+\end{lemma}
+
+\begin{proof}
+  Fix $r$ and let $J$ be the set of $t \ge r$ for which the claim holds. Then $r \in J$.
+  Let $t' \ge r$. For $s$ near $t'$ put $K_s = \Phi_{\min(s,t')\to\max(s,t')}$. By joint
+  continuity, $s \mapsto K_s(P)$ is continuous at $t'$ for every pure state $P$, and
+  $K_{t'} = I$. By Proposition~\ref{prop:antiunitary}, $K_s$ is induced by a unitary $V$ for $s$
+  near $t'$. Let $s \ge r$ be such a time.
+
+  If $s \ge t'$, then $\Phi_{r\to s} = K_s\circ\Phi_{r\to t'}$. If $\Phi_{r\to t'}$ is induced by a
+  unitary $U$, then $\Phi_{r\to s}$ is induced by $VU$. Conversely, if $\Phi_{r\to s}$ is induced by
+  a unitary $W$, let $\Phi_{r\to t'}(\rho_\psi) = \rho_\phi$. Then $\rho_{V\phi} = \rho_{W\psi}$, so
+  $\rho_\phi = \rho_{V^\dagger W\psi}$, and $\Phi_{r\to t'}$ is induced by $V^\dagger W$. The case
+  $s \le t'$, with $\Phi_{r\to t'} = K_s\circ\Phi_{r\to s}$, is the same with the roles exchanged.
+
+  So $t \mapsto [t \in J]$ is locally constant on $[r, \infty)$, which is connected, and
+  $J = [r, \infty)$.
+\end{proof}
+
+A \emph{propagator on} a set $J \subseteq \R$ is a family $U(t)$ of unitaries such that, for
+$t \in J$ and $x \in E$, $s \mapsto U(s)x$ is differentiable at $t$, and $U(t_1)U(t_0)^\dagger$
+induces $\Phi_{t_0\to t_1}$ on pure states for all $t_0 \le t_1$ in $J$. If $U$ is a propagator on
+$J$, so is $l(t)\,U(t)A$ for every unitary $A$ and every $l\colon\R\to\C$ of modulus one that is
+differentiable on $J$: the phase and $A$ cancel in $U(t_1)U(t_0)^\dagger$ up to a scalar of
+modulus one, which does not change the induced map.
+
+\begin{lemma}[local propagators]\label{lem:localprop}
+  Every $\tau \in \R$ has a neighbourhood $(\tau-\varepsilon, \tau+\varepsilon)$ on which a
+  propagator exists.
+\end{lemma}
+
+\begin{proof}
+  Let $r = \tau - 1$ and, by Lemma~\ref{lem:allunitary}, let $W_0$ be a unitary inducing
+  $\Phi_{r\to\tau}$. The maps $G_t(\rho) = W_0^\dagger\,\Phi_{r\to\max(t,r)}(\rho)\,W_0$ are induced on
+  pure states by unitaries (Lemma~\ref{lem:allunitary}), $G_\tau$ is the identity on pure states,
+  and $t \mapsto G_t(P)$ is differentiable at every $t > r$ by EVDIFF. Proposition~\ref{prop:phase}
+  gives unitaries $S(t)$, inducing $G_t$ near $\tau$, with $t \mapsto S(t)x$ differentiable at
+  every $t$ near $\tau$. Then $V(t) = W_0S(t)$ induces $\Phi_{r\to t}$ on some
+  $(\tau-\varepsilon, \tau+\varepsilon)$ with $\varepsilon < 1$. For $t_0 \le t_1$ there and a
+  unit vector $\psi$, let $\phi = V(t_0)^\dagger\psi$. Then $\Phi_{r\to t_0}(\rho_\phi) = \rho_\psi$,
+  and by the composition law
+  \[
+    \Phi_{t_0\to t_1}(\rho_\psi) = \Phi_{r\to t_1}(\rho_\phi) = \rho_{V(t_1)V(t_0)^\dagger\psi}. \qedhere
+  \]
+\end{proof}
+
+\begin{lemma}[uniqueness]\label{lem:unique}
+  Let $V$ and $W$ be propagators on an interval $J$ and $\tau \in J$. Then
+  $W(t) = c(t)\,V(t)A$ for $t \in J$, with the unitary $A = V(\tau)^\dagger W(\tau)$ and
+  $c\colon J \to \C$ differentiable of modulus one.
+\end{lemma}
+
+\begin{proof}
+  For $t \ge \tau$ in $J$, both $V(t)V(\tau)^\dagger$ and $W(t)W(\tau)^\dagger$ induce
+  $\Phi_{\tau\to t}$; for $t \le \tau$ both $V(\tau)V(t)^\dagger$ and $W(\tau)W(t)^\dagger$ induce
+  $\Phi_{t\to\tau}$. In either case $V(t)A$ and $W(t)$ induce the same map on pure states, so
+  $W(t) = c(t)V(t)A$ by Lemma~\ref{lem:phase}, with $c(t) = \braket{V(t)Ae|W(t)e}$ for a fixed unit
+  vector $e$ (if $E = 0$, take $c = 1$). This is the inner product of two differentiable curves,
+  hence differentiable.
+\end{proof}
+
+Unlike the determinant-one sections of the finite-dimensional proof (Section~\ref{sec:lean}),
+$c$ need not be constant, so it has to be absorbed into one of the two propagators.
+
+\begin{lemma}[extending a phase]\label{lem:extend}
+  Let $c$ be differentiable with $|c| = 1$ on an open set containing $[s_1, s_2]$. Then there is
+  a differentiable $l\colon\R\to\C$ with $|l| = 1$ and $l = c$ on $[s_1, s_2]$.
+\end{lemma}
+
+\begin{proof}
+  Let $O$ be the open set. Choose $\delta > 0$ with $[s_2, s_2+\delta] \subseteq O$ and
+  $|c(t) - c(s_2)| < 1$ there, and a smooth $\chi$ with $\chi = 1$ on $(-\infty, s_2]$ and
+  $\chi = 0$ on $[s_2 + \delta, \infty)$. On $O' = O \cup (s_2, \infty)$ let
+  $u = \chi c + (1-\chi)c(s_2)$, read as $c(s_2)$ where $\chi = 0$. Where $\chi = 1$, $u = c \ne 0$;
+  on $[s_2, s_2+\delta]$, $|u - c(s_2)| = \chi|c - c(s_2)| < 1 = |c(s_2)|$, so $u \ne 0$. Hence
+  $u/|u|$ is differentiable of modulus one on the open set $O' \supseteq [s_1, \infty)$, and equal
+  to $c$ on $[s_1, s_2]$. Extending it to the left of $s_1$ in the same way gives $l$.
+\end{proof}
+
+\begin{lemma}[gluing]\label{lem:glue}
+  If propagators exist on open intervals $(a, b)$ and $(c, d)$ with $c < b$ and $a < d$, then a
+  propagator exists on $(\min(a,c), \max(b,d))$.
+\end{lemma}
+
+\begin{proof}
+  If one interval contains the other, there is nothing to do; by symmetry let
+  $a \le c < b \le d$, with $V$ on $(a,b)$ and $W$ on $(c,d)$. Choose $c < s_1 < s < s_2 < b$.
+  On $(c, b)$, Lemma~\ref{lem:unique} gives $W = c(t)V(t)A$. Extend $c$ from $[s_1, s_2]$ to $l$
+  by Lemma~\ref{lem:extend}. Then $W'(t) = \overline{l(t)}\,W(t)A^\dagger$ is a propagator on
+  $(c,d)$ that equals $V$ on $[s_1, s_2]$. Let $U = V$ on $(-\infty, s]$ and $U = W'$ on
+  $(s, \infty)$. $U$ is unitary everywhere and differentiable at every $t \in (a,d)$, since near
+  $s$ it agrees with $V$ on $(s_1, s_2)$. For $t_0 \le s < t_1$, $\Phi_{t_0\to t_1} =
+  \Phi_{s\to t_1}\circ\Phi_{t_0\to s}$ is induced by
+  $W'(t_1)W'(s)^\dagger\,V(s)V(t_0)^\dagger = U(t_1)U(t_0)^\dagger$, since $W'(s) = V(s)$. The other
+  cases are those of $V$ and $W'$.
+\end{proof}
+
+\begin{lemma}[a global propagator]\label{lem:global}
+  There is a propagator $U$ on $\R$ with $U(0) = 1$.
+\end{lemma}
+
+\begin{proof}
+  Let $T$ be the set of $t$ for which a propagator exists on some open interval containing $0$
+  and $t$. It is open, contains $0$ by Lemma~\ref{lem:localprop}, and is closed: if $t$ is in its
+  closure, Lemma~\ref{lem:localprop} gives a propagator on $(t-\varepsilon, t+\varepsilon)$, which
+  contains some $t' \in T$, and Lemma~\ref{lem:glue} glues the two. So $T = \R$. Gluing the
+  intervals for $-(n+1)$ and for $n+1$, which both contain $0$, and restricting gives a
+  propagator $Q_n$ on $J_n = (-(n+1), n+1)$.
+
+  Inductively, correct $Q_{n+1}$ to agree with $Q_n$ on $[-n, n]$: by Lemma~\ref{lem:unique} on
+  $J_n$, $Q_{n+1}(t) = c(t)Q_n(t)A$, and with $l$ from Lemma~\ref{lem:extend} for $[-n,n]$,
+  replace $Q_{n+1}$ by $\overline{l}\,Q_{n+1}A^\dagger$. Then $Q_m = Q_n$ on $[-n,n]$ for $m \ge n$,
+  and $U_1(t) = Q_n(t)$ for any $n \ge |t|$ is well defined. Near each $t$ it agrees with $Q_n$ for
+  $n > |t| + 1$, so it is a propagator on $\R$. Finally $U(t) = U_1(t)U_1(0)^\dagger$.
+\end{proof}
+
+\begin{proof}[Proof of DR-SCEQ]
+  Let $U$ be as in Lemma~\ref{lem:global} and $t \in \R$. By Lemma~\ref{lem:strong}, the strong
+  derivative $A(t)$ of $U$ at $t$ is bounded. The family $s \mapsto U(s)U(t)^\dagger$ consists of
+  unitaries, equals $1$ at $s = t$ and has strong derivative $A(t)U(t)^\dagger$ there. By
+  Lemma~\ref{lem:strong}, $A(t)U(t)^\dagger = (i\hbar)^{-1}H(t)$ with $H(t)$ bounded and
+  self-adjoint. Hence
+  \[
+    \frac{d}{ds}U(s)\psi\Big|_{s=t} = A(t)U(t)^\dagger U(t)\psi = \frac{1}{i\hbar}H(t)U(t)\psi .
+  \]
+  For $t_0 \le t_1$, $\Phi_{t_0\to t_1}$ is affine (Lemma~\ref{lem:affine}) and induced on pure
+  states by the unitary $U(t_1)U(t_0)^\dagger$, so Lemma~\ref{lem:mixed} gives
+  $\Phi_{t_0\to t_1}(\rho) = W\rho W^\dagger$ with $W = U(t_1)U(t_0)^\dagger$.
+\end{proof}
+
+\subsection*{Proof of DR-SCEQ $\Rightarrow$ DR-INFO + EVDIFF}
+
+Let $H(t)$ and $U(t)$ be as in DR-SCEQ, and $W = U(t_1)U(t_0)^\dagger$, a unitary.
+
+\paragraph{DR-INFO.} $S(W\rho W^\dagger) = S(\rho)$ by Lemma~\ref{lem:conj}. The density operator
+$\sigma = W^\dagger\rho W$ (Lemma~\ref{lem:conj} with the isometry $W^\dagger$) satisfies
+$\Phi_{t_0\to t_1}(\sigma) = WW^\dagger\rho WW^\dagger = \rho$; it is the brief's
+$\rho_P = U^\dagger_{t_0\to t_1}\rho_FU_{t_0\to t_1}$. The reconstructed past of $\rho_F =
+W\rho_IW^\dagger$ is $\rho_I$ itself.
+
+\paragraph{EVDIFF.} \gap The brief infers EVDIFF from a differentiable propagator. Here
+$U$ is differentiable only on each vector, and the states need an argument.
+
+\begin{lemma}\label{lem:compact}
+  Let $t \mapsto T(t)x$ be differentiable at $t_0$ for every $x \in E$, with derivative $Ax$.
+  \begin{enumerate}
+  \item For every compact operator $K$, $t \mapsto T(t)K$ is differentiable at $t_0$ in operator
+    norm, with derivative $AK$.
+  \item For every $\rho \in \D(E)$, $t \mapsto T(t)\rho T(t)^\dagger$ is differentiable at $t_0$ in
+    operator norm.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (1) Along a sequence $t_n \to t_0$, the operators
+  $D_n = (T(t_n) - T(t_0))/(t_n - t_0) - A$ tend to $0$ pointwise and are uniformly bounded
+  (Lemma~\ref{lem:strong}). A uniformly bounded sequence that tends to $0$ pointwise tends to $0$
+  uniformly on compact sets, and $K$ maps the unit ball into a relatively compact set; so
+  $\|D_nK\| \to 0$.
+  (2) $R = \rho^{1/2}$ is Hilbert--Schmidt, since $\tr R^\dagger R = \tr\rho = 1$, hence compact,
+  and $T(t)\rho T(t)^\dagger = (T(t)R)(T(t)R)^\dagger$. By (1), $t \mapsto T(t)R$ is
+  norm-differentiable at $t_0$, and so is its adjoint, since $X \mapsto X^\dagger$ is a real-linear
+  isometry. The product rule finishes the proof.
+\end{proof}
+
+For $r < t$, $\Phi_{r\to s}(\rho) = T(s)\rho T(s)^\dagger$ for $s > r$ near $t$, with
+$T(s) = U(s)U(r)^\dagger$, which is strongly differentiable at $t$. Lemma~\ref{lem:compact}(2)
+gives EVDIFF. \hfill$\square$
+
+\begin{remark}[existence of the propagator]\label{rem:existence}
+  \gap The brief starts the direction DR-SCEQ $\Rightarrow$ DR-INFO from ``the Schr\"odinger
+  equation gives rise to a differentiable unitary propagator''. In DR-SCEQ as formalized here the
+  propagator is part of the condition. For a given family $H(t)$ it exists when $H(t)$ is bounded,
+  self-adjoint and strongly continuous in $t$: Reed--Simon~\cite[Thm.~X.69, p.~282]{RS2}. The
+  propagator is then unique and unitary, and $U(t)\rho U(t)^\dagger$ is differentiable in operator
+  norm. All of this is checked in Lean (Section~\ref{sec:lean}). The equation alone, with
+  $U(0) = 1$, gives $U(t)^\dagger U(t) = 1$ by differentiating $\braket{U(t)x|U(t)y}$. Surjectivity
+  needs the inverse propagator, which this construction provides. Even for a strongly continuous
+  $H(t)$ the propagator need not be differentiable in operator norm: on $L^2[0,1]$ let $H(t)$
+  multiply by the indicator of $[0,t]$; then $U(t)$ multiplies by $e^{-i(t-x)_+/\hbar}$, and its
+  difference quotients stay at distance at least $1/(\pi\hbar)$ from $(i\hbar)^{-1}H(t)U(t)$ for
+  $\hbar > 0$.
+\end{remark}
+
+\section{Limits of the theorem}\label{sec:limits}
+
+The examples show that the three readings in the abstract cannot be avoided.
+
+\begin{example}[the reconstructed past is needed]\label{ex:shift}
+  On $\ell^2(\N)$ let $S$ be the shift $e_n \mapsto e_{n+1}$ and $\Phi(\rho) = S\rho S^\dagger$.
+  Since $S^\dagger S = 1$, $\Phi$ maps $\D(E)$ into $\D(E)$ and preserves the entropy
+  (Lemma~\ref{lem:conj}); it is linear, so it preserves equal mixtures. But
+  $\Phi(\rho_\psi) = \rho_{S\psi}$ and $e_0 \perp S\psi$, so no pure state goes to $\rho_{e_0}$, and
+  $\Phi$ is induced by no unitary and no anti-unitary. Conjugating by the right shifts
+  $(V_tf)(x) = f(x-t)$ on $L^2(0,\infty)$ gives a time-independent evolution with the same
+  defect, which satisfies [B]EVMIX, preserves the entropy, and has no reconstructed past. By
+  Cooper's theorem (Lean: \lean{cooperEquivC}), every strongly continuous semigroup of isometries that is not
+  unitary contains copies of this example.
+\end{example}
+
+\begin{example}[no norm-differentiable propagator]\label{ex:moving}
+  On $\ell^2(\N)$ let $k(t) = \lceil 1/|t|\rceil + 1$ and
+  $U(t) = 1 + (e^{it} - 1)\ket{e_{k(t)}}\bra{e_{k(t)}}$ (so $U(0) = 1$), and
+  $\Phi_t(\rho) = U(t)\rho U(t)^\dagger$. All hypotheses of Theorem~\ref{thm:local} hold at $t_0 = 0$.
+  With $P = \ket{e_k}\bra{e_k}$ and $a = e^{it} - 1$,
+  $\Phi_t(\rho) - \rho = aP\rho + \bar a\rho P + |a|^2P\rho P$, so
+  $\|\Phi_t(\rho) - \rho\| \le (2|a| + |a|^2)\|\rho e_{k(t)}\|$, and $\|\rho e_n\| \to 0$
+  for a density operator, since $\sum_n\|\rho^{1/2}e_n\|^2 = 1$. So the derivative at $0$ is $0$.
+  But no unitaries $V(t)$ that induce $\Phi_t$ near $0$ are norm-differentiable at $0$. By
+  Lemma~\ref{lem:phase}, $V(t) = c(t)U(t)$ with $c(t) = \braket{e_0|V(t)e_0}$. If $V$ were
+  norm-differentiable at $0$, so would be $c$ and $U = c^{-1}V$, with derivative $0$, because
+  $U(t)e_n = e_n$ for $|t|$ small for each $n$. Yet $\|U(t) - 1\| \ge |e^{it} - 1|$, which is not
+  $o(t)$. A variant with smooth phases $\varphi(kt)/k$ on every $e_k$ (not formalized) satisfies
+  EVDIFF at every time.
+\end{example}
+
+\subsection{Unbounded Hamiltonians}\label{sec:unbounded}
+
+EVDIFF on every density operator forces a bounded $H(t)$ (Lemma~\ref{lem:strong}), so the
+theorem covers bounded Hamiltonians only. If EVDIFF is weakened to a dense set of states, the
+derivative $A(t_0)$ of $U(t)\psi$ is defined on a dense subspace $D$, and differentiating
+$\braket{U(t)\psi|U(t)\phi}$ shows only that $H(t_0) = i\hbar A(t_0)$ is \emph{symmetric}. It need not
+be self-adjoint, even on the largest such $D$: on $L^2(0,1)$, let $H_\alpha$ be $-i\,d/dx$ with
+$\psi(1) = e^{i\alpha}\psi(0)$, self-adjoint, and let $H(t) = H_\beta$ for $t < 0$ and
+$H(t) = H_\alpha$ for $t \ge 0$, $e^{i\alpha} \ne e^{i\beta}$. The evolution is unitary, so it satisfies
+[B]EVMIX and DR-INFO. Yet $U(t)\psi$ is differentiable at $0$ exactly for $\psi \in H^1_0(0,1)$, and
+$-i\,d/dx$ on $H^1_0(0,1)$ is the minimal momentum operator, which is closed and symmetric but not
+self-adjoint. With the right derivative alone, $H(t) = H_{\alpha(t)}$ with
+$\alpha(t) = \alpha_0 + \sqrt t$ gives the same at $t = 0$. The proofs, and the positive results
+(an invariant core with bounded generator differences makes the forward Hamiltonian
+self-adjoint; Howland's self-adjoint generator on $L^2(\R; E)$), are in the formalization
+log~\cite[Sec.~``Unbounded Hamiltonians'']{log}. For a time-independent evolution (EVTI), the
+revised brief replaces DR-SCEQ by a strongly continuous unitary group; then
+DR-INFO $\Leftrightarrow$ DR-UNIT holds in any dimension, and Stone's theorem gives a
+self-adjoint, possibly unbounded $H$. This is formalized in the brief \emph{Multiple equivalent
+characterizations of the Schr\"odinger equation}.
+
+\section{Lean}\label{sec:lean}
+
+Everything above is checked in Lean~4 with Mathlib, in the repository
+\url{https://github.com/rwst/AoP-lean}, directory \lean{briefs/UnitaryEntropy}, with the Wigner
+library in \lean{ForPhyslib/QuantumMechanics/Wigner} and the general lemmas in \lean{ForMathlib}
+and \lean{ForPhyslib}. The results depend on no axioms beyond \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The results of Sections~\ref{sec:cor1}
+to~\ref{sec:local} are in \lean{UnitaryEntropy/InfiniteDimensional.lean} (namespace
+\lean{UnitaryEntropy}), those of Section~\ref{sec:main} in
+\lean{UnitaryEntropy/EveryTimeInfinite.lean} (namespace \lean{UnitaryEntropy.EveryTimeInfinite}),
+and the general lemmas in the \lean{ForMathlib} and \lean{ForPhyslib} files these import
+(namespaces \lean{QuantumMechanics} and \lean{QuantumMechanics.Wigner}). Other files are named in
+the table.
+
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}L@{}}
+\toprule
+Here & Lean \\
+\midrule
+\endfirsthead
+\toprule
+Here & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$\D(E)$, $S$ & \lean{IsDensityOperator}, \lean{vonNeumannEntropy} (in \lean{ForPhyslib}),
+  \lean{posTrace_eq_tsum} \\
+Definition~\ref{def:conditions} & \lean{IsEvolutionOp}, \lean{DrInfoPast}, \lean{EvDiffOp},
+  \lean{DrSceqStrong} \\
+Theorem~\ref{thm:cor1} & \lean{vonNeumannEntropy_mix_proj}, \lean{born_eq_iff_vonNeumannEntropy},
+  \lean{mixEntropy_strictAntiOn} \\
+Lemma~\ref{lem:cubic} & \lean{mix_proj_sq}, \lean{mix_proj_cubic}, \lean{exists_negMulLog_eq}
+  (in \lean{UnitaryEntropy.lean}) \\
+Lemma~\ref{lem:conj} & \lean{IsDensityOperator.conj}, \lean{conjHom},
+  \lean{IsDensityOperator.vonNeumannEntropy_conj} \\
+Lemma~\ref{lem:pure} & \lean{IsDensityOperator.vonNeumannEntropy_eq_zero_iff},
+  \lean{IsDensityOperator.eq_proj_of_isIdempotentElem} \\
+Lemma~\ref{lem:affine} & \lean{affineOnDensityOperators_of_map_mix} \\
+Lemma~\ref{lem:mixed} & \lean{AffineOnDensityOperators.eq_conjOp}, \lean{Wigner.mul_mul_star_eq_conjOp} \\
+Lemma~\ref{lem:phase} & \lean{Wigner.eq_inner_smul_of_proj_eq} \\
+Theorem~\ref{thm:wigner} & \lean{Wigner.IsWignerMap.exists_linearIsometry_or_conjLinearIsometry},
+  \lean{Wigner.IsWignerMap.exists_unitary_or_antiunitary_of_surjective} \\
+Proposition~\ref{prop:steps12} & \lean{pure_and_born_of_preserves_vonNeumannEntropy},
+  \lean{exists_isWignerMap_of_preserves}, \lean{exists_isometry_of_preserves},
+  \lean{exists_unitary_of_preserves}, \lean{exists_proj_of_past},
+  \lean{exists_unitary_of_preserves_of_past} \\
+Lemma~\ref{lem:triple} & \lean{Wigner.inner_rankOne_mul_rankOne_mul_rankOne_mul_rankOne_apply},
+  \lean{Wigner.triple_vecSub_vecSubI} \\
+Proposition~\ref{prop:antiunitary} &
+  \lean{Wigner.eventually_exists_unitary_of_unitary_or_antiunitary},
+  \lean{eventually_exists_unitary_of_preserves} \\
+Proposition~\ref{prop:phase} & \lean{Wigner.exists_unitary_differentiableAt_apply};
+  finite dimension: \lean{Wigner.exists_unitary_differentiableAt} \\
+Lemma~\ref{lem:strong} & \lean{ContinuousLinearMap.exists_hasDerivAt_apply},
+  \lean{star_eq_neg_of_hasDerivAt_apply_of_mem_unitary}, \lean{exists_hamiltonian_of_star_eq_neg} (in
+  \lean{UnitaryEntropy.lean}) \\
+Theorem~\ref{thm:local} & \lean{schrodinger_of_preserves_vonNeumannEntropy}; finite dimension,
+  norm derivative: \lean{schrodinger_of_preserves} (in \lean{UnitaryEntropy.lean}) \\
+Lemma~\ref{lem:allunitary} & \lean{exists_unitary}, \lean{implemented_of_comp} \\
+Propagator on $J$, Lemma~\ref{lem:localprop} & \lean{IsPropagatorOn},
+  \lean{exists_isPropagatorOn_ball} \\
+Lemma~\ref{lem:unique} & \lean{IsPropagatorOn.exists_eq_smul_mul} \\
+Lemma~\ref{lem:extend} & \lean{Complex.exists_unit_extend} (in \lean{ForMathlib}) \\
+Lemma~\ref{lem:glue} & \lean{IsPropagatorOn.piecewise}, \lean{IsPropagatorOn.glue_right},
+  \lean{IsPropagatorOn.glue} \\
+Lemma~\ref{lem:global} & \lean{exists_isPropagatorOn_Ioo}, \lean{exists_isPropagatorOn_univ} \\
+Lemma~\ref{lem:compact} & \lean{ContinuousLinearMap.hasDerivAt_comp_of_isCompactOperator} (in
+  \lean{ForMathlib}), \lean{differentiableAt_conj} \\
+Theorem~\ref{thm:main} & \lean{drSceqStrong_iff}, with
+  \lean{drSceqStrong_of_drInfoPast_of_evDiffOp} and \lean{drInfoPast_and_evDiffOp_of_drSceqStrong} \\
+Theorem~\ref{thm:main}, finite dimension & \lean{TwoParameter.drSceq_iff_drInfo_and_evDiff}, in
+  \lean{UnitaryEntropy/TwoParameter.lean}: norm derivatives, no reconstructed past, and gluing by
+  sections of determinant one, which differ by a constant root of unity \\
+Remark~\ref{rem:existence} & \lean{exists_propagator_of_continuous_apply},
+  \lean{propagator_unique_of_continuous_apply}, \lean{hasDerivAt_conj_of_continuous_apply} (in
+  \lean{UnitaryEntropy/Propagator.lean}), \lean{indicatorHamiltonian_counterexample} (in
+  \lean{UnitaryEntropy/IndicatorHamiltonian.lean}) \\
+Example~\ref{ex:shift} & \lean{shift_preserves_not_unitary}; the semigroup:
+  \lean{shift_semigroup_counterexample} (brief \emph{Multiple equivalent characterizations of
+  the Schr\"odinger equation}) \\
+Example~\ref{ex:moving} & \lean{movingPhase_counterexample}, \lean{hasDerivAt_movingPhase_conj},
+  \lean{not_exists_differentiableAt_movingPhase} (in \lean{UnitaryEntropy/NormDifferentiable.lean}) \\
+Section~\ref{sec:unbounded} & \lean{switchedHamiltonian_counterexample} (in
+  \lean{UnitaryEntropy/MomentumExtensions.lean}), \lean{sqrtPhase_counterexample} (in
+  \lean{UnitaryEntropy/VaryingPhase.lean}), \lean{drSceq_iff_drInfo_and_evDiff} (in
+  \lean{UnitaryEntropy/Unbounded.lean}) \\
+\end{xltabular}
+
+\section*{Related literature}
+
+Every step of the proof is in print in some form; the formalization log~\cite[Sec.~``Literature'']{log}
+gives the details. The entropy of an equal mixture as a function of the overlap is in
+Lamberti et~al.~\cite{Lamberti} and Moln\'ar--Timmermann~\cite{MolnarTimmermann}. Step~2, from
+the entropy of two-state mixtures to Wigner's theorem, goes back to Peres~\cite{Peres89,Peres93},
+who excludes the anti-unitary case by continuity; his completeness argument needs the
+surjectivity of Example~\ref{ex:shift} in infinite dimension. Hulpke et~al.~\cite{Hulpke} follow
+the brief's route with entropy conservation. Davies~\cite{Davies} shows that a positive linear map
+that sends pure states to pure states is a conjugation, and Herbut~\cite{Herbut} reads this as
+the time-independent theorem. The triple product is Bargmann's~\cite{Bargmann64}, and the phase
+normalization is Bargmann's~\cite{Bargmann54}. We found no source for the time-dependent theorem
+with a Hamiltonian $H(t)$, nor for a differentiable choice of the phases of $U(t)$
+(Proposition~\ref{prop:phase}) or for the gluing of Lemmas~\ref{lem:unique}--\ref{lem:global}.
+
+\section*{Acknowledgments}
+The Lean formalization and a draft of this text were produced with the assistance of Claude Code
+(Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{brief} G.~Carcassi, \emph{Schr\"odinger equation is equivalent to information
+  conservation}, technical brief, Assumptions of Physics,
+  \url{https://assumptionsofphysics.org/resources/briefs}.
+\bibitem{log} \emph{Lean formalization of an Assumptions of Physics technical brief: log},
+  \lean{briefs/UnitaryEntropy/formalization-log.tex} in \url{https://github.com/rwst/AoP-lean}.
+\bibitem{Bargmann54} V.~Bargmann, \emph{On unitary ray representations of continuous groups},
+  Ann.\ of Math.\ \textbf{59} (1954) 1--46.
+\bibitem{Bargmann64} V.~Bargmann, \emph{Note on Wigner's theorem on symmetry operations},
+  J.\ Math.\ Phys.\ \textbf{5} (1964) 862--868.
+\bibitem{Davies} E.~B.~Davies, \emph{Quantum Theory of Open Systems}, Academic Press, 1976.
+\bibitem{Geher} Gy.~P.~Geh\'er, \emph{An elementary proof for the non-bijective version of
+  Wigner's theorem}, Phys.\ Lett.\ A \textbf{378} (2014) 2054--2057.
+\bibitem{Herbut} F.~Herbut, \emph{Can we believe in a purely unitary quantum dynamics?},
+  arXiv:quant-ph/0507218 (2005).
+\bibitem{Hulpke} F.~Hulpke, U.~V.~Poulsen, A.~Sanpera, A.~Sen(De), U.~Sen, M.~Lewenstein,
+  \emph{Unitarity as preservation of entropy and entanglement in quantum systems}, Found.\ Phys.\
+  \textbf{36} (2006) 477--499.
+\bibitem{Lamberti} P.~W.~Lamberti, A.~P.~Majtey, A.~Borr\`as, M.~Casas, A.~Plastino,
+  \emph{Metric character of the quantum Jensen--Shannon divergence}, Phys.\ Rev.\ A \textbf{77}
+  (2008) 052311.
+\bibitem{MolnarTimmermann} L.~Moln\'ar, W.~Timmermann, \emph{Maps on quantum states preserving
+  the Jensen--Shannon divergence}, J.\ Phys.\ A \textbf{42} (2009) 015301.
+\bibitem{Peres89} A.~Peres, \emph{Nonlinear variants of Schr\"odinger's equation violate the
+  second law of thermodynamics}, Phys.\ Rev.\ Lett.\ \textbf{63} (1989) 1114.
+\bibitem{Peres93} A.~Peres, \emph{Quantum Theory: Concepts and Methods}, Kluwer, 1993, Sec.~9-4.
+\bibitem{RS1} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional
+  Analysis}, Academic Press, 1980.
+\bibitem{RS2} M.~Reed, B.~Simon, \emph{Methods of Modern Mathematical Physics II: Fourier
+  Analysis, Self-Adjointness}, Academic Press, 1975.
+\bibitem{Wehrl} A.~Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ \textbf{50}
+  (1978) 221--260.
+\end{thebibliography}
+
+\end{document}
