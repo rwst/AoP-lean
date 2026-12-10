@@ -1,0 +1,292 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+\newcommand{\Orb}{\mathcal{O}_{m,s}}
+
+\title{The relativistic directional degree of freedom}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We answer the open problem \emph{Classical relativistic directional DOF (Classical spin
+analogue)} (\lbl{rp-cm-classicalRelatisticSpin}) of the book \emph{Assumptions of Physics}
+from the literature. The relativistic state space of a massive particle with a direction is
+Souriau's eight-dimensional elementary system, a coadjoint orbit of the Poincaré group. It
+is the product of the usual position--momentum space and the book's two-sphere, with the
+same conjugate pair $\{\theta^{xy},S_z\}=1$ for the spin measured in the rest frame. The
+four-vector and the two-form are not alternatives: on the particle's world line each
+determines the other. What relativity changes is the position. The position that commutes
+with itself and with the spin (Newton--Wigner) is not an event of a world line, and the
+covariant centre of mass does not Poisson-commute: in the rest frame its bracket is
+$\{x^i,x^j\}=\epsilon^{ijk}S_k/m^2$. Observers in relative motion place the centre of energy anywhere in a disk of
+radius $s/(mc)$. So the book's claim that position and direction are independent holds
+for state counting but not for a frame-independent position.
+\end{abstract}
+
+\section{The problem}
+
+In section \lbl{rp-cm-secDirectionDOF} the book derives a non-relativistic directional
+degree of freedom: a quantity of fixed magnitude whose direction can change.
+Its state space is the two-sphere of unit vectors $S_i$, with conjugate quantities the angle
+$\theta^{xy}$ in a plane and the component $S_z$ perpendicular to it,
+$\{\theta^{xy},S_z\}=1$, and Hamiltonian $H=\mu B^k S_k$ in a magnetic field. The open
+problem asks for the relativistic version: the ``correct'' space with the ``correct''
+conjugate variables. The draft proposes to keep the spin at rest plus its boost, through a
+four-velocity $u^\alpha$ and a space-like spin vector $s_\alpha$ with $s_\alpha u^\alpha=0$,
+and leaves open whether spin should be a four-vector or a two-form.
+
+\paragraph{Conventions.} We set $c=1$ except in final formulas, use the metric
+$\eta=\mathrm{diag}(1,-1,-1,-1)$, and write the Poincaré generators as energy $H$, momentum
+$\vb P$, angular momentum $\vb J$ and boost $\vb K$, combined into $J^{ij}=\epsilon^{ijk}J_k$
+and $J^{i0}=-J^{0i}=K^i$. For a spinless particle at position $\vb x$ at time $0$ this
+gives $J^{\mu\nu}=x^\mu P^\nu-x^\nu P^\mu$, that is $\vb J=\vb x\times\vb P$ and
+$\vb K=H\vb x$. The Pauli--Lubanski vector is
+$W_\mu=\tfrac12\epsilon_{\mu\nu\rho\sigma}J^{\nu\rho}P^\sigma$ with $\epsilon_{0123}=1$; in
+components
+$W^0=\vb J\cdot\vb P$, $\vb W=H\vb J+\vb P\times\vb K$.
+
+\section{The state space}
+
+Souriau calls a classical system \emph{elementary} if its symmetry group acts transitively
+on its space of motions, the classical counterpart of an irreducible representation.
+
+\begin{theorem}[Souriau {\cite[(14.4), pp.~181--185]{Souriau1970}}]\label{thm:souriau}
+Let $m>0$ and $s>0$. Up to isomorphism there is exactly one elementary system of the
+restricted Poincaré group with $P\cdot P=m^2$, positive energy, and $W\cdot W=-m^2s^2$.
+Its space of motions has dimension $8$, and the moment map identifies it
+symplectically with a coadjoint orbit $\Orb$ of the Poincaré group. The stabiliser of a
+point is the product of the rotations about the spin axis and the time translations.
+\end{theorem}
+
+Souriau describes the motions through a nine-dimensional evolution space of triples
+$(X,I,J)$: an event $X$, a future unit time-like vector $I$, and a unit space-like vector
+$J$ with $I\cdot J=0$ \cite[(14.4c)]{Souriau1970}. This is the book's proposal: $I=u/c$ is
+the four-velocity, $J$ is the direction of the spin at rest, boosted. The motions are the
+lines along $I$; the quotient is $\Orb$.
+
+\begin{proposition}[Darboux coordinates {\cite[eqs.~(43)--(53)]{AGGKM2020}},
+{\cite[App.~B]{HansonRegge1974}}]\label{prop:darboux}
+On $\Orb$ there are functions $\vb q,\vb p\in\mathbb R^3$ and $\vb S$ with $|\vb S|=s$ whose
+only non-zero brackets are
+\[
+\{q^i,p_j\}=\delta^i_j,\qquad \{S_i,S_j\}=\epsilon_{ijk}S_k,
+\]
+and in which the generators read
+\[
+H=E:=\sqrt{m^2+\vb p^2},\qquad \vb P=\vb p,\qquad
+\vb J=\vb q\times\vb p+\vb S,\qquad
+\vb K=E\,\vb q+\frac{\vb p\times\vb S}{m+E}.
+\]
+Hence $\Orb\cong T^*\mathbb R^3\times S^2_s$ as a symplectic manifold. The Pauli--Lubanski
+vector is
+\[
+W^0=\vb p\cdot\vb S,\qquad \vb W=m\vb S+\frac{\vb p\,(\vb p\cdot\vb S)}{m+E},
+\]
+that is, $W=m\,\Lambda(p)\,(0,\vb S)$ with $\Lambda(p)$ the pure boost taking $(m,\vb 0)$ to
+$(E,\vb p)$: $\vb S$ is the spin in the rest frame.
+\end{proposition}
+
+We checked the Poincaré brackets of these generators, the formula for $W$, and
+$W\cdot W=-m^2s^2$, $W\cdot P=0$ with a computer algebra system.
+
+This answers the question about conjugate variables. The relativistic directional degree of
+freedom is the book's two-sphere, for the spin \emph{in the rest frame}, with the same pair
+$\{\theta^{xy},S_z\}=1$. It joins the three position--momentum pairs $(q^i,p_i)$ without
+new variables. Nothing else is possible: by Theorem~\ref{thm:souriau} any classical model
+of a massive spinning particle with these symmetries is this one.
+
+\begin{remark}[Non-relativistic limit]
+Restoring $c$ and letting $c\to\infty$ at fixed unit of action, Souriau obtains the
+non-relativistic spinning particle, whose symplectic form is the free particle's plus
+$-s\langle\vb u,\dd\vb u\times\delta\vb u\rangle$ for the unit spin vector $\vb u$
+\cite[(14.48), p.~194]{Souriau1970}. He also shows that a massive elementary system of the
+Galilei group is either a material point or this particle \cite[(14.51)]{Souriau1970}. The
+book's directional degree of freedom is therefore exactly the $c\to\infty$ limit of the
+relativistic one. The two differ only in how boosts act: the spin term in $\vb K$ shows
+that a relativistic boost moves the position by an amount that depends on the spin.
+\end{remark}
+
+\section{Four-vector or two-form}
+
+For an event $X$ define the spin tensor about $X$,
+\[
+S_X^{\mu\nu}=J^{\mu\nu}-(X^\mu P^\nu-X^\nu P^\mu),
+\]
+the angular momentum minus its orbital part. It depends on $X$; the Pauli--Lubanski vector
+does not, since $X\wedge P$ drops out of $\epsilon_{\mu\nu\rho\sigma}J^{\nu\rho}P^\sigma$.
+Souriau defines the centre of mass (barycentre) as the world line of events with
+$S_X^{\mu\nu}P_\nu=0$ \cite[(14.58), p.~196]{Souriau1970}. On it,
+\begin{equation}\label{eq:dual}
+W_\mu=\tfrac12\epsilon_{\mu\nu\rho\sigma}S_X^{\nu\rho}P^\sigma,\qquad
+S_X^{\mu\nu}=-\frac{1}{m^2}\,\epsilon^{\mu\nu\rho\sigma}W_\rho P_\sigma,
+\end{equation}
+with $\epsilon_{0123}=1$ (checked with computer algebra). Both objects carry the same three numbers, the
+components of $\vb S$. The four-vector is space-like and orthogonal to $P$; the two-form is
+the rotation in the plane orthogonal to $P$ and $W$. They are Hodge duals within the
+three-space orthogonal to $P$, which is why ``a direction in space-time'' and ``a plane of
+rotation in space-time'' describe the same thing once the four-velocity is given.
+Bargmann, Michel and Telegdi say exactly this: Frenkel's antisymmetric tensor and their
+axial four-vector are ``basically equivalent'', and they choose the four-vector because it
+is more convenient \cite[p.~435]{BMT1959}.
+
+The book's pair $u^\alpha$, $s_\alpha$ is $(P/m,\;W/m)$ in units with $|\vb S|=\hbar/2$,
+and its decomposition into the null vectors $n_R$, $n_L$ is correct in every frame. The pair
+fixes a Lorentz frame up to a rotation about the spin axis. That rotation is the stabiliser
+in Theorem~\ref{thm:souriau}, so it is not part of the classical state.
+
+\section{What changes: the position}
+
+The tensor $S_X$ depends on the chosen event, so each choice of ``where the particle is''
+comes with its own spin tensor. Three choices are standard \cite[App.~B]{HansonRegge1974}:
+\begin{enumerate}
+\item the covariant centre of mass $\vb x_a$, defined by $S_X^{\mu\nu}P_\nu=0$ (Souriau's
+  barycentre); it is an event of a world line;
+\item the centre of energy $\vb x_b=\vb K/H$ seen by a given observer, defined by
+  $S_X^{i0}=0$ in that observer's frame;
+\item the Newton--Wigner position $\vb q$ of Proposition~\ref{prop:darboux}.
+\end{enumerate}
+In the coordinates of Proposition~\ref{prop:darboux},
+\[
+\vb x_a=\vb q-\frac{\vb p\times\vb S}{m(m+E)},\qquad
+\vb x_b=\vb q+\frac{\vb p\times\vb S}{E(m+E)},\qquad
+\vb q=\frac{m\,\vb x_a+E\,\vb x_b}{m+E},
+\]
+the last being Pryce's weighted average. The brackets are
+\[
+\{q^i,q^j\}=0,\qquad
+\{x_a^i,x_a^j\}=\frac{1}{m^2}\Big(S_a^{ij}-\frac{p^iS_a^{0j}-p^jS_a^{0i}}{E}\Big),\qquad
+\{x_b^i,x_b^j\}=-\frac{S_b^{ij}}{E^2},
+\]
+where $S_a$ and $S_b$ are the spin tensors about $\vb x_a$ and $\vb x_b$; we checked all
+three with computer algebra. In the rest frame $\{x_a^i,x_a^j\}=\epsilon^{ijk}S_k/m^2$. Hanson and Regge summarise: $\vb x_a$ is a
+non-commuting four-vector, $\vb q$ a commuting non-four-vector, and $\vb x_b$ neither
+\cite[p.~560]{HansonRegge1974}. Zakrzewski reaches the same alternative from a different
+side: if one insists on a phase space fibred over space-time, the histories of a spinning
+particle are two-dimensional world tubes, and the only way back to world lines is a
+position whose components have bracket equal to the rotational part of the spin tensor
+divided by $m^2$
+\cite[eq.~(9)]{Zakrzewski1994}.
+
+\begin{proposition}[Centres of energy fill a disk; Møller {\cite{Moller1949}}]
+Let the particle be at rest with spin $\vb S$ and covariant centre at the origin. An
+observer moving with velocity $\vb v$ finds its centre of energy at
+\[
+\Delta\vb x=\frac{\vb S\times\vb v}{mc^2}.
+\]
+As $\vb v$ ranges over $|\vb v|<c$, these points fill the open disk of radius $s/(mc)$
+orthogonal to $\vb S$.
+\end{proposition}
+
+\begin{proof}
+The observer's centre of energy is the event $X$ in the rest hyperplane with
+$S_X^{\mu\nu}n_\nu=0$ for the observer's four-velocity $n=\gamma(1,\vb v)$. Solving the
+linear conditions with $S_0^{ij}=\epsilon^{ijk}S_k$, $P=(m,\vb 0)$ gives the formula; we
+checked it with computer algebra. Since $|\vb S\times\vb v|\le s|\vb v|$ with equality for
+$\vb v\perp\vb S$, the image is the stated disk.
+\end{proof}
+
+This is Møller's result for an arbitrary closed system \cite[eqs.~(37), (38),
+p.~11]{Moller1949}: his displacement $\vb v\times\vb m^0/(M_0c^2)$ uses the velocity of the
+system relative to the observer, which is $-\vb v$ here. Møller adds a consequence that
+bears on any classical picture of spin \cite[(39), p.~12]{Moller1949}: a body with positive
+energy density in every frame contains all its centres of energy, so its radius is at least
+$s/(mc)$. For an electron, $s/(mc)=\hbar/(2m_ec)\approx1.9\times10^{-13}\,$m, half the reduced
+Compton wavelength.
+
+\paragraph{Consequence for the book.} The book argues that at a given time position and
+direction are independent: units and values can be chosen for each separately (section
+\lbl{rp-cm-secDirectionDOF}). Relativistically this survives in one sense and fails in
+another. The pairs $(\vb q,\vb p)$ and $(\theta^{xy},S_z)$ are independent, so the count of
+states factorises into a position--momentum count and a direction count. But ``at a given
+time'' depends on the observer, and so does the position that is independent of the
+direction. The event where the particle is, $\vb x_a$, depends on the spin. The book
+already found a definitional dependency between the spatial variables and the directional
+\emph{velocity}; in relativity this dependency reaches the position itself, at the scale
+$s/(mc)$.
+
+\section{Dynamics in an external field}
+
+The relativistic replacement of $H=\mu B^kS_k$ is the Bargmann--Michel--Telegdi equation.
+For a particle of charge $e$ and gyromagnetic ratio $g$ in a homogeneous field $F$,
+\[
+\frac{\dd u}{\dd\tau}=\frac{e}{m}F u,\qquad
+\frac{\dd s}{\dd\tau}=\frac{e}{m}\Big[\frac g2\,F s+\Big(\frac g2-1\Big)(s\cdot F u)\,u\Big]
+\]
+\cite[eqs.~(5), (7)]{BMT1959}. The term along $u$ keeps $s\cdot u=0$ while $u$ turns. For
+$g=2$ the spin and the velocity are rotated by the same Lorentz
+generator. Hanson and Regge derive the equation from a Lagrangian for a relativistic
+spherical top \cite{HansonRegge1974}. Künzle gives the canonical version: a presymplectic
+form on the bundle of Lorentz frames whose characteristics reproduce Souriau's and
+Bargmann--Michel--Telegdi's equations in flat space and weak fields, and Dixon's dipole
+equations in a gravitational field \cite{Kunzle1972}. Frydryszak surveys the many
+Lagrangian models of spinning particles \cite{Frydryszak1996}.
+
+\section{Status and suggestion}
+
+The problem is solved in the literature. We suggest replacing the open problem by a short
+section after \lbl{rp-cm-secDirectionDOF} that states:
+\begin{enumerate}
+\item the state space $\Orb\cong T^*\mathbb R^3\times S^2_s$ with the conjugate pairs
+  $(q^i,p_i)$ and $(\theta^{xy},S_z)$ for the rest-frame spin, and its uniqueness
+  (Theorem~\ref{thm:souriau});
+\item that spin is equally a four-vector $W$ orthogonal to $P$ or a two-form $S$ with
+  $SP=0$, related by \eqref{eq:dual};
+\item that the price is the position: no position is both commuting and covariant, and the
+  centres of energy fill a disk of radius $s/(mc)$.
+\end{enumerate}
+Two questions remain for the book's programme. First, derive $\Orb$ from the book's own
+assumptions rather than from transitivity of the Poincaré group: that would show which
+physical requirement forces the spin term in the boost. Second, the classical theory leaves
+$s$ free. The value $s=\hbar/2$ enters only on quantisation: geometric quantisation of
+$\Orb$ requires $2s/\hbar$ to be an integer and gives Wigner's representations
+\cite{Wigner1939,AGGKM2020}.
+
+\begin{thebibliography}{9}
+\bibitem{AGGKM2020} K.~Andrzejewski, C.~Gonera, J.~Gonera, P.~Kosiński and P.~Maślanka,
+\emph{Spinning particles, coadjoint orbits and Hamiltonian formalism}, arXiv:2008.09478
+(2020).
+\bibitem{BMT1959} V.~Bargmann, L.~Michel and V.~L.~Telegdi, \emph{Precession of the
+polarization of particles moving in a homogeneous electromagnetic field}, Phys. Rev. Lett.
+\textbf{2} (1959) 435--436.
+\bibitem{Frydryszak1996} A.~Frydryszak, \emph{Lagrangian models of the particles with spin:
+the first seventy years}, arXiv:hep-th/9601020 (1996).
+\bibitem{HansonRegge1974} A.~J.~Hanson and T.~Regge, \emph{The relativistic spherical top},
+Ann. Phys. \textbf{87} (1974) 498--566.
+\bibitem{Kunzle1972} H.~P.~Künzle, \emph{Canonical dynamics of spinning particles in
+gravitational and electromagnetic fields}, J. Math. Phys. \textbf{13} (1972) 739--744.
+\bibitem{Moller1949} C.~Møller, \emph{On the definition of the centre of gravity of an
+arbitrary closed system in the theory of relativity}, Commun. Dublin Inst. Adv. Stud. A
+\textbf{5} (1949) 1--42.
+\bibitem{Souriau1970} J.-M.~Souriau, \emph{Structure des systèmes dynamiques}, Dunod, Paris
+(1970).
+\bibitem{Wigner1939} E.~Wigner, \emph{On unitary representations of the inhomogeneous
+Lorentz group}, Ann. of Math. \textbf{40} (1939) 149--204.
+\bibitem{Zakrzewski1994} S.~Zakrzewski, \emph{Extended phase space for a spinning
+particle}, arXiv:hep-th/9412100 (1994).
+\end{thebibliography}
+
+\end{document}

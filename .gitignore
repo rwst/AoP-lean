@@ -13,3 +13,7 @@
 *.out
 *.synctex.gz
 *.toc
+
+# Book-problem notes: track only the .tex sources
+/book-problems/*
+!/book-problems/*.tex

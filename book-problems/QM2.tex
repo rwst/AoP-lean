@@ -1,0 +1,306 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\Dom}{\mathcal{D}}
+
+\title{The spectral theorem on Fréchet spaces}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We answer from the literature the open problem \emph{Spectral theorem on Fréchet
+spaces} of the book \emph{Assumptions of Physics}
+(label \lbl{rp-qm-spectralTheoremFrechet}). Taken literally, the requested statement is the ordinary spectral theorem in
+the Hilbert completion, restricted to the Fréchet space; it holds for every such space, and
+maximality of the commuting set makes the representation multiplicity free. The statement
+that actually uses the Fréchet topology is the existence of eigenstates of the commuting
+set as continuous linear functionals on the space, one for almost every point of the
+spectrum. That is the nuclear spectral theorem of Gelfand--Kostyuchenko and Maurin. It
+holds when the space is nuclear, and it fails for some separable Fréchet spaces of exactly
+the kind the book describes: with momentum as the only core observable, momentum has no
+eigenstates at all. Whether the space is nuclear depends on the core observables. For a
+single defining observable $N\ge1$ it is nuclear exactly when some power $N^{-p}$ is trace
+class; position and momentum together pass this test, momentum alone does not.
+\end{abstract}
+
+\section{The problem}
+
+The book proposes as state space a complete separable Hausdorff locally convex space $V$
+whose topology is the coarsest one making a core set of observables continuous, and it
+reads observables as generators of one-parameter unitary groups: $X$ and $Y$ commute when
+$e^{iXt}$ and $e^{iYs}$ commute, and an eigenstate of $X$ is an eigenstate of $e^{iXt}$.
+The open problem asks for the following theorem. Let $V$ be a separable Fréchet space and
+$(X_i)$ a maximal set of strongly commuting generators. Then there are a measure space
+$(Y,\Sigma,\mu)$ and a continuous unitary $U\colon V\to W\subseteq L^2(Y,\mu)$ with
+$U X_i U^{-1}=T_i$, where $(T_if)(y)=\lambda_i(y)f(y)$.
+
+\paragraph{Conventions.} $V$ is a dense subspace of a separable Hilbert space $H$, and its
+topology is finer than the norm topology (the identity is among the core observables).
+``Unitary'' on $V$ means isometric for the inner product of $H$. A family of self-adjoint
+operators on $H$ \emph{strongly commutes} if their spectral projections commute; for
+self-adjoint operators this is the same as commutation of the unitary groups, which is
+the book's definition. The family $(X_i)$ is countable, each $X_i$ is self-adjoint on $H$,
+and $X_iV\subseteq V$ with $X_i|_V$ continuous. $V'$ is the space of continuous linear
+functionals on $V$.
+
+\section{The literal statement is the Hilbert-space theorem}
+
+\begin{proposition}\label{prop:literal}
+Under the conventions there are a $\sigma$-finite measure space $(Y,\mu)$, measurable real
+functions $\lambda_i$ on $Y$ and a unitary $U\colon H\to L^2(Y,\mu)$ with
+$UX_iU^{-1}=T_i$. Its restriction to $V$ is continuous, injective and isometric onto
+$W:=U(V)$, and $UX_i\varphi=\lambda_i\,U\varphi$ for $\varphi\in V$. If the family is
+maximal, in the sense that every self-adjoint operator that strongly commutes with all
+$X_i$ is a Borel function of them, then $Y$ can be taken to be the joint spectrum in
+$\R^{\mathbb N}$, with $\lambda_i$ the coordinate functions and $\mu$ finite.
+\end{proposition}
+
+\begin{proof}
+The complete spectral theorem of von Neumann \cite[Ch.~II, §1, p.~76]{Maurin1968} gives a
+measure $\mu$ on the joint spectrum $\Lambda$, a direct integral
+$H\cong\int^\oplus_\Lambda H(\lambda)\,\dd\mu(\lambda)$ and a unitary $F$ under which each
+$X_i$ acts in the fibre $H(\lambda)$ as multiplication by $\lambda_i$. Put
+$Y=\{(\lambda,k):\lambda\in\Lambda,\ 1\le k\le\dim H(\lambda)\}$ with the product of $\mu$
+and counting measure; then $\int^\oplus H(\lambda)\,\dd\mu=L^2(Y,\mu)$. Continuity on $V$
+holds because $\|\cdot\|_H$ is one of the defining seminorms. If $\dim H(\lambda)\ge2$ on
+a set of positive measure, a measurable field of non-scalar Hermitian matrices acting
+fibrewise there (and as $0$ elsewhere) is a bounded self-adjoint operator that strongly
+commutes with all $X_i$, but it is not a function of them, since functions of the $X_i$
+act as scalars in each fibre. So maximality forces $\dim H(\lambda)=1$ almost everywhere,
+and $Y=\Lambda$.
+\end{proof}
+
+So the statement as posed holds for every $V$, Fréchet or not; the topology of $V$ plays
+no role. Two remarks on the hypotheses do carry over.
+
+\begin{remark}[Commutation must be the group one]
+Commutation on a common invariant domain is not enough. Nelson gives two essentially
+self-adjoint operators on a common invariant dense domain, commuting there, whose spectral
+projections do not commute \cite[§10, p.~606]{Nelson1959}. His criterion is checkable on
+$V$: if $A$ and $B$ are symmetric, commute on $V$, and $A^2+B^2$ is essentially
+self-adjoint on $V$, then they strongly commute \cite[Cor.~9.2, p.~603]{Nelson1959}.
+Likewise, continuity and symmetry on $V$ do not make an operator a generator:
+$T=X^3P+PX^3$ is continuous and symmetric on $\Sch(\R)$ and has no self-adjoint extension
+\cite{Lemos2025}. Indeed $T^*\psi=\pm i\psi$ reads $2x^3\psi'+3x^2\psi=\mp\psi$, with
+solutions $|x|^{-3/2}e^{\pm1/(4x^2)}$ on each half-line; for one sign both are in $L^2$,
+for the other neither, so the deficiency indices are $(2,0)$ or $(0,2)$. The book's
+insistence on generators is therefore needed, not decorative.
+\end{remark}
+
+\begin{remark}[Maximal in $H$ or in $V$]
+Maximality enters only through the multiplicity. If ``maximal'' is meant among operators
+that leave $V$ invariant, an operator commuting with all $X_i$ but not preserving $V$
+could still exist, and then $Y$ has to carry the multiplicity as in the proof. Nothing
+else changes.
+\end{remark}
+
+\section{What a Fréchet spectral theorem should say}
+
+What the Fréchet structure can add is the existence of eigenstates. In $H$ a continuous
+spectrum has no eigenvectors; in $V'$ it can.
+
+\begin{definition}
+A \emph{generalized eigenvector} of the family $(X_i)$ with eigenvalue
+$\lambda=(\lambda_i)$ is a nonzero $F\in V'$ with $F(X_i\varphi)=\lambda_iF(\varphi)$ for
+all $\varphi\in V$ and all $i$. A set of generalized eigenvectors is \emph{complete} if
+$F(\varphi)=0$ for all of them implies $\varphi=0$.
+\end{definition}
+
+If the unitary groups $e^{iX_it}$ leave $V$ invariant and $t\mapsto e^{iX_it}\varphi$ is
+differentiable in $V$ with derivative $iX_ie^{iX_it}\varphi$, then
+$g(t)=F(e^{iX_it}\varphi)$ satisfies $g'=i\lambda_ig$; so $F$ is a generalized
+eigenvector exactly when $F(e^{iX_it}\varphi)=e^{i\lambda_it}F(\varphi)$, which is the
+book's ``eigenstate of $e^{iXt}$'' read in $V'$.
+
+The pointwise form of the requested theorem is: \emph{for $\mu$-almost every $y$ the map
+$\varphi\mapsto(U\varphi)(y)$ is continuous on $V$.} It is then given by some $e_y\in V'$,
+the $e_y$ are generalized eigenvectors with eigenvalues $\lambda(y)$, they are complete,
+and $(U\varphi)(y)=e_y(\varphi)$ for all $\varphi\in V$ with one null set for all
+$\varphi$. This is Dirac's expansion $\varphi=\int e_y(\varphi)\,\overline{e_y}\,\dd\mu(y)$
+made exact.
+
+\begin{theorem}[Nuclear spectral theorem]\label{thm:nuclear}
+If $V$ is nuclear, the pointwise form holds: every strongly commuting family of
+self-adjoint operators that leave $V$ invariant and act continuously on it has a complete
+set of generalized eigenvectors in $V'$, and its spectral transform is given on $V$ by
+pairing with them. It suffices that the embedding $V\to H$ be nuclear, or that it factor
+through a Hilbert space $H_+$ with $H_+\to H$ Hilbert--Schmidt.
+\end{theorem}
+
+For a finite commuting family this is \cite[Ch.~I, §4.5, Thms.~5$'$ and 6, p.~126]{GelfandVilenkin1964},
+where the remark on p.~124 weakens nuclearity of $V$ to nuclearity of the embedding. For
+countable families, with the estimate $\|U\varphi(y)\|\le G(y)\,p(\varphi)$ for a
+continuous seminorm $p$ and some $G\in L^2(\mu)$, it is
+\cite[Ch.~II, Thm.~5, p.~83]{Maurin1968}. The Hilbert--Schmidt form is
+\cite[Ch.~V, Thms.~2.1 and 2.5, pp.~335--340]{Berezanskii1968}. The proof is short: a
+Hilbert--Schmidt embedding $H_+\to H$ composed with the unitary $U$ is again
+Hilbert--Schmidt, so $U\varphi=\sum_j\langle\varphi,\eta_j\rangle_+\,\chi_j$ with
+$\sum_j\|\chi_j\|^2<\infty$, and Fubini gives $\sum_j|\chi_j(y)|^2<\infty$ for almost
+every $y$, which is the continuity of $\varphi\mapsto U\varphi(y)$ on $H_+$.
+
+\begin{remark}
+Some nuclear space always exists. For any countable commuting family with a dense common
+domain of all powers, Maurin constructs a dense nuclear $\Phi$, invariant under the
+family \cite[Ch.~II, Thm.~6, p.~85]{Maurin1968}. But $\Phi$ is a countable direct sum of
+inductive limits of finite-dimensional spaces built from polynomials in the $X_i$ applied
+to chosen vectors; it is not the $V$ defined by the core observables. The question is
+whether the physically defined $V$ works, and that is decided by its nuclearity.
+\end{remark}
+
+\section{Nuclearity depends on the core observables}
+
+\begin{proposition}\label{prop:criterion}
+Let $N\ge1$ be self-adjoint on $H$ and $V=\bigcap_k\Dom(N^k)$ with the norms
+$\|N^k\varphi\|$. Then $V$ is a Fréchet space, and it is nuclear if and only if $N^{-p}$
+is trace class for some $p$.
+\end{proposition}
+
+\begin{proof}
+If $V$ is nuclear, then for every $c$ the spectral subspace $E_N([1,c])H$ lies in $V$, is
+closed, and carries the norm topology, since all $\|N^k\cdot\|$ are bounded by
+$c^k\|\cdot\|$ there. A subspace of a nuclear space is nuclear
+\cite[Prop.~28.6, p.~347]{MeiseVogt}, and a nuclear Hilbert space is finite-dimensional,
+because its identity would be Hilbert--Schmidt \cite[Prop.~28.4]{MeiseVogt}. Hence $N$ has
+discrete spectrum $1\le\nu_1\le\nu_2\le\dots$ of finite multiplicity, and its
+orthonormal eigenbasis $(e_j)$ is a Schauder basis of $V$ with $\|e_j\|_k=\nu_j^k$. The
+Grothendieck--Pietsch theorem \cite[Thm.~28.15, p.~354]{MeiseVogt} says $V$ is nuclear
+if and only if for every $k$ there is $m>k$ with $\sum_j\nu_j^{k-m}<\infty$. With $k=0$
+this gives $\operatorname{tr}N^{-m}<\infty$; conversely $\operatorname{tr}N^{-p}<\infty$
+gives the condition for every $k$ with $m=k+p$.
+\end{proof}
+
+\begin{example}[Position and momentum: nuclear]
+For one degree of freedom with core $\{X,P\}$ the defining seminorms are equivalent to
+the norms of $N=\frac12(X^2+P^2+1)$, whose eigenvalues are $n+1$, and
+$\bigcap_k\Dom(N^k)=\Sch(\R)$ with its usual topology \cite[Thms.~1 and~2]{Simon1971}. Since
+$\operatorname{tr}N^{-2}<\infty$, $\Sch(\R)$ is nuclear and Theorem~\ref{thm:nuclear}
+applies: the plane waves $e^{i\lambda x}$ and the delta functions $\delta_\lambda$ in
+$\Sch'(\R)$ are the generalized eigenvectors of $P$ and $X$. The same holds in $n$
+degrees of freedom, where $\operatorname{tr}N^{-p}<\infty$ for $p>n$.
+\end{example}
+
+\begin{proposition}[Momentum alone: the theorem fails]\label{prop:momentum}
+Take $H=L^2(\R)$ with the single core observable $P=-i\,\dd/\dd x$, so
+$V=\bigcap_k\Dom(P^k)=H^\infty(\R)$ with the norms $\|(1+P^2)^k\varphi\|$. Then $V$ is a
+separable Fréchet space, $\{P\}$ is maximal, and $V$ is not nuclear. Moreover $P$ has no
+generalized eigenvector in $V'$ at all.
+\end{proposition}
+
+\begin{proof}
+Under the Fourier transform, $V$ becomes the space of $g$ with $\langle k\rangle^ng\in
+L^2$ for all $n$, where $\langle k\rangle=(1+k^2)^{1/2}$, and $V'$ becomes the union over
+$n$ of the spaces of $h$ with $\langle k\rangle^{-n}h\in L^2$, paired by $\int hg\,\dd k$.
+The von Neumann algebra of $P$ is $L^\infty(\R)$ acting by multiplication, which is
+maximal abelian, so $\{P\}$ is maximal. The functions supported in $[-1,1]$ form a closed
+subspace on which every seminorm is bounded by a multiple of the $L^2$ norm, an
+infinite-dimensional Hilbert space; so $V$ is not nuclear, as in the proof of
+Proposition~\ref{prop:criterion}. If $F\leftrightarrow h$ satisfies $F(P\varphi)=
+\lambda F(\varphi)$, then $\int(k-\lambda)h(k)g(k)\,\dd k=0$ for every bounded $g$ of
+compact support, so $(k-\lambda)h=0$ almost everywhere and $h=0$.
+\end{proof}
+
+Proposition~\ref{prop:literal} still holds here, with $U$ the Fourier transform. What
+fails is the pointwise form: $(U\varphi)(k)=\hat\varphi(k)$ is defined only almost
+everywhere for each $\varphi$, and the plane wave $e^{ikx}$, which would be the
+eigenstate, is not a continuous functional on $V$, since $H^\infty(\R)\not\subseteq
+L^1(\R)$. Adding $X$ to the core shrinks $V$ to $\Sch(\R)$, enlarges $V'$ to $\Sch'(\R)$,
+and brings the plane waves in.
+
+\begin{remark}[Nuclearity is close to necessary]
+Berezanskii proves a converse for Hilbert riggings: if an embedding $H_+\to H$ yields
+expansions in generalized eigenvectors for every self-adjoint operator on $H$, it is
+Hilbert--Schmidt \cite[Ch.~V, Thm.~2.1, last assertion, p.~336]{Berezanskii1968}. For a
+fixed family the condition can be weaker, but Proposition~\ref{prop:momentum} shows that
+some condition of this kind is needed even for one generator and a maximal family.
+\end{remark}
+
+\begin{remark}[The group form]
+If $V$ is the space of smooth vectors of a unitary representation, as in the book's
+reading of observables as generators, the same dividing line appears. The translation
+representation of $\R$ on $L^2(\R)$ has smooth vectors $H^\infty(\R)$, the non-nuclear
+space above. The Schrödinger representation of the Heisenberg group has smooth vectors
+$\Sch(\R)$, which is nuclear. The smooth vectors are $\bigcap_k\Dom(\Delta^k)$ for the
+Nelson operator $\Delta=1-\sum_jU(X_j)^2$, where the $U(X_j)$ are the skew-adjoint
+generators of a basis $X_j$ of the Lie algebra \cite[Thm.~3 and its proof,
+pp.~591--592]{Nelson1959}, so Proposition~\ref{prop:criterion} applies with $N=\Delta$: the
+representation gives a nuclear space exactly when $\Delta^{-p}$ is trace class for some
+$p$. This is the subject of Maurin's Part Two \cite{Maurin1968}.
+\end{remark}
+
+\section{Status and suggestion}
+
+The problem is answered by the literature. We suggest replacing the open problem with a
+section that states:
+\begin{enumerate}
+\item Proposition~\ref{prop:literal}: the requested representation exists for every $V$;
+  maximality of the commuting set makes it multiplicity free.
+\item Theorem~\ref{thm:nuclear}, with ``separable Fréchet'' replaced by ``nuclear
+  Fréchet'': eigenstates of the commuting set exist as continuous functionals on $V$ and
+  diagonalise it, for almost every point of the joint spectrum.
+\item Propositions~\ref{prop:criterion} and~\ref{prop:momentum}: nuclearity is a property
+  of the core observables, it holds for position and momentum, and without it eigenstates
+  can be missing entirely.
+\end{enumerate}
+
+One question remains open, and it is physical rather than mathematical: \emph{why should
+the core observables make $V$ nuclear?} Proposition~\ref{prop:criterion} suggests an
+answer in the book's own terms. With $N$ built from the core observables,
+$\operatorname{tr}N^{-p}<\infty$ says that the number of independent states with $N\le E$
+is finite and grows at most polynomially in $E$; for $N=\frac12(X^2+P^2+1)$ in $n$
+degrees of freedom it grows like $E^n$, the phase-space volume in units of $h^n$. A core
+set fails the test when, like momentum alone, it leaves infinitely many states inside a
+bounded range of its values. Nuclearity would then be the requirement that the core
+observables, taken together, fix a finite count of states in every bounded region, which
+is the book's principle of state counting. Turning this into a derivation is the open
+part. The same nuclearity also gives the kernel theorem, which underlies the Schwartz
+density operators of the companion problem \lbl{rp-qm-ensemblesSchwartz}.
+
+\begin{thebibliography}{9}
+\bibitem{Berezanskii1968} Ju.~M.~Berezanskii, \emph{Expansions in Eigenfunctions of
+Selfadjoint Operators}, Transl. Math. Monographs \textbf{17}, Amer. Math. Soc.,
+Providence (1968).
+\bibitem{GelfandVilenkin1964} I.~M.~Gel'fand and N.~Ya.~Vilenkin, \emph{Generalized
+Functions}, vol.~4: \emph{Applications of Harmonic Analysis}, Academic Press, New York
+(1964).
+\bibitem{Lemos2025} N.~A.~Lemos, \emph{Are Hilbert spaces unphysical? Hardly, my dear!},
+arXiv:2501.03294 (2025).
+\bibitem{Maurin1968} K.~Maurin, \emph{General Eigenfunction Expansions and Unitary
+Representations of Topological Groups}, Monografie Matematyczne \textbf{48}, PWN, Warsaw
+(1968).
+\bibitem{MeiseVogt} R.~Meise and D.~Vogt, \emph{Introduction to Functional Analysis},
+Clarendon Press, Oxford (1997).
+\bibitem{Nelson1959} E.~Nelson, \emph{Analytic vectors}, Ann. of Math. \textbf{70}
+(1959) 572--615.
+\bibitem{Simon1971} B.~Simon, \emph{Distributions and their Hermite expansions}, J. Math.
+Phys. \textbf{12} (1971) 140--148.
+\end{thebibliography}
+
+\end{document}

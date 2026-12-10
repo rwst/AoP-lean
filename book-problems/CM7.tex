@@ -1,0 +1,248 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\charge}{\mathfrak{q}}
+\DeclareMathOperator{\divv}{div}
+
+\title{Liouville's theorem in position and velocity}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We answer the open problem \emph{Express Liouville theorem for position and velocity}
+(\lbl{rp-cm-LiouvilleInVelocity}) of the book \emph{Assumptions of Physics}. For a
+regular Lagrangian $L(t,x,v)$ the count of states in a region of kinematic variables is
+$\int \det W \, \dd^n x \, \dd^n v$, where $W_{ij}=\partial^2 L/\partial v^i \partial v^j$ is the
+mass matrix, and Liouville's theorem becomes the statement that $\det W$ is a Jacobi last
+multiplier of the Euler--Lagrange equations: along every motion,
+$\frac{\dd}{\dd t}\ln\det W = -\partial_{v^i} a^i$. The velocity divergence of the acceleration
+thus measures how fast the kinematic volume $\dd^n x\,\dd^n v$ departs from the state count.
+The equations of motion fix the multiplier only up to a first integral; the Lagrangian
+fixes it. This is a precise form of the distinction between kinematics and dynamics that
+motivates the problem.
+\end{abstract}
+
+\section{The problem}
+
+The book asks to express Liouville's theorem, the conservation of the number of states, in
+position and velocity instead of position and conjugate momentum. Velocity is measurable,
+conjugate momentum is not, but $(x,v)$ are not canonical, so the volume they span is not
+directly a count of states. The book already identifies the conversion factor: the
+Jacobian of $(q,p)\mapsto(x,v)$ equals the Jacobian $|J|=|\partial_{p_j}v^i|$ of the
+velocity--momentum relation at fixed position, and densities obey
+$\rho_{xv}\,|J|=\rho_{qp}$ (conditions WKE-DEN, WKE-VOL). What is missing is the
+evolution law for this factor written in kinematic terms only. We give it below.
+
+\paragraph{Setting.} Let $L(t,x,v)$ be a Lagrangian with $n$ degrees of freedom whose mass
+matrix
+\begin{equation}
+	W_{ij}(t,x,v)=\frac{\partial^2 L}{\partial v^i\,\partial v^j}
+\end{equation}
+is non-singular, and whose Legendre map $\Lambda_t(x,v)=(x,\partial_v L(t,x,v))$ is a
+diffeomorphism onto its image (hyperregularity, the book's condition WKE-HYP). The
+Euler--Lagrange equations solve uniquely for the acceleration,
+\begin{equation}\label{eq:acc}
+	W_{ij}\,a^j=\frac{\partial L}{\partial x^i}-\frac{\partial^2 L}{\partial v^i\,\partial x^j}\,v^j-\frac{\partial^2 L}{\partial v^i\,\partial t},
+\end{equation}
+which defines $a^i(t,x,v)$ and the vector field
+$X=\partial_t+v^i\partial_{x^i}+a^i\partial_{v^i}$ on $(t,x,v)$. We write
+$\frac{\dd}{\dd t}f=Xf$ for the derivative along motions and
+\begin{equation}
+	M=\det W .
+\end{equation}
+Since $\partial_{p_j} v^i$ is the inverse of $W$, the book's factor is $|J|=1/|M|$.
+
+\section{The result}
+
+\begin{theorem}\label{thm:main}
+The following hold, and each is a form of Liouville's theorem in kinematic variables.
+\begin{enumerate}
+	\item \emph{(State count.)} For every region $U$ of $(x,v)$ and its image $U_t$ under the
+	motion from time $s$ to time $t$,
+	\begin{equation}
+		\int_{U_t} |M(t,x,v)|\,\dd^n x\,\dd^n v=\int_{U} |M(s,x,v)|\,\dd^n x\,\dd^n v .
+	\end{equation}
+	\item \emph{(Densities.)} A density $\rho_{xv}$ transported by the motion satisfies
+	$\frac{\dd}{\dd t}(\rho_{xv}/M)=0$.
+	\item \emph{(Local form.)} $M$ is a Jacobi last multiplier of the Euler--Lagrange system:
+	\begin{equation}\label{eq:multiplier}
+		\partial_t M+\partial_{x^i}(M\,v^i)+\partial_{v^i}(M\,a^i)=0,
+		\qquad\text{equivalently}\qquad
+		\frac{\dd}{\dd t}\ln|\det W|=-\,\partial_{v^i}a^i .
+	\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The two forms of \eqref{eq:multiplier} agree because $\partial_{x^i}v^i=0$. We give two
+proofs: one from Hamiltonian mechanics, which shows where the statement comes from, and one
+from the Euler--Lagrange equations alone, which shows how it sits inside the inverse
+problem of the calculus of variations.
+
+\begin{proof}[Proof from Liouville's theorem]
+Let $\Phi_{t,s}$ be the Hamiltonian flow on $(q,p)$ and $\Psi_{t,s}$ the flow of $X$ on
+$(x,v)$. The Legendre map intertwines them, $\Phi_{t,s}\circ\Lambda_s=\Lambda_t\circ\Psi_{t,s}$.
+By the book's computation (\lbl{rp-cm-JacobianMomentumVelocity}),
+$\det D\Lambda_t=\det(\partial_{v^j}p_i)=M(t,\cdot)$. Liouville's theorem is
+$\det D\Phi_{t,s}=1$. Taking determinants of the derivatives of both sides gives
+\begin{equation}
+	M\big(t,\Psi_{t,s}(\xi)\big)\,\det D\Psi_{t,s}(\xi)=M(s,\xi),
+\end{equation}
+which is item~1 after the change of variables $\xi\mapsto\Psi_{t,s}(\xi)$. Item~2 follows
+because $\rho_{xv}/M=\rho_{qp}\circ\Lambda_t$ up to sign and $\rho_{qp}$ is constant along
+Hamiltonian motions. For item~3 differentiate the displayed identity at $t=s$ and use
+$\partial_t\det D\Psi_{t,s}|_{t=s}=\partial_{x^i}v^i+\partial_{v^i}a^i$.
+\end{proof}
+
+\begin{proof}[Proof from the Euler--Lagrange equations]
+Write the Euler--Lagrange expression as
+$E_i=W_{ij}a^j+\partial_{v^i}\partial_{x^j}L\,v^j+\partial_{v^i}\partial_tL-\partial_{x^i}L$.
+By \eqref{eq:acc}, $E_i=0$ identically in $(t,x,v)$, so $\partial_{v^k}E_i=0$. Using
+$\partial_{v^k}W_{ij}=\partial_{v^j}W_{ik}$ (symmetry of third derivatives), this reads
+\begin{equation}
+	\frac{\dd}{\dd t}W_{ik}+W_{ij}\,\partial_{v^k}a^j
+	+\left(\frac{\partial^2 L}{\partial v^i\,\partial x^k}-\frac{\partial^2 L}{\partial x^i\,\partial v^k}\right)=0 .
+\end{equation}
+The bracket is antisymmetric in $(i,k)$. The symmetric part is
+\begin{equation}\label{eq:douglas}
+	\frac{\dd}{\dd t}W_{ik}+\tfrac12\left(W_{ij}\,\partial_{v^k}a^j+W_{kj}\,\partial_{v^i}a^j\right)=0,
+\end{equation}
+which is equation (4.7) of Douglas~\cite{Douglas1941}, the first equation of his system for
+the inverse problem (his $\phi_{ij}$ and $F_k$ are our $W_{ij}$ and $a^k$). Contracting
+\eqref{eq:douglas} with the inverse matrix $W^{ik}$ and using
+$W^{ik}\frac{\dd}{\dd t}W_{ik}=\frac{\dd}{\dd t}\ln|\det W|$ gives \eqref{eq:multiplier}.
+Items~1 and~2 follow from item~3 by the standard argument for last multipliers
+(Whittaker~\cite[§122]{Whittaker1917}).
+\end{proof}
+
+\begin{remark}
+The antisymmetric part of the identity above,
+$\tfrac12(W_{ij}\partial_{v^k}a^j-W_{kj}\partial_{v^i}a^j)
+=\partial_{x^i}\partial_{v^k}L-\partial_{v^i}\partial_{x^k}L$, is the gyroscopic
+(magnetic-type) part of the force. It drops out of the trace, which is why magnetic forces
+never appear in the evolution of the state density (Example~\ref{ex:potential}).
+\end{remark}
+
+\section{Physical reading}
+
+The kinematic volume $\dd^n x\,\dd^n v$ is a volume of measurable quantities but not a count
+of states. Item~3 says exactly how the two differ in time: a cell of kinematic variables
+changes its volume at the rate $\partial_{v^i}a^i$, the velocity divergence of the
+acceleration, and the state density per unit kinematic volume, $|\det W|$, changes at the
+opposite rate, so that their product, the number of states, is constant.
+
+\begin{corollary}
+The kinematic volume $\dd^n x\,\dd^n v$ is conserved if and only if $\partial_{v^i}a^i=0$,
+that is, if and only if $\det W$ is constant along motions.
+\end{corollary}
+
+The book's condition FKE-NSIN (the Jacobian depends on position only) is the case in which
+$\det W$ is a function of position; even then the kinematic volume is conserved only if this
+function is constant along motions, for example in Cartesian coordinates.
+
+\begin{example}[Massive particle under potential forces]\label{ex:potential}
+For $L=\tfrac12 m\,g_{ij}(x)v^iv^j+\charge A_i(t,x)v^i-\charge\phi(t,x)$ we have
+$W_{ij}=m\,g_{ij}$ and $M=m^n\det g$. The acceleration is
+$a^i=-\Gamma^i_{jk}v^jv^k+\frac{\charge}{m}g^{ij}(E_j+F_{jk}v^k)$ with
+$E_j=-\partial_j\phi-\partial_tA_j$ and $F_{jk}=\partial_jA_k-\partial_kA_j$, so
+\begin{equation}
+	\partial_{v^i}a^i=-2\,\Gamma^i_{ik}v^k=-v^k\partial_{x^k}\ln\det g ,
+\end{equation}
+since $g^{ij}F_{ji}=0$. This is \eqref{eq:multiplier}. In Cartesian coordinates the
+kinematic volume is conserved; in polar coordinates in the plane, $M=m^2r^2$ and
+$\partial_{v^i}a^i=-2v_r/r$, with or without a magnetic field.\footnote{For $n$ degrees of
+freedom the factor is $m^n\det g$. The book's equation
+\lbl{rp-cm-metricTensorDeterminantIsJacobianForDensities} writes $m\,|g_{ij}|$, which is
+the case $n=1$.}
+\end{example}
+
+\begin{example}[Linear drag]
+The book's Lagrangian $L=\tfrac12 mv^2e^{\frac bm t}$ (\lbl{rp-cm-frictionLagrangian})
+gives $a=-\frac bm v$ and $M=m\,e^{\frac bm t}$. The kinematic area shrinks as
+$e^{-\frac bm t}$ while the state density per unit area grows as $e^{\frac bm t}$, matching
+the conserved conjugate momentum $p=mve^{\frac bm t}$ of the book's discussion.
+\end{example}
+
+\begin{example}[Relativistic particle]
+For $L=-mc^2\sqrt{1-v^2/c^2}+\charge A\cdot v-\charge\phi$ in three dimensions,
+$W=m\gamma\,(\mathbb 1+\gamma^2 vv^{\mathsf T}/c^2)$ and $M=m^3\gamma^5$ (in one dimension,
+$m\gamma^3$). The state density per unit kinematic volume diverges as $|v|\to c$: a
+distribution uniform in momentum piles up near the light speed in velocity. In this case
+$\partial_{v^i}a^i=-5\,\charge\,E\cdot v/(m\gamma c^2)$, which vanishes for purely magnetic
+fields.
+\end{example}
+
+\section{Kinematics does not fix the state count}
+
+If $M$ and $M'$ are two last multipliers of the same equations of motion, then $M'/M$ is a
+first integral (Whittaker~\cite[§120]{Whittaker1917}). Conversely every first integral times
+$M$ is a multiplier. So the equations of motion alone, the kinematics, determine the state
+density in $(x,v)$ only up to a first integral; the Lagrangian, through $\det W$, picks one.
+The simplest example is free motion, $a=0$: every Lagrangian $L=f(v)$ with $f''\neq0$
+produces it, and the state density is $f''(v)$, for example $m$ for the Newtonian and
+$m\gamma^3$ for the relativistic free particle. Same trajectories, different counts of
+states. This is the sense in which the count of states belongs to the dynamics and not to
+the kinematics, which is what the open problem set out to understand.
+
+The converse question, which multipliers come from a Lagrangian, is the inverse problem of
+the calculus of variations. For one degree of freedom every non-vanishing multiplier does:
+$\partial^2L/\partial v^2=M$ determines $L$ by two quadratures (Jacobi; Whittaker
+\cite[§123]{Whittaker1917}; Nucci and Leach use this systematically
+\cite{NucciLeach2007galore,NucciLeach2008multi}). For two or more degrees of freedom
+\eqref{eq:multiplier} is only the trace of Douglas's condition \eqref{eq:douglas}, and
+Douglas shows that his full system, and hence a Lagrangian, need not exist
+\cite{Douglas1941}. Such systems may still have local last multipliers, hence invariant
+measures in $(x,v)$, but these are not determinants of a mass matrix.
+
+\section{Status and suggestion}
+
+For one degree of freedom the result is Jacobi's, as presented by Whittaker
+\cite[§§121--123]{Whittaker1917}: the multiplier of a Hamiltonian system is $1$, and
+$\partial^2L/\partial v^2$ is a multiplier of the Lagrangian equation. Nucci and Leach
+\cite{NucciLeach2008multi} treat several degrees of freedom for forces that do not depend
+on velocity. We did not find the general statement for velocity-dependent forces in these
+sources, but both proofs above are short and we expect it to be known.
+
+We suggest closing the open problem by a short subsection in \emph{Reversing Lagrangian
+mechanics}, after condition WKE-DEN, that states Theorem~\ref{thm:main} with the book's
+$|J|=1/|\det W|$ and the free-particle example of the last section.
+
+The formulas of the examples and identity \eqref{eq:multiplier} for a generic Lagrangian with
+two degrees of freedom were checked with a computer algebra system.
+
+\begin{thebibliography}{9}
+\bibitem{Douglas1941} J.~Douglas, \emph{Solution of the inverse problem of the calculus of
+variations}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{50} (1941) 71--128,
+\href{https://doi.org/10.1090/S0002-9947-1941-0004740-5}{doi:10.1090/S0002-9947-1941-0004740-5}.
+\bibitem{NucciLeach2007galore} M.~C.~Nucci and P.~G.~L.~Leach, \emph{Lagrangians galore},
+\href{https://arxiv.org/abs/0706.1008}{arXiv:0706.1008}.
+\bibitem{NucciLeach2008multi} M.~C.~Nucci and P.~G.~L.~Leach, \emph{Jacobi's last multiplier
+and Lagrangians for multidimensional systems},
+\href{https://arxiv.org/abs/0709.3231}{arXiv:0709.3231}.
+\bibitem{Whittaker1917} E.~T.~Whittaker, \emph{A Treatise on the Analytical Dynamics of
+Particles and Rigid Bodies}, 2nd ed., Cambridge University Press, 1917, Ch.~X, §§119--123.
+\end{thebibliography}
+
+\end{document}
