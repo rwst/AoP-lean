@@ -14,6 +14,7 @@
 *.synctex.gz
 *.toc
 
-# Book-problem notes: track only the .tex sources
+# Book-problem notes: track only the .tex sources and their check scripts
 /book-problems/*
 !/book-problems/*.tex
+!/book-problems/*.py

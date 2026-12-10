@@ -9,6 +9,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{array}
 \usepackage{url}
 \def\UrlBreaks{\do\-}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
@@ -17,253 +18,571 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
-\newtheorem{example}[theorem]{Example}
 
 \newcommand{\lbl}[1]{\nolinkurl{#1}}
-\newcommand{\dd}{\mathrm{d}}
-\newcommand{\vb}[1]{\mathbf{#1}}
-\newcommand{\Orb}{\mathcal{O}_{m,s}}
+\newcommand{\Hc}{\mathcal{H}}
+\newcommand{\qc}{\mathfrak{q}}
+\newcommand{\El}{\mathcal{E}}
+\newcommand{\uh}{\hat u}
 
 \title{The relativistic directional degree of freedom}
 \author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
-\date{9 December 2026}
+\date{10 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We answer the open problem \emph{Classical relativistic directional DOF (Classical spin
+We work out the open problem \emph{Classical relativistic directional DOF (Classical spin
 analogue)} (\lbl{rp-cm-classicalRelatisticSpin}) of the book \emph{Assumptions of Physics}
-from the literature. The relativistic state space of a massive particle with a direction is
-Souriau's eight-dimensional elementary system, a coadjoint orbit of the Poincaré group. It
-is the product of the usual position--momentum space and the book's two-sphere, with the
-same conjugate pair $\{\theta^{xy},S_z\}=1$ for the spin measured in the rest frame. The
-four-vector and the two-form are not alternatives: on the particle's world line each
-determines the other. What relativity changes is the position. The position that commutes
-with itself and with the spin (Newton--Wigner) is not an event of a world line, and the
-covariant centre of mass does not Poisson-commute: in the rest frame its bracket is
-$\{x^i,x^j\}=\epsilon^{ijk}S_k/m^2$. Observers in relative motion place the centre of energy anywhere in a disk of
-radius $s/(mc)$. So the book's claim that position and direction are independent holds
-for state counting but not for a frame-independent position.
+in the book's own framework: the extended phase space, its form $\omega_{ab}$ and the
+Hamiltonian constraint. A relativistic directional quantity is a direction in the space of
+the particle, that is, orthogonal to its four-velocity. We give its conjugate variables,
+the form in kinematic variables, and the Hamiltonian constraint in an electromagnetic
+field, and we derive the precession from Hamilton's equations. The conjugate pair is the
+book's angle and perpendicular component, taken in the rest frame. What is new is that the
+position conjugate to momentum is no longer the event where the particle is. The distance
+between the two is the origin of the Thomas precession. The velocity of the particle is
+parallel to its kinetic momentum exactly for gyromagnetic factor $g=2$. The free particle
+is treated exactly, the coupling to the field to first order in the directional momentum.
 \end{abstract}
 
-\section{The problem}
+\section{The problem and the answer}
 
 In section \lbl{rp-cm-secDirectionDOF} the book derives a non-relativistic directional
-degree of freedom: a quantity of fixed magnitude whose direction can change.
-Its state space is the two-sphere of unit vectors $S_i$, with conjugate quantities the angle
-$\theta^{xy}$ in a plane and the component $S_z$ perpendicular to it,
-$\{\theta^{xy},S_z\}=1$, and Hamiltonian $H=\mu B^k S_k$ in a magnetic field. The open
-problem asks for the relativistic version: the ``correct'' space with the ``correct''
-conjugate variables. The draft proposes to keep the spin at rest plus its boost, through a
-four-velocity $u^\alpha$ and a space-like spin vector $s_\alpha$ with $s_\alpha u^\alpha=0$,
-and leaves open whether spin should be a four-vector or a two-form.
+degree of freedom: a quantity of fixed magnitude whose direction can change. Its state
+space is a two-sphere, the conjugate variables are the angle $\theta^{xy}$ in a plane and
+the component $S_z$ perpendicular to it, $\{\theta^{xy},S_z\}=1$, and in a magnetic field
+$H=-\mu_iB^i$. The open problem asks for the relativistic space, its conjugate variables
+and its Hamiltonian constraint, and whether the quantity is a four-vector or a two-form.
 
-\paragraph{Conventions.} We set $c=1$ except in final formulas, use the metric
-$\eta=\mathrm{diag}(1,-1,-1,-1)$, and write the Poincaré generators as energy $H$, momentum
-$\vb P$, angular momentum $\vb J$ and boost $\vb K$, combined into $J^{ij}=\epsilon^{ijk}J_k$
-and $J^{i0}=-J^{0i}=K^i$. For a spinless particle at position $\vb x$ at time $0$ this
-gives $J^{\mu\nu}=x^\mu P^\nu-x^\nu P^\mu$, that is $\vb J=\vb x\times\vb P$ and
-$\vb K=H\vb x$. The Pauli--Lubanski vector is
-$W_\mu=\tfrac12\epsilon_{\mu\nu\rho\sigma}J^{\nu\rho}P^\sigma$ with $\epsilon_{0123}=1$; in
-components
-$W^0=\vb J\cdot\vb P$, $\vb W=H\vb J+\vb P\times\vb K$.
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{Space.} The extended phase space has five degrees of freedom and ten
+  dimensions: $q^\alpha$, $p_\alpha$ and the two-sphere of the direction in the rest
+  frame of the particle (section~\ref{sec:kin}).
+\item \emph{Conjugate variables.} They are $(q^\alpha,p_\alpha)$ and
+  $(\theta^{xy},S_z)$, with $\theta^{xy}$ and $S_z$ measured in the rest frame
+  (Proposition~\ref{prop:canonical}). But $q^\alpha$ is not the event $x^\alpha$ where the
+  particle is: $x^\alpha=q^\alpha+\Delta^\alpha$, and $\Delta^\alpha$ depends on momentum
+  and direction (Proposition~\ref{prop:kinematic}).
+\item \emph{Kinematic variables.} In $x^\alpha$, $u^\alpha$ and the direction, the form
+  $\omega_{ab}$ of the book gains a block $\omega_{u^\alpha u^\beta}=-S_{\alpha\beta}/c^2$,
+  in the same way in which a field adds the block
+  $\omega_{x^\alpha x^\beta}=-\qc F_{\alpha\beta}$
+  (eq.~\eqref{eq:blocks}). As a consequence
+  $\{x^\alpha,x^\beta\}=S^{\alpha\beta}/(m^2c^2)$.
+\item \emph{Four-vector or two-form.} Both, and they carry the same information. The
+  four-vector $S^\alpha$ is the axis and the two-form $S_{\alpha\beta}$ is the plane of
+  rotation orthogonal to the axis and to the four-velocity. The plane is the object that
+  enters the count of states and the coupling to the field (sections~\ref{sec:kin},
+  \ref{sec:conj}).
+\item \emph{Hamiltonian constraint.} In kinematic variables it is the book's constraint
+  plus the dipole energy in the rest frame,
+  $\Hc=\tfrac12 m u^\alpha\eta_{\alpha\beta}u^\beta+\tfrac12mc^2
+  -\tfrac12\mu^{\alpha\beta}F_{\alpha\beta}$. In conjugate variables it is
+  eq.~\eqref{eq:Hcanonical}. Hamilton's equations give the Lorentz force and the
+  precession equation of Bargmann, Michel and Telegdi (Theorem~\ref{thm:constraint},
+  Proposition~\ref{prop:eom}).
+\item \emph{Velocity and momentum.} The velocity $d_sx^\alpha$ of the particle is
+  parallel to its kinetic momentum, as the book's kinematic equivalence requires, exactly
+  when $g=2$ (Proposition~\ref{prop:velocity}).
+\end{enumerate}
+Section~\ref{sec:status} says what is exact, what is approximate and what remains open.
+Every formula marked \emph{(checked)} was verified in exact arithmetic by the script
+\lbl{CM5-check.py} that accompanies this note.
 
-\section{The state space}
+\section{Notation and units}\label{sec:notation}
 
-Souriau calls a classical system \emph{elementary} if its symmetry group acts transitively
-on its space of motions, the classical counterpart of an irreducible representation.
+We use the notation of the book's section \emph{Relativistic mechanics}, in Cartesian
+coordinates of an inertial frame: $\eta_{\alpha\beta}=\mathrm{diag}(-1,1,1,1)$,
+$q^\alpha=[ct,q^i]$, $p_\alpha=[-E/c,p_i]$, affine parameter $s$, charge $\qc$,
+$d_sf=\{f,\Hc\}$ and $\{q^\alpha,p_\beta\}=\delta^\alpha_\beta$. We write a two-form as
+$dq^\alpha\wedge dp_\alpha$ for the book's $\omega_{q^\alpha p_\beta}=\delta^\alpha_\beta$.
+The field is $F_{\alpha\beta}=\partial_\alpha A_\beta-\partial_\beta A_\alpha$ with
+$A_\alpha=[-\varphi/c,A_i]$, so that $F_{0i}=-\El_i/c$ and
+$F_{ij}=\epsilon_{ijk}B_k$, where $\vec\El$ is the electric field (we keep $E$ for the
+energy). We set $\epsilon_{0123}=1$. Greek indices are raised and lowered with $\eta$;
+for three-vectors the position of the index does not matter.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.3cm}l@{}}
+symbol & physical meaning & units\\\hline
+$x^\alpha$ & the event where the particle is & m\\
+$u^\alpha$ & four-velocity, $u^\alpha u_\alpha=-c^2$; $\gamma$, $\vec v$ with
+  $u^\alpha=\gamma[c,\vec v]$ & m/s\\
+$q^\alpha$, $p_\alpha$ & canonical position and conjugate momentum & m, kg\,m/s\\
+$\pi_\alpha=p_\alpha-\qc A_\alpha$ & kinetic momentum & kg\,m/s\\
+$S_i$ & directional momentum in the rest frame of the particle; its magnitude $S$ is
+  fixed & J\,s\\
+$\theta^{xy}$, $S_z$ & angle of $S_i$ in the $x$-$y$ plane and component along $z$ &
+  1, J\,s\\
+$S^\alpha$ & the same quantity as a space-time vector (the axis) & J\,s\\
+$S_{\alpha\beta}$ & the same quantity as a two-form (the plane of rotation) & J\,s\\
+$\Delta^\alpha=x^\alpha-q^\alpha$ & offset between the event and the canonical position &
+  m\\
+$\mu^{\alpha\beta}=\frac{g\qc}{2m}S^{\alpha\beta}$ & dipole moment; at rest the magnetic
+  moment $\mu_i=\frac{g\qc}{2m}S_i$ & J/T\\
+$\Omega_i$ & angular velocity of the precession of $S_i$ per unit of $s$ & 1/s\\
+$\Hc$ & Hamiltonian constraint & J\\
+\end{tabular}
+\end{center}
+The book writes $L_i$ for a directional momentum and $l_i=kL_i$ for the directional
+quantity. Here $L_i$ is $S_i$, the directional quantity is the magnetic moment and
+$k=g\qc/2m$. The book's magnetic dipole has $g=1$. The open problem states the constraint
+of the free particle as $\frac{1}{2m}p_\alpha g^{\alpha\beta}p_\beta-\frac12mc^2$; with
+the conventions of the book's section it is
+$\frac{1}{2m}(p_\alpha\eta^{\alpha\beta}p_\beta+m^2c^2)$, which we use.
+
+\section{A direction for a moving particle}\label{sec:kin}
+
+A direction in space is defined in the space of some observer. For a particle the only
+observer that needs no further choice is the particle itself. So we take the directional
+quantity to be a direction in the rest frame of the particle. In that frame
+$S^\alpha=[0,S_i]$ and $u^\alpha=[c,0,0,0]$. In a frame in which the particle moves with
+velocity $\vec v$, the pure boost gives
+\begin{equation}\label{eq:vector}
+S^\alpha=\Big[\frac{\gamma\,\vec v\cdot\vec S}{c},\;
+\vec S+\frac{\gamma^2}{\gamma+1}\frac{(\vec v\cdot\vec S)\,\vec v}{c^2}\Big],
+\qquad S^\alpha u_\alpha=0,\qquad S^\alpha S_\alpha=S^2 .
+\end{equation}
+This is the book's proposal: the vector of spin at rest plus its boost. The state of
+motion and direction is a pair $(u^\alpha,S^\alpha)$ with these two conditions. It has
+$3+2$ free numbers: three for the velocity and two for the direction. The null vectors of
+the open problem are $n_{R,L}^\alpha=u^\alpha/c\pm S^\alpha/S$, in every frame.
+
+\paragraph{Axis and plane.} The same quantity defines a plane: the two-dimensional plane
+of space-time orthogonal to both $u^\alpha$ and $S^\alpha$. In the rest frame it is the
+plane of space orthogonal to the axis, the plane in which the book measures the angle.
+As a two-form,
+\begin{equation}\label{eq:twoform}
+S_{\alpha\beta}=\frac1c\,\epsilon_{\alpha\beta\gamma\delta}\,u^\gamma S^\delta,\qquad
+S_\alpha=-\frac{1}{2c}\,\epsilon_{\alpha\beta\gamma\delta}\,u^\beta S^{\gamma\delta},\qquad
+S^{\alpha\beta}u_\beta=0,\qquad \tfrac12S^{\alpha\beta}S_{\alpha\beta}=S^2 .
+\end{equation}
+At rest $S^{ij}=\epsilon_{ijk}S_k$ and $S^{0i}=0$. In general \emph{(checked)}
+\begin{equation}\label{eq:components}
+S^{ij}=\epsilon_{ijk}\Big(\gamma\vec S-\frac{\gamma^2}{\gamma+1}
+\frac{(\vec v\cdot\vec S)\,\vec v}{c^2}\Big)_k,\qquad
+S^{0i}=-\frac{\gamma}{c}\,(\vec v\times\vec S)_i .
+\end{equation}
+So the question ``a direction in space-time or a plane of rotation in space-time'' has
+the answer: both. Given the four-velocity, each determines the other by
+\eqref{eq:twoform}, and both hold the two numbers of the rest direction. They differ in
+use. The angle that is conjugate to the directional momentum is an angle of rotation
+\emph{in the plane} (section~\ref{sec:meaning}), and the field couples to the plane
+(section~\ref{sec:constraint}). The axis is convenient for writing the precession.
+
+The mixed components in \eqref{eq:components} have a direct physical meaning. For the
+dipole moment $\mu^{\alpha\beta}=kS^{\alpha\beta}$ they say that a magnetic dipole
+$\vec\mu$ moving with velocity $\vec v$ carries an electric dipole moment
+$\gamma\,\vec v\times\vec\mu/c^2$.
+
+\section{The conjugate variables}\label{sec:conj}
+
+We need the form $\omega_{ab}$ on the ten-dimensional space of the variables
+$q^\alpha$, $p_\alpha$ and the rest direction. The book's requirement is that $\omega_{ab}$
+counts states and that the count does not depend on the observer. So the changes between
+inertial observers (translations, rotations, boosts) must leave $\omega_{ab}$ and the
+constraint invariant. We add that the particle has no internal variables other than the
+direction, in the sense that any two of its motions differ only by a change of inertial
+observer. These requirements leave no freedom:
 
 \begin{theorem}[Souriau {\cite[(14.4), pp.~181--185]{Souriau1970}}]\label{thm:souriau}
-Let $m>0$ and $s>0$. Up to isomorphism there is exactly one elementary system of the
-restricted Poincaré group with $P\cdot P=m^2$, positive energy, and $W\cdot W=-m^2s^2$.
-Its space of motions has dimension $8$, and the moment map identifies it
-symplectically with a coadjoint orbit $\Orb$ of the Poincaré group. The stabiliser of a
-point is the product of the rotations about the spin axis and the time translations.
+For given mass $m>0$, positive energy and directional momentum $S>0$ there is, up to
+isomorphism, exactly one space of motions with a form that is invariant under the changes
+between inertial observers and on which these changes act transitively. It has dimension
+$8$.
 \end{theorem}
 
-Souriau describes the motions through a nine-dimensional evolution space of triples
-$(X,I,J)$: an event $X$, a future unit time-like vector $I$, and a unit space-like vector
-$J$ with $I\cdot J=0$ \cite[(14.4c)]{Souriau1970}. This is the book's proposal: $I=u/c$ is
-the four-velocity, $J$ is the direction of the spin at rest, boosted. The motions are the
-lines along $I$; the quotient is $\Orb$.
+The eight dimensions are the ten of the extended phase space minus one for the constraint
+$\Hc=0$ and one for the parameter $s$ along each evolution, as for the spinless particle.
+For a particle at rest the result is the book's two-sphere with
+$\{\theta^{xy},S_z\}=1$, as the next proposition shows.
 
-\begin{proposition}[Darboux coordinates {\cite[eqs.~(43)--(53)]{AGGKM2020}},
-{\cite[App.~B]{HansonRegge1974}}]\label{prop:darboux}
-On $\Orb$ there are functions $\vb q,\vb p\in\mathbb R^3$ and $\vb S$ with $|\vb S|=s$ whose
-only non-zero brackets are
+\subsection{Conjugate variables}
+
+Write $S_x=\sqrt{S^2-S_z^2}\,\cos\theta^{xy}$, $S_y=\sqrt{S^2-S_z^2}\,\sin\theta^{xy}$ as
+in the book, so that $\{S_i,S_j\}=\epsilon_{ijk}S_k$, and let
+$M=\sqrt{-p_\alpha p^\alpha}/c$, which equals $m$ when the constraint holds.
+
+\begin{proposition}[Conjugate variables]\label{prop:canonical}
+On the extended phase space with variables $[q^\alpha,p_\alpha,\theta^{xy},S_z]$ and
 \[
-\{q^i,p_j\}=\delta^i_j,\qquad \{S_i,S_j\}=\epsilon_{ijk}S_k,
+\omega_{q^\alpha p_\beta}=\delta^\alpha_\beta,\qquad \omega_{\theta^{xy}S_z}=1,
 \]
-and in which the generators read
-\[
-H=E:=\sqrt{m^2+\vb p^2},\qquad \vb P=\vb p,\qquad
-\vb J=\vb q\times\vb p+\vb S,\qquad
-\vb K=E\,\vb q+\frac{\vb p\times\vb S}{m+E}.
-\]
-Hence $\Orb\cong T^*\mathbb R^3\times S^2_s$ as a symplectic manifold. The Pauli--Lubanski
-vector is
-\[
-W^0=\vb p\cdot\vb S,\qquad \vb W=m\vb S+\frac{\vb p\,(\vb p\cdot\vb S)}{m+E},
-\]
-that is, $W=m\,\Lambda(p)\,(0,\vb S)$ with $\Lambda(p)$ the pure boost taking $(m,\vb 0)$ to
-$(E,\vb p)$: $\vb S$ is the spin in the rest frame.
+the generators of translations are $p_\alpha$, and the generators of rotations and boosts
+are
+\begin{equation}\label{eq:generators}
+J^{\alpha\beta}=q^\alpha p^\beta-q^\beta p^\alpha+\Sigma^{\alpha\beta},\qquad
+\Sigma^{ij}=\epsilon_{ijk}S_k,\qquad
+\Sigma^{0i}=-\Sigma^{i0}=-\frac{(\vec p\times\vec S)_i}{Mc+E/c}.
+\end{equation}
+They satisfy
+$\{J^{\alpha\beta},J^{\gamma\delta}\}=\eta^{\alpha\gamma}J^{\beta\delta}
+-\eta^{\alpha\delta}J^{\beta\gamma}-\eta^{\beta\gamma}J^{\alpha\delta}
++\eta^{\beta\delta}J^{\alpha\gamma}$ and have vanishing bracket with
+$\Hc=\frac{1}{2m}(p_\alpha p^\alpha+m^2c^2)$ (checked). Hence all changes between inertial
+observers preserve $\omega_{ab}$ and $\Hc$.
 \end{proposition}
 
-We checked the Poincaré brackets of these generators, the formula for $W$, and
-$W\cdot W=-m^2s^2$, $W\cdot P=0$ with a computer algebra system.
+In three-vector form the rotations are generated by
+$\vec J=\vec q\times\vec p+\vec S$, as in the non-relativistic case. The boosts are
+generated by $K_i=J^{0i}=ct\,p_i-q^iE/c-(\vec p\times\vec S)_i/(Mc+E/c)$. The last term
+is the only new element, and it is forced. Two boosts in different directions do not
+commute: $\{K_i,K_j\}=-\epsilon_{ijk}J_k$, a rotation. The right side contains $\vec S$,
+and the first two terms of $K_i$ alone produce only $\vec q\times\vec p$. This expression of
+$J^{\alpha\beta}$ in conjugate variables is known \cite[eqs.~(43)--(53)]{AGGKM2020},
+\cite[App.~B]{HansonRegge1974}.
 
-This answers the question about conjugate variables. The relativistic directional degree of
-freedom is the book's two-sphere, for the spin \emph{in the rest frame}, with the same pair
-$\{\theta^{xy},S_z\}=1$. It joins the three position--momentum pairs $(q^i,p_i)$ without
-new variables. Nothing else is possible: by Theorem~\ref{thm:souriau} any classical model
-of a massive spinning particle with these symmetries is this one.
+\subsection{Kinematic variables}
 
-\begin{remark}[Non-relativistic limit]
-Restoring $c$ and letting $c\to\infty$ at fixed unit of action, Souriau obtains the
-non-relativistic spinning particle, whose symplectic form is the free particle's plus
-$-s\langle\vb u,\dd\vb u\times\delta\vb u\rangle$ for the unit spin vector $\vb u$
-\cite[(14.48), p.~194]{Souriau1970}. He also shows that a massive elementary system of the
-Galilei group is either a material point or this particle \cite[(14.51)]{Souriau1970}. The
-book's directional degree of freedom is therefore exactly the $c\to\infty$ limit of the
-relativistic one. The two differ only in how boosts act: the spin term in $\vb K$ shows
-that a relativistic boost moves the position by an amount that depends on the spin.
-\end{remark}
+For the spinless particle the book sets $x^\alpha=q^\alpha$. With a direction this is no
+longer possible.
 
-\section{Four-vector or two-form}
-
-For an event $X$ define the spin tensor about $X$,
-\[
-S_X^{\mu\nu}=J^{\mu\nu}-(X^\mu P^\nu-X^\nu P^\mu),
-\]
-the angular momentum minus its orbital part. It depends on $X$; the Pauli--Lubanski vector
-does not, since $X\wedge P$ drops out of $\epsilon_{\mu\nu\rho\sigma}J^{\nu\rho}P^\sigma$.
-Souriau defines the centre of mass (barycentre) as the world line of events with
-$S_X^{\mu\nu}P_\nu=0$ \cite[(14.58), p.~196]{Souriau1970}. On it,
-\begin{equation}\label{eq:dual}
-W_\mu=\tfrac12\epsilon_{\mu\nu\rho\sigma}S_X^{\nu\rho}P^\sigma,\qquad
-S_X^{\mu\nu}=-\frac{1}{m^2}\,\epsilon^{\mu\nu\rho\sigma}W_\rho P_\sigma,
+\begin{proposition}[Kinematic variables]\label{prop:kinematic}
+Define
+\begin{equation}\label{eq:x}
+x^\alpha=q^\alpha+\Delta^\alpha,\qquad
+\Delta^\alpha=\frac{\Sigma^{\alpha\beta}p_\beta}{p_\gamma p^\gamma},\qquad
+S^{\alpha\beta}=J^{\alpha\beta}-(x^\alpha p^\beta-x^\beta p^\alpha).
 \end{equation}
-with $\epsilon_{0123}=1$ (checked with computer algebra). Both objects carry the same three numbers, the
-components of $\vb S$. The four-vector is space-like and orthogonal to $P$; the two-form is
-the rotation in the plane orthogonal to $P$ and $W$. They are Hodge duals within the
-three-space orthogonal to $P$, which is why ``a direction in space-time'' and ``a plane of
-rotation in space-time'' describe the same thing once the four-velocity is given.
-Bargmann, Michel and Telegdi say exactly this: Frenkel's antisymmetric tensor and their
-axial four-vector are ``basically equivalent'', and they choose the four-vector because it
-is more convenient \cite[p.~435]{BMT1959}.
-
-The book's pair $u^\alpha$, $s_\alpha$ is $(P/m,\;W/m)$ in units with $|\vb S|=\hbar/2$,
-and its decomposition into the null vectors $n_R$, $n_L$ is correct in every frame. The pair
-fixes a Lorentz frame up to a rotation about the spin axis. That rotation is the stabiliser
-in Theorem~\ref{thm:souriau}, so it is not part of the classical state.
-
-\section{What changes: the position}
-
-The tensor $S_X$ depends on the chosen event, so each choice of ``where the particle is''
-comes with its own spin tensor. Three choices are standard \cite[App.~B]{HansonRegge1974}:
+Then, with $u^\alpha=p^\alpha/M$ (all items checked):
 \begin{enumerate}
-\item the covariant centre of mass $\vb x_a$, defined by $S_X^{\mu\nu}P_\nu=0$ (Souriau's
-  barycentre); it is an event of a world line;
-\item the centre of energy $\vb x_b=\vb K/H$ seen by a given observer, defined by
-  $S_X^{i0}=0$ in that observer's frame;
-\item the Newton--Wigner position $\vb q$ of Proposition~\ref{prop:darboux}.
+\item $S^{\alpha\beta}$ is the two-form \eqref{eq:twoform}, \eqref{eq:components} of the
+  rest direction $S_i$, and its axis $S^\alpha$ is the vector \eqref{eq:vector}.
+\item Under rotations and boosts $x^\alpha$, $p^\alpha$ and $S^\alpha$ transform as
+  four-vectors. The canonical $q^\alpha$ does not.
+\item The offset is purely spatial in the frame used and orthogonal to velocity and axis:
+  \begin{equation}\label{eq:delta}
+  \Delta^0=0,\qquad \vec\Delta=\frac{\gamma}{\gamma+1}\,\frac{\vec S\times\vec v}{Mc^2},
+  \qquad |\vec\Delta|<\frac{S}{Mc}.
+  \end{equation}
+\item The brackets are
+  \begin{equation}\label{eq:brackets}
+  \begin{gathered}
+  \{x^\alpha,p_\beta\}=\delta^\alpha_\beta,\qquad
+  \{x^\alpha,x^\beta\}=\frac{S^{\alpha\beta}}{M^2c^2},\qquad
+  \{x^\alpha,S^\beta\}=\frac{S^\alpha p^\beta}{M^2c^2},\\
+  \{S^\alpha,S^\beta\}=S^{\alpha\beta},\qquad
+  \{p_\alpha,S^\beta\}=0 .
+  \end{gathered}
+  \end{equation}
+\item With the unit vectors $\uh^\alpha=u^\alpha/c$ and $n^\alpha=S^\alpha/S$, the form
+  is
+  \begin{equation}\label{eq:omega}
+  \omega=dx^\alpha\wedge dp_\alpha
+  +\frac S2\,\epsilon_{\alpha\beta\gamma\delta}\,\uh^\alpha n^\beta\,
+  \big(dn^\gamma\wedge dn^\delta-d\uh^\gamma\wedge d\uh^\delta\big).
+  \end{equation}
 \end{enumerate}
-In the coordinates of Proposition~\ref{prop:darboux},
-\[
-\vb x_a=\vb q-\frac{\vb p\times\vb S}{m(m+E)},\qquad
-\vb x_b=\vb q+\frac{\vb p\times\vb S}{E(m+E)},\qquad
-\vb q=\frac{m\,\vb x_a+E\,\vb x_b}{m+E},
-\]
-the last being Pryce's weighted average. The brackets are
-\[
-\{q^i,q^j\}=0,\qquad
-\{x_a^i,x_a^j\}=\frac{1}{m^2}\Big(S_a^{ij}-\frac{p^iS_a^{0j}-p^jS_a^{0i}}{E}\Big),\qquad
-\{x_b^i,x_b^j\}=-\frac{S_b^{ij}}{E^2},
-\]
-where $S_a$ and $S_b$ are the spin tensors about $\vb x_a$ and $\vb x_b$; we checked all
-three with computer algebra. In the rest frame $\{x_a^i,x_a^j\}=\epsilon^{ijk}S_k/m^2$. Hanson and Regge summarise: $\vb x_a$ is a
-non-commuting four-vector, $\vb q$ a commuting non-four-vector, and $\vb x_b$ neither
-\cite[p.~560]{HansonRegge1974}. Zakrzewski reaches the same alternative from a different
-side: if one insists on a phase space fibred over space-time, the histories of a spinning
-particle are two-dimensional world tubes, and the only way back to world lines is a
-position whose components have bracket equal to the rotational part of the spin tensor
-divided by $m^2$
-\cite[eq.~(9)]{Zakrzewski1994}.
+\end{proposition}
 
-\begin{proposition}[Centres of energy fill a disk; Møller {\cite{Moller1949}}]
-Let the particle be at rest with spin $\vb S$ and covariant centre at the origin. An
-observer moving with velocity $\vb v$ finds its centre of energy at
+On the constraint surface $M=m$ and $p_\alpha=mu_\alpha$. The last term of
+\eqref{eq:omega} is then $-\frac{1}{2c^2}S_{\alpha\beta}\,du^\alpha\wedge du^\beta$, by
+\eqref{eq:twoform}. In the block notation that the book uses for the form in kinematic
+variables, and including a field,
+\begin{equation}\label{eq:blocks}
+\omega_{x^\alpha x^\beta}=-\qc F_{\alpha\beta},\qquad
+\omega_{x^\alpha u^\beta}=m\,\eta_{\alpha\beta},\qquad
+\omega_{u^\alpha u^\beta}=-\frac{S_{\alpha\beta}}{c^2},
+\end{equation}
+together with the block of the direction itself, the first term in the bracket of
+\eqref{eq:omega}. The first two blocks are the book's
+\lbl{rp-cm-kinematicSymplecticForm} in Cartesian coordinates; the third is new. The field tensor sits in the position--position block and makes the
+velocities fail to commute, $\{u^\alpha,u^\beta\}=\qc F^{\alpha\beta}/m^2$. The two-form
+of the direction sits in the velocity--velocity block and makes the positions fail to
+commute, $\{x^\alpha,x^\beta\}=S^{\alpha\beta}/(m^2c^2)$.
+
+\subsection{What the form means}\label{sec:meaning}
+
+\paragraph{The count of states.} The Jacobian between $[q^\alpha,p_\alpha]$ and
+$[x^\alpha,p_\alpha]$ at fixed direction is one, since $\Delta^\alpha$ does not depend on
+$q^\alpha$. So the volume is
+$d^4q\,d^4p\,d\theta^{xy}dS_z=d^4x\,d^4p\;S\,d\Omega$, with $d\Omega$ the solid angle of
+the direction in the rest frame. The count of states is the count for position and
+momentum times $S$ times a solid angle, for every observer. The book's statement that
+position and direction can be counted separately therefore survives. What does not
+survive is the choice of independent pairs: the pairs $(q^\alpha,p_\alpha)$ and
+$(\theta^{xy},S_z)$ are independent, but $q^\alpha$ depends on the observer.
+
+\paragraph{Two positions.} $x^\alpha$ is where the particle is: all observers agree on
+its world line. $q^\alpha$ is the position that is conjugate to $p_\alpha$ and
+independent of the direction. By \eqref{eq:delta} they differ by less than $S/(mc)$, at
+right angles to velocity and axis, and coincide for a particle at rest. For an electron,
+$S/(mc)=\hbar/(2m_ec)\approx1.9\times10^{-13}\,$m. Møller found the same length for an
+extended body with angular momentum $S$: observers in relative motion place its centre of
+energy at different points, which fill a disk of radius $S/(mc)$ orthogonal to the axis
+\cite[eqs.~(37)--(39)]{Moller1949}. At rest \eqref{eq:brackets} gives
+$\{x,y\}=S_z/(m^2c^2)$: the two coordinates of the event in the plane of rotation are
+themselves conjugate, up to a constant. The book found a definitional dependency between
+the spatial variables and the directional \emph{velocity}. Relativistically the
+dependency reaches the position.
+
+\paragraph{The angle in the plane.} Choose two unit vectors $e_1^\alpha$, $e_2^\alpha$
+that span the plane of rotation, such that $(e_1,e_2,n)$ is right-handed in the rest
+frame, and let $d\psi=e_{2\alpha}\,de_1^\alpha$ be the angle by which the pair turns in
+its plane. Then \eqref{eq:omega} is the form of the potential (checked)
+\begin{equation}\label{eq:potential}
+\theta=p_\alpha\,dx^\alpha+S\,d\psi,
+\end{equation}
+in the same sense in which $dq^\alpha\wedge dp_\alpha$ is the form of
+$p_\alpha dq^\alpha$. Künzle starts from this potential \cite[(3.4)]{Kunzle1972}. It is
+the
+covariant version of the book's pair: an angle in a plane, and the directional momentum
+orthogonal to that plane. Because the magnitude $S$ is fixed, the angle $\psi$ is not a
+state variable, and only the way $d\psi$ fails to be a differential is left. That failure
+has two parts, the two terms in the bracket of \eqref{eq:omega}. The first is $S$ times
+the solid angle swept by the direction, the book's count on the two-sphere. The second is
+$-S/c^2$ times the area swept in velocity space, projected on the plane of rotation.
+
+\paragraph{Thomas--Wigner rotation.} The second part exists because velocity space is
+curved. The four-velocities form the hyperboloid $u^\alpha u_\alpha=-c^2$, which has
+constant negative curvature $-1/c^2$. A direction lives in the space orthogonal to
+$u^\alpha$, so directions at different velocities can only be compared after a transport,
+and the result depends on the path. The conjugate variables use a fixed rule, the pure
+boost from one chosen observer; this is why they are not the same for all observers. For
+$c\to\infty$ the curvature and the offset $\Delta^\alpha$ vanish, the two positions
+coincide, and the state space is the book's: the free particle times the two-sphere.
+
+\section{The Hamiltonian constraint}\label{sec:constraint}
+
+\subsection{Free particle}
+
+The constraint is the book's, $\Hc=\frac{1}{2m}(p_\alpha p^\alpha+m^2c^2)$. It does not
+contain the direction, so $d_s\theta^{xy}=d_sS_z=0$, and $d_sx^\alpha=p^\alpha/m=u^\alpha$,
+$d_sS^\alpha=0$ (checked). The direction of a free particle does not change, and $s$ is
+proper time.
+
+\subsection{Particle in an electromagnetic field}
+
+We make three assumptions.
+\begin{enumerate}
+\item[(F1)] \emph{The charge is where the particle is.} As for the spinless particle, the
+  field enters the form through $\omega_{x^\alpha x^\beta}=-\qc F_{\alpha\beta}$ with
+  $F_{\alpha\beta}$ taken at the event $x^\alpha$, as in \eqref{eq:blocks}. In a field
+  $u^\alpha$ denotes the kinetic momentum divided by $m$;
+  Proposition~\ref{prop:velocity} compares it with the velocity $d_sx^\alpha$.
+\item[(F2)] \emph{The directional quantity is a magnetic dipole in the rest frame,}
+  $\mu_i=kS_i$ with $k=g\qc/2m$, of energy $-\mu_iB^i_{\mathrm{rest}}$ there. This is the
+  book's $H=-\mu_iB^i$. The observer-independent expression is
+  $-\tfrac12\mu^{\alpha\beta}F_{\alpha\beta}$ with $\mu^{\alpha\beta}=kS^{\alpha\beta}$,
+  since at rest $\mu^{0i}=0$ and $\tfrac12\mu^{ij}F_{ij}=\mu_iB_i$.
+\item[(F3)] \emph{First order.} The field changes little over the length $S/(mc)$, and
+  the dipole energy is small compared with $mc^2$. We keep terms of first order in $S$.
+\end{enumerate}
+
+\begin{theorem}[Hamiltonian constraint]\label{thm:constraint}
+Under (F1)--(F3):
+\begin{enumerate}
+\item In kinematic variables, with the form \eqref{eq:blocks}, the constraint is
+  \begin{equation}\label{eq:Hkinematic}
+  \Hc=\tfrac12\,m\,u^\alpha\eta_{\alpha\beta}u^\beta+\tfrac12\,mc^2
+  -\tfrac12\,\mu^{\alpha\beta}F_{\alpha\beta},
+  \end{equation}
+  where $mu_\alpha$ is the kinetic momentum at the event $x^\alpha$.
+\item The variables $q^\alpha=x^\alpha-\Delta^\alpha$,
+  $p_\alpha=\pi_\alpha+\qc A_\alpha(q)$ with
+  $\pi_\alpha=mu_\alpha-\qc F_{\alpha\beta}\Delta^\beta$, and $\theta^{xy}$, $S_z$ are
+  conjugate. In them
+  \begin{equation}\label{eq:Hcanonical}
+  \Hc=\frac{1}{2m}\big(\pi_\alpha\eta^{\alpha\beta}\pi_\beta+m^2c^2\big)+\Omega_iS_i,
+  \qquad
+  \Omega_iS_i=-\tfrac12\,\mu^{\alpha\beta}F_{\alpha\beta}-f_\alpha\Delta^\alpha ,
+  \end{equation}
+  where $f_\alpha=\qc F_{\alpha\beta}u^\beta$ is the Lorentz force.
+\item In three-vector form, with $\gamma=-\pi_0/(mc)$ and $\vec v=\vec\pi/(\gamma m)$,
+  \begin{align}
+  \vec\Omega&=-\frac{g\qc}{2m}\,\vec B_{\mathrm{rest}}
+  -\frac{\qc}{m}\,\frac{\gamma^2}{\gamma+1}\,
+  \frac{\vec v\times(\vec\El+\vec v\times\vec B)}{c^2},\label{eq:Omega}\\
+  \vec B_{\mathrm{rest}}&=\gamma\Big(\vec B-\frac{\vec v\times\vec\El}{c^2}\Big)
+  -\frac{\gamma^2}{\gamma+1}\frac{(\vec v\cdot\vec B)\,\vec v}{c^2},\notag
+  \end{align}
+  where $\vec B_{\mathrm{rest}}$ is the magnetic field in the rest frame of the particle.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The kinetic term is the book's constraint in kinematic variables, and (F2) adds the
+dipole energy. It is added to $\Hc$ and not to the energy $E$ because it is the energy
+in the rest frame, and $\Hc$ generates proper time. We come back to this in
+section~\ref{sec:eom}.
+
+(2) By Proposition~\ref{prop:kinematic}, used with $mu_\alpha$ in place of $p_\alpha$,
+the free part of the form is $dq^\alpha\wedge d(mu_\alpha)+d\theta^{xy}\wedge dS_z$. By
+(F1) the field adds
+$-\tfrac{\qc}{2}F_{\alpha\beta}\,dx^\alpha\wedge dx^\beta$. Insert
+$x^\alpha=q^\alpha+\Delta^\alpha$ and drop the term with two factors $\Delta$, which is
+of second order in $S$. For a field that is constant over the offset,
 \[
-\Delta\vb x=\frac{\vb S\times\vb v}{mc^2}.
+-\tfrac{\qc}{2}F_{\alpha\beta}\,dx^\alpha\wedge dx^\beta
+=-\tfrac{\qc}{2}F_{\alpha\beta}\,dq^\alpha\wedge dq^\beta
+-dq^\alpha\wedge d\big(\qc F_{\alpha\beta}\Delta^\beta\big).
 \]
-As $\vb v$ ranges over $|\vb v|<c$, these points fill the open disk of radius $s/(mc)$
-orthogonal to $\vb S$.
+The last term combines with $dq^\alpha\wedge d(mu_\alpha)$ to
+$dq^\alpha\wedge d\pi_\alpha$, with $\pi_\alpha$ as stated. The remaining field term is
+the one of a charge at $q^\alpha$, and it is absorbed by $p_\alpha=\pi_\alpha+\qc
+A_\alpha(q)$ as in the book. So the form is
+$dq^\alpha\wedge dp_\alpha+d\theta^{xy}\wedge dS_z$. For the constraint, insert
+$mu_\alpha=\pi_\alpha+\qc F_{\alpha\beta}\Delta^\beta$ in \eqref{eq:Hkinematic}:
+\[
+\tfrac{1}{2m}(mu_\alpha)(mu^\alpha)
+=\tfrac{1}{2m}\pi_\alpha\pi^\alpha+\qc F_{\alpha\beta}\,u^\alpha\Delta^\beta
+=\tfrac{1}{2m}\pi_\alpha\pi^\alpha-f_\alpha\Delta^\alpha
+\]
+to first order in $S$.
+
+(3) The first term of \eqref{eq:Omega} is
+$-\tfrac12\mu^{\alpha\beta}F_{\alpha\beta}=-k\,\vec S\cdot\vec B_{\mathrm{rest}}$, by
+\eqref{eq:components}. For the second, \eqref{eq:delta} and
+$\vec f=\gamma\qc(\vec\El+\vec v\times\vec B)$ give
+$-\vec f\cdot\vec\Delta=-\frac{\qc\gamma^2}{(\gamma+1)mc^2}\,
+\vec S\cdot\big(\vec v\times(\vec\El+\vec v\times\vec B)\big)$. Both were also checked
+for arbitrary velocities and fields.
+\end{proof}
+
+The two terms of $\Omega_iS_i$ in \eqref{eq:Hcanonical} have separate physical meanings.
+The first is the energy of the dipole in the field that the particle sees. The second,
+$-f_\alpha\Delta^\alpha$, is minus the work of the Lorentz force along the offset: the
+energy that the charge has at the event $x^\alpha$ relative to the canonical position
+$q^\alpha$. This term is the Thomas precession. Since
+$\vec v\times(\vec\El+\vec v\times\vec B)\,\qc/m=\gamma\,\vec v\times\vec a$ for the
+acceleration $\vec a=d_t\vec v$, the second term of \eqref{eq:Omega} is
+$\frac{\gamma^3}{\gamma+1}\,\vec a\times\vec v/c^2$ per unit of proper time. Written
+in this way it contains neither $g$ nor the charge, only the acceleration.
+
+\subsection{Equations of motion}\label{sec:eom}
+
+\begin{proposition}\label{prop:eom}
+Hamilton's equations for \eqref{eq:Hcanonical} are
+\begin{align}
+d_s\theta^{xy}&=\partial_{S_z}\Hc,\quad d_sS_z=-\partial_{\theta^{xy}}\Hc,
+\quad\text{that is}\quad d_s\vec S=\vec\Omega\times\vec S,\label{eq:precession}\\
+d_sq^\alpha&=\frac{\pi^\alpha}{m}+S_i\,\partial_{\pi_\alpha}\Omega_i,\qquad
+d_s\pi_\alpha=\qc F_{\alpha\beta}\,d_sq^\beta-S_i\,\partial_{q^\alpha}\Omega_i.
+\label{eq:orbit}
+\end{align}
+To lowest order in $S$ the orbit obeys the Lorentz force,
+$m\,d_su_\alpha=\qc F_{\alpha\beta}u^\beta$, and then \eqref{eq:precession} is equivalent,
+for all velocities, to
+\begin{equation}\label{eq:BMT}
+d_sS^\alpha=\frac{\qc}{m}\Big[\frac g2\,F^{\alpha\beta}S_\beta
+-\Big(\frac g2-1\Big)\frac{u^\alpha}{c^2}\,S_\beta F^{\beta\gamma}u_\gamma\Big]
+\end{equation}
+for the vector \eqref{eq:vector} (checked). This is the equation of Bargmann, Michel and
+Telegdi \cite[eq.~(7)]{BMT1959}, written in the signature of the book.
 \end{proposition}
 
 \begin{proof}
-The observer's centre of energy is the event $X$ in the rest hyperplane with
-$S_X^{\mu\nu}n_\nu=0$ for the observer's four-velocity $n=\gamma(1,\vb v)$. Solving the
-linear conditions with $S_0^{ij}=\epsilon^{ijk}S_k$, $P=(m,\vb 0)$ gives the formula; we
-checked it with computer algebra. Since $|\vb S\times\vb v|\le s|\vb v|$ with equality for
-$\vb v\perp\vb S$, the image is the stated disk.
+The first line is $d_sS_i=\{S_i,\Omega_jS_j\}=\epsilon_{ijk}\Omega_jS_k$. For the second,
+$\Hc$ depends on $p_\alpha$ and $q^\alpha$ through $\pi_\alpha=p_\alpha-\qc A_\alpha(q)$
+and through the field in $\Omega_i$, so
+$d_sp_\alpha=\qc\,\partial_\alpha A_\beta\,d_sq^\beta-S_i\partial_{q^\alpha}\Omega_i$,
+and $d_s\pi_\alpha=d_sp_\alpha-\qc\,\partial_\beta A_\alpha\,d_sq^\beta$.
 \end{proof}
 
-This is Møller's result for an arbitrary closed system \cite[eqs.~(37), (38),
-p.~11]{Moller1949}: his displacement $\vb v\times\vb m^0/(M_0c^2)$ uses the velocity of the
-system relative to the observer, which is $-\vb v$ here. Møller adds a consequence that
-bears on any classical picture of spin \cite[(39), p.~12]{Moller1949}: a body with positive
-energy density in every frame contains all its centres of energy, so its radius is at least
-$s/(mc)$. For an electron, $s/(mc)=\hbar/(2m_ec)\approx1.9\times10^{-13}\,$m, half the reduced
-Compton wavelength.
+The second term of \eqref{eq:BMT} keeps $S^\alpha u_\alpha=0$ while $u^\alpha$ turns. For
+$g=2$ it vanishes: axis and four-velocity are turned by the same field tensor. For $g=0$
+only the Thomas term is left, and \eqref{eq:BMT} becomes
+$d_sS^\alpha=u^\alpha\,S_\beta\,d_su^\beta/c^2$: the axis is carried along the world line
+without rotation.
 
-\paragraph{Consequence for the book.} The book argues that at a given time position and
-direction are independent: units and values can be chosen for each separately (section
-\lbl{rp-cm-secDirectionDOF}). Relativistically this survives in one sense and fails in
-another. The pairs $(\vb q,\vb p)$ and $(\theta^{xy},S_z)$ are independent, so the count of
-states factorises into a position--momentum count and a direction count. But ``at a given
-time'' depends on the observer, and so does the position that is independent of the
-direction. The event where the particle is, $\vb x_a$, depends on the spin. The book
-already found a definitional dependency between the spatial variables and the directional
-\emph{velocity}; in relativity this dependency reaches the position itself, at the scale
-$s/(mc)$.
+\begin{proposition}[Velocity and kinetic momentum]\label{prop:velocity}
+Let $mu_\alpha$ be the kinetic momentum at the event $x^\alpha$, as in
+Theorem~\ref{thm:constraint}. To first order in $S$ and for a homogeneous field,
+\begin{equation}\label{eq:velocity}
+d_sx^\alpha=u^\alpha+\frac{(g-2)\,\qc}{2m^2c^2}\,S^{\alpha\beta}F_{\beta\gamma}u^\gamma
+\end{equation}
+up to a term along $u^\alpha$, which only changes the parameter $s$ (checked for all
+velocities and fields).
+\end{proposition}
 
-\section{Dynamics in an external field}
+In the frame in which the kinetic momentum vanishes, the particle therefore moves with
+the velocity $\frac{(g-2)\qc}{2m^2c^2}\,\vec\El\times\vec S$. The part with $g$ is
+$\vec\El\times\vec\mu/(mc^2)$: a magnetic dipole in an electric field carries the
+momentum $\vec\mu\times\vec\El/c^2$ in addition to $m\vec v$. The part with $-2$ comes
+from the offset $\Delta^\alpha$. The two cancel for $g=2$. Then the velocity is parallel
+to the kinetic momentum, and the book's relation
+$p_\alpha=m\,g_{\alpha\beta}u^\beta+\qc A_\alpha$ between conjugate momentum and velocity
+holds at the event $x^\alpha$. For $g\neq2$ it fails at first order in $S$. Künzle's
+equations show the same factor: for a homogeneous field in flat space his velocity
+components transverse to the momentum are proportional to $e-\mu M$, which is
+$\qc\,(1-g/2)$ to lowest order \cite[(4.3)]{Kunzle1972}.
 
-The relativistic replacement of $H=\mu B^kS_k$ is the Bargmann--Michel--Telegdi equation.
-For a particle of charge $e$ and gyromagnetic ratio $g$ in a homogeneous field $F$,
+\paragraph{Three checks.}
+\emph{(a) Particle at rest in a magnetic field.} Then $\vec\Omega=-\frac{g\qc}{2m}\vec B$
+and $\Hc=0$ gives $E=mc^2+\qc\varphi-\mu_iB^i$. With $g=1$ this is the book's dipole and
+its Larmor precession $d_t\vec S=-\frac{\qc}{2m}\vec B\times\vec S$.
+
+\emph{(b) Circular motion in a magnetic field.} For $\vec v\perp\vec B$ and
+$\vec\El=0$, \eqref{eq:Omega} gives
+$\vec\Omega/\gamma=-\frac{\qc}{m}\big(\frac g2-1+\frac1\gamma\big)\vec B$ per unit of
+time, and the velocity turns with $-\frac{\qc}{\gamma m}\vec B$. The direction turns
+relative to the velocity with
+$-\frac{\qc}{m}\big(\frac g2-1\big)\vec B$, at every speed. This is the principle of the
+$g-2$ measurements.
+
+\emph{(c) Slow motion in an electric field.} To first order in $v/c$,
+$\vec\Omega=-\frac{g\qc}{2m}\vec B+\frac{(g-1)\qc}{2mc^2}\,\vec v\times\vec\El$. Solving
+$\Hc=0$ for the energy, as in the book's $\Hc=\lambda(H-E)$ with $\lambda=d_st=\gamma$,
+gives
 \[
-\frac{\dd u}{\dd\tau}=\frac{e}{m}F u,\qquad
-\frac{\dd s}{\dd\tau}=\frac{e}{m}\Big[\frac g2\,F s+\Big(\frac g2-1\Big)(s\cdot F u)\,u\Big]
+H=\qc\varphi+\gamma mc^2+\frac{\Omega_iS_i}{\gamma}
+\;\approx\;\qc\varphi+mc^2+\frac{|\vec\pi|^2}{2m}-\mu_iB^i
++\frac{(g-1)\,\qc}{2m^2c^2}\,\vec S\cdot(\vec\pi\times\vec\El).
 \]
-\cite[eqs.~(5), (7)]{BMT1959}. The term along $u$ keeps $s\cdot u=0$ while $u$ turns. For
-$g=2$ the spin and the velocity are rotated by the same Lorentz
-generator. Hanson and Regge derive the equation from a Lagrangian for a relativistic
-spherical top \cite{HansonRegge1974}. Künzle gives the canonical version: a presymplectic
-form on the bundle of Lorentz frames whose characteristics reproduce Souriau's and
-Bargmann--Michel--Telegdi's equations in flat space and weak fields, and Dixon's dipole
-equations in a gravitational field \cite{Kunzle1972}. Frydryszak surveys the many
-Lagrangian models of spinning particles \cite{Frydryszak1996}.
+The division by $\gamma$ is time dilation: the dipole energy is an energy in the rest
+frame. The last term is the spin--orbit coupling. Of its factor $g-1$, the $g$ is the
+magnetic field seen by the moving dipole and the $-1$ is the offset term
+$-f_\alpha\Delta^\alpha$. For $g=2$ the offset halves the coupling.
 
-\section{Status and suggestion}
+\paragraph{Size of the neglected terms.} The terms with $S_i$ in \eqref{eq:orbit} are the
+force of a field gradient on the dipole and a difference between $d_sq^\alpha$ and
+$\pi^\alpha/m$, which leads to \eqref{eq:velocity}. Relative to the Lorentz force they are of the order of the dipole energy
+over $mc^2$, about $10^{-10}$ for an electron in a field of one tesla. Bargmann, Michel
+and Telegdi state their equation for homogeneous fields, where the orbit obeys the
+Lorentz force alone \cite[eqs.~(5), (7)]{BMT1959}. Künzle obtains it from the
+potential \eqref{eq:potential} with $m$ replaced by a mass that contains the dipole
+energy, in flat space and weak fields \cite[(4.1) and section~4]{Kunzle1972}. That
+replacement is \eqref{eq:Hkinematic}: there $-m^2u^\alpha u_\alpha/c^2
+=m^2-m\,\mu^{\alpha\beta}F_{\alpha\beta}/c^2$, so the dipole energy acts as a change of
+the rest mass. In the book's constraint $\Hc=\frac{1}{2m}\pi_\alpha g^{\alpha\beta}
+\pi_\beta+U$ this is a term $U$ that is not constant.
 
-The problem is solved in the literature. We suggest replacing the open problem by a short
-section after \lbl{rp-cm-secDirectionDOF} that states:
+\section{What is settled and what is not}\label{sec:status}
+
+\paragraph{Settled.} For the free particle everything is exact: the space, the conjugate
+variables (Proposition~\ref{prop:canonical}), the kinematic variables and their brackets
+(Proposition~\ref{prop:kinematic}), the form \eqref{eq:omega}, its potential
+\eqref{eq:potential}, and uniqueness (Theorem~\ref{thm:souriau}). The relation between
+vector and two-form is \eqref{eq:twoform}. In a field, the constraint
+\eqref{eq:Hkinematic}, \eqref{eq:Hcanonical}, the precession \eqref{eq:BMT} and the
+velocity \eqref{eq:velocity} hold to first order in $S$.
+
+\paragraph{Not settled.}
 \begin{enumerate}
-\item the state space $\Orb\cong T^*\mathbb R^3\times S^2_s$ with the conjugate pairs
-  $(q^i,p_i)$ and $(\theta^{xy},S_z)$ for the rest-frame spin, and its uniqueness
-  (Theorem~\ref{thm:souriau});
-\item that spin is equally a four-vector $W$ orthogonal to $P$ or a two-form $S$ with
-  $SP=0$, related by \eqref{eq:dual};
-\item that the price is the position: no position is both commuting and covariant, and the
-  centres of energy fill a disk of radius $s/(mc)$.
+\item \emph{A derivation from the book's assumptions.} We used invariance under the
+  changes between inertial observers and Theorem~\ref{thm:souriau}. The book would want
+  the block $\omega_{u^\alpha u^\beta}=-S_{\alpha\beta}/c^2$ from its own assumptions. The
+  argument of section \lbl{rp-cm-secDirectionDOF} points the way: a direction is defined
+  in the space of the particle, that space depends on the velocity, so the directional
+  variables depend by definition on the velocity. Making this a derivation is open.
+\item \emph{Beyond first order in $S$.} At second order one has to say where the charge
+  and the dipole are within the length $S/(mc)$, and models differ. Frydryszak's survey
+  \cite{Frydryszak1996} lists many.
+\item \emph{Kinematic equivalence and the value of $g$.} By
+  Proposition~\ref{prop:velocity} the book's linear relation between conjugate momentum
+  and velocity holds at the event $x^\alpha$, to first order in $S$, exactly for $g=2$.
+  The book's magnetic dipole has $g=1$. So either kinematic equivalence selects $g=2$ for
+  a particle with a directional degree of freedom, or it has to be weakened for such a
+  particle. We have not examined which, nor what happens at higher order.
+\item \emph{General coordinates and gravity.} We worked in inertial Cartesian
+  coordinates. Künzle treats a general metric \cite{Kunzle1972}.
+\item \emph{The value of $S$.} Classically $S$ is free. The value $\hbar/2$ of the open
+  problem enters only with quantum mechanics.
 \end{enumerate}
-Two questions remain for the book's programme. First, derive $\Orb$ from the book's own
-assumptions rather than from transitivity of the Poincaré group: that would show which
-physical requirement forces the spin term in the boost. Second, the classical theory leaves
-$s$ free. The value $s=\hbar/2$ enters only on quantisation: geometric quantisation of
-$\Orb$ requires $2s/\hbar$ to be an integer and gives Wigner's representations
-\cite{Wigner1939,AGGKM2020}.
 
 \begin{thebibliography}{9}
 \bibitem{AGGKM2020} K.~Andrzejewski, C.~Gonera, J.~Gonera, P.~Kosiński and P.~Maślanka,
@@ -283,10 +602,6 @@ arbitrary closed system in the theory of relativity}, Commun. Dublin Inst. Adv. 
 \textbf{5} (1949) 1--42.
 \bibitem{Souriau1970} J.-M.~Souriau, \emph{Structure des systèmes dynamiques}, Dunod, Paris
 (1970).
-\bibitem{Wigner1939} E.~Wigner, \emph{On unitary representations of the inhomogeneous
-Lorentz group}, Ann. of Math. \textbf{40} (1939) 149--204.
-\bibitem{Zakrzewski1994} S.~Zakrzewski, \emph{Extended phase space for a spinning
-particle}, arXiv:hep-th/9412100 (1994).
 \end{thebibliography}
 
 \end{document}
