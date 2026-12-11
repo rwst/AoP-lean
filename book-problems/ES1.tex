@@ -1,0 +1,777 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\pk}[1]{\mathbin{+_{#1}}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+\newcommand{\w}[2]{#1{\cdot}#2}
+\newcommand{\cone}{C}
+\newcommand{\Sh}{\hat S}
+\newcommand{\aff}{A}
+\newcommand{\TS}{\mathcal T_S}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Affine and linear extensions of ensemble spaces}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We work out the open problem \emph{Affine and linear extensions of ensemble spaces} of the
+book \emph{Assumptions of Physics} (label \lbl{pm-es-affineLinearExtensions}) in the book's
+framework. The construction needs no internal point. Its primitive object is the
+\emph{weighted ensemble} $\w r{\ens[b]}$: preparation $\ens[b]$ run on a relative amount $r$
+of the trials. Weighted ensembles can be pooled and rescaled, and cancellativity, which the
+book derives from the entropy, lets them be subtracted. The book's equivalence of
+differences is exactly equality of pooled weighted ensembles. Its five checks (equivalence,
+well-defined operations, vector space) then take a few lines each. The linear extension $W$
+exists without any origin: its elements are differences $r\ens[b]-s\ens[c]$, the total
+weight $r-s$ is the mass, the mass-zero part is the space of differences $V$ and the
+mass-one part is the affine extension. A chosen origin only provides coordinates
+$W\cong V\oplus\mathbb R$. Every affine map defined on ensembles extends uniquely, so the
+extensions are unique up to unique isomorphism. A vector can be applied to an ensemble $\ens[a]$
+in a small amount if and only if it lies in the cone of directions at $\ens[a]$, and that
+cone is all of $V$ exactly when $\ens[a]$ is internal. In the standard cases $W$ is the space
+of signed measures (self-adjoint trace-class operators) $w$ for which $|w|$ has finite
+entropy. This is a dense proper subspace of $\ell^1$, $L^1$ or the trace class. For the
+topology, three answers. The base norm makes $W$ a normed space; it induces the mixing
+distance of the completeness note, which is coarser than the ensemble topology. The
+entropy itself defines a Hausdorff vector topology on $W$, in every ensemble space whose
+entropy is bounded below. In the discrete classical and quantum cases it induces exactly the
+coarsest topology the axioms allow, and $W$ is complete for it. It is not locally convex, and
+in infinite dimension \emph{no} locally convex topology on $W$ induces that topology: mixing
+many preparations of low variability gives high variability. All statements are exact.
+\end{abstract}
+
+\section{The problem and the answer}
+
+The book constructs the vector space of an ensemble space from differences rooted at an
+internal point $\ens[a]$, and notes that internal points may not exist in infinite dimension
+(the space of all distributions on $\mathbb N$, the finitely supported distributions). The open
+problem proposes differences $r(\ens[b]-\ens[c])$, $r\ge0$, between arbitrary pairs, with
+\begin{equation}\label{eq:book-rel}
+r(\ens[b]-\ens[c])\sim s(\ens[d]-\ens[e])\iff
+\tfrac r{r+s}\ens[b]+\tfrac s{r+s}\ens[e]=\tfrac s{r+s}\ens[d]+\tfrac r{r+s}\ens[c]
+\quad(r+s>0),
+\end{equation}
+all zero-coefficient differences in one class, the addition
+$[r(\ens[b]-\ens[c])]+[s(\ens[d]-\ens[e])]=[(r+s)((\frac r{r+s}\ens[b]+\frac s{r+s}\ens[d])-
+(\frac r{r+s}\ens[c]+\frac s{r+s}\ens[e]))]$, and the obvious scalar multiplication. It asks
+to verify from the convex axioms and cancellativity that this gives a vector space $V$, and
+to distinguish $V$, the affine extension and the linear extension $W=V\oplus\mathbb R$. Choosing
+an origin should not change these, and in the classical case they should be the signed measures
+of mass zero, one, and arbitrary mass, restricted to what the admissible ensembles
+generate. It notes that not every vector need shrink into $\Ens$ from a boundary origin. The
+remaining questions are how to put this into the chapter, whether the extensions admit
+compatible Hausdorff topologies preserving the ensemble topology, when $W$ can be made
+locally convex, and how all this differs from a topological completion.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{The construction works, without internal point.} The book's relation
+  \eqref{eq:book-rel} says that pooling $r$ of $\ens[b]$ with $s$ of $\ens[e]$ gives the same
+  weighted ensemble as pooling $s$ of $\ens[d]$ with $r$ of $\ens[c]$
+  (Definition~\ref{def:cone}, Theorem~\ref{thm:V}). Equivalence, well-definedness and the
+  vector space axioms follow from cancellativity of pooling (Lemma~\ref{lem:cone}), which is
+  the book's theorem \lbl{pm-es-ensembleSpaceCancellative}.
+\item \emph{Three extensions, no origin.} $W$ is built directly as differences of weighted
+  ensembles (Theorem~\ref{thm:W}); the mass $m$ is linear, $V=\ker m$, the affine extension is
+  $\aff=m^{-1}(1)$ and $\Ens$ is its positive part. Every element of $W$ is $r\ens[b]-s\ens[c]$,
+  of $V$ is $r(\ens[b]-\ens[c])$, of $\aff$ is $(1+s)\ens[b]-s\ens[c]$
+  (Proposition~\ref{prop:normal}). Such a formal combination is an ensemble if and only if
+  $\ens[c]$ is a component of $\ens[b]$ with weight $\frac s{1+s}$.
+\item \emph{Origins give coordinates only.} Each $\ens[a]$ gives an isomorphism $W\cong
+  V\oplus\mathbb R$ that carries the embedding to the book's $j_{\ens[a]}$
+  (Proposition~\ref{prop:origin}). Every affine map on $\Ens$ extends uniquely to a linear map
+  on $W$ (Proposition~\ref{prop:universal}), so $W$, $V$ and $\aff$ are determined by $\Ens$ up to
+  unique isomorphism. The book's identification of $V_{\ens[a]}$ with $V_{\ens[b]}$ is a special
+  case.
+\item \emph{Shrinking into $\Ens$.} $v\in V$ can be applied to $\ens[a]$ in a small positive amount
+  if and only if $v$ lies in the cone of directions $K_{\ens[a]}=\mathbb R_{\ge0}(\Ens-\ens[a])$.
+  This cone always spans $V$, and equals $V$ if and only if $\ens[a]$ is internal
+  (Proposition~\ref{prop:rooted}).
+\item \emph{Standard cases.} $W$ consists of the signed measures (self-adjoint trace-class
+  operators) $w$ whose modulus has finite entropy, $\sum_i|w_i|\log\frac1{|w_i|}<\infty$, a
+  proper dense subspace of $\ell^1$, $L^1$ or the trace class (Proposition~\ref{prop:Wstd}).
+\item \emph{Compatible topologies.} (a) The base norm $\beta$ makes $W$ a normed space; on $\Ens$
+  it is twice the mixing distance $D$ of \cite{ES4}, and in the standard cases the $\ell^1$,
+  $L^1$ or trace norm (Proposition~\ref{prop:beta}). (b) The bounded statistical quantities give a
+  locally convex topology, Hausdorff if and only if they separate ensembles
+  (Proposition~\ref{prop:weak}). (c) If the entropy is bounded below, the entropy contributed by
+  a weighted ensemble defines a Hausdorff vector topology $\TS$ on $W$
+  (Theorem~\ref{thm:TS}). In the discrete classical and quantum cases it induces on $\Ens$
+  exactly the coarsest topology $\tauS$ that satisfies the axioms, and $W$ is complete.
+  (d) In finite dimension a compatible Hausdorff vector topology exists if and only if the
+  ensemble topology is Euclidean (Proposition~\ref{prop:findim}); the book's disk refined by
+  parabolas has none.
+\item \emph{Local convexity.} The norm and weak topologies are locally convex but too coarse
+  for the entropy. If $\Ens$ contains arbitrarily many mutually exclusive ensembles of bounded
+  entropy, no locally convex topology on $W$ induces $\tauS$ (Theorem~\ref{thm:nolc}). So in
+  the infinite-dimensional standard cases the extension is a complete metrizable vector
+  space that is not locally convex.
+\item \emph{Algebraic versus complete.} $W$ contains only finite combinations. Its completion for
+  $\beta$ is $\ell^1$, $L^1$ or the trace class and adds the infinite-entropy ensembles of
+  \cite{ES4}; for $\TS$ the discrete and quantum $W$ is already complete (Remark~\ref{rem:compl}).
+\end{enumerate}
+Every formula marked \chk{} is verified by \texttt{ES1-check.py}: identities in exact
+arithmetic, inequalities between logarithms at 50 decimal digits.
+
+\section{Notation and units}
+
+We use the conventions of the chapter \emph{Ensemble spaces} and of the notes
+\cite{ES4,ES3}. Ensembles are $\ens,\ens[a],\ens[b],\dots\in\Ens$; $p\ens[a]+\bar p\ens[b]$ is a
+mixture, $\bar p=1-p$, and $\ens[a]\pk k\ens[c]=\frac1{1+k}\ens[a]+\frac k{1+k}\ens[c]$.
+Logarithms are in base two, entropies in bits. $\eta(t)=-t\log t$, $\eta(0)=0$; it is
+concave and increasing on $[0,\frac1e]$ \chk. $I(p)=\eta(p)+\eta(\bar p)$ and
+$\varphi(k)=(1+k)I(\frac k{1+k})=(1+k)\log(1+k)-k\log k$ as in \cite{ES4}.
+
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{9.4cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+\w r{\ens[b]} & weighted ensemble: $\ens[b]$ run on a relative amount $r$ of the trials & --\\
+r,\ s,\ m(\cdot) & weight (amount) of a weighted ensemble; mass of an element of $W$ & 1\\
+W,\ V,\ \aff & linear extension; differences (mass $0$); affine extension (mass $1$) & --\\
+\cone & weighted ensembles, the positive cone of $W$ & --\\
+D & mixing distance of \cite{ES4}: least dilution hiding a difference & 1\\
+\beta(w) & base norm: least total weight writing $w$ as a difference & 1\\
+S,\ \Sh & entropy of an ensemble; entropy contributed by a weighted ensemble & bit\\
+N(w),\ \TS & entropic size of $w\in W$; the vector topology it defines & bit, --\\
+\tau,\ \tau_D,\ \tauS & topology of $\Ens$; of $D$; of $D+|\Delta S|$ \cite[Thm.~18]{ES4} & --\\
+\mu,\ \rho & Liouville measure; density $d\ens/d\mu$ & $(\text{action})^{\pm n}$\\
+F & statistical quantity & those of $F$\\
+\hline
+\end{tabular}
+\end{center}
+The book writes $V_{\ens[a]}$ for its space built at an internal point $\ens[a]$ and
+$\iota_{\ens[a]}$, $j_{\ens[a]}$ for the embeddings; we keep these symbols. In the continuous
+classical case elements of $W$ are signed measures, whose densities carry the units of
+$\mu^{-1}$; weights and masses are pure numbers.
+
+\section{Weighted ensembles}\label{sec:cone}
+
+\begin{definition}\label{def:cone}
+A \emph{weighted ensemble} is $0$ or a pair $\w r{\ens[b]}$ with $r>0$, $\ens[b]\in\Ens$. The set of
+weighted ensembles is $\cone$. \emph{Pooling} is
+$\w r{\ens[b]}+\w s{\ens[c]}=\w{(r+s)}{\big(\tfrac r{r+s}\ens[b]+\tfrac s{r+s}\ens[c]\big)}$,
+$x+0=x$; \emph{rescaling} is $t(\w r{\ens[b]})=\w{(tr)}{\ens[b]}$ for $t>0$ and $0x=0$. The
+\emph{weight} is $m(\w r{\ens[b]})=r$, $m(0)=0$.
+\end{definition}
+
+\paragraph{Meaning.} $\w r{\ens[b]}$ is a portion of a preparation: procedure $\ens[b]$ applied to
+a relative amount $r$ of the trials (a beam of relative intensity $r$, a fraction $r$ of a
+population). Pooling two portions gives the portion whose instances come from either, in
+proportion to their amounts: the mixture, with the amounts added. Rescaling changes the
+amount, not the procedure. In the classical case $\w r{\ens[b]}$ is the measure $r\rho_{\ens[b]}\mu$
+of total mass $r$, in quantum mechanics the operator $r\rho_{\ens[b]}$.
+
+\begin{lemma}\label{lem:cone}
+$(\cone,+)$ is a commutative monoid; $m$ is additive and $m(x)=0$ only for $x=0$; rescaling
+satisfies $(tu)x=t(ux)$, $t(x+y)=tx+ty$, $(t+u)x=tx+ux$ for $t,u\ge0$. Pooling is
+\emph{cancellative}: $x+z=y+z$ implies $x=y$.
+\end{lemma}
+
+\begin{proof}
+Commutativity and associativity of pooling are commutativity and associativity of mixing,
+with the weights tracked; $t(x+y)=tx+ty$ because the mixing coefficients are unchanged;
+$(t+u)\w r{\ens[b]}=\w{tr}{\ens[b]}+\w{ur}{\ens[b]}$ because mixing $\ens[b]$ with itself gives
+$\ens[b]$. For cancellation, comparing weights gives $m(x)=m(y)$. If this weight is $0$, then
+$x=y=0$. If $z=0$ there is nothing to prove. Otherwise $x=\w r{\ens[a]}$, $y=\w r{\ens[b]}$,
+$z=\w s{\ens[c]}$ and $\frac r{r+s}\ens[a]+\frac s{r+s}\ens[c]=\frac r{r+s}\ens[b]+\frac s{r+s}\ens[c]$,
+so $\ens[a]=\ens[b]$ by the book's theorem \lbl{pm-es-ensembleSpaceCancellative}.
+\end{proof}
+
+Cancellation is where the entropy enters: the book proves it from continuity and strict
+concavity of $S$. Everything below uses the entropy only through this lemma, until
+section~\ref{sec:TS}.
+
+\section{The linear extension and the space of differences}\label{sec:W}
+
+\begin{theorem}\label{thm:W}
+On pairs $(x,y)\in\cone\times\cone$ put $(x,y)\approx(x',y')$ if and only if $x+y'=x'+y$. This is
+an equivalence relation. Write $x-y$ for the class of $(x,y)$ and $W$ for the set of classes.
+With
+\[
+(x-y)+(x'-y')=(x+x')-(y+y'),\qquad t(x-y)=tx-ty,\quad (-t)(x-y)=ty-tx\quad(t\ge0),
+\]
+$W$ is a real vector space, $m(x-y)=m(x)-m(y)$ is a linear functional, and $x\mapsto x-0$
+embeds $\cone$ in $W$. The map $j(\ens[b])=\w1{\ens[b]}-0$ is injective and affine:
+$j(p\ens[a]+\bar p\ens[b])=p\,j(\ens[a])+\bar p\,j(\ens[b])$.
+\end{theorem}
+
+\begin{proof}
+Reflexivity and symmetry are clear. If $x+y'=x'+y$ and $x'+y''=x''+y'$, adding gives
+$(x+y'')+(x'+y')=(x''+y)+(x'+y')$, and Lemma~\ref{lem:cone} cancels $x'+y'$. The operations
+are well defined: if $x+y'=x'+y$ then $(x+u)+(y'+v)=(x'+u)+(y+v)$ and $tx+ty'=tx'+ty$. Sums are
+associative and commutative because pooling is; $0-0$ is the zero; $y-x$ is the negative of
+$x-y$, since $(x+y)+0=0+(y+x)$. The scalar laws for $t,u\ge0$ are those of
+Lemma~\ref{lem:cone}. For mixed signs, say $t\ge u\ge0$, $(t-u)(x-y)=tx\!-\!ty+uy\!-\!ux$
+reduces to $(t-u)x+ty+ux=tx+uy+(t-u)y$, which holds because both sides equal $tx+ty$ by
+$(t-u)x+ux=tx$. $m$ is well defined because it is additive on $\cone$. Injectivity of
+$\cone\to W$ is cancellation, and $j$ is affine because
+$\w1{(p\ens[a]+\bar p\ens[b])}=\w p{\ens[a]}+\w{\bar p}{\ens[b]}$.
+\end{proof}
+
+This is the Grothendieck construction applied to pooling, which Capraro and Fritz point out
+behind Stone's embedding theorem \cite[Thm.~4 and p.~6]{CapraroFritz2013}, \cite[Thm.~2]{Stone1949}.
+Stone uses a quotient of the free vector space instead; the weighted ensembles make each
+step a statement about preparations.
+
+\begin{theorem}[The book's construction]\label{thm:V}
+Let $V=\ker m$. Every $v\in V$ is $\w r{\ens[b]}-\w r{\ens[c]}$ for some $r\ge0$ and
+$\ens[b],\ens[c]$; write it $r(\ens[b]-\ens[c])$. Then:
+\begin{enumerate}
+\item[(a)] $r(\ens[b]-\ens[c])=s(\ens[d]-\ens[e])$ in $V$ if and only if the book's relation
+  \eqref{eq:book-rel} holds (for $r+s>0$); all differences with $r=0$ or $\ens[b]=\ens[c]$ are
+  $0$;
+\item[(b)] the sum in $V$ is the book's addition, and the scalar multiplication is the book's:
+  rescaling for $t>0$, rescaling and exchange of the endpoints for $t<0$, zero for $t=0$;
+\item[(c)] hence the book's relation is an equivalence relation, its operations are well
+  defined, and they make the classes of differences a vector space, with no internal point
+  assumed. The book's $\iota_{\ens[a]}(\ens[b])=[1(\ens[b]-\ens[a])]$ is $j(\ens[b])-j(\ens[a])$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+An element of mass zero is $x-y$ with $m(x)=m(y)=r$. (a) $r(\ens[b]-\ens[c])=s(\ens[d]-\ens[e])$
+means $\w r{\ens[b]}+\w s{\ens[e]}=\w s{\ens[d]}+\w r{\ens[c]}$. For $r+s>0$, both sides have
+weight $r+s$, and by Definition~\ref{def:cone} the equality is \eqref{eq:book-rel} \chk. For
+$r=s=0$ both sides are $0$. (b) By Theorem~\ref{thm:W} the sum is
+$(\w r{\ens[b]}+\w s{\ens[d]})-(\w r{\ens[c]}+\w s{\ens[e]})$, which is the book's formula by
+Definition~\ref{def:cone} \chk; scalar multiplication likewise. (c) follows from (a), (b) and
+Theorem~\ref{thm:W}.
+\end{proof}
+
+When $\ens[a]$ is internal, the book's space $V_{\ens[a]}$ maps isomorphically onto $V$ by
+$[r(\ens[b]-\ens[a])]\mapsto r(\ens[b]-\ens[a])$. The book's relation with auxiliary $k$ and
+affine combinations is, by the book's own definition of affine combinations, an equality of
+weighted ensembles after moving negative terms across, which is (a). Every vector is
+rooted at $\ens[a]$ (Proposition~\ref{prop:rooted}), so the map is onto.
+
+\begin{proposition}[Normal forms]\label{prop:normal}
+Every $w\in W$ is $r\,j(\ens[b])-s\,j(\ens[c])$ with $r,s\ge0$, and $m(w)=r-s$. The \emph{affine
+extension} $\aff=m^{-1}(1)$ consists of the formal affine combinations
+$\sum_ir_ij(\ens_i)$, $\sum_ir_i=1$, and each equals $(1+s)\,j(\ens[b])-s\,j(\ens[c])$ with
+$s=\sum_{r_i<0}|r_i|$, $\ens[b]$ the mixture of the $\ens_i$ with $r_i>0$ (weights
+$\frac{r_i}{1+s}$) and $\ens[c]$ the mixture of the others (weights $\frac{|r_i|}s$) \chk. It lies in
+$j(\Ens)$ if and only if $\ens[b]=\frac1{1+s}\ens[a]+\frac s{1+s}\ens[c]$ for some
+$\ens[a]\in\Ens$, and then it is $j(\ens[a])$. Finally $\Ens\cong j(\Ens)=\aff\cap\cone$: the
+ensembles are the elements of mass one that are weighted ensembles.
+\end{proposition}
+
+\begin{proof}
+$w=x-y$ with $x,y\in\cone$. Pool the positive and the negative terms of an affine combination
+separately. $(1+s)j(\ens[b])-s\,j(\ens[c])=j(\ens[a])$ means
+$\w{(1+s)}{\ens[b]}=\w1{\ens[a]}+\w s{\ens[c]}$, which is the stated mixture. The last claim is the
+definition of $\cone$.
+\end{proof}
+
+\paragraph{Meaning.} A point of the affine extension outside $\Ens$ is a preparation from which
+a portion of another one would have to be \emph{removed}. Removal is possible exactly when the
+other preparation is a component with at least that weight; this is the book's definition
+of affine combinations, now with every formal combination reduced to one ensemble, one
+removed portion, and one number. The vectors of $V$ are the changes of preparation that
+conserve the total amount; general elements of $W$ also change the amount.
+
+\section{Origins and uniqueness}\label{sec:origin}
+
+\begin{proposition}\label{prop:origin}
+For $\ens[a]\in\Ens$, $\theta_{\ens[a]}(w)=(w-m(w)\,j(\ens[a]),\,m(w))$ is a linear isomorphism
+$W\to V\oplus\mathbb R$ with $\theta_{\ens[a]}\circ j=j_{\ens[a]}$, the book's
+$j_{\ens[a]}(\ens[b])=(\iota_{\ens[a]}(\ens[b]),1)$. It maps $V$ onto $V\oplus0$ and $\aff$ onto
+$V\oplus1$. A change of origin is
+$\theta_{\ens[b]}\circ\theta_{\ens[a]}^{-1}(v,t)=(v+t\,\iota_{\ens[b]}(\ens[a]),t)$ \chk.
+\end{proposition}
+
+\begin{proof}
+$\theta_{\ens[a]}$ is linear with inverse $(v,t)\mapsto v+t\,j(\ens[a])$, and
+$\theta_{\ens[a]}(j(\ens[b]))=(j(\ens[b])-j(\ens[a]),1)$. The last formula is
+$v+t\,j(\ens[a])-t\,j(\ens[b])$.
+\end{proof}
+
+So the origin chooses coordinates and nothing else. On $V$ the change of origin is the
+identity; on $\aff$ it is a translation. This is the book's isomorphism between $V_{\ens[a]}$
+and $V_{\ens[b]}$, now for arbitrary $\ens[a],\ens[b]$.
+
+\begin{proposition}[Universal property]\label{prop:universal}
+Every affine map $F:\Ens\to X$ into a real vector space has a unique linear extension
+$\tilde F:W\to X$ with $\tilde F\circ j=F$, namely
+$\tilde F(r\,j(\ens[b])-s\,j(\ens[c]))=rF(\ens[b])-sF(\ens[c])$. Every affine map of $\Ens$ into an
+affine space extends uniquely to an affine map on $\aff$. Consequently $W$, $V$, $\aff$ and the
+embeddings are determined by $(\Ens,\text{mixing})$ up to unique isomorphism, and a mixture
+preserving map $T:\Ens\to\Ens'$ extends uniquely to a linear map $W\to W'$ preserving mass.
+\end{proposition}
+
+\begin{proof}
+$F(\w r{\ens[b]})=rF(\ens[b])$ is additive on $\cone$ because $F$ is affine, so
+$\tilde F(x-y)=F(x)-F(y)$ is well defined and linear; uniqueness holds because $j(\Ens)$ spans
+$W$. For an affine space, choose an origin in it and apply the first part to the vector part;
+restrict to $\aff$. The rest is the standard consequence of a universal property.
+\end{proof}
+
+For a statistical quantity $F$, $\tilde F$ is the book's extension
+\[
+\tilde F(g)=\|g^+\|F(g^+/\|g^+\|)-\|g^-\|F(g^-/\|g^-\|)
+\]
+of the section \emph{Properties and quantities}, now in every ensemble space: $g^\pm$ is one decomposition $g=r\ens[b]-s\ens[c]$,
+and the result does not depend on the decomposition.
+
+\begin{proposition}[Rooted differences]\label{prop:rooted}
+For $\ens[a]\in\Ens$ let $K_{\ens[a]}=\{r(\ens[b]-\ens[a]):r\ge0,\ \ens[b]\in\Ens\}$. Then:
+\begin{enumerate}
+\item[(a)] $v\in K_{\ens[a]}$ if and only if $j(\ens[a])+\epsilon v\in j(\Ens)$ for some $\epsilon>0$;
+\item[(b)] $K_{\ens[a]}$ is a convex cone and spans $V$, for every $\ens[a]$;
+\item[(c)] $K_{\ens[a]}=V$ if and only if $\ens[a]$ is an internal point.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $v=r(\ens[b]-\ens[a])$ and $\epsilon r\le1$, then $j(\ens[a])+\epsilon v=j((1-\epsilon r)\ens[a]
++\epsilon r\ens[b])$; conversely $v=\frac1\epsilon(\ens[b]-\ens[a])$. (b) Convexity:
+$r(\ens[b]-\ens[a])+s(\ens[c]-\ens[a])=(r+s)(\ens[d]-\ens[a])$ with $\ens[d]$ the mixture. Span:
+$r(\ens[b]-\ens[c])=r(\ens[b]-\ens[a])-r(\ens[c]-\ens[a])$. (c) $K_{\ens[a]}$ is a cone that spans $V$, so
+it is $V$ if and only if it contains $-(\ens[c]-\ens[a])$ for every $\ens[c]$. If
+$\ens[a]=p\ens[c]+\bar p\ens[d]$ with $p>0$, then $-(\ens[c]-\ens[a])=\frac{\bar p}p(\ens[d]-\ens[a])$
+\chk. Conversely $-(\ens[c]-\ens[a])=r(\ens[d]-\ens[a])$ gives
+$\ens[a]=\frac1{1+r}\ens[c]+\frac r{1+r}\ens[d]$, so $\ens[c]$ is a component of $\ens[a]$.
+\end{proof}
+
+\paragraph{Meaning.} $K_{\ens[a]}$ contains the changes that can actually be made to $\ens[a]$ in a
+small amount. At a boundary point some changes can only be undone, never made: on the
+distributions over $\mathbb N$, $\ens[a]-\delta_j$ cannot be applied to an $\ens[a]$ with
+$\ens[a](j)=0$. This is the statement of the problem that not every vector shrinks into $\Ens$
+from a boundary origin. The space $V$ does not depend on it.
+
+\section{The standard cases}\label{sec:std}
+
+\begin{proposition}\label{prop:Wstd}
+Take the discrete classical, continuous classical and quantum ensemble spaces of finite
+entropy (in the continuous case $\int\rho|\log\rho|\,d\mu<\infty$). Then $W$ is, respectively,
+\begin{gather*}
+\Big\{w\in\ell^1:\sum_{|w_i|\le1/e}\eta(|w_i|)<\infty\Big\},\qquad
+\Big\{f\in L^1(\mu):\int|f|\,\big|\log|f|\big|\,d\mu<\infty\Big\},\\
+\Big\{A=A^*\in\mathcal T_1:\sum_{s_k\le1/e}\eta(s_k)<\infty\Big\},
+\end{gather*}
+$s_k$ the singular values of $A$. The mass is $\sum_iw_i$, $\int f\,d\mu$, $\tr A$; $V$, $\aff$ are
+the elements of mass $0$, $1$; $\cone$ the positive ones. In the continuous case the condition
+does not depend on the unit of action. Each space is a proper dense subspace of $\ell^1$,
+$L^1(\mu)$, the self-adjoint trace class.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:universal} applied to the identity map, $W$ is the span of the
+ensembles in the ambient space. $\supseteq$: $w=w^+-w^-$, and $w^\pm/m(w^\pm)$ has finite
+entropy because $\sum\eta(m\,b_i)=m\,S(\ens[b])+\eta(m)$ \chk. $\subseteq$: let
+$w=r\rho_{\ens[b]}-s\rho_{\ens[c]}$. Classically $|w|\le g=r\rho_{\ens[b]}+s\rho_{\ens[c]}$, a
+weighted ensemble, so of finite entropy. Where $g\le\frac1e$, $\eta(|w|)\le\eta(g)$ since
+$\eta$ increases there. In the discrete case only finitely many $g_i$ exceed $\frac1e$. In the
+continuous case $\{g>\frac1e\}$ has measure at most $e\int g$; on it
+$|w|\log\frac1{|w|}\le\frac{\log e}e$ where $|w|\le1$, and $|w|\log|w|\le g\log g$ where
+$|w|\ge1$. Quantum: $w\le r\rho_{\ens[b]}$, so the $k$-th largest eigenvalue of $w^+$ is at most
+that of $r\rho_{\ens[b]}$ (min--max: $\lambda_k(X)=\max_{\dim L=k}\min_{\psi\in L}\langle\psi,X\psi\rangle$
+is monotone in $X$) \chk, and likewise $w^-$ against $s\rho_{\ens[c]}$; conclude as in the discrete case.
+Changing the unit of action multiplies $f$ by a constant $u$, and
+$\big|\,|\log(u|f|)|-|\log|f||\,\big|\le|\log u|$. Density: finitely supported sequences, bounded
+densities of bounded support and finite-rank operators lie in $W$. Properness:
+$w_i=\frac c{i\ln^2i}$ is in $\ell^1$ with $\sum\eta(w_i)=\infty$ \cite[Ex.~10]{ES4}; similarly in
+the other two cases.
+\end{proof}
+
+So the problem's expectation is confirmed and made precise: the extensions are signed measures
+of mass $0$, $1$ or arbitrary mass, and ``restricted to the spaces generated by the admissible
+ensembles'' means that the modulus has finite entropy. The ensembles of infinite entropy are
+excluded from $W$ itself, not only from $\Ens$.
+
+\section{Topologies on the extensions}\label{sec:top}
+
+\subsection{The base norm}
+
+$\cone$ is a cone in $W$ with $\cone\cap(-\cone)=\{0\}$ and $W=\cone-\cone$, $m>0$ on
+$\cone\setminus0$, and $\Ens=\cone\cap m^{-1}(1)$ is a base. In the language of ordered vector
+spaces, $(W,\cone,\Ens)$ is base-ordered, and the natural norm is the base norm.
+
+\begin{proposition}\label{prop:beta}
+Let $\beta(w)=\inf\{r+s:\ w=r\,j(\ens[b])-s\,j(\ens[c])\}$.
+\begin{enumerate}
+\item[(a)] $\beta$ is a norm on $W$, $|m(w)|\le\beta(w)$, and $\beta$ is the Minkowski functional of the
+  convex hull of $j(\Ens)\cup-j(\Ens)$.
+\item[(b)] $\beta(j(\ens[a])-j(\ens[b]))=2D(\ens[a],\ens[b])$; on $V$, $\beta=2\|\cdot\|$ with the norm of
+  \cite[Prop.~7]{ES4}. For each origin, $\beta$ is equivalent to $\|v\|+|t|$ on $V\oplus\mathbb R$:
+  $\frac12(\|v\|+|t|)\le\beta(\theta_{\ens[a]}^{-1}(v,t))\le2(\|v\|+|t|)$.
+\item[(c)] A statistical quantity with $|F|\le M$ extends to $\tilde F$ with
+  $|\tilde F(w)|\le M\beta(w)$.
+\item[(d)] In the standard cases $\beta$ is the $\ell^1$ norm, $\int|f|\,d\mu$, the trace norm \chk.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Representations add, so $\beta$ is subadditive; it is homogeneous, and $|m(w)|=|r-s|\le r+s$.
+If $\beta(w)=0$ then $m(w)=0$, so $w\in V$ with $\|w\|=0$, and $w=0$ by \cite[Prop.~7(b)]{ES4},
+which uses the entropy. The Minkowski statement is the definition rewritten:
+$r\,j(\ens[b])-s\,j(\ens[c])=(r+s)\big(\frac r{r+s}j(\ens[b])+\frac s{r+s}(-j(\ens[c]))\big)$. (b) A
+representation of a mass-zero element has $r=s$; $j(\ens[a])-j(\ens[b])=r\,j(\ens[d])-r\,j(\ens[c])$
+is $\ens[a]\pk r\ens[c]=\ens[b]\pk r\ens[d]$, the defining equation of $D$. For the equivalence write
+$w=v+t\,j(\ens[a])$: $\beta(w)\le2\|v\|+|t|$, and $|t|\le\beta(w)$, $2\|v\|=\beta(v)\le\beta(w)+|t|\le2\beta(w)$.
+(c) $|rF(\ens[b])-sF(\ens[c])|\le M(r+s)$. (d) $w=r\rho_{\ens[b]}-s\rho_{\ens[c]}$ gives
+$\|w\|_1\le r+s$, with equality for $w^\pm$, which are admissible by Proposition~\ref{prop:Wstd}.
+\end{proof}
+
+So the linear extension is always a normed, hence Hausdorff and locally convex, space, and
+the embedding is isometric for $2D$. It is continuous for the ensemble topology whenever $D$
+is (the assumption (C) of \cite{ES3}), as in the standard cases. It preserves the ensemble
+topology only if $\tau=\tau_D$. In the infinite-dimensional standard cases this is false:
+$\tau_D\subsetneq\tauS\subseteq\tau$ \cite[Thm.~18]{ES4}.
+
+\begin{proposition}[Weak topology]\label{prop:weak}
+Let $\sigma$ be the topology on $W$ generated by the seminorms $|\tilde F|$, $F$ a bounded
+statistical quantity. $(W,\sigma)$ is a locally convex space, $j$ is continuous for every
+ensemble topology, and $\sigma$ is Hausdorff if and only if bounded statistical quantities
+separate ensembles. No internal point is needed.
+\end{proposition}
+
+\begin{proof}
+Seminorms always generate a locally convex vector topology, and $|\tilde F|\circ(j-j(\ens[a]))=
+|F-F(\ens[a])|$ is continuous. The constant quantity $1$ has $\tilde 1=m$. If $\tilde F(w)=0$ for
+all $F$, then $m(w)=0$, $w=r(\ens[b]-\ens[c])$ and $F(\ens[b])=F(\ens[c])$ for all $F$; if
+quantities separate, $\ens[b]=\ens[c]$ and $w=0$. Conversely, $\ens[b]\neq\ens[c]$ with equal
+values gives $w\neq0$ in every neighbourhood of $0$.
+\end{proof}
+
+This is the book's proposition on seminorms, without its internal point. $\sigma$ is coarser
+than $\beta$ (Proposition~\ref{prop:beta}(c)), so it does not preserve the ensemble topology in
+infinite dimension either.
+
+\subsection{The entropic vector topology}\label{sec:TS}
+
+The topology of the standard spaces must make the entropy continuous, and the coarsest such
+topology $\tauS$ is that of $D+|\Delta S|$ \cite[Thm.~18]{ES4}. To carry it to $W$ we need the
+entropy of weighted ensembles. We assume
+\begin{itemize}
+\item[(B)] $S$ is bounded below. Since the axioms are invariant under $S\mapsto S+$const, we
+  take $S\ge0$.
+\end{itemize}
+(B) holds in the discrete classical and quantum cases and fails in the continuous classical
+one \cite[Ex.~20]{ES4}.
+
+\begin{definition}\label{def:Sh}
+The \emph{entropy contributed} by a weighted ensemble is $\Sh(\w r{\ens[b]})=r\,S(\ens[b])+\eta(r)$,
+$\Sh(0)=0$.
+\end{definition}
+
+\paragraph{Meaning.} If $\ens=\sum_iq_i\ens_i$ with the $\ens_i$ mutually exclusive, then
+$S(\ens)=H(q)+\sum_iq_iS(\ens_i)=\sum_i\Sh(\w{q_i}{\ens_i})$ \cite[Prop.~11]{ES4}: $\Sh$ is the
+share of the variability of a preparation that a portion of it carries, the variability
+within the portion plus that of selecting it. Classically and quantum mechanically
+$\Sh(x)=\tr\eta(x)=\sum_i\eta(x_i)$ \chk.
+
+\begin{lemma}\label{lem:Sh}
+For weighted ensembles $x,y$:
+(a) $\Sh(x+y)\le\Sh(x)+\Sh(y)$, with equality if and only if they are orthogonal or one is $0$;
+(b) under (B), $0\le\Sh(tx)\le\Sh(x)$ for $t\in[0,1]$ and $m(x)\le\frac1e$;
+(c) $\Sh(tx)\to0$ as $t\to0$.
+\end{lemma}
+
+\begin{proof}
+(a) Let $x=\w r{\ens[b]}$, $y=\w s{\ens[c]}$, $p=\frac r{r+s}$. The upper variability bound gives
+$(r+s)S(p\ens[b]+\bar p\ens[c])\le rS(\ens[b])+sS(\ens[c])+(r+s)I(p)$, and
+$(r+s)I(p)=\eta(r)+\eta(s)-\eta(r+s)$ \chk. Equality is the equality case of the bound.
+(b) $tr\,S(\ens[b])\le rS(\ens[b])$, and $\eta(tr)\le\eta(r)$ since $\eta$ increases on $[0,\frac1e]$;
+both terms are $\ge0$. (c) $trS(\ens[b])+\eta(tr)\to0$.
+\end{proof}
+
+So the upper variability bound, read for portions, says that pooling never creates
+variability beyond what the portions carry; it can only destroy some by overlap.
+
+\begin{definition}\label{def:N}
+Let $c_0=\frac1e$. For $x\in\cone$ put $\nu(x)=\min\{c_0,\,m(x)+\Sh(x)\}$ if $m(x)<c_0$ and
+$\nu(x)=c_0$ otherwise. For $w\in W$ put
+$N(w)=\inf\{\nu(x)+\nu(y):\ x,y\in\cone,\ w=x-y\}$. Let $\TS$ be the topology of the metric
+$N(w-w')$. On $\Ens$ write $G(\ens[a],\ens[b])=N(j(\ens[a])-j(\ens[b]))$.
+\end{definition}
+
+For small values $G(\ens[a],\ens[b])=\inf\{2k+k\,S(\ens[c])+k\,S(\ens[d])+2\eta(k):\
+\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]\}$. In words: the least dilution that hides the difference
+between $\ens[a]$ and $\ens[b]$, plus the entropy that the diluting portions contribute. The mixing
+distance $D$ counts only the amount.
+
+\begin{theorem}\label{thm:TS}
+Assume (B).
+\begin{enumerate}
+\item[(a)] $N$ is an F-norm: $N(w)=0$ only for $w=0$; $N(-w)=N(w)$; $N(tw)\le N(w)$ for
+  $|t|\le1$; $N(w+w')\le N(w)+N(w')$; $N(tw)\to0$ as $t\to0$. Moreover
+  $\min\{c_0,\beta(w)\}\le N(w)\le 2c_0$.
+\item[(b)] $(W,\TS)$ is a metrizable Hausdorff topological vector space, and $\aff$ with the
+  induced topology is a Hausdorff affine space. $G$ is a metric on $\Ens$.
+\item[(c)] If $G(\ens[a],\ens[b])<\epsilon<c_0$, then $D(\ens[a],\ens[b])<\epsilon$ and
+  $|S(\ens[a])-S(\ens[b])|<\varphi(\epsilon)+\epsilon$. So the topology of $G$ on $\Ens$ is at least
+  as fine as that of $D+|\Delta S|$.
+\item[(d)] In the discrete classical and quantum cases,
+  $N(w)=\nu(w^+)+\nu(w^-)$, with $\nu(x)=\min\{c_0,\tr x+\tr\eta(x)\}$ for $\tr x<c_0$; $\TS$
+  induces $\tauS$ on $\Ens$; $(W,\TS)$ is complete, and $\Ens$ is closed in it.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\nu\ge0$ by Lemma~\ref{lem:Sh}(b). $\nu$ is subadditive: if $m(x)+m(y)<c_0$ use
+Lemma~\ref{lem:Sh}(a) and $\min\{c_0,u+u'\}\le\min\{c_0,u\}+\min\{c_0,u'\}$. Otherwise
+$\nu(x+y)\le c_0$, while $\nu(x)+\nu(y)\ge\min\{c_0,m(x)+m(y)\}=c_0$, because
+$\nu(z)\ge\min\{c_0,m(z)\}$. Representations of $w$ and $w'$ add to one of $w+w'$, which gives
+subadditivity of $N$; swapping $x,y$ gives symmetry; $\nu(tx)\le\nu(x)$ for $t\in[0,1]$
+follows from Lemma~\ref{lem:Sh}(b) when $m(x)<c_0$ and is trivial otherwise; $N(tw)\to0$
+follows from Lemma~\ref{lem:Sh}(c). If $N(w)<\delta\le c_0$ there is a representation with
+$\nu(x)+\nu(y)<\delta$, hence $m(x),m(y)<c_0$ and $m(x)+m(y)<\delta$, so $\beta(w)<\delta$.
+Therefore $N(w)\ge\min\{c_0,\beta(w)\}$ and $N(w)=0$ forces $w=0$ by
+Proposition~\ref{prop:beta}(a).
+(b) Addition is continuous by subadditivity. Subadditivity and monotonicity give
+$N(tw)\le\lceil|t|\rceil N(w)$, so
+$N(t_nw_n-tw)\le\lceil\sup|t_n|\rceil N(w_n-w)+N((t_n-t)w)\to0$: scalar multiplication is
+continuous. $G$ is $N$ restricted to differences of ensembles.
+(c) Take $x-y=j(\ens[a])-j(\ens[b])$ with $\nu(x)+\nu(y)<\epsilon$. The mass is $0$, so
+$x=\w k{\ens[d]}$, $y=\w k{\ens[c]}$ with $k<\epsilon$, and $\w1{\ens[a]}+\w k{\ens[c]}=
+\w1{\ens[b]}+\w k{\ens[d]}$, that is $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$. Hence $D<\epsilon$. The
+entropy across a dilution \cite[Lemma~8]{ES3} and $S\ge0$ give
+$S(\ens[a])-S(\ens[b])\le\varphi(k)+k\,S(\ens[d])\le\varphi(k)+\Sh(x)$, and symmetrically with
+$\Sh(y)$; $\varphi$ is increasing and $\Sh(x),\Sh(y)<\epsilon$.
+(d) \emph{Formula.} If $w=x-y$ with $x,y\ge0$, then $x\ge w$ and $y\ge-w$, so by min--max the
+eigenvalues of $x$ dominate those of $w^+$ and those of $y$ those of $w^-$ \chk. If
+$m(x)<c_0$, all eigenvalues of $x$ lie in $[0,\frac1e]$, where $\eta$ increases, so
+$\tr x+\tr\eta(x)\ge\tr w^++\tr\eta(w^+)$; if $m(x)\ge c_0$, $\nu(x)=c_0\ge\nu(w^+)$. Hence the
+infimum is attained at $w^\pm$.
+\emph{Same topology on $\Ens$.} By (c), $\TS$-convergence implies $\tauS$-convergence. Conversely
+let $\rho_n\to\rho$ in $\tauS$, so $\|\rho_n-\rho\|_1\to0$ and $S(\rho_n)\to S(\rho)$, and put
+$A_n=\rho_n-\rho$. It suffices that $\tr\eta(A_n^\pm)\to0$. Order eigenvalues decreasingly.
+Since $A_n\le\rho_n$, $\lambda_k(A_n^+)\le\lambda_k(\rho_n)\le\frac1k$, so for $k\ge3$
+$\eta(\lambda_k(A_n^+))\le\eta(\lambda_k(\rho_n))$. Given $\delta>0$ choose $K\ge3$ with
+$\sum_{k>K}\eta(\lambda_k(\rho))<\delta$. The eigenvalues of $\rho_n$ converge to those of $\rho$
+(Weyl: $|\lambda_k(\rho_n)-\lambda_k(\rho)|\le\|\rho_n-\rho\|$), so
+$\sum_{k>K}\eta(\lambda_k(\rho_n))=S(\rho_n)-\sum_{k\le K}\eta(\lambda_k(\rho_n))\to
+\sum_{k>K}\eta(\lambda_k(\rho))<\delta$. The first $K$ terms are at most $K\eta(\|A_n\|_1)\to0$.
+The same argument with $A_n^-\le\rho$ handles $A_n^-$. The classical case is the diagonal one.
+\emph{Completeness.} Let $(w_n)$ be $N$-Cauchy. By (a) it is $\beta$-Cauchy, so $w_n\to w$ in
+$\ell^1$ or trace norm. Once $N(w_n-w_{n'})<c_0$, the masses of $(w_n-w_{n'})^\pm$ are below
+$c_0$, so all their eigenvalues lie in $[0,\frac1e]$. For fixed $n'$ the eigenvalues of $(w_n-w_{n'})^\pm$ converge to those of
+$(w-w_{n'})^\pm$ as $n\to\infty$, and $\eta\ge0$ is continuous on $[0,\frac1e]$. By Fatou's lemma
+$\nu((w-w_{n'})^\pm)\le\liminf_n\nu((w_n-w_{n'})^\pm)$. So $w-w_{n'}$ satisfies the condition
+of Proposition~\ref{prop:Wstd}, $w\in W$, and $N(w-w_{n'})\to0$. A $\beta$-limit of ensembles
+is a positive element of mass one, and it lies in $W$, so it has finite entropy and lies in
+$\Ens$.
+\end{proof}
+
+\paragraph{Meaning.} Two preparations are close in $\TS$ when a small dilution hides their
+difference \emph{and} the portions used for hiding contribute little variability. The second
+condition is what the book's requirement of a continuous entropy adds to the mixing
+distance. Item (d) answers the topological question of the problem for the discrete classical
+and quantum cases: the linear and affine extensions carry a Hausdorff vector topology that
+preserves the coarsest admissible ensemble topology. It also gives the completeness note
+\cite{ES4} a second answer: the entropy defines a uniformity ($G$) for which these spaces are
+complete, not merely mixture complete.
+
+\subsection{Local convexity fails}
+
+\begin{theorem}\label{thm:nolc}
+Assume (B) and that $\Ens$ contains, for every $n$, $n$ pairwise orthogonal ensembles of entropy at
+most $s_1$. Let $\ens[a]\in\Ens$. Then every convex set $K\subseteq\Ens$ that contains a
+$(D+|\Delta S|)$-ball around $\ens[a]$ has unbounded entropy. Consequently:
+\begin{enumerate}
+\item[(a)] no topology $\tau$ on $\Ens$ that is coarser than or equal to the topology of
+  $D+|\Delta S|$ and makes $S$ continuous at $\ens[a]$ has a base of convex neighbourhoods at
+  $\ens[a]$;
+\item[(b)] no locally convex topology on $W$, or on $\aff$, induces such a $\tau$ on $\Ens$; in the
+  infinite-dimensional discrete classical and quantum cases, none induces $\tauS$;
+\item[(c)] $(W,\TS)$ is not locally convex.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\ens_1,\dots,\ens_n$ be orthogonal with $S(\ens_k)\le s_1$ and $\ens[x]_k=(1-t)\ens[a]+t\ens_k$.
+Then $D(\ens[x]_k,\ens[a])\le t$ \cite[Prop.~2(c)]{ES4}, and concavity and the upper bound give
+$-tS(\ens[a])\le S(\ens[x]_k)-S(\ens[a])\le I(t)+ts_1$, uniformly in $k$ and $n$. So for small $t$
+all $\ens[x]_k$ lie in the ball, hence in $K$, and so does their average
+$(1-t)\ens[a]+t\bar{\ens}_n$, $\bar{\ens}_n=\frac1n\sum_k\ens_k$. By concavity and
+\cite[Prop.~11]{ES4}, its entropy is at least $(1-t)S(\ens[a])+t\log n\to\infty$ \chk.
+(a) A convex neighbourhood inside $\{S<S(\ens[a])+1\}$ would contain a ball.
+(b) If $T$ is locally convex and induces $\tau$, a convex $T$-neighbourhood of $j(\ens[a])$ meets
+$j(\Ens)$ in a convex $\tau$-neighbourhood, and these form a base; apply (a). In the standard cases
+$\tauS$ is the topology of $D+|\Delta S|$, and the point masses (rank-one projectors) are
+orthogonal with entropy $0$.
+(c) $N(t(j(\ens_k)-j(\ens[a])))\le\nu(\w t{\ens_k})+\nu(\w t{\ens[a]})\le2t+2\eta(t)+t(s_1+S(\ens[a]))$
+for $t\le\frac1e$ \chk, uniformly in $k$. Fix $\delta<c_0$ with $\varphi(\delta)+\delta<1$. For any
+$\epsilon>0$ choose $t$ so that these vectors lie in the ball $N<\epsilon$, and $n$ with
+$t\log n>1+tS(\ens[a])$. Their average $j((1-t)\ens[a]+t\bar{\ens}_n)-j(\ens[a])$ lies in the convex
+hull of the $\epsilon$-ball. By Theorem~\ref{thm:TS}(c) it lies outside the $\delta$-ball, since its
+entropy differs from $S(\ens[a])$ by more than $1$. So no convex neighbourhood of $0$ lies in the
+$\delta$-ball.
+\end{proof}
+
+\paragraph{Meaning.} ``The variability is less than $s$'' is a verifiable statement, but it is
+not preserved by mixing: each of many mutually exclusive preparations may verifiably add little
+variability to $\ens[a]$ while their mixture adds a lot. A locally convex topology would have
+to make closeness to $\ens[a]$ stable under mixing. So the axiom of entropy, which the book
+uses to make the space Hausdorff, is also what forces the topology to be non-locally convex
+in infinite dimension. The proposal of the first assessment, that statistical quantities
+generate the topology so that local convexity is free, is therefore incompatible with a
+continuous entropy whenever (B) and arbitrarily large orthogonal families are present. The
+book's remark that weak convergence does not give entropy convergence is the same fact seen
+from the other side. Whether some strictly finer admissible topology is induced by a locally
+convex one is open.
+
+\subsection{Finite dimension}
+
+\begin{proposition}\label{prop:findim}
+If $\dim\Ens<\infty$, every Hausdorff vector topology on $W$ is the Euclidean one. Hence a
+Hausdorff vector topology on $W$ (or $\aff$) inducing the ensemble topology $\tau$ exists if
+and only if $\tau$ is the Euclidean topology of $\Ens\subset W\cong\mathbb R^{n}$.
+\end{proposition}
+
+\begin{proof}
+Let $T$ be a Hausdorff vector topology and $L:\mathbb R^n\to(W,T)$ a linear bijection; $L$ is
+continuous because the operations are. The unit sphere $\Sigma$ is compact, so $L(\Sigma)$ is
+compact, hence closed, and does not contain $0$. Continuity of scalar multiplication at $(0,0)$
+gives a balanced $T$-neighbourhood $U$ of $0$ disjoint from $L(\Sigma)$. If $L(\xi)\in U$ with
+$|\xi|\ge1$, then $L(\xi/|\xi|)\in U\cap L(\Sigma)$; so $L^{-1}(U)$ lies in the unit ball, and
+$L^{-1}$ is continuous.
+\end{proof}
+
+The book shows that on the algebraic interior the ensemble topology is always Euclidean
+(corollary after \lbl{pm-es-affineEmbeddingContFinDim}). Its \emph{disk refined by parabolic open
+sets} (\lbl{pm-es-diskRefinedByParabolas}) is finer at one boundary point. By
+Proposition~\ref{prop:findim} its extensions admit no compatible Hausdorff vector topology at
+all, which is the book's observation that affine combinations are discontinuous there, now
+as an equivalence. In the finite-dimensional standard cases $\tauS$ is Euclidean, since the
+entropy is continuous; the hypothesis of Theorem~\ref{thm:nolc} fails there, and $\TS$ is the
+Euclidean topology.
+
+\begin{remark}[Algebraic extension versus completion]\label{rem:compl}
+$W$, $V$ and $\aff$ contain only finite combinations; no limit is taken. Completions depend on
+the topology. For $\beta$, the completion of the standard $W$ is $\ell^1$, $L^1(\mu)$ or the
+trace class, and the closure of $\Ens$ in it is the $D$-completion of \cite[Thm.~9]{ES4}, with
+the infinite-entropy ensembles. For $\TS$, the discrete classical and quantum $W$ are already
+complete (Theorem~\ref{thm:TS}(d)). The infinite mixtures of \cite{ES4} converge in $\TS$ exactly
+when they converge in $\tauS$, that is, when their partial entropies are bounded
+\cite[Thm.~19]{ES4}. The book's sentence that infinite affine combinations are not yet defined
+can now be answered for each topology: an infinite affine combination is a series in $W$ that
+converges in the chosen completion.
+\end{remark}
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item The relation \eqref{eq:book-rel}, the addition, the scalar multiplication and the zero class
+  proposed in the open problem are exactly those of Theorem~\ref{thm:V}, which verifies all five
+  requested properties from the convex axioms and cancellativity.
+\item The book's space $V_{\ens[a]}$ at an internal point is isomorphic to $V$, its embedding
+  $\iota_{\ens[a]}$ is $j-j(\ens[a])$, and its isomorphism $V_{\ens[a]}\cong V_{\ens[b]}$ is the change
+  of origin of Proposition~\ref{prop:origin}.
+\item The book's examples without internal points (all distributions on $\mathbb N$; finitely
+  supported distributions) have $K_{\ens[a]}\neq V$ at every point but the same $V$, $W$
+  (Proposition~\ref{prop:rooted}). For the finitely supported distributions $W$ is the space of
+  finitely supported signed sequences.
+\item The book's characterization of affine combinations (existence iff a component can be removed)
+  is the criterion of Proposition~\ref{prop:normal}.
+\item The book's extension of a classical or quantum quantity by $g^\pm$ is the universal
+  extension of Proposition~\ref{prop:universal}.
+\item The book's proposition on seminorms from statistical quantities holds without its internal
+  point (Proposition~\ref{prop:weak}); the book's caveat that weak convergence does not give
+  entropy convergence becomes Theorem~\ref{thm:nolc}.
+\item The book's finite-dimensional results and the disk refined by parabolas agree with
+  Proposition~\ref{prop:findim}.
+\item The book's remark that in $\ell^1$ an ensemble space contains no open set of the ambient
+  space holds for $\TS$ as well: $\TS$ is finer than $\beta$ on $W$.
+\item The lesson \emph{Mixing cannot be a homeomorphism} concerns openness inside $\Ens$. In $W$
+  the map $w\mapsto p\,j(\ens[a])+\bar pw$, $p<1$, is an affine bijection and a homeomorphism for
+  $\beta$ and $\TS$; the image of $\Ens$ is not open in $\Ens$ because $\Ens$ is not open in $\aff$.
+\end{enumerate}
+
+\section{What is settled and what is not}
+
+\paragraph{Exact, in every ensemble space.} The weighted ensembles and their cancellation
+(Lemma~\ref{lem:cone}); the linear extension, its mass, $V$ and $\aff$
+(Theorem~\ref{thm:W}); the verification of the book's construction without internal point
+(Theorem~\ref{thm:V}); the normal forms and the existence criterion for affine combinations
+(Proposition~\ref{prop:normal}); origins as coordinates and the universal property
+(Propositions~\ref{prop:origin}, \ref{prop:universal}); rooted differences and internal points
+(Proposition~\ref{prop:rooted}); the base norm (Proposition~\ref{prop:beta}); the weak topology
+(Proposition~\ref{prop:weak}); finite dimension (Proposition~\ref{prop:findim}). Under (B): the
+entropy contributed and its subadditivity (Lemma~\ref{lem:Sh}); the F-norm, the vector topology
+$\TS$ and its comparison with $D+|\Delta S|$ (Theorem~\ref{thm:TS}(a)--(c)); the failure of local
+convexity (Theorem~\ref{thm:nolc}).
+
+\paragraph{Exact, in the standard cases.} The description of $W$ (Proposition~\ref{prop:Wstd});
+$\beta$ as the $\ell^1$, $L^1$ and trace norms; $\TS$ inducing $\tauS$, completeness, and the
+absence of any locally convex topology inducing $\tauS$ in infinite dimension
+(Theorems~\ref{thm:TS}(d), \ref{thm:nolc}). The quantum steps use only the min--max principle
+and Weyl's perturbation bound. No step is approximate.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Continuity of $j$ for $\TS$ in general.} Theorem~\ref{thm:TS}(c) gives one inclusion
+  of topologies on $\Ens$. Is $G$ continuous for the ensemble topology in every ensemble space
+  satisfying (B)? This is the entropic analogue of the assumption ``$D$ is $\tau$-continuous''
+  of \cite{ES3,ES4}.
+\item \emph{Uniqueness.} Is $\TS$ the only vector topology on $W$ inducing $\tauS$? $j(\Ens)$ spans
+  $W$, but a vector topology need not be determined by its trace on a spanning convex set.
+\item \emph{Locally convex but finer.} In the infinite-dimensional standard cases, is there an
+  admissible ensemble topology strictly finer than $\tauS$ that is induced by a locally convex
+  topology on $W$? Physically: is there a reason to verify more than $D$ and $S$, in a way that
+  is stable under mixing? Finite expectations of unbounded quantities (energy, particle number)
+  are the natural candidates; they connect to the Schwartz spaces of the quantum chapter.
+\item \emph{Continuous classical space.} (B) fails. $W$ is known (Proposition~\ref{prop:Wstd}), and
+  $\beta$ and $\sigma$ apply, but there is no entropic vector topology yet. A candidate is to
+  replace $\eta$ in $\Sh$ by $|\eta|$, which is related to the absolute entropy of \cite{ES4}.
+\item \emph{General criterion.} Which ensemble topologies are induced by some Hausdorff vector
+  topology on $W$? Continuity of affine combinations wherever they exist is necessary. In finite
+  dimension the answer is ``the Euclidean ones''; in general it is open.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} In \emph{Vector space embedding}, replace the construction at
+an internal point by Definition~\ref{def:cone} and Theorems~\ref{thm:W}, \ref{thm:V}: weighted
+ensembles, the space $W$, its mass, $V=\ker m$, $\aff=m^{-1}(1)$. Keep the figure of rooted
+differences as Proposition~\ref{prop:rooted}. The statements that now assume an internal
+point (affine hull, basis, dimension) carry over with $V$ in place of $V_{\ens[a]}$. In
+\emph{Statistical quantities, seminorms and locally convex vector spaces}, drop the internal
+point and add Theorem~\ref{thm:nolc} as the reason why the ensemble topology is not the weak
+one. Suggested terms: \emph{weighted ensemble} for $\w r{\ens[b]}$, \emph{weight} or
+\emph{amount} for $r$, \emph{entropy contributed} for $\Sh$.
+
+\begin{thebibliography}{9}
+\bibitem{CapraroFritz2013} V. Capraro, T. Fritz, \emph{On the axiomatization of convex subsets of
+  Banach spaces}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013) 2127--2135, arXiv:1105.1270.
+\bibitem{ES3} R. Stephan, \emph{Convex integrals of ensembles}, note on the open problem
+  \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3.tex} in this repository (2026).
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{Stone1949} M. H. Stone, \emph{Postulates for the barycentric calculus}, Ann.\ Mat.\ Pura
+  Appl.\ (4) 29 (1949) 25--30.
+\end{thebibliography}
+
+\end{document}
