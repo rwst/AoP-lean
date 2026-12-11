@@ -15,6 +15,7 @@
 *.toc
 
 # Book-problem notes: track only the .tex sources and their check scripts
-/book-problems/*
-!/book-problems/*.tex
-!/book-problems/*.py
+/book-problems/**
+!/book-problems/**/
+!/book-problems/**/*.tex
+!/book-problems/**/*.py
