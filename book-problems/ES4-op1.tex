@@ -1,0 +1,708 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\ortho}{\perp}
+\newcommand{\pk}[1]{\mathbin{+_{#1}}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+
+\title{Is the mixing distance continuous?}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The note on ensemble space completeness \cite{ES4} compares two ensembles by the mixing
+distance $D$: the least amount of other preparations, relative to the ensembles themselves,
+that must be mixed into them to make them the same ensemble. One of its theorems was first
+proved under the assumption that $D$ is continuous for the topology $\tau$ of the ensemble
+space, and its first open item asked whether this holds in every ensemble space. We answer the question in the framework of the
+book \emph{Assumptions of Physics}. It does not hold, not even with the standard entropy and
+topology. A source tries to send a particle to site $n$ and succeeds with probability
+$\varepsilon_n\to0$. The random selections among such attempts form a compact, mixture
+complete ensemble space inside the classical one. In it ``attempt $n$'' converges to ``no
+attempt'', although no dilution hides the difference between the two. A second example, not
+mixture complete, has a convergent infinite mixture with divergent submixtures. What the
+axioms do give is that a sequence cannot have different limits for $\tau$ and for
+$D$. This is enough for infinite mixtures: the theorem on submixtures and reorderings holds
+without the assumption, and in a mixture complete space the partial mixtures converge to the
+mixture also for $D$, at the rate at which the weights are used up. Continuity of $D$ means
+that experimentally close ensembles give close probabilities in every yes/no test, uniformly
+in the test. It implies that every bounded quantity that respects mixing is a statistical
+quantity, and is not implied by it. In the first example it fails because the probability
+that an attempt was made is not verifiable. Whether $D$ is continuous in every reducible
+ensemble space remains open.
+\end{abstract}
+
+\section{The question and the answer}
+
+The book takes the topology $\tau$ of an ensemble space to be the one of the verifiable
+statements about a preparation. The note on ensemble space completeness \cite{ES4} adds a
+second notion of closeness that uses mixing only. The mixing distance $D(\ens[a],\ens[b])$ is
+the least dilution that hides the difference between $\ens[a]$ and $\ens[b]$. That note proves
+$MS\le\varphi(D)$: ensembles that are close for $D$ are close for the mixing entropy. For the
+opposite direction, from $\tau$ to $D$, it has no proof. Its theorem on submixtures and
+reorderings \cite[Thm.~15]{ES4} was first stated under the assumption that $D$ is continuous
+for $\tau$, and its first open item ended with the question: \emph{is $D$ continuous for
+$\tau$ in every ensemble space?} The note on convex integrals \cite{ES3} made the same
+assumption under the name (C). Both notes have since been revised with the results of this
+note (Section~\ref{sec:settled}).
+
+Continuity of $D$ says: if experiment cannot tell two preparations apart to a given
+precision, then a small dilution hides their difference.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{No.} There is a part of the discrete classical ensemble space, closed under
+  mixing, compact and mixture complete, with the standard entropy and topology, that contains
+  ensembles $\ens[u]_n\to\ens[u]_0$ in $\tau$ with $D(\ens[u]_n,\ens[u]_0)=1$
+  (Example~\ref{ex:faint}). In this example $D$ becomes continuous when the topology is
+  refined by one quantity, the probability that an attempt was made.
+\item \emph{Without mixture completeness more fails} (Example~\ref{ex:tail}): a convergent
+  infinite mixture has divergent submixtures, an ensemble that cannot be decomposed is an
+  infinite mixture, and $D$ is not even lower semicontinuous. The book showed the first for
+  the real line, which admits no entropy \cite[Cor.~6]{ES4}; the example satisfies all three
+  axioms.
+\item \emph{What the axioms give.} If $\ens[a]_n\to\ens[a]$ and $\ens[b]_n\to\ens[b]$ in
+  $\tau$ and $D(\ens[a]_n,\ens[b]_n)\to0$, then $\ens[a]=\ens[b]$
+  (Proposition~\ref{prop:limits}). Dilution and experiment can disagree on whether a sequence
+  converges, never on its limit.
+\item \emph{The assumption is not needed for infinite mixtures.} The theorem on submixtures
+  and reorderings holds without it. In a mixture complete space with entropy bounded below,
+  $D(m_n,\sum_ip_i\ens_i)\le1-P_n$ for the partial mixtures $m_n$ of every convergent mixture
+  (Theorem~\ref{thm:mix}).
+\item \emph{What continuity means.} $D(\ens[a],\ens[b])$ is the largest difference of the
+  probabilities of ``yes'' in a yes/no test, in every ensemble space
+  (Proposition~\ref{prop:tests}). $D$ is continuous if and only if experimentally close
+  ensembles give close probabilities in all tests uniformly. Then every bounded quantity
+  that respects mixing is a statistical quantity; the converse fails
+  (Proposition~\ref{prop:cont}, Remark~\ref{rem:ball}). In a compact ensemble space $D$ is
+  lower semicontinuous (Proposition~\ref{prop:lsc}).
+\item \emph{What remains.} None of the examples is reducible. In an ensemble space where
+  separate ensembles are orthogonal, ensembles that converge to $\ens[a]$ eventually have a
+  component in common with $\ens[a]$ (Proposition~\ref{prop:red}). Whether $D$ is continuous
+  in every reducible ensemble space is open.
+\end{enumerate}
+Every formula marked \chk{} is verified by \texttt{ES4-op1-check.py}: identities in exact
+arithmetic, inequalities between logarithms at 50 decimal digits.
+
+\section{Notation, units, and what is used}
+
+We use the conventions of the chapter \emph{Ensemble spaces} and of \cite{ES4}. Ensembles are
+$\ens,\ens[a],\ens[b],\dots\in\Ens$; $p\ens[a]+\bar p\ens[b]$ is a mixture, $\bar p=1-p$.
+Logarithms are in base two and entropies are in bits. $\ens[a]\ortho\ens[b]$ means orthogonal
+(mutually exclusive); \emph{separate} means without a common component.
+$\ens[a]\pk k\ens[c]=\tfrac1{1+k}\ens[a]+\tfrac k{1+k}\ens[c]$ is the mixture of $\ens[a]$ and
+$\ens[c]$ in the proportion $1:k$.
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{9.4cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ \lambda,\ k & mixing coefficient; $\lambda=\frac k{1+k}$ & 1\\
+\tau & topology of $\Ens$: the verifiable statements & --\\
+D(\ens[a],\ens[b]) & mixing distance: least relative amount of other preparations that
+  makes $\ens[a]$ and $\ens[b]$ the same ensemble & 1, in $[0,1]$\\
+\tau_D,\ \tauS & topology of $D$; of $D$ and $S$ together & --\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p),\ H(q) & entropy of the random selection with probabilities $(p,\bar p)$, or $(q_i)$
+  & bit\\
+MS(\ens[a],\ens[b]) & mixing entropy, increase of $S$ in the equal mixture & bit, in $[0,1]$\\
+\varphi(k) & bound $MS\le\varphi(D)$ & bit\\
+m_n,\ P_n,\ t_n & partial mixture of $\sum_ip_i\ens_i$, its total weight, the mixture of the
+  rest & --, 1, --\\
+F & affine map $\Ens\to\mathbb R$: a quantity that respects mixing; a \emph{test} if its
+  values lie in $[0,1]$ & those of $F$; 1\\
+\delta_i & preparation that always gives outcome $i$ & --\\
+\varepsilon_i & probability that an attempt to reach site $i$ succeeds
+  (Example~\ref{ex:faint}) & 1\\
+\ens[u]_i,\ q_i,\ x_i & attempt to reach site $i$; probability that it is selected;
+  probability of outcome $i$ & --, 1, 1\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{From the book.} The axioms of ensemble, mixture and entropy. The mixing entropy
+$MS(\ens[a],\ens[b])=S(\frac12\ens[a]+\frac12\ens[b])-\frac12S(\ens[a])-\frac12S(\ens[b])$ is
+continuous for $\tau$ in both arguments, because mixing and $S$ are. It vanishes only for
+$\ens[a]=\ens[b]$ (strict concavity) and equals one bit exactly for orthogonal ensembles
+(upper variability bound at $p=\frac12$). Ensemble spaces are Hausdorff
+(\lbl{pm-es-Hausdorff}), so limits are unique.
+
+\paragraph{From the completeness note.}
+\begin{enumerate}
+\item[(U1)] $D(\ens[a],\ens[b])=\inf\{k\in[0,1]:\ \ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ for
+  some $\ens[c],\ens[d]\in\Ens\}$ is a metric on every ensemble space
+  \cite[Def.~1, Prop.~2, Cor.~5]{ES4}.
+\item[(U2)] \emph{Common components.}
+  $D(p\ens+\bar p\ens[c],\,p\ens+\bar p\ens[d])\le\bar p\,D(\ens[c],\ens[d])$ \chk{}
+  \cite[Prop.~2(c)]{ES4}.
+\item[(U3)] \emph{Quantities that respect mixing.} If $F:\Ens\to[F_-,F_+]$ is affine, then
+  $|F(\ens[a])-F(\ens[b])|\le(F_+-F_-)\,D(\ens[a],\ens[b])$ \chk{} \cite[Prop.~2(e)]{ES4}. The
+  proof uses only that $F$ is affine: $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ gives
+  $F(\ens[a])-F(\ens[b])=k(F(\ens[d])-F(\ens[c]))$. Continuity of $F$ is not needed.
+\item[(U4)] $MS(\ens[a],\ens[b])\le\varphi(D(\ens[a],\ens[b]))$ with
+  $\varphi(k)=(1+k)\log(1+k)-k\log k$, increasing, $\varphi(0^+)=0$ \cite[Cor.~5]{ES4}.
+\item[(U5)] $D(\ens[a],\ens[b])=\|[1(\ens[a]-\ens[b])]\|$ for a norm on the vector space $V$ of
+  differences of ensembles, and $\ens\mapsto[1(\ens-\ens_0)]$ maps $\Ens$ affinely and
+  isometrically into $V$ \cite[Prop.~7]{ES4}.
+\item[(U6)] The partial mixtures $m_n=\sum_{i\le n}\frac{p_i}{P_n}\ens_i$ of an infinite
+  mixture satisfy $m_{n'}=\frac{P_n}{P_{n'}}m_n+(1-\frac{P_n}{P_{n'}})\,t_{n,n'}$ for $n<n'$,
+  where $t_{n,n'}$ mixes $\ens_{n+1},\dots,\ens_{n'}$, and $D(m_n,m^\sigma_n)\to0$ for the partial
+  mixtures $m^\sigma_n$ of every reordering $\sigma$ \cite[Prop.~8]{ES4}.
+\item[(U7)] $\Ens$ is \emph{mixture complete} if every infinite mixture whose partial
+  mixtures have bounded entropy converges \cite[Def.~14]{ES4}.
+\item[(U8)] A subset closed under mixing has a mixing distance at least that of the whole
+  space \cite[Prop.~2(g)]{ES4}.
+\item[(U9)] In the standard cases $D$ is the total variation distance, respectively the trace
+  distance, and $MS\ge1-I(\frac{1+D}2)$. Hence every topology that satisfies the axioms on
+  these spaces makes $D$ continuous, and the coarsest one, $\tauS$, is that of the metric
+  $D+|\Delta S|$ \cite[Prop.~16, Prop.~17, Thm.~18]{ES4}.
+\end{enumerate}
+
+\section{Limits for the topology and for the mixing distance agree}\label{sec:limits}
+
+\begin{proposition}\label{prop:limits}
+Let $\ens[a]_n\to\ens[a]$ and $\ens[b]_n\to\ens[b]$ in $\tau$. If
+$D(\ens[a]_n,\ens[b]_n)\to0$, then $\ens[a]=\ens[b]$. In particular, a sequence that converges
+to $\ens[a]$ for $\tau$ and to $\ens[b]$ for $D$ has $\ens[a]=\ens[b]$.
+\end{proposition}
+
+\begin{proof}
+By (U4), $MS(\ens[a]_n,\ens[b]_n)\le\varphi(D(\ens[a]_n,\ens[b]_n))\to0$. $MS$ is continuous
+for $\tau$ in both arguments, so $MS(\ens[a],\ens[b])=\lim_nMS(\ens[a]_n,\ens[b]_n)=0$, and
+$\ens[a]=\ens[b]$ by strict concavity. For the last statement take $\ens[b]_n=\ens[b]$.
+\end{proof}
+
+\paragraph{Meaning.} Suppose the difference between two sequences of preparations can be
+hidden by smaller and smaller dilutions. Then mixing them adds less and less variability, and
+the entropy, which is verifiable, forbids that experiment separates their limits. The
+proposition is the two-sequence form of the book's corollary that $\ens[a]_i\to\ens[a]$ implies
+$MS(\ens[a]_i,\ens[a])\to0$ (\lbl{pm-es-mixingEntropyConverge}), combined with (U4). It needs
+the entropy: on the real line of the book's counterexample $D\equiv0$ \cite[Cor.~6]{ES4}, and
+the constant sequences $0$ and $1$ violate it.
+
+\section{Infinite mixtures do not need the assumption}\label{sec:mix}
+
+\begin{proposition}\label{prop:mixany}
+In an ensemble space let the infinite mixture $\sum_ip_i\ens_i$ converge to $m$.
+\begin{enumerate}
+\item[(a)] Every reordering of the mixture that converges, converges to $m$.
+\item[(b)] If the rest $\sum_{i>n}\frac{p_i}{1-P_n}\ens_i$ converges, to $t_n$, then
+  \[
+  m=P_nm_n+(1-P_n)\,t_n\qquad\text{and}\qquad D(m_n,m)\le1-P_n\qquad\chk.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $m^\sigma_n\to m'$. By (U6), $D(m_n,m^\sigma_n)\to0$, so $m'=m$ by
+Proposition~\ref{prop:limits}.
+(b) In (U6) let $n'\to\infty$ with $n$ fixed. The left side tends to $m$. On the right side
+$\frac{P_n}{P_{n'}}\to P_n$ and $t_{n,n'}\to t_n$, since the $t_{n,n'}$ are the partial mixtures
+of the rest. Mixing is continuous in the coefficient and in both ensembles, so the right side
+tends to $P_nm_n+(1-P_n)t_n$. Limits are unique. Then $m_n=P_nm_n+(1-P_n)m_n$ and (U2) give
+$D(m_n,m)\le(1-P_n)\,D(m_n,t_n)\le1-P_n$.
+\end{proof}
+
+\begin{theorem}\label{thm:mix}
+Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$. Then an infinite mixture
+converges if and only if the entropies of its partial mixtures are bounded. If
+$\sum_ip_i\ens_i$ converges, to $m$, then
+\begin{enumerate}
+\item[(a)] every submixture $\sum_{i\in I}\frac{p_i}{p_I}\ens_i$, $p_I=\sum_{i\in I}p_i>0$,
+  converges;
+\item[(b)] every reordering converges to $m$;
+\item[(c)] $m=p_I\sum_{i\in I}\frac{p_i}{p_I}\ens_i+\bar p_I\sum_{i\notin I}\frac{p_i}{\bar p_I}\ens_i$
+  whenever $0<p_I<1$;
+\item[(d)] $S(m)=\lim_nS(m_n)$;
+\item[(e)] $D(m_n,m)\le1-P_n$: the partial mixtures converge to the mixture also for $D$.
+\end{enumerate}
+\end{theorem}
+
+This is \cite[Thm.~15]{ES4} as it is now stated there. Its first version assumed that $D$ is
+continuous for $\tau$ and did not contain (e).
+
+\begin{proof}
+A convergent mixture has $S(m_n)\to S(m)$, so bounded entropies; the converse is mixture
+completeness. This also gives (d). Let the mixture converge. If
+$m_N=w\,\ens[x]+\bar w\,\ens[y]$ with $w>0$, concavity and $S\ge s_0$ give
+$s_0\le S(\ens[x])\le\frac1w\big(S(m_N)-\bar w s_0\big)$. A partial mixture of the submixture
+over $I$ is such an $\ens[x]$ with $N=n$ and $w=P^I_n/P_n\ge P^I_n$, where
+$P^I_n=\sum_{i\in I,\,i\le n}p_i$. A partial mixture $m^\sigma_n$ of a reordering is such an
+$\ens[x]$ for some $N$, with $w\ge P^\sigma_n\ge p_{\sigma(1)}$. In both cases $w$ is bounded
+away from zero and $S(m_N)$ is bounded, so the entropies are bounded and mixture completeness
+gives convergence. This is (a) and the first half of (b); the limit of the reordering is $m$
+by Proposition~\ref{prop:mixany}(a). For (c), regroup
+$m_n=\frac{P^I_n}{P_n}m^I_n+(1-\frac{P^I_n}{P_n})m^{I^c}_n$ and pass to the limit by continuity of
+mixing. The rest $\sum_{i>n}$ is a submixture, so it converges by (a), and (e) is
+Proposition~\ref{prop:mixany}(b).
+\end{proof}
+
+\paragraph{Meaning.} The completeness note used the continuity of $D$ at one place only: to
+identify the limit of a reordered mixture. Proposition~\ref{prop:limits} does this from the
+axioms. Statement (e) is what a physicist would ask of $D$ in this context. $m_n$ is the
+preparation $m$ with the cases $i>n$ discarded. These cases have probability $1-P_n$, and a
+dilution of that size hides the difference, whatever the ensembles $\ens_i$ are. So the
+convergence of a mixture in a mixture complete space is always convergence for the mixing
+distance, with an explicit rate, although $D$ need not be continuous on the whole space
+(Example~\ref{ex:faint}). Mixture completeness cannot be dropped: (a) and (e) fail in
+Example~\ref{ex:tail}.
+
+\section{The mixing distance is not continuous under the axioms}\label{sec:ex}
+
+\begin{example}[Unreliable channels]\label{ex:faint}
+Let $X=\{0,1,2,\dots\}$ and choose $\varepsilon_1=1$ and $0<\varepsilon_i<1$ for $i\ge2$ with
+$\sum_i\varepsilon_i<\infty$, for instance $\varepsilon_i=2^{1-i}$. In the discrete classical
+space over $X$, with the standard entropy and the topology $\tauS$, let
+\[
+\ens[u]_0=\delta_0,\qquad\ens[u]_i=\bar\varepsilon_i\,\delta_0+\varepsilon_i\,\delta_i\quad(i\ge1),
+\]
+and let $\Ens$ be the set of all mixtures of these, finite or infinite:
+\[
+\Ens=\Big\{x=\sum_{i\ge0}q_i\,\ens[u]_i\Big\}=\Big\{x:\ \sum_{i\ge1}\frac{x_i}{\varepsilon_i}\le1\Big\},
+\qquad x_i=\varepsilon_iq_i\ \ (i\ge1),\quad x_0=1-\sum_{i\ge1}\varepsilon_iq_i\qquad\chk.
+\]
+Here $q$ runs over all probability distributions on $X$, and $x$ is the distribution of the
+outcome. With the entropy and the topology of the classical space, $\Ens$ satisfies the axioms
+of ensemble, mixture and entropy. Moreover:
+\begin{enumerate}
+\item[(a)] $\Ens$ is compact and mixture complete, $0\le S\le\frac{2+\sum_i\varepsilon_i}{e\ln2}$
+  bit, and $\ens[u]_0\ortho\ens[u]_1$;
+\item[(b)] $\ens[u]_n\to\ens[u]_0$ in $\tau$: the total variation distance is $\varepsilon_n$,
+  $S(\ens[u]_n)=I(\varepsilon_n)\to0=S(\ens[u]_0)$, and
+  $MS(\ens[u]_n,\ens[u]_0)=I(\frac{\varepsilon_n}2)-\frac12I(\varepsilon_n)\le\varepsilon_n$ \chk;
+\item[(c)] $D(\ens[u]_n,\ens[u]_0)=1$ for every $n\ge1$ \chk;
+\item[(d)] in general $D(\sum_iq_i\ens[u]_i,\sum_iq_i'\ens[u]_i)=\frac12\sum_{i\ge0}|q_i-q_i'|$ \chk;
+\item[(e)] $D$ is continuous for the topology generated by $\tau$ and the single quantity
+  $q_0=1-\sum_{i\ge1}x_i/\varepsilon_i$, which also satisfies the axioms.
+\end{enumerate}
+\end{example}
+
+\begin{proof}[Verification]
+\emph{The space.} The formulas for $x_i$ show that $q$ is determined by $x$. So $q\mapsto x$ is
+a bijection from the set of all distributions on $X$ onto $\Ens$ that preserves mixtures,
+finite and infinite, and $q_0=1-\sum_{i\ge1}x_i/\varepsilon_i$ is an affine map
+$\Ens\to[0,1]$. Since $-x_i\log x_i=\varepsilon_i(-q_i\log q_i)+q_i(-\varepsilon_i\log\varepsilon_i)$
+and $-t\log t\le c=\frac1{e\ln2}$ on $[0,1]$ \chk,
+\[
+S(x)=-x_0\log x_0+\sum_{i\ge1}\varepsilon_i(-q_i\log q_i)+\sum_{i\ge1}q_i(-\varepsilon_i\log\varepsilon_i)
+\le c\Big(2+\sum_i\varepsilon_i\Big).
+\]
+So $\Ens$ lies in the classical space of finite entropy. It is closed under mixing. A subspace
+of a $\mathsf T_0$ second countable space is one, mixing restricted to $\Ens$ is continuous,
+and the conditions on the entropy quantify over ensembles and their mixtures, which stay in
+$\Ens$. Hence the axioms hold.
+
+\emph{The topology.} On $\Ens$, $\tauS$ is the topology of convergence of each $q_i$,
+$i\ge1$. Indeed the total variation distance of $x$ and $x'$ is at most
+$\sum_{i\ge1}\varepsilon_i|q_i-q_i'|$ \chk, which tends to zero by dominated convergence when
+each $q_i$ converges. The entropy converges as well: each of the three parts of $S$ above is
+a uniform limit of continuous functions of finitely many $q_i$, because
+$\sum_i\varepsilon_i<\infty$ and $\varepsilon_i\to0$. Conversely convergence in total variation
+gives convergence of each $x_i=\varepsilon_iq_i$.
+
+(a) By the last paragraph $\Ens$ is homeomorphic to the closed subset
+$\{q_i\ge0,\ \sum_{i\ge1}q_i\le1\}$ of $[0,1]^{\mathbb N}$, which is compact. The partial
+mixtures of any infinite mixture converge in each $q_i$, so every infinite mixture converges.
+$\ens[u]_0=\delta_0$ and $\ens[u]_1=\delta_1$ have disjoint supports.
+(b) is a computation with $\ens[u]_n=\bar\varepsilon_n\delta_0+\varepsilon_n\delta_n$.
+(c) $q_0$ is affine with values in $[0,1]$, $q_0(\ens[u]_0)=1$ and $q_0(\ens[u]_n)=0$; apply
+(U3).
+(d) $q\mapsto x$ preserves mixing, so $D$ is the mixing distance of the set of all
+distributions $q$. That is their total variation distance $T$, by the argument of
+\cite[Prop.~16]{ES4}: the dilution $T$ is realised by the ensembles with the coefficients
+$(q'-q)^+/T$ and $(q-q')^+/T$, and less is impossible by (U3) with the test
+$\sum_{i:\,q_i>q_i'}q_i$.
+(e) Let $x^{(n)}\to x$ in the refined topology. Then $q^{(n)}_i\to q_i$ for all $i\ge0$, and
+$\sum_i|q^{(n)}_i-q_i|=2\sum_i(q_i-q^{(n)}_i)^+$ \chk{} because both are probability
+distributions. The terms are dominated by $q_i$, so the sum tends to zero. The refined
+topology is $\mathsf T_0$ and second countable, $S$ is continuous for it, and mixing is
+continuous because $q_0$ is affine.
+\end{proof}
+
+\paragraph{Meaning.} A source can leave the particle at home, outcome $0$, or try to send it
+to site $i$. The attempt succeeds with probability $\varepsilon_i$; otherwise the particle
+stays at home. $\ens[u]_i$ is the preparation ``attempt $i$'', and the ensemble space
+consists of all random selections among the attempts. Its entropy is the standard entropy of
+the outcome and its verifiable statements are the standard ones about the statistics of the
+outcome. Attempts at far sites rarely succeed, so ``attempt $n$'' is experimentally almost
+the same as ``no attempt'': $\ens[u]_n\to\ens[u]_0$.
+
+But a particle reaches site $n$ only through attempt $n$. If
+$\ens[u]_n\pk k\ens[c]=\ens[u]_0\pk k\ens[d]$, the arrivals at site $n$ on the two sides require
+$1+k\,q_n(\ens[c])=k\,q_n(\ens[d])$, hence $k\ge1$ \chk: the preparation added to ``no
+attempt'' must run attempt $n$ at least as often as the other side does. No dilution weaker
+than one to one hides the difference. The yes/no question ``was an attempt made?'' has the
+probability $1-q_0=\sum_{i\ge1}x_i/\varepsilon_i$. It respects mixing and separates
+$\ens[u]_n$ from $\ens[u]_0$ with certainty. But it is the mean of the unbounded random
+variable $1/\varepsilon_i$, the number of attempts that one arrival at site $i$ stands for,
+and such a mean is not continuous for $\tauS$. By (e) and Proposition~\ref{prop:cont}(i),
+in this space the continuity of $D$ is exactly the verifiability of this one quantity. This
+is the question of
+\cite[Remark~22]{ES4}, whether the physical topology is $\tauS$ or a refinement by quantities
+whose expectation must be continuous.
+
+The $\ens[u]_i$ are the extreme points of $\Ens$. They are pairwise separate. $\ens[u]_1$ is
+orthogonal to all the others, but no two of the $\ens[u]_i$ with $i\ne1$ are orthogonal,
+because they share the outcome $0$. So $\Ens$ is an infinite simplex with non-orthogonal
+extreme points. The book's example of this kind
+(\lbl{pm-es-nonorthogonalSimplex}) changes the entropy; here the entropy is the standard one
+and the preparations are noisy. The mixing distance of $\Ens$ is larger than that of the
+classical space around it (U8), where it is the total variation distance of the outcomes and
+is continuous (U9). Theorem~\ref{thm:mix} applies to $\Ens$, so its infinite mixtures do not
+see the discontinuity.
+
+\begin{example}[A missing tail]\label{ex:tail}
+Take the discrete classical space of distributions on $\mathbb N$ with finite entropy, the
+standard entropy and the topology $\tauS$. Let $m=\sum_ip_i\delta_i$ with all $p_i>0$ and
+$H(p)<\infty$, for instance $p_i=2^{-i}$. Let $\Ens'$ be the set of all finite mixtures of $m$
+and the $\delta_i$:
+\[
+\ens=\alpha\,m+\sum_{i\in J}\beta_i\delta_i,\qquad J\text{ finite},\quad\alpha,\beta_i\ge0,\quad
+\alpha+\sum_{i\in J}\beta_i=1.
+\]
+With the topology and the entropy of the classical space, $\Ens'$ satisfies the axioms of
+ensemble, mixture and entropy. Let $D'$ be its mixing distance. Then:
+\begin{enumerate}
+\item[(a)] the infinite mixture $\sum_ip_i\delta_i$ converges in $\Ens'$, to $m$;
+\item[(b)] $D'(m_n,m)=1$ for every $n$ \chk, so $D'$ is not continuous;
+\item[(c)] no submixture $\sum_{i\in I}\frac{p_i}{p_I}\delta_i$ with $I$ infinite and $p_I<1$
+  converges in $\Ens'$ \chk;
+\item[(d)] $m$ is an extreme point of $\Ens'$: it cannot be decomposed, and it is separate
+  from every $\delta_i$;
+\item[(e)] $D'(m_n,\delta_1)=1-\frac{p_1}{P_n}\to1-p_1$, but $D'(m,\delta_1)=1$ \chk.
+\end{enumerate}
+\end{example}
+
+\begin{proof}[Verification]
+$\Ens'$ is closed under mixing. A subspace of a $\mathsf T_0$ second countable space is one,
+mixing restricted to $\Ens'$ is continuous, and the conditions on the entropy quantify over
+ensembles and their mixtures, which stay in $\Ens'$. The coefficient $\alpha$ is determined by
+$\ens$, because $\ens$ has the entries $\alpha p_j$ for all $j\notin J$. So $F(\ens)=\alpha$
+is an affine map $\Ens'\to[0,1]$.
+(a) The total variation distance of $m_n$ and $m$ is $1-P_n$ \chk, and
+$S(m_n)=H(\frac{p_1}{P_n},\dots,\frac{p_n}{P_n})\to H(p)=S(m)$ \cite[proof of Cor.~12]{ES4}; for
+$p_i=2^{-i}$ the limit is $2$ bits \chk.
+(b) $F(m)=1$ and $F(m_n)=0$; apply (U3).
+(c) The partial mixtures tend in total variation to the distribution with entries $p_i/p_I$ on
+$I$. If it were in $\Ens'$, an entry $j\in I$ outside $J$ would give $\alpha=1/p_I>1$. Since
+$\tauS$ contains the topology of the total variation distance, there is no other limit.
+(d) If $m=\lambda\ens[x]+\bar\lambda\ens[y]$ with $\lambda\in(0,1)$, then
+$1=\lambda F(\ens[x])+\bar\lambda F(\ens[y])$ forces $F(\ens[x])=F(\ens[y])=1$, that is
+$\ens[x]=\ens[y]=m$. A common component of $m$ and $\delta_i$ would have to be $m$, and $m$ is
+not a component of $\delta_i$.
+(e) $m_n$ and $\delta_1$ have finite support, and so have $(\delta_1-m_n)^+/T=\delta_1$ and
+$(m_n-\delta_1)^+/T$, where $T=1-\frac{p_1}{P_n}$ is their total variation distance. These two
+are in $\Ens'$ and realise the dilution $T$; less is impossible by (U8) and (U9).
+$D'(m,\delta_1)=1$ by (U3) with $F$.
+\end{proof}
+
+\paragraph{Meaning.} $\Ens'$ describes a laboratory that can prepare each outcome $i$, can
+run one fixed procedure $m$, and can select at random among finitely many of these. It
+cannot run ``$m$, given that the outcome is not $1$'': that ensemble is not in $\Ens'$. All
+three axioms hold, with the standard entropy. Still $m$ is the infinite mixture of the
+$\delta_i$ and contains none of them as a component (d); no dilution weaker than one to one
+hides the difference between $m$ and its own partial mixtures (b); and the submixtures of the
+convergent mixture diverge (c). The book expects that a submixture of a possible mixture is
+possible, and showed on the real line that the convex structure does not guarantee it. The
+real line admits no entropy \cite[Cor.~6]{ES4}. $\Ens'$ shows that the entropy does not
+guarantee it either. What is missing is mixture completeness: the partial mixtures of
+$\sum_{i\ge2}\frac{p_i}{1-p_1}\delta_i$ have bounded entropy and no limit in $\Ens'$.
+
+Both examples carry the standard entropy and topology, and both are parts of the classical
+ensemble space in which some preparations are not available. Example~\ref{ex:faint} is
+compact and mixture complete; Example~\ref{ex:tail} is neither. In the full classical and
+quantum spaces $D$ is continuous (U9). So the continuity of $D$ is not a property of the
+entropy. It says that the ensemble space contains the preparations needed to dilute nearby
+ensembles into each other.
+
+\section{What continuity means}\label{sec:cont}
+
+We call a \emph{test} an affine map $F:\Ens\to[0,1]$: the probability of ``yes'' in a yes/no
+experiment whose statistics respect mixing. A test need not be continuous for $\tau$. If it
+is, it is a statistical quantity of the book and ``the probability of yes exceeds $\alpha$''
+is a verifiable statement.
+
+\begin{proposition}\label{prop:tests}
+In every ensemble space
+\[
+D(\ens[a],\ens[b])=\max_F\,\big(F(\ens[a])-F(\ens[b])\big),
+\]
+the maximum over all tests $F$.
+\end{proposition}
+
+\begin{proof}
+(U3) gives $F(\ens[a])-F(\ens[b])\le D(\ens[a],\ens[b])$ for every test. For equality use
+(U5). By the Hahn--Banach theorem \cite[Thm.~3.3, Corollary]{Rudin1991} there is a linear
+$f:V\to\mathbb R$ with $f(v)=\|v\|=D(\ens[a],\ens[b])$ for $v=[1(\ens[a]-\ens[b])]$ and
+$|f(u)|\le\|u\|$ for all $u\in V$. Then $G(\ens)=f([1(\ens-\ens[b])])$ is affine on $\Ens$ and
+$G(\ens)-G(\ens')=f([1(\ens-\ens')])\le D(\ens,\ens')\le1$. So $F=G-\inf G$ is a test, and
+$F(\ens[a])-F(\ens[b])=f(v)=D(\ens[a],\ens[b])$.
+\end{proof}
+
+\paragraph{Meaning.} The least dilution that hides the difference between two preparations
+equals the largest advantage that a single yes/no test has in telling them apart. In the
+standard cases the best test is an event or a projective measurement \cite[Prop.~16]{ES4}.
+In general the best test need not be verifiable: in Example~\ref{ex:faint} it is ``was an
+attempt made?'', in Example~\ref{ex:tail} ``was the procedure $m$ run?''.
+
+\begin{proposition}\label{prop:cont}
+In an ensemble space the following are equivalent.
+\begin{enumerate}
+\item[(a)] $D$ is continuous for $\tau$.
+\item[(b)] $\tau$ contains $\tau_D$: for every $\ens[a]$ and $r>0$ the statement ``a dilution
+  smaller than $r$ hides the difference from $\ens[a]$'' is verifiable.
+\item[(c)] If $\ens[a]_n\to\ens[a]$ in $\tau$, then $F(\ens[a]_n)\to F(\ens[a])$ uniformly over
+  all tests $F$.
+\item[(d)] The map of $\Ens$ into the normed space $V$ of (U5) is continuous for $\tau$.
+\end{enumerate}
+They hold if $MS\ge\psi(D)$ for an increasing $\psi$ that is positive on $(0,1]$. They imply:
+\begin{enumerate}
+\item[(i)] every bounded affine map $\Ens\to\mathbb R$ is continuous for $\tau$, hence a
+  statistical quantity;
+\item[(ii)] $(\Ens,D)$ is separable.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a)$\Rightarrow$(b): the set $\{\ens[b]:D(\ens[a],\ens[b])<r\}$ is the preimage of an open set
+under $D(\ens[a],\cdot)$. (b)$\Rightarrow$(a): $D$ is continuous for $\tau_D$.
+(b)$\Leftrightarrow$(c): $\tau$ is second countable, so (b) holds if and only if
+$\ens[a]_n\to\ens[a]$ in $\tau$ implies $D(\ens[a]_n,\ens[a])\to0$, and
+$D(\ens[a]_n,\ens[a])=\sup_F|F(\ens[a]_n)-F(\ens[a])|$ by Proposition~\ref{prop:tests}.
+(d) is (b), because the map is an isometry for $D$. If $MS\ge\psi(D)$ and
+$\ens[a]_n\to\ens[a]$, then $\psi(D(\ens[a]_n,\ens[a]))\le MS(\ens[a]_n,\ens[a])\to0$, so
+$D(\ens[a]_n,\ens[a])\to0$. (i) By (U3) a bounded affine map is Lipschitz for $D$.
+(ii) A countable set that is dense for $\tau$ is dense for the coarser $\tau_D$.
+\end{proof}
+
+\paragraph{Meaning.} (b) names the statement that must be verifiable. (c) says what it
+amounts to in the laboratory: preparations that are experimentally close give close
+probabilities in every yes/no test, and closeness for $\tau$ bounds the advantage of the best
+test. (i) is the same without the uniformity: every bounded quantity that respects mixing
+can be measured to finite precision. In the classical and quantum cases the book shows this
+for the expectations of bounded random variables and observables: they are continuous for
+the $L^1$ or trace-norm topology ``and in any refinement, including the ensemble topology''.
+By (U9) that is the case where $D$ is continuous. In Example~\ref{ex:faint} the probability
+that an attempt was made is a bounded quantity that respects mixing and is not a statistical
+quantity for $\tauS$. (d) concerns
+the embedding asked for in the open problem: the ensemble space always sits in the normed
+space $V$ as a convex set of diameter at most one, but the topology $\tau$ agrees with this
+picture only if $D$ is continuous.
+
+\begin{remark}[The two consequences are not sufficient]\label{rem:ball}
+Let $\Ens$ be the set of real sequences $x$ with $\sum_ix_i^2\le\frac14$, with the mixing of
+sequences, the topology of convergence of each coordinate, and $S(x)=-\sum_ix_i^2/i$. The
+axioms hold, with no orthogonal pair: $S$ is continuous because
+$\sum_{i>N}x_i^2/i\le\frac1{4N}$, it is strictly concave, and its increase in a mixture is
+$p\bar p\sum_i(a_i-b_i)^2/i\le p\bar p<2\min(p,\bar p)\le I(p)$ \chk. Here
+$D(a,b)=(\sum_i(a_i-b_i)^2)^{1/2}$ \chk, so $(\Ens,D)$ is separable. A bounded affine map is
+Lipschitz for $D$ by (U3), hence of the form $x\mapsto\sum_iy_ix_i+c$ with $\sum_iy_i^2<\infty$
+(Riesz), hence continuous for $\tau$, since
+$|\sum_{i>N}y_ix_i|\le\frac12(\sum_{i>N}y_i^2)^{1/2}$. So (i) and (ii) hold. But
+$\frac12e_n\to0$ in $\tau$ for the unit sequences $e_n$, while $D(\frac12e_n,0)=\frac12$. The tests $F_n(x)=x_n+\frac12$ are continuous
+one by one, not uniformly. This space has no mutually exclusive preparations and serves only
+as a counterexample.
+\end{remark}
+
+\begin{proposition}[Half of continuity]\label{prop:lsc}
+If $(\Ens,\tau)$ is compact, then $D$ is lower semicontinuous: if $\ens[a]_n\to\ens[a]$ and
+$\ens[b]_n\to\ens[b]$, then $D(\ens[a],\ens[b])\le\liminf_nD(\ens[a]_n,\ens[b]_n)$.
+\end{proposition}
+
+\begin{proof}
+Pass to a subsequence along which $D(\ens[a]_n,\ens[b]_n)$ tends to the lower limit $k$, and
+choose $k_n\le D(\ens[a]_n,\ens[b]_n)+\frac1n$ and $\ens[c]_n,\ens[d]_n$ with
+$\ens[a]_n\pk{k_n}\ens[c]_n=\ens[b]_n\pk{k_n}\ens[d]_n$. A compact second countable space is
+sequentially compact, so a further subsequence has $\ens[c]_n\to\ens[c]$ and
+$\ens[d]_n\to\ens[d]$. Mixing is continuous, hence
+$\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ and $D(\ens[a],\ens[b])\le k$.
+\end{proof}
+
+\paragraph{Meaning.} In a compact ensemble space ``more than a dilution $r$ is needed to hide
+the difference from $\ens[a]$'' is verifiable. Continuity adds the opposite statement.
+Example~\ref{ex:faint} is compact, so there exactly this second half fails. Without
+compactness the first half can fail too: Example~\ref{ex:tail}(e).
+
+\section{Reducible ensemble spaces}\label{sec:red}
+
+The book calls an ensemble space reducible if every decomposable ensemble can be decomposed
+into separate ensembles and separate ensembles are orthogonal (\lbl{pm-es-reducibility}).
+None of the examples is reducible: $\ens[u]_2$ and $\ens[u]_3$ in Example~\ref{ex:faint}, $m$ and
+$\delta_1$ in Example~\ref{ex:tail}, $\frac12e_1$ and $\frac12e_2$ in Remark~\ref{rem:ball} are
+separate and not orthogonal.
+
+\begin{proposition}\label{prop:red}
+\begin{enumerate}
+\item[(a)] In any ensemble space, if $\ens[a]=\bar\lambda\ens[c]+\lambda\ens[a]'$ and
+  $\ens[b]=\bar\lambda\ens[c]+\lambda\ens[b]'$ with $\ens[a]'\ortho\ens[b]'$, then
+  \[
+  D(\ens[a],\ens[b])\le\lambda\qquad\text{and}\qquad MS(\ens[a],\ens[b])\ge\lambda-I(\lambda)\qquad\chk.
+  \]
+  The bound increases for $\lambda>\frac13$ and is positive for $\lambda>0.7729\ldots$ \chk.
+\item[(b)] Let separate ensembles be orthogonal, and let $\ens[a]_n\to\ens[a]$ in $\tau$. Then
+  for all large $n$ the ensembles $\ens[a]_n$ and $\ens[a]$ have a common component, and
+  $D(\ens[a]_n,\ens[a])<1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $D\le\lambda\,D(\ens[a]',\ens[b]')\le\lambda$ by (U2). Since
+$\frac12\ens[a]+\frac12\ens[b]=\bar\lambda\ens[c]+\lambda(\frac12\ens[a]'+\frac12\ens[b]')$,
+concavity and $\ens[a]'\ortho\ens[b]'$ give
+$S(\frac12\ens[a]+\frac12\ens[b])\ge\bar\lambda S(\ens[c])+\lambda\big(1+\frac12S(\ens[a]')+\frac12S(\ens[b]')\big)$.
+The upper variability bound gives
+$S(\ens[a])\le I(\lambda)+\bar\lambda S(\ens[c])+\lambda S(\ens[a]')$, and the same for
+$\ens[b]$. Subtract.
+(b) $MS(\ens[a]_n,\ens[a])\to0$. Separate ensembles are orthogonal and then have $MS=1$. So
+for large $n$ there is a common component $\ens[c]$, with weights $\mu$ in $\ens[a]_n$ and
+$\nu$ in $\ens[a]$. With $\kappa=\min(\mu,\nu)$ both ensembles are $\kappa\ens[c]$ plus a
+remainder of weight $1-\kappa$, and (U2) gives $D\le1-\kappa$.
+\end{proof}
+
+\paragraph{Meaning.} In Examples~\ref{ex:faint} and~\ref{ex:tail} the converging preparations
+share nothing with their limit. (b) excludes this in a reducible space: what experiment
+cannot tell apart must have cases in common. (a) bounds the part that is not in common when
+that part is mutually exclusive. If the pairs $\ens[a]_n,\ens[a]$ have a largest common
+component, the remainders are separate, hence orthogonal, and
+$\lambda_n-I(\lambda_n)\le MS(\ens[a]_n,\ens[a])\to0$ forces $\lambda_n<0.773$ eventually:
+at least $22.7\%$ of $\ens[a]_n$ is shared with $\ens[a]$. Continuity needs the shared part to
+tend to all of it. The loss comes from the upper variability bound in the proof, which is
+exact only if the common part is itself orthogonal to the two remainders.
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item The corollary \lbl{pm-es-mixingEntropyConverge}, $\ens[a]_i\to\ens[a]$ implies
+  $MS(\ens[a]_i,\ens[a])\to0$, leads from $\tau$ to $MS$; (U4) leads from $D$ to $MS$.
+  Proposition~\ref{prop:limits} combines the two. Nothing leads from $\tau$ or $MS$ to $D$
+  under the axioms (Example~\ref{ex:faint}).
+\item The book proves the Hausdorff property from the continuity of $MS$
+  (\lbl{pm-es-Hausdorff}). Proposition~\ref{prop:limits} uses the same mechanism for two
+  sequences.
+\item The book's counterexample of a divergent submixture, the real line, admits no entropy.
+  Example~\ref{ex:tail} has the same behaviour and satisfies all three axioms. The book's
+  conclusion stands: a notion of completeness is needed, and the entropy does not supply it.
+\item The simplex with non-orthogonal extreme points (\lbl{pm-es-nonorthogonalSimplex}) is a
+  finite ensemble space with separate, non-orthogonal ensembles; Example~\ref{ex:faint} is an
+  infinite one. On a finite-dimensional ensemble space with its usual topology $D$ is
+  continuous: if the space contains a ball of radius $\frac r2$ of its affine span, then
+  $D(\ens[a],\ens[b])\le|\ens[a]-\ens[b]|/r$ \chk. So the discontinuity is an effect of
+  infinitely many outcomes.
+\item The book defines a statistical quantity as a continuous affine map and shows, for the
+  classical and quantum spaces, that bounded statistical quantities are the expectations of
+  bounded random variables and observables. In Example~\ref{ex:faint}, a part of the classical
+  space, the mean of an unbounded random variable is a bounded affine map and not a
+  statistical quantity. Proposition~\ref{prop:cont}(i) says when every bounded affine map is
+  one.
+\item The proposition \lbl{pm-es-separateExtendsMixtures} extends separateness to finite
+  mixtures. In Example~\ref{ex:tail} the ensemble $m$ is separate from every finite mixture
+  of the $\delta_i$ and is their infinite mixture: separateness does not pass to the limit.
+  This is the book's lesson \emph{Convergence of points without convergence of fraction},
+  here for the partial mixtures of a mixture and with the classical entropy.
+\end{enumerate}
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Exact, in every ensemble space.} Limits for $\tau$ and for $D$ agree
+(Proposition~\ref{prop:limits}); reorderings and the rate $1-P_n$
+(Proposition~\ref{prop:mixany}, Theorem~\ref{thm:mix}); $D$ as the largest advantage of a test
+(Proposition~\ref{prop:tests}, with the Hahn--Banach theorem as the only cited input); the
+equivalent forms and the consequences of continuity (Proposition~\ref{prop:cont}); lower
+semicontinuity in compact spaces (Proposition~\ref{prop:lsc}); the two statements on common
+components (Proposition~\ref{prop:red}). The three examples satisfy the axioms and have the
+stated properties. No step is approximate.
+
+\paragraph{The question.} $D$ is continuous for $\tau$ in the standard cases, for every
+admissible topology (U9). It is not continuous in every ensemble space, not even in a
+compact and mixture complete one with the standard entropy and topology
+(Example~\ref{ex:faint}).
+
+\paragraph{Consequences for the companion notes, now carried out there.}
+\begin{enumerate}
+\item \cite[Thm.~15]{ES4} is stated without the assumption, in the form of
+  Theorem~\ref{thm:mix}, and its open item~1 now asks only about reducible spaces.
+\item The summary of \cite{ES4} said that the topology of the ensemble space is finer than
+  that of $D$. This is true in the standard cases \cite[Thm.~18]{ES4} and false in general:
+  in Example~\ref{ex:faint} the topology of $D$ is strictly finer than $\tau$. The summary
+  now says so.
+\item Assumption (C) of \cite{ES3} is not a consequence of the axioms. For the existence and
+  the properties of the integral that note now assumes only that $(\Ens,D)$ is separable and
+  $D$ is a Borel function, which holds in Example~\ref{ex:faint} by
+  Proposition~\ref{prop:lsc} and Example~\ref{ex:faint}(d). For the identification of a limit in $\tau$ with
+  the integral \cite[Thm.~5(c)]{ES3} it assumes (C), or mixture completeness with entropy
+  bounded below and an integral in $\Ens$, using Theorem~\ref{thm:mix}(e) and
+  Proposition~\ref{prop:limits}. Example~\ref{ex:tail} shows that a hypothesis is needed.
+\item The linear extension of the ensemble space in \cite{ES1} is continuous for $\tau$
+  exactly when $D$ is, which Example~\ref{ex:faint} shows is not automatic.
+\end{enumerate}
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Reducible spaces.} Is $D$ continuous for $\tau$ in every reducible ensemble space?
+  By Proposition~\ref{prop:red} a counterexample needs ensembles that keep a common component
+  with their limit whose weight does not tend to one. Continuity would follow from a
+  Pinsker-type inequality $MS\ge\psi(D)$ for reducible spaces, the other half of the open
+  item of \cite{ES4}, which this note does not address.
+\item \emph{Quantities.} In Example~\ref{ex:faint} the continuity of $D$ is equivalent to the
+  continuity of one bounded affine map. In Remark~\ref{rem:ball} all bounded affine maps are
+  continuous and $D$ is not, but that space has no orthogonal ensembles. Is
+  Proposition~\ref{prop:cont}(i) sufficient for continuity in a class of ensemble spaces that
+  contains the physical ones? It is sufficient when the ensembles are the mixtures
+  $\sum_iq_i\ens[u]_i$ of countably many fixed ensembles, with $q$ determined by the ensemble
+  and running over all distributions: then $D$ is continuous if and only if every $q_i$ is,
+  by the argument for Example~\ref{ex:faint}(e).
+\item \emph{Lower semicontinuity} without compactness, in mixture complete spaces.
+\item \emph{Should continuity be required?} It is equivalent to a statement about tests
+  (Proposition~\ref{prop:cont}(c)) and makes the embedding in a normed space continuous.
+  Infinite mixtures do not need it. Whether another part of the theory does is not known.
+  Example~\ref{ex:faint} suggests that the requirement belongs to the choice of the physical
+  topology \cite[Remark~22]{ES4}.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} In \emph{Finite and infinite mixtures},
+Example~\ref{ex:tail} can stand next to the real line as a counterexample that satisfies all
+three axioms. Together with the definitions suggested in \cite{ES4}, Theorem~\ref{thm:mix} can
+be stated without any assumption on $D$.
+
+\begin{thebibliography}{9}
+\bibitem{ES1} R. Stephan, \emph{Affine and linear extensions of ensemble spaces}, note on the
+  open problem \lbl{pm-es-affineLinearExtensions}, \texttt{book-problems/ES1.tex} in this repository (2026).
+\bibitem{ES3} R. Stephan, \emph{Convex integrals of ensembles}, note on the open problem
+  \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3.tex} in this repository (2026).
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{Rudin1991} W. Rudin, \emph{Functional Analysis}, 2nd ed., McGraw-Hill, New York
+  (1991).
+\end{thebibliography}
+
+\end{document}

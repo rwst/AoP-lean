@@ -467,8 +467,10 @@ minimality of the positive and negative parts, is his Lemma~3.8. The base-norm s
 the one of \cite[Sec.~7.2]{Cho2019}.
 
 So the linear extension is always a normed, hence Hausdorff and locally convex, space, and
-the embedding is isometric for $2D$. It is continuous for the ensemble topology whenever $D$
-is (the assumption (C) of \cite{ES3}), as in the standard cases. It preserves the ensemble
+the embedding is isometric for $2D$. It is continuous for the ensemble topology if and only if
+$D$ is (the assumption (C) of \cite{ES3}), as in the standard cases. This does not follow from
+the axioms: a compact, mixture complete part of the discrete classical space, with the
+standard entropy and topology, violates it \cite[Ex.~4]{ES4op1}. It preserves the ensemble
 topology only if $\tau=\tau_D$. In the infinite-dimensional standard cases this is false:
 $\tau_D\subsetneq\tauS\subseteq\tau$ \cite[Thm.~18]{ES4}.
 
@@ -816,8 +818,9 @@ convex topologies.
 \begin{enumerate}
 \item \emph{Continuity of $j$ for $\TS$ in general.} Theorem~\ref{thm:TS}(c) gives one inclusion
   of topologies on $\Ens$. Is $G$ continuous for the ensemble topology in every ensemble space
-  satisfying (B)? This is the entropic analogue of the assumption ``$D$ is $\tau$-continuous''
-  of \cite{ES3,ES4}.
+  satisfying (B)? This is the entropic analogue of the continuity of $D$ for $\tau$, which
+  fails in some ensemble spaces with $S\ge0$ \cite[Ex.~4]{ES4op1}; whether $G$ is continuous
+  there has not been checked.
 \item \emph{Uniqueness.} Is $\TS$ the only vector topology on $W$ inducing $\tauS$? $j(\Ens)$ spans
   $W$, but a vector topology need not be determined by its trace on a spanning convex set.
 \item \emph{Locally convex but finer.} In the infinite-dimensional standard cases, is there an
@@ -856,6 +859,8 @@ one. Suggested terms: \emph{weighted ensemble} for $\w r{\ens[b]}$, \emph{weight
   \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3.tex} in this repository (2026).
 \bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
   \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, note on open item~1
+  of \cite{ES4}, \texttt{book-problems/ES4-op1.tex} in this repository (2026).
 \bibitem{Gudder1973} S. Gudder, \emph{Convex structures and operational quantum mechanics},
   Commun.\ Math.\ Phys.\ 29 (1973) 249--264.
 \bibitem{JOT1976} R. E. Jamison, R. C. O'Brien, P. D. Taylor, \emph{On embedding a compact

@@ -81,14 +81,18 @@ sequence of partitions or on the choice of representatives.
 \item \emph{Refinement measured by dilution.} Measure a cell by its diameter for the mixing
   distance $D$ of ES4 (the least relative amount of other preparations that makes two
   ensembles equal) and refine so that the largest diameter of a cell of positive probability
-  tends to zero. If $D$ is continuous for the topology (assumption (C), true in the standard
-  cases), such partitions exist (Lemma~\ref{lem:part}). Any two approximations of mesh
+  tends to zero. If $(\Ens,D)$ is separable and $D$ is a Borel function (assumption (C$'$),
+  true in the standard cases and whenever $D$ is continuous for the topology), such partitions
+  exist (Lemma~\ref{lem:part}). Any two approximations of mesh
   $\delta$ and $\delta'$ are within $\delta+\delta'$ of each other, so the approximations converge
   in the completion $\hEns$ of $\Ens$ for $D$. The limit $\int\ens\,dp$ does not depend on the
   partitions or the representatives (Theorem~\ref{thm:int}).
-\item \emph{Uniqueness in the book's sense.} If the approximations converge in the topology of
-  $\Ens$ along some refining sequence, the limit is $\int\ens\,dp$ (Theorem~\ref{thm:int}(c)).
-  This answers the question as posed. Infinite mixtures are the integrals of discrete
+\item \emph{Uniqueness in the book's sense.} If $D$ is continuous for the topology (assumption
+  (C)) and the approximations converge in the topology of $\Ens$ along some refining sequence,
+  the limit is $\int\ens\,dp$ (Theorem~\ref{thm:int}(c)). This answers the question as posed.
+  (C) does not follow from the axioms, and without it, or a substitute such as mixture
+  completeness, a limit in the topology can differ from $\int\ens\,dp$, even for a discrete
+  measure and with the standard entropy (Section~\ref{sec:int}). Infinite mixtures are the integrals of discrete
   measures, and every bounded statistical quantity satisfies $F(\int\ens\,dp)=\int F\,dp$.
   Two random selections that can be paired so that the paired procedures are on average within
   dilution $k$ produce ensembles within $k$ (Theorem~\ref{thm:coupling}).
@@ -118,7 +122,8 @@ arithmetic, inequalities between logarithms at 50 decimal digits.
 \section{Notation and units}
 
 We use the conventions of the chapter \emph{Ensemble spaces} and of the note ES4
-\cite{ES4}, cited as [ES4, Prop.~2] and so on. Ensembles are $\ens,\ens[a],\ens[b],\dots\in\Ens$, $\bar
+\cite{ES4}, cited as [ES4, Prop.~2] and so on, and of its follow-up ES4-op1 \cite{ES4op1}, cited in
+the same way. Ensembles are $\ens,\ens[a],\ens[b],\dots\in\Ens$, $\bar
 p=1-p$, logarithms are in base two and entropies in bits. $I(p)=-p\log p-\bar p\log\bar p$ and
 $H(q)=-\sum_iq_i\log q_i$. For $k\ge0$,
 $\ens[a]\pk k\ens[c]=\frac1{1+k}\ens[a]+\frac k{1+k}\ens[c]$ selects $\ens[a]$ and $\ens[c]$ in the
@@ -155,13 +160,21 @@ discrete classical and the quantum space with the topology $\tauS$ of the metric
 $d_S(\ens[a],\ens[b])=D(\ens[a],\ens[b])+|S(\ens[a])-S(\ens[b])|$, the coarsest that satisfies the
 axioms [ES4, Thm.~18].
 
-One assumption enters section~\ref{sec:int}:
+Two assumptions enter section~\ref{sec:int}:
 \begin{itemize}
 \item[\textbf{(C)}] $D$ is continuous for $\tau$.
+\item[\textbf{(C$'$)}] $(\Ens,D)$ is separable, and $D$ is a Borel function on $\Ens\times\Ens$.
 \end{itemize}
-It holds in the standard cases with $\tauS$, and in every ensemble space in which the mixing
-entropy bounds $D$ from below (condition (P) of [ES4, Sec.~8]). Whether it holds in every
-ensemble space is open [ES4, open question~1].
+(C) implies (C$'$): $D$ is then continuous on $\Ens\times\Ens$, and a countable set that is
+dense for $\tau$ is dense for $D$, because $D$-balls are open for $\tau$. (C) holds in the
+standard cases with $\tauS$, and in every ensemble space in which the mixing entropy bounds $D$
+from below (condition (P) of [ES4, Sec.~8]). It does not hold in every ensemble space: a
+compact, mixture complete part of the discrete classical space, with the standard entropy and
+topology, has $\ens[u]_n\to\ens[u]_0$ with $D(\ens[u]_n,\ens[u]_0)=1$ [ES4-op1, Ex.~4]. That
+space satisfies (C$'$): $D$ is lower semicontinuous in every compact ensemble space
+[ES4-op1, Prop.~9], hence Borel, and there $D$ is the total variation distance of the
+mixing coefficients, which is separable. Whether (C$'$) holds in every ensemble space is
+open.
 
 \section{The integral for the mixing distance}\label{sec:int}
 
@@ -174,15 +187,16 @@ with a fraction $\delta$ of other preparations. The theorems of this section mak
 precise.
 
 \begin{lemma}\label{lem:part}
-Assume (C). Then $D$-balls are open, hence Borel; $(\Ens,D)$ is separable; and for every
-$\delta>0$ and every countable Borel partition $\Pi_0$ there is a countable Borel partition with
-$\delta_D\le\delta$ whose cells lie in cells of $\Pi_0$.
+Assume (C$'$). Then $D$-balls are Borel, and for every $\delta>0$ and every countable Borel
+partition $\Pi_0$ there is a countable Borel partition with $\delta_D\le\delta$ whose cells lie in
+cells of $\Pi_0$.
 \end{lemma}
 
 \begin{proof}
-A $D$-ball is open for $D$, hence for $\tau$ by (C). $\tau$ is second countable, so a countable
-set $Q=\{\ens[q]_1,\ens[q]_2,\dots\}$ is dense for $\tau$; every non-empty $D$-ball is $\tau$-open
-and meets $Q$. Put $B_j=\{\ens:D(\ens,\ens[q]_j)<\delta/2\}\setminus\bigcup_{l<j}\{\ens:D(\ens,\ens[q]_l)<\delta/2\}$,
+The ball $\{\ens:D(\ens,\ens[q])<r\}$ is the preimage of the Borel set $\{D<r\}$ under the
+continuous map $\ens\mapsto(\ens,\ens[q])$, hence Borel. By (C$'$) a countable set
+$Q=\{\ens[q]_1,\ens[q]_2,\dots\}$ is dense for $D$, so every ensemble lies in one of the balls
+of radius $\delta/2$ about the $\ens[q]_j$. Put $B_j=\{\ens:D(\ens,\ens[q]_j)<\delta/2\}\setminus\bigcup_{l<j}\{\ens:D(\ens,\ens[q]_l)<\delta/2\}$,
 intersect with the cells of $\Pi_0$ and drop the empty sets.
 \end{proof}
 
@@ -190,6 +204,13 @@ Approximations always exist in $\hEns$: the partial mixtures of $\sum_ip_i\ens[a
 $D$-Cauchy whatever the $\ens[a]_i$ [ES4, Prop.~8], and mixing extends to $\hEns$ [ES4, Thm.~9].
 Cells with $p_i=0$ drop out. Under (C), a limit in $\tau$ is also a limit for $D$, so the
 approximation in the book's sense, if it exists, is the element of $\hEns$ just described.
+Without (C) the same holds in a mixture complete ensemble space whose entropy is bounded below:
+there the partial mixtures of a convergent mixture converge to it also for $D$
+[ES4-op1, Thm.~3(e)]. In general it fails. In the space $\Ens'$ of [ES4-op1, Ex.~5], the finite
+mixtures of the point distributions $\delta_i$ and of one distribution $m=\sum_ip_i\delta_i$ with
+all $p_i>0$ and $H(p)<\infty$, with the standard entropy and topology, the mixture
+$\sum_ip_i\delta_i$ converges in $\tau$ to $m$, while $D(m_n,m)=1$ for all its partial mixtures
+$m_n$.
 
 \begin{proposition}\label{prop:weights}
 For $\ens[a]_i\in\hEns$ and probability vectors $w,v$,
@@ -232,14 +253,15 @@ the limit of the approximations $\appr(\Pi,\ens[a])$ as $\delta_D(\Pi)\to0$.
 \end{definition}
 
 \begin{theorem}\label{thm:int}
-Assume (C) and let $p,q$ be Borel probability measures on $\Ens$.
+Assume (C$'$) and let $p,q$ be Borel probability measures on $\Ens$.
 \begin{enumerate}
 \item[(a)] For partitions of finite mesh and any representatives,
   $D(\appr(\Pi,\ens[a]),\appr(\Pi',\ens[a]'))\le\delta_D(\Pi)+\delta_D(\Pi')$.
 \item[(b)] The limit of Definition~\ref{def:int} exists, does not depend on the partitions or the
   representatives, and $D(\appr(\Pi,\ens[a]),\int\ens\,dp)\le\delta_D(\Pi)$.
-\item[(c)] If along some sequence with $\delta_D(\Pi_n)\to0$ the approximations exist in $\Ens$ and
-  converge for $\tau$, the limit is $\int\ens\,dp$. In particular such a limit does not depend on
+\item[(c)] Assume in addition (C), or that $\Ens$ is mixture complete with entropy bounded below
+  and $\int\ens\,dp\in\Ens$. If along some sequence with $\delta_D(\Pi_n)\to0$ the approximations
+  exist in $\Ens$ and converge for $\tau$, the limit is $\int\ens\,dp$. In particular such a limit does not depend on
   the sequence or on the representatives.
 \item[(d)] $\int\ens\,d\delta_{\ens[x]}=\ens[x]$; for $p=\sum_ip_i\delta_{\ens_i}$, $\int\ens\,dp=\sum_ip_i\ens_i$;
   $\int\ens\,d(\lambda p+\bar\lambda q)=\lambda\int\ens\,dp+\bar\lambda\int\ens\,dq$; and for a countable
@@ -258,7 +280,11 @@ contain a common $\ens[x]$, so $D(\ens[a]_i,\ens[a]'_j)\le D(\ens[a]_i,\ens[x])+
 \delta_D(\Pi)+\delta_D(\Pi')$. Apply Theorem~\ref{thm:coupling}.
 (b) Partitions of arbitrarily small mesh exist by Lemma~\ref{lem:part}; by (a) the
 approximations are Cauchy as the mesh tends to zero, and $\hEns$ is complete. Let $\delta_D(\Pi')\to0$ in (a).
-(c) By (C) a $\tau$-limit is a $D$-limit, and (b) identifies it.
+(c) By (C) a $\tau$-limit is a $D$-limit, and (b) identifies it. In the second case each
+approximation in $\Ens$ is the $D$-limit of its partial mixtures [ES4-op1, Thm.~3(e)], hence
+the element of $\hEns$ in (b). So the approximations converge to $\int\ens\,dp$ for $D$ and to
+their limit for $\tau$, and the two agree because limits for $\tau$ and for $D$ in $\Ens$
+cannot differ [ES4-op1, Prop.~1].
 (d) For $p=\sum_ip_i\delta_{\ens_i}$ pair each $\ens_i$, with weight $p_i$, with the representative of
 its cell, which lies within $\delta_D(\Pi)$ of it. Theorem~\ref{thm:coupling} gives
 $D(\appr(\Pi,\ens[a]),\sum_ip_i\ens_i)\le\delta_D(\Pi)$; the point mass is the case of one term.
@@ -268,7 +294,7 @@ take partitions that refine $\{B_k\}$ (Lemma~\ref{lem:part}) and regroup in the 
 (e) $F$ is $D$-Lipschitz with constant $F_+-F_-$ [ES4, Prop.~2(e)], so it extends to $\hEns$ and
 commutes with infinite mixtures. Hence $F(\appr(\Pi,\ens[a]))=\sum_ip_iF(\ens[a]_i)$, which differs
 from $\int F\,dp=\sum_i\int_{A_i}F\,dp$ by at most $(F_+-F_-)\delta_D(\Pi)$.
-(f) $D$ is Borel on $\Ens\times\Ens$ by (C) and second countability. For partitions $\Pi,\Pi'$
+(f) $D$ is Borel on $\Ens\times\Ens$ by (C$'$). For partitions $\Pi,\Pi'$
 of mesh at most $\delta$ the numbers $r_{ij}=\pi(A_i\times A'_j)$ pair $p_i$ with $q_j$, and
 $D(\ens[a]_i,\ens[a]'_j)\le D(\ens[x],\ens[y])+2\delta$ on $A_i\times A'_j$. Theorem~\ref{thm:coupling} gives
 $D(\appr(\Pi,\ens[a]),\appr(\Pi',\ens[a]'))\le\int D\,d\pi+2\delta$; let $\delta\to0$.
@@ -276,7 +302,14 @@ $D(\appr(\Pi,\ens[a]),\appr(\Pi',\ens[a]'))\le\int D\,d\pi+2\delta$; let $\delta
 
 \paragraph{Meaning.} (b) and (c) are the answer to the question as posed: as long as cells are
 measured by the dilution that hides differences within them, neither the partitions nor the
-representatives matter. (e) says that the integral has the statistics one expects of the
+representatives matter. The hypothesis in (c) cannot be dropped. In the space $\Ens'$ described
+after Lemma~\ref{lem:part} take $p=\sum_ip_i\delta_{\delta_i}$. The $\delta_i$ are orthogonal,
+so a cell of mesh below one contains at most one of them, and by Theorem~\ref{thm:coupling}
+every approximation of mesh $\delta$ is within $\delta$ of the $D$-limit of the $m_n$, which
+is therefore $\int\ens\,dp$. The partition into the points $\delta_i$ and one cell of
+probability zero has mesh zero, and its approximation in the book's sense is $m$. But
+$D(m,\int\ens\,dp)=\lim_nD(m,m_n)=1$. The topology of $\Ens'$ identifies $m$ as the limit; a
+dilution never does. (e) says that the integral has the statistics one expects of the
 two-stage procedure: the average of a bounded quantity is the $p$-average of its averages.
 If the bounded quantities separate the ensembles of $\hEns$, as in the standard cases by the
 book's characterization of statistical quantities, (e) determines $\int\ens\,dp$; this is
@@ -635,9 +668,12 @@ integral in $\hEns$ whose entropy is undefined. Existence there needs a conditio
 \cite{Audenaert2024}); the continuity of the mixing entropy (Theorem~\ref{thm:chi}), with the
 example that shows the information term is needed (Example~\ref{ex:fresh}).
 
-\paragraph{Exact, under assumption (C).} The existence of fine partitions
+\paragraph{Exact, under assumption (C$'$).} The existence of fine partitions
 (Lemma~\ref{lem:part}); the convex integral in $\hEns$, its independence from partitions and
-representatives, uniqueness of limits in $\tau$, and its properties (Theorem~\ref{thm:int}). The
+representatives, and its properties (Theorem~\ref{thm:int}). Uniqueness of limits in $\tau$
+(Theorem~\ref{thm:int}(c)) needs (C), or mixture completeness with entropy bounded below and
+an integral in $\Ens$; the example after Theorem~\ref{thm:int} shows that it can fail
+otherwise. The
 identification with the Kantorovich-monad structure of Fritz and Perrone
 (Remark~\ref{rem:FP}) and the comparison with Choquet theory (Remark~\ref{rem:choquet}) use
 their theorems.
@@ -651,9 +687,11 @@ is approximate.
 
 \paragraph{Open.}
 \begin{enumerate}
-\item \emph{Assumption (C).} Is $D$ continuous for $\tau$ in every ensemble space? This is
-  [ES4, open question~1]; without it the integral still exists in $\hEns$ for measures that admit
-  partitions of small $D$-mesh, but limits in $\tau$ need not be identified.
+\item \emph{Assumptions (C) and (C$'$).} (C) does not follow from the axioms
+  [ES4-op1, Ex.~4]; whether it holds in every reducible ensemble space is open
+  [ES4-op1]. Does (C$'$) hold in every ensemble space, or in every mixture complete one? In a
+  mixture complete space with entropy bounded below, is a limit in $\tau$ of approximations
+  equal to $\int\ens\,dp$ also when $\int\ens\,dp\notin\Ens$?
 \item \emph{Existence of suitable partitions.} Does every $p$ with $S(\int\ens\,dp)<\infty$ admit
   partitions with $\delta_S\to0$ and $M\to0$? Proposition~\ref{prop:exist} covers finite
   dimension, discrete measures and measures of small metric entropy. In general this is a
@@ -665,7 +703,7 @@ is approximate.
 \item \emph{Integral completeness.} In the standard discrete and quantum spaces, mixture
   completeness [ES4, Def.~14] already gives closure under integrals of finite entropy
   (Theorem~\ref{thm:std}). Does the same hold in every mixture complete ensemble space that
-  satisfies (C), or must closure under integrals be required separately? Example~\ref{ex:seq}
+  satisfies (C$'$), or must closure under integrals be required separately? Example~\ref{ex:seq}
   rules out the topological answer of Choquet theory (compact sets have measure convex hulls);
   an entropic analogue of the Fremlin--Pryce characterization is what is missing.
 \item \emph{Continuous classical space.} Existence of integrals needs a substitute for lower
@@ -689,6 +727,8 @@ not make the limit independent of the representatives.
   of Banach spaces}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013) 2127--2135, arXiv:1105.1270.
 \bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
   \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, note on open item~1 of
+  [ES4], \texttt{book-problems/ES4-op1.tex} in this repository (2026).
 \bibitem{FritzPerrone2019} T. Fritz, P. Perrone, \emph{A probability monad as the colimit of
   spaces of finite samples}, Theory Appl.\ Categ.\ 34 (2019) 170--220, arXiv:1712.05363.
 \bibitem{HolevoShirokov2005} A. S. Holevo, M. E. Shirokov, \emph{Continuous ensembles and the

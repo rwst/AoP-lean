@@ -101,16 +101,21 @@ construction.
   only if the entropies of its partial mixtures are bounded (Theorem~\ref{thm:mcstd}).
 \item \emph{Submixtures and reordering.} In a mixture complete space whose entropy is
   bounded below, every convergent mixture converges in every order, and so does every
-  submixture (Theorem~\ref{thm:sub}). The continuous classical space is not mixture
+  submixture; the partial mixtures $m_n$ converge to the mixture also for $D$, with
+  $D(m_n,\sum_ip_i\ens_i)\le1-P_n$ (Theorem~\ref{thm:sub}). No continuity of $D$ is assumed.
+  The continuous classical space is not mixture
   complete (Example~\ref{ex:cont}); a sufficient condition is
   Proposition~\ref{prop:contsuff}.
 \item \emph{Embeddings.} $D$ is the restriction of a norm on the space of differences,
   so the ensemble space is a convex set of diameter at most one in a normed, hence locally
   convex, space (Proposition~\ref{prop:norm}). In the book's example of two topologies on
-  the affine extension, the norm selects the $\ell^1$ one. The topology of the ensemble
-  space is finer than that of $D$: in the standard cases the coarsest topology that
+  the affine extension, the norm selects the $\ell^1$ one. In the standard cases the
+  topology of the ensemble space is finer than that of $D$, and the coarsest topology that
   satisfies the axioms is that of $D$ together with the entropy
-  (Theorem~\ref{thm:tauS}).
+  (Theorem~\ref{thm:tauS}). Under the axioms alone it need not be: a compact, mixture
+  complete part of the discrete classical space, with the standard entropy and topology, has
+  ensembles that converge although no dilution hides their difference from the limit
+  \cite[Ex.~4]{ES4op1}.
 \end{enumerate}
 Every formula marked \chk{} is verified by \texttt{ES4-check.py}: identities in exact
 arithmetic, inequalities between logarithms at 50 decimal digits.
@@ -449,12 +454,11 @@ Unbounded entropy excludes convergence (the entropy is continuous), so the defin
 as much as the entropy allows.
 
 \begin{theorem}\label{thm:sub}
-Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$, and suppose $D$ is
-continuous for $\tau$. Then an infinite mixture converges if and only if the entropies of its
-partial mixtures are bounded. If it converges, then every submixture converges, every
-reordering converges to the same ensemble,
+Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$. Then an infinite mixture
+converges if and only if the entropies of its partial mixtures are bounded. If it converges,
+then every submixture converges, every reordering converges to the same ensemble,
 $\sum_ip_i\ens_i=p_I\sum_{i\in I}\frac{p_i}{p_I}\ens_i+\bar p_I\sum_{i\notin I}\frac{p_i}{\bar p_I}\ens_i$,
-and $S(\sum_ip_i\ens_i)=\lim_nS(m_n)$.
+$S(\sum_ip_i\ens_i)=\lim_nS(m_n)$, and $D(m_n,\sum_ip_i\ens_i)\le1-P_n$.
 \end{theorem}
 
 \begin{proof}
@@ -463,11 +467,24 @@ concavity applied to $m_n=\frac{P^I_n}{P_n}m^I_n+(1-\frac{P^I_n}{P_n})m^{I^c}_n$
 $S(m^I_n)\le\frac{P_n}{P^I_n}\big(S(m_n)-(1-\frac{P^I_n}{P_n})s_0\big)$, which is bounded; mixture
 completeness gives convergence. A reordered partial mixture $m^\sigma_n$ is a component of some
 $m_N$ with weight at least $P^\sigma_n$, so its entropy is bounded in the same way and it
-converges. Since $D$ is $\tau$-continuous, $\tau$-limits are $D$-limits, and
-$D(m_n,m^\sigma_n)\to0$ (Proposition~\ref{prop:cauchy}) makes them equal. The regrouping of
-Theorem~\ref{thm:Dcomplete} passes to the limit by continuity of mixing, and the last
-statement is continuity of $S$.
+converges, say to $m'$. Write $m=\sum_ip_i\ens_i$. By Proposition~\ref{prop:cauchy} and
+Corollary~\ref{cor:phi}, $MS(m_n,m^\sigma_n)\le\varphi(D(m_n,m^\sigma_n))\to0$. $MS$ is
+continuous for $\tau$, so $MS(m,m')=0$, and $m'=m$ by strict concavity. The regrouping of
+Theorem~\ref{thm:Dcomplete} passes to the limit by continuity of mixing, and
+$S(m)=\lim_nS(m_n)$ is continuity of $S$. Finally, the rest $\sum_{i>n}\frac{p_i}{1-P_n}\ens_i$
+is a submixture, so it converges, to $t_n$ say. Its partial mixtures are the $t_{n,n'}$ of
+Proposition~\ref{prop:cauchy}; letting $n'\to\infty$ there gives $m=P_nm_n+(1-P_n)t_n$. Since
+$m_n=P_nm_n+(1-P_n)m_n$, Proposition~\ref{prop:D}(c) gives
+$D(m_n,m)\le(1-P_n)D(m_n,t_n)\le1-P_n$.
 \end{proof}
+
+The theorem does not assume that $D$ is continuous for $\tau$. That assumption does not follow
+from the axioms \cite[Ex.~4]{ES4op1}, and the proof needs only that limits for $\tau$ and for
+$D$ cannot differ, which the mixing entropy ensures \cite[Prop.~1]{ES4op1}. The last statement
+says that a mixture with the cases $i>n$ discarded is within dilution $1-P_n$ of the mixture,
+whatever the $\ens_i$. Mixture completeness cannot be dropped: a part of the discrete classical
+space with the standard entropy, not mixture complete, has a convergent mixture with divergent
+submixtures and $D(m_n,\sum_ip_i\ens_i)=1$ for all $n$ \cite[Ex.~5]{ES4op1}.
 
 \section{The standard cases}\label{sec:std}
 
@@ -646,9 +663,10 @@ separate preparations that no dilution brings together. A completeness notion ba
 $\sqrt{MS}$ would ask this sequence to converge, which is absurd; one based on $D$ does not.
 The $\delta_i$ with $i\ge3$ are separate but not orthogonal, so this space is not
 reducible in the sense of the open problem \lbl{pm-es-reducibility}, like the book's simplex
-with non-orthogonal extreme points. The continuity of $D$ for $\tau$, used in
-Theorem~\ref{thm:sub}, holds in this example by the choice of topology, but we do not see how
-to derive it from the axioms. Both would follow from
+with non-orthogonal extreme points. The continuity of $D$ for $\tau$ holds in this example
+by the choice of topology. It does not follow from the axioms, not even with the standard
+entropy \cite[Ex.~4]{ES4op1}, and Theorem~\ref{thm:sub} does not need it. Equal Cauchy
+sequences for $MS$ and $D$, and the continuity of $D$, would both follow from
 \[
 \textbf{(P)}\qquad MS(\ens[a],\ens[b])\ge\psi\big(D(\ens[a],\ens[b])\big)\quad
 \text{for a universal increasing }\psi\text{ with }\psi(0)=0,\ \psi>0\text{ on }(0,1],
@@ -661,7 +679,10 @@ difference that dilution cannot hide.
 
 \begin{enumerate}
 \item The real line of the divergent-submixture counterexample has $D\equiv0$ and admits no
-  entropy (Corollary~\ref{cor:ray}): the counterexample is not an ensemble space.
+  entropy (Corollary~\ref{cor:ray}): the counterexample is not an ensemble space. An
+  ensemble space with the standard entropy and a convergent mixture whose submixtures diverge
+  exists; it is not mixture complete \cite[Ex.~5]{ES4op1}, as Theorem~\ref{thm:sub}
+  requires.
 \item The chapter introduction states that an ensemble space extends over a bounded interval in
   each direction; Corollary~\ref{cor:ray} proves it.
 \item The book proves the Hausdorff property from the continuity of $MS$. Corollary~\ref{cor:phi}
@@ -690,7 +711,8 @@ Cauchy property of all partial mixtures (Proposition~\ref{prop:cauchy}); the com
 (Theorem~\ref{thm:Dcomplete}); the entropy bounds and the necessary condition $H(p)<\infty$
 (Proposition~\ref{prop:finmix}, Corollary~\ref{cor:nec}, Proposition~\ref{prop:Sconv}); the
 consequences of mixture completeness (Theorem~\ref{thm:sub}); the counterexample to
-Pinsker-type inequalities (Example~\ref{ex:weighted}).
+Pinsker-type inequalities (Example~\ref{ex:weighted}). That $D$ need not be continuous for
+$\tau$ is shown in \cite{ES4op1}.
 
 \paragraph{Exact, in the standard cases, with cited inputs.} $D$ as total variation and trace
 distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
@@ -703,8 +725,10 @@ condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is a
 \paragraph{Open.}
 \begin{enumerate}
 \item \emph{A physical reason for (P).} Is there a requirement on preparations that gives a
-  Pinsker-type inequality? Does reducibility imply it? Independently of (P): is $D$
-  continuous for $\tau$ in every ensemble space?
+  Pinsker-type inequality? Does reducibility imply it? Independently of (P), $D$ need not
+  be continuous for $\tau$ \cite[Ex.~4]{ES4op1}. Is it continuous in every reducible
+  ensemble space? In a reducible space, ensembles that converge to $\ens[a]$ eventually have a
+  component in common with $\ens[a]$ \cite[Prop.~10]{ES4op1}.
 \item \emph{Continuous classical completeness.} Bounded entropy does not suffice. A candidate
   is to bound the \emph{absolute entropy}
   $|S|(\ens)=\sup\sum_jq_j|S(\ens[f]_j)|$ over orthogonal decompositions
@@ -738,6 +762,8 @@ $\tauS$ of Theorem~\ref{thm:tauS}.
   quantum Jensen--Shannon divergence}, Phys.\ Rev.\ A 79 (2009) 052311, arXiv:0806.4472.
 \bibitem{EndresSchindelin2003} D. M. Endres, J. E. Schindelin, \emph{A new metric for
   probability distributions}, IEEE Trans.\ Inf.\ Theory 49 (2003) 1858--1860.
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, note on open item~1
+  of this note, \texttt{book-problems/ES4-op1.tex} in this repository (2026).
 \bibitem{Gudder1973} S. Gudder, \emph{Convex structures and operational quantum mechanics},
   Commun.\ Math.\ Phys.\ 29 (1973) 249--264.
 \bibitem{Virosztek2021} D. Virosztek, \emph{The metric property of the quantum
