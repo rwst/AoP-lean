@@ -178,7 +178,8 @@ variable {M : Type w} [AddCommGroup M] [Module R M]
 
 /-- A map into a module that sends convex combinations to weighted sums factors linearly through
 the linear extension. -/
-def lift (f : X → M) (hf : ∀ w : StdSimplex R X, f w.sConvexComb = w.weights.sum fun x r ↦ r • f x) :
+def lift (f : X → M)
+    (hf : ∀ w : StdSimplex R X, f w.sConvexComb = w.weights.sum fun x r ↦ r • f x) :
     LinearExtension R X →ₗ[R] M :=
   (kernel R X).liftQ (Finsupp.linearCombination R f) <| by
     rintro g (rfl | ⟨w, v, c, -, h, rfl⟩)
