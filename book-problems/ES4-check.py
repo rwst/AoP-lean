@@ -1,0 +1,348 @@
+# (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+# Released under CC0 1.0 Universal (public-domain dedication).
+# See https://creativecommons.org/publicdomain/zero/1.0/
+"""Checks for ES4.tex (completeness of ensemble spaces).
+
+Identities are checked in exact arithmetic (sympy, rationals, symbols).
+Inequalities between logarithms are checked at 50 decimal digits (mpmath)
+with the margin printed; no tolerance is used.  Entropies are in bits.
+
+Run:  python3 ES4-check.py
+"""
+import random
+import itertools
+import sympy as sp
+import mpmath as mp
+
+mp.mp.dps = 50
+random.seed(4)
+R = sp.Rational
+
+
+def rnd_dist(n, den=60):
+    """Random rational probability vector with all entries > 0."""
+    w = [random.randint(1, den) for _ in range(n)]
+    s = sum(w)
+    return [R(x, s) for x in w]
+
+
+def tv(a, b):
+    return sum(abs(x - y) for x, y in zip(a, b))/2
+
+
+def H2(q):           # Shannon entropy in bits, mpmath
+    return -sum(mp.mpf(x)*mp.log(x, 2) for x in q if x != 0)
+
+
+def I2(p):
+    return H2([p, 1 - p])
+
+
+def h2(x):
+    return I2(x)
+
+
+# ------------------------------------------------------------------ section 3: the mixing distance
+k, l, p, q = sp.symbols('k l p q', positive=True)
+dim = 3
+a, c, d, e, f, x, y, z = [sp.Matrix(sp.symbols(f'{s}0:{dim}')) for s in 'acdefxyz']
+
+def mix(w, u, v):    # w u + (1-w) v
+    return w*u + (1 - w)*v
+
+def plus(kk, u, v):  # u +_k v = 1/(1+k) u + k/(1+k) v
+    return u/(1 + kk) + kk/(1 + kk)*v
+
+# (D-tri) a +_k c = b +_k d and b +_l e = x +_l f  imply  a +_(k+l) g = x +_(k+l) h
+b = a + k*(c - d)                       # solves a +_k c = b +_k d
+assert sp.simplify(plus(k, a, c) - plus(k, b, d)) == sp.zeros(dim, 1)
+xx = b + l*(e - f)                      # solves b +_l e = x +_l f
+g = (k*c + l*e)/(k + l)
+h = (k*d + l*f)/(k + l)
+assert sp.simplify(plus(k + l, a, g) - plus(k + l, xx, h)) == sp.zeros(dim, 1)
+print('ok   triangle inequality: a +_(k+l) (kc+le)/(k+l) = x +_(k+l) (kd+lf)/(k+l)')
+
+# (D-sym, D<=1): (a +_1 b) = (b +_1 a)
+assert plus(sp.Integer(1), a, c) == plus(sp.Integer(1), c, a)
+print('ok   D(a,b) <= 1 with k = 1, c = b, d = a')
+
+# (D-common) a = p e + (1-p) c, b = p e + (1-p) d, c +_k x = d +_k y  =>  a +_((1-p)k) x = b +_((1-p)k) y
+dd = c + k*(x - y)                      # solves c +_k x = d +_k y
+aa = mix(p, e, c)
+bb = mix(p, e, dd)
+assert sp.simplify(plus((1 - p)*k, aa, x) - plus((1 - p)*k, bb, y)) == sp.zeros(dim, 1)
+print('ok   common component: D(pe+(1-p)c, pe+(1-p)d) <= (1-p) D(c,d)')
+
+# (D-line) p > q: z = (q a + (1-p) b)/(1-(p-q));  pa+(1-p)b and qa+(1-q)b share z with weight 1-(p-q)
+bvec = d
+zz = (q*a + (1 - p)*bvec)/(1 - (p - q))
+assert sp.simplify(mix(1 - (p - q), zz, a) - mix(p, a, bvec)) == sp.zeros(dim, 1)
+assert sp.simplify(mix(1 - (p - q), zz, bvec) - mix(q, a, bvec)) == sp.zeros(dim, 1)
+print('ok   collinear: D(pa+(1-p)b, qa+(1-q)b) <= |p-q| D(a,b)')
+
+# (D-quant) a +_k c = b +_k d  =>  F(a) - F(b) = k (F(d) - F(c)) for affine F
+Fv = sp.Matrix(sp.symbols('F0:3')).T
+assert sp.simplify((Fv*(a - b))[0] - k*(Fv*(d - c))[0]) == 0
+print('ok   statistical quantities: F(a)-F(b) = k(F(d)-F(c))')
+
+# ------------------------------------------------------------------ section 4: entropy bounds D
+lam = sp.symbols('lambda', positive=True)
+bL = a + lam/(1 - lam)*(c - d)          # (1-lam) a + lam c = (1-lam) b + lam d
+xL = (1 - lam)*a + lam*c
+assert sp.simplify((1 - lam)*bL + lam*d - xL) == sp.zeros(dim, 1)
+assert sp.simplify((1 - lam)*(a + bL)/2 + lam*(c + d)/2 - xL) == sp.zeros(dim, 1)
+print('ok   x = (1-lam)(a+b)/2 + lam (c+d)/2')
+Sa, Sb, Sc, Sd, Sx, Sm, Sn, Il = sp.symbols('S_a S_b S_c S_d S_x S_m S_n I_lam')
+MSab = Sm - (Sa + Sb)/2
+MScd = Sn - (Sc + Sd)/2
+conc = Sx - (1 - lam)*Sm - lam*Sn                       # >= 0
+up1 = Il + (1 - lam)*Sa + lam*Sc - Sx                    # >= 0
+up2 = Il + (1 - lam)*Sb + lam*Sd - Sx                    # >= 0
+assert sp.expand(Il - (1 - lam)*MSab - lam*MScd - (conc + (up1 + up2)/2)) == 0
+print('ok   I(lam) - (1-lam) MS(a,b) - lam MS(c,d) = concavity gap + upper-bound gaps')
+
+kk = sp.symbols('k', positive=True)
+Ish = lambda w: -w*sp.log(w, 2) - (1 - w)*sp.log(1 - w, 2)
+phi = (1 + kk)*Ish(kk/(1 + kk))
+phi_closed = (1 + kk)*sp.log(1 + kk, 2) - kk*sp.log(kk, 2)
+assert sp.simplify(sp.expand_log(phi - phi_closed, force=True)) == 0
+assert sp.simplify(sp.diff(phi_closed, kk) - sp.log((1 + kk)/kk, 2)) == 0
+assert sp.simplify(phi_closed.subs(kk, 1) - 2) == 0
+assert sp.limit(phi_closed, kk, 0, '+') == 0
+kstar = mp.findroot(lambda t: (1 + t)*mp.log(1 + t, 2) - t*mp.log(t, 2) - 1, 0.2)
+print(f'ok   phi(k) = (1+k)log(1+k) - k log k, phi\' = log((1+k)/k), phi(1) = 2, phi(0+) = 0, phi = 1 at k = {mp.nstr(kstar, 6)}')
+
+# comparison with the book's collinear bound MS(a, pa+(1-p)c) <= I((1+p)/2)/(1+p)
+for pp in [R(i, 20) for i in range(1, 20)]:
+    book = I2(mp.mpf((1 + pp)/2))/(1 + pp)
+    ours = (2 - pp)*mp.log(2 - pp, 2) - (1 - pp)*mp.log(1 - pp, 2)
+    assert book < ours
+print('ok   book collinear bound I((1+p)/2)/(1+p) < phi(1-p) for p in (0,1): book sharper there')
+
+# the real line and rays: D = 0
+av, bv, cv, kv = sp.symbols('a b c k', real=True)
+dv = cv + (av - bv)/kv
+assert sp.simplify(plus(kv, av, cv) - plus(kv, bv, dv)) == 0
+print('ok   R: a +_k c = b +_k (c + (a-b)/k) for every k > 0, so D = 0')
+
+# ------------------------------------------------------------------ section 5: norm on differences
+r, s = sp.symbols('r s', positive=True)
+# k(d-c) + l(f-e) = (k+l) ( (kd+lf)/(k+l) - (kc+le)/(k+l) )
+assert sp.simplify(k*(d - c) + l*(f - e) - (k + l)*((k*d + l*f)/(k + l) - (k*c + l*e)/(k + l))) == sp.zeros(dim, 1)
+print('ok   subadditivity of ||.||: k(d-c) + l(f-e) = (k+l)(h - g)')
+# book example: a^(n) = x1 + (1/n) sum (x_{2i} - x_{2i-1}); ||a^(n) - x1|| = (1/2)||.||_1 = 1
+for n in range(1, 8):
+    vec = [0]*(2*n)
+    for i in range(n):
+        vec[2*i + 1] += R(1, n); vec[2*i] -= R(1, n)
+    assert sum(abs(t) for t in vec)/2 == 1 and max(abs(t) for t in vec) == R(1, n)
+print('ok   book l1/l_inf example: ||a^(n)-x1|| = 1 while l_inf distance = 1/n')
+
+# ------------------------------------------------------------------ section 6: infinite mixtures
+for trial in range(30):
+    n = 8
+    e_list = [rnd_dist(5) for _ in range(n)]
+    pw = rnd_dist(n)
+    P = [sum(pw[:j + 1]) for j in range(n)]
+    m = [[sum(pw[i]*e_list[i][t] for i in range(j + 1))/P[j] for t in range(5)] for j in range(n)]
+    for j, jj in itertools.combinations(range(n), 2):
+        F = P[j]/P[jj]
+        tail = [(P[jj]*m[jj][t] - P[j]*m[j][t])/(P[jj] - P[j]) for t in range(5)]
+        assert all(F*m[j][t] + (1 - F)*tail[t] == m[jj][t] for t in range(5))
+        assert min(tail) >= 0 and sum(tail) == 1
+        assert tv(m[j], m[jj]) <= 1 - F
+print('ok   partial mixtures: m_n\' = (P_n/P_n\') m_n + (1-P_n/P_n\') t,  D(m_n, m_n\') <= 1 - P_n/P_n\'')
+
+# grouping property of I
+q1, q2, q3, q4 = sp.symbols('q1:5', positive=True)
+def Hs(*qs):
+    return -sum(t*sp.log(t, 2) for t in qs)
+qq = [q1, q2, q3, 1 - q1 - q2 - q3]
+lhs = Hs(q1, 1 - q1) + (1 - q1)*Hs(*[t/(1 - q1) for t in qq[1:]])
+assert sp.simplify(sp.expand_log(lhs - Hs(*qq), force=True)) == 0
+print('ok   grouping: I(q1) + (1-q1) H(q_rest/(1-q1)) = H(q)')
+
+# orthogonal (disjoint support) mixtures: S(sum q_i e_i) = H(q) + sum q_i S(e_i), exactly
+def Sexact(v):
+    return -sum(t*sp.log(t, 2) for t in v if t != 0)
+for trial in range(10):
+    blocks = [rnd_dist(random.randint(1, 3), 9) for _ in range(3)]
+    qv = rnd_dist(3, 9)
+    full = sum(([qv[i]*t for t in blocks[i]] for i in range(3)), [])
+    rhs = Sexact(qv) + sum(qv[i]*Sexact(blocks[i]) for i in range(3))
+    assert sp.simplify(sp.expand_log(Sexact(full) - rhs, force=True)) == 0
+print('ok   orthogonal mixture: S(sum q_i e_i) = H(q) + sum q_i S(e_i)')
+
+# finite-mixture bounds sum q S(e) <= S(sum q e) <= H(q) + sum q S(e), random overlapping cases
+worst_lo, worst_hi = mp.inf, mp.inf
+for trial in range(200):
+    nn = random.randint(2, 5)
+    es = [rnd_dist(6, 9) for _ in range(nn)]
+    qv = rnd_dist(nn, 9)
+    mm = [sum(qv[i]*es[i][t] for i in range(nn)) for t in range(6)]
+    avg = sum(qv[i]*H2(es[i]) for i in range(nn))
+    worst_lo = min(worst_lo, H2(mm) - avg)
+    worst_hi = min(worst_hi, H2(qv) + avg - H2(mm))
+assert worst_lo > 0 and worst_hi > 0
+print(f'ok   finite mixtures: margins {mp.nstr(worst_lo, 3)}, {mp.nstr(worst_hi, 3)} (> 0)')
+
+# infinite entropy: p_i = c/(i ln^2 i); integral tests
+X = sp.symbols('X', positive=True)
+assert sp.simplify(sp.diff(-1/sp.log(X), X) - 1/(X*sp.log(X)**2)) == 0
+assert sp.simplify(sp.diff(sp.log(sp.log(X)), X) - 1/(X*sp.log(X))) == 0
+print('ok   sum 1/(i ln^2 i) < oo (antiderivative -1/ln x), sum 1/(i ln i) = oo (ln ln x)')
+
+# book particle example p_i = 6/(pi^2 i^2): finite entropy, infinite mean
+i = sp.symbols('i', integer=True, positive=True)
+assert sp.summation(6/(sp.pi**2*i**2), (i, 1, sp.oo)) == 1
+assert sp.summation(6/(sp.pi**2*i**2)*i, (i, 1, sp.oo)) == sp.oo
+Hp = mp.nsum(lambda t: -6/(mp.pi**2*t**2)*mp.log(6/(mp.pi**2*t**2), 2), [1, mp.inf])
+print(f'ok   p_i = 6/(pi^2 i^2): sum = 1, mean = oo, H(p) = {mp.nstr(Hp, 6)} bits (finite)')
+
+# ------------------------------------------------------------------ section 7: standard cases
+# classical: D = TV, with c = (a-b)^-/k, d = (a-b)^+/k at k = TV; no k < TV works (mass)
+for trial in range(50):
+    av_ = rnd_dist(6); bv_ = rnd_dist(6)
+    T = tv(av_, bv_)
+    cc = [max(bt - at, 0)/T for at, bt in zip(av_, bv_)]
+    dd_ = [max(at - bt, 0)/T for at, bt in zip(av_, bv_)]
+    assert sum(cc) == 1 and sum(dd_) == 1
+    lhs = [at/(1 + T) + T/(1 + T)*ct for at, ct in zip(av_, cc)]
+    rhs = [bt/(1 + T) + T/(1 + T)*dt for bt, dt in zip(bv_, dd_)]
+    assert lhs == rhs
+    assert all(max(bt - at, 0) <= bt for at, bt in zip(av_, bv_))   # (a-b)^- <= b: finite entropy
+print('ok   classical: D(a,b) = TV(a,b), attained by c = (b-a)^+/T, d = (a-b)^+/T')
+
+# quantum: D = trace distance, 2x2 exact
+def rnd_rho2():
+    while True:
+        x_, y_, z_ = [R(random.randint(-9, 9), 10) for _ in range(3)]
+        if x_**2 + y_**2 + z_**2 < 1:
+            return sp.Matrix([[1 + z_, x_ - sp.I*y_], [x_ + sp.I*y_, 1 - z_]])/2
+for trial in range(6):
+    rho, sig = rnd_rho2(), rnd_rho2()
+    Dm = rho - sig
+    P_, Dg = Dm.diagonalize(normalize=True)
+    pos = P_*sp.diag(*[sp.Max(Dg[j, j], 0) for j in range(2)])*P_.H
+    neg = P_*sp.diag(*[sp.Max(-Dg[j, j], 0) for j in range(2)])*P_.H
+    T = sp.simplify(pos.trace())
+    assert sp.simplify(T - sp.simplify(neg.trace())) == 0
+    assert sp.simplify(pos - neg - Dm) == sp.zeros(2, 2)
+    cq, dq = neg/T, pos/T
+    assert sp.simplify(rho/(1 + T) + T/(1 + T)*cq - sig/(1 + T) - T/(1 + T)*dq) == sp.zeros(2, 2)
+print('ok   quantum (2x2, exact): D = trace distance, c = (rho-sigma)^-/T, d = (rho-sigma)^+/T')
+
+def rnd_rho(nd):
+    A = mp.matrix(nd, nd)
+    for u in range(nd):
+        for v in range(nd):
+            A[u, v] = mp.mpc(random.gauss(0, 1), random.gauss(0, 1))
+    M = A*A.H
+    return M/sum(M[j, j] for j in range(nd))
+
+def eigh(M):
+    E, Q = mp.eigh(M)
+    return [mp.re(t) for t in E], Q
+
+def S_q(M):
+    E, _ = eigh(M)
+    return -sum(t*mp.log(t, 2) for t in E if t > 0)
+
+worst = mp.inf
+for trial in range(40):
+    nd = 4
+    rho, sig = rnd_rho(nd), rnd_rho(nd)
+    E, Q = eigh(rho - sig)
+    negv = sorted([max(-t, 0) for t in E], reverse=True)
+    sv, _ = eigh(sig)
+    sv = sorted(sv, reverse=True)
+    worst = min(worst, min(sv[j] - negv[j] for j in range(nd)))
+assert worst >= 0
+print(f'ok   Weyl: eigenvalues of (rho-sigma)^- <= those of sigma (margin {mp.nstr(worst, 3)})')
+
+# Briet-Harremoes: 1 - h((1+D)/2) <= MS <= D; and 1 - h((1+D)/2) >= D^2/(2 ln 2)
+Dsym = sp.symbols('D', positive=True)
+psi = 1 - Ish((1 + Dsym)/2)
+assert sp.simplify(sp.diff(psi, Dsym, 2) - 1/(sp.log(2)*(1 - Dsym**2))) == 0
+assert sp.simplify(psi.subs(Dsym, 0)) == 0 and sp.simplify(sp.diff(psi, Dsym).subs(Dsym, 0)) == 0
+lo_m, hi_m = mp.inf, mp.inf
+for trial in range(100):
+    av_, bv_ = rnd_dist(5), rnd_dist(5)
+    Dv = mp.mpf(tv(av_, bv_))
+    MS = H2([(s1 + s2)/2 for s1, s2 in zip(av_, bv_)]) - (H2(av_) + H2(bv_))/2
+    lo_m = min(lo_m, MS - (1 - h2((1 + Dv)/2))); hi_m = min(hi_m, Dv - MS)
+for trial in range(30):
+    rho, sig = rnd_rho(3), rnd_rho(3)
+    E, _ = eigh(rho - sig)
+    Dv = sum(abs(t) for t in E)/2
+    MS = S_q((rho + sig)/2) - (S_q(rho) + S_q(sig))/2
+    lo_m = min(lo_m, MS - (1 - h2((1 + Dv)/2))); hi_m = min(hi_m, Dv - MS)
+assert lo_m > 0 and hi_m > 0
+print(f'ok   1 - h((1+D)/2) <= MS <= D classical and quantum (margins {mp.nstr(lo_m, 3)}, {mp.nstr(hi_m, 3)}); psi\'\' = 1/(ln2 (1-D^2))')
+
+# Winter (cq form): |MS_p(a,b) - MS_p'(a',b')| <= |I(p)-I(p')| + eps + (1+eps) h(eps/(1+eps))
+def gap(pv, A, B, S_):
+    return S_(pv*A + (1 - pv)*B) - pv*S_(A) - (1 - pv)*S_(B)
+worst = mp.inf
+for trial in range(40):
+    A, B = rnd_rho(3), rnd_rho(3)
+    A2 = (1 - mp.mpf('0.05'))*A + mp.mpf('0.05')*rnd_rho(3)
+    B2 = (1 - mp.mpf('0.03'))*B + mp.mpf('0.03')*rnd_rho(3)
+    p1, p2 = mp.mpf(random.random()), None
+    p2 = min(max(p1 + mp.mpf(random.uniform(-0.05, 0.05)), mp.mpf('0.01')), mp.mpf('0.99'))
+    Ea, _ = eigh(p1*A - p2*A2); Eb, _ = eigh((1 - p1)*B - (1 - p2)*B2)
+    eps = (sum(abs(t) for t in Ea) + sum(abs(t) for t in Eb))/2
+    bound = abs(I2(p1) - I2(p2)) + eps + (1 + eps)*h2(eps/(1 + eps))
+    worst = min(worst, bound - abs(gap(p1, A, B, S_q) - gap(p2, A2, B2, S_q)))
+assert worst > 0
+print(f'ok   continuity of the mixing gap (Winter, cq form), margin {mp.nstr(worst, 3)}')
+
+# book entropy-discontinuity example p^(n) -> delta_1
+nn_ = sp.symbols('n', integer=True, positive=True)
+for n in range(2, 7):
+    pn = [1 - R(1, n)] + [R(1, n*2**n)]*(2**n)
+    assert sum(pn) == 1 and tv(pn, [1] + [0]*(2**n)) == R(1, n)
+    Sn = Sexact(pn)
+    assert sp.simplify(sp.expand_log(Sn - (Sexact([R(1, n), 1 - R(1, n)]) + 1), force=True)) == 0
+    pn1 = [1 - R(1, n + 1)] + [R(1, (n + 1)*2**(n + 1))]*(2**(n + 1))
+    frac = min(pn1[t]/pn[t] for t in range(len(pn)))
+    assert frac == R(n, 2*(n + 1))
+print('ok   book example: D(p^(n), delta_1) = 1/n, S = I(1/n) + 1, fraction of p^(n) in p^(n+1) = n/(2(n+1)) < 1/2')
+
+# weighted entropy S_w = -sum w_i p_i log p_i: axioms hold, MS(delta_i, delta_j) = (w_i + w_j)/2, D = 1
+wi, wj = sp.symbols('w_i w_j', positive=True)
+half = R(1, 2)
+MSw = -(wi*half*sp.log(half, 2) + wj*half*sp.log(half, 2))
+assert sp.simplify(MSw - (wi + wj)/2) == 0
+W = [mp.mpf(1), mp.mpf(1)] + [mp.mpf(1)/t for t in range(3, 9)]
+def Sw(v):
+    return -sum(W[t]*mp.mpf(v[t])*mp.log(v[t], 2) for t in range(len(v)) if v[t] != 0)
+conc_m, up_m = mp.inf, mp.inf
+for trial in range(300):
+    av_, bv_ = rnd_dist(8), rnd_dist(8)
+    pv = mp.mpf(random.random())
+    m_ = [pv*mp.mpf(s1) + (1 - pv)*mp.mpf(s2) for s1, s2 in zip(av_, bv_)]
+    g_ = Sw(m_) - pv*Sw(av_) - (1 - pv)*Sw(bv_)
+    conc_m = min(conc_m, g_); up_m = min(up_m, I2(pv) - g_)
+assert conc_m > 0 and up_m > 0
+# saturation exactly for disjoint supports inside {w = 1}: delta_1, delta_2
+assert sp.simplify(-(half*sp.log(half, 2))*2 - 1) == 0
+print(f'ok   weighted entropy: strictly concave, below I(p) (margins {mp.nstr(conc_m, 3)}, {mp.nstr(up_m, 3)}); MS_w(delta_i,delta_j) = (w_i+w_j)/2, D = 1')
+
+# continuous example: e_i = 1/2 U(A) + 1/2 U(1/A), disjoint supports
+Asym = sp.symbols('A', positive=True)
+S_e = -(half*sp.log(half/Asym, 2) + half*sp.log(half*Asym, 2))
+abs_e = half*sp.log(2*Asym, 2) + half*sp.log(Asym/2, 2)
+assert sp.simplify(sp.expand_log(S_e - 1, force=True)) == 0
+assert sp.simplify(sp.expand_log(abs_e - sp.log(Asym, 2), force=True)) == 0
+# with A_i = 2^(2^i), p_i = 2^-i: p_i log A_i = 1 for all i; spike contribution of m -> 1/2
+for ii in range(1, 8):
+    pi_, Ai = R(1, 2**ii), sp.Integer(2)**(2**ii)
+    assert pi_*sp.log(Ai, 2) == 1
+    spike = pi_*half*sp.log(pi_*Ai/2, 2)
+    broad = pi_*half*sp.log(pi_/(2*Ai), 2)
+    assert sp.simplify(spike - half*(1 - R(ii + 1, 2**ii))) == 0
+    assert sp.simplify(broad + half*(1 + R(ii + 1, 2**ii))) == 0
+print('ok   continuous example: S(e_i) = 1, int e_i|log e_i| = log A_i, narrow and broad parts of m contribute +-(1 -+ (i+1)/2^i)/2 to int m log m')
+
+print('all checks passed')

@@ -1,0 +1,752 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\ortho}{\perp}
+\newcommand{\pk}[1]{\mathbin{+_{#1}}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+
+\title{Completeness of ensemble spaces}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We work out the open problem \emph{Ensemble space completeness} of the book
+\emph{Assumptions of Physics} (label \lbl{pm-es-ensembleSpaceCompleteness}) in the book's
+framework. The convex structure alone gives a distance between ensembles: $D(\ens[a],\ens[b])$
+is the least amount of other preparations, relative to the ensembles themselves, that must
+be mixed into $\ens[a]$ and $\ens[b]$ to make them the same ensemble. Classically it is the
+total variation distance, in quantum mechanics the trace distance. The entropy axiom is what
+makes it a distance: $MS(\ens[a],\ens[b])\le\varphi(D(\ens[a],\ens[b]))$ with $\varphi(0^+)=0$,
+so ensembles at distance zero coincide. For the same reason the real line, the book's example
+of a divergent submixture, admits no entropy. For this distance every infinite mixture is a
+Cauchy sequence, together with all its submixtures and reorderings, and the ensemble space is
+a convex set of diameter at most one in a normed space. Completeness for this distance alone is
+too strong: it adds the ensembles of infinite entropy. We propose \emph{mixture completeness}:
+an infinite mixture converges whenever the entropies of its partial mixtures are bounded. We
+identify the coarsest topology that the axioms allow on the standard classical and quantum
+spaces. In it the discrete classical and the quantum spaces are mixture complete, and every
+convergent mixture converges in every order together with all its submixtures. The
+continuous classical space is not mixture complete, because its entropy is not bounded below.
+The mixing entropy defines the same Cauchy sequences as $D$ in the standard cases, but not
+under the axioms alone.
+\end{abstract}
+
+\section{The problem and the answer}
+
+The book defines an infinite mixture $\sum_i p_i\ens_i$ as the limit, in the topology of the
+ensemble space, of the finite mixtures $\sum_{i\le n}\frac{p_i}{P_n}\ens_i$,
+$P_n=\sum_{i\le n}p_i$. It shows on the real line that a convergent infinite mixture can have a
+divergent submixture, and concludes that boundedness is not enough: a notion of
+completeness is needed. The open problem asks for such a notion, intrinsic to topological
+convex spaces, which do not have subtraction. It should explain when infinite mixtures converge,
+when submixtures of convergent mixtures converge, and how this relates to embeddings in
+topological vector spaces. It asks whether a uniformity can be defined canonically from
+the convex and topological structure, or whether more physical structure is needed. As a
+candidate it names the mixing entropy $MS$, its square root, or a related entropic
+construction.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{A uniformity from the convex structure.} Yes: the mixing distance $D$
+  (Definition~\ref{def:D}). It is the relative amount of other preparations needed to hide
+  the difference between two ensembles. The triangle inequality follows from the axiom of
+  mixture alone (Proposition~\ref{prop:D}). Classically $D$ is the total variation distance,
+  in quantum mechanics the trace distance (Proposition~\ref{prop:Dstd}).
+\item \emph{What the entropy adds.} First, it makes $D$ separate ensembles:
+  $MS\le\varphi(D)$ (Theorem~\ref{thm:MSD}). Without entropy $D$ can vanish identically: the
+  real line of the book's counterexample has $D=0$ and therefore admits no entropy
+  (Corollary~\ref{cor:ray}). Second, it decides which limits of mixtures are ensembles
+  (sections~\ref{sec:mix} and~\ref{sec:std}).
+\item \emph{$MS$ and $\sqrt{MS}$.} $MS\le\varphi(D)$ always, so $D$-Cauchy sequences are
+  $MS$-Cauchy. The converse, a Pinsker-type inequality, does not follow from the axioms
+  (Example~\ref{ex:weighted}) but holds in the standard cases
+  (Proposition~\ref{prop:BH}). There $MS$, $\sqrt{MS}$ and $D$ have the same Cauchy
+  sequences. Under the axioms alone $D$ is the right uniformity and $MS$ is not.
+\item \emph{When infinite mixtures converge.} Partial mixtures are always $D$-Cauchy
+  (Proposition~\ref{prop:cauchy}), so in the completion for $D$ every infinite mixture
+  converges (Theorem~\ref{thm:Dcomplete}). In the ensemble space itself this is too much
+  (Example~\ref{ex:infS}). In every ensemble space an infinite mixture of orthogonal
+  ensembles can converge only if the entropy of its coefficients is finite
+  (Corollary~\ref{cor:nec}). We define mixture completeness (Definition~\ref{def:mc}). The
+  discrete classical and the quantum spaces have it: there a mixture converges if and
+  only if the entropies of its partial mixtures are bounded (Theorem~\ref{thm:mcstd}).
+\item \emph{Submixtures and reordering.} In a mixture complete space whose entropy is
+  bounded below, every convergent mixture converges in every order, and so does every
+  submixture (Theorem~\ref{thm:sub}). The continuous classical space is not mixture
+  complete (Example~\ref{ex:cont}); a sufficient condition is
+  Proposition~\ref{prop:contsuff}.
+\item \emph{Embeddings.} $D$ is the restriction of a norm on the space of differences,
+  so the ensemble space is a convex set of diameter at most one in a normed, hence locally
+  convex, space (Proposition~\ref{prop:norm}). In the book's example of two topologies on
+  the affine extension, the norm selects the $\ell^1$ one. The topology of the ensemble
+  space is finer than that of $D$: in the standard cases the coarsest topology that
+  satisfies the axioms is that of $D$ together with the entropy
+  (Theorem~\ref{thm:tauS}).
+\end{enumerate}
+Every formula marked \chk{} is verified by \texttt{ES4-check.py}: identities in exact
+arithmetic, inequalities between logarithms at 50 decimal digits.
+
+\section{Notation and units}
+
+We use the conventions of the chapter \emph{Ensemble spaces}. Ensembles are
+$\ens,\ens[a],\ens[b],\dots\in\Ens$; $p\ens[a]+\bar p\ens[b]$ is a mixture, $\bar p=1-p$.
+Logarithms are in base two and entropies are in bits, so $I(\tfrac12)=1$, where
+$I(p)=I(p,\bar p)=-p\log p-\bar p\log\bar p$. $MS$ is the mixing entropy and
+$\ens[a]\ortho\ens[b]$ means orthogonal (mutually exclusive). The topology of $\Ens$, the one
+of verifiable statements, is $\tau$. A convenient shorthand is
+\[
+\ens[a]\pk k\ens[c]=\tfrac1{1+k}\ens[a]+\tfrac k{1+k}\ens[c],\qquad k\ge0,
+\]
+the mixture in which $\ens[a]$ and $\ens[c]$ are selected in the proportion $1:k$.
+
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{9.2cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ \lambda,\ k & mixing coefficient; $\lambda=\frac k{1+k}$ & 1\\
+D(\ens[a],\ens[b]) & mixing distance: least relative amount of other preparations that
+  makes $\ens[a]$ and $\ens[b]$ the same ensemble & 1, in $[0,1]$\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p),\ H(q) & entropy of the random selection with probabilities $(p,\bar p)$, or $(q_i)$
+  & bit\\
+MS(\ens[a],\ens[b]) & mixing entropy, increase of $S$ in the equal mixture & bit, in $[0,1]$\\
+MS_p(\ens[a],\ens[b]) & increase of $S$ in the mixture with coefficient $p$ & bit\\
+\varphi(k) & bound $MS\le\varphi(D)$, eq.~\eqref{eq:phi} & bit\\
+m_n,\ P_n & partial mixtures of $\sum_ip_i\ens_i$ and their total weight & --, 1\\
+\|v\| & norm of a difference of ensembles & 1\\
+\tau,\ \tau_D,\ \tauS & topology of $\Ens$; of $D$; of $D$ and $S$ together & --\\
+\mu & Liouville measure, counts states & $(\text{action})^n$\\
+\rho=dp/d\mu & probability density in phase space & $(\text{action})^{-n}$\\
+F & statistical quantity & those of $F$\\
+\hline
+\end{tabular}
+\end{center}
+In the continuous classical case $S=-\int\rho\log\rho\,d\mu$ changes by an additive constant
+when the unit of action changes; $D$, $MS$ and every statement below do not. $D$ is the
+intrinsic metric $\rho$ of Gudder \cite{Gudder1973}, whose $\sigma$ is our $\lambda$; we write $D$
+to keep $\rho$ for densities. In the quantum case $\rho,\sigma$ are density operators.
+
+\section{The mixing distance}\label{sec:D}
+
+\begin{definition}\label{def:D}
+For $\ens[a],\ens[b]\in\Ens$ the \emph{mixing distance} is
+\[
+D(\ens[a],\ens[b])=\inf\{k\in[0,1]:\ \ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]\text{ for some }
+\ens[c],\ens[d]\in\Ens\}.
+\]
+\end{definition}
+
+\paragraph{Meaning.} $\ens[a]\pk k\ens[c]$ is the procedure that runs $\ens[a]$ in a fraction
+$\frac1{1+k}$ of the cases and $\ens[c]$ in the rest. If
+$\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$, no experiment tells ``$\ens[a]$ diluted with
+$\ens[c]$'' from ``$\ens[b]$ diluted with $\ens[d]$'': the difference between $\ens[a]$ and
+$\ens[b]$ has been hidden by adding $k$ times as many other preparations. $D$ is the least
+dilution that hides the difference. It is a pure number. It is never larger than one,
+because $\ens[a]\pk1\ens[b]=\ens[b]\pk1\ens[a]$: an equal amount of the other ensemble always
+suffices. In the classical case it is the largest difference between the probabilities that
+$\ens[a]$ and $\ens[b]$ assign to one event (Proposition~\ref{prop:Dstd}).
+In the form $(1-\lambda)\ens[a]+\lambda\ens[c]=(1-\lambda)\ens[b]+\lambda\ens[d]$ the
+defining equation is the relation $1(\ens[a]-\ens[b])\sim k(\ens[d]-\ens[c])$ of the open
+problem \lbl{pm-es-affineLinearExtensions}.
+
+\begin{proposition}\label{prop:D}
+The axiom of mixture alone implies, for all ensembles:
+\begin{enumerate}
+\item[(a)] $0\le D\le1$, $D(\ens[a],\ens[a])=0$, $D(\ens[a],\ens[b])=D(\ens[b],\ens[a])$;
+\item[(b)] $D(\ens[a],\ens[x])\le D(\ens[a],\ens[b])+D(\ens[b],\ens[x])$ \chk;
+\item[(c)] $D(p\ens+\bar p\ens[c],\,p\ens+\bar p\ens[d])\le\bar p\,D(\ens[c],\ens[d])$ \chk;
+\item[(d)] $D(p\ens[a]+\bar p\ens[b],\,q\ens[a]+\bar q\ens[b])\le|p-q|\,D(\ens[a],\ens[b])$
+  \chk, hence
+  $D(p\ens[a]+\bar p\ens[b],\,q\ens[a]'+\bar q\ens[b]')\le|p-q|+q\,D(\ens[a],\ens[a]')+\bar q\,
+  D(\ens[b],\ens[b]')$; for $p=q$ this is joint convexity;
+\item[(e)] every statistical quantity $F$ with values in $[F_-,F_+]$ satisfies
+  $|F(\ens[a])-F(\ens[b])|\le(F_+-F_-)\,D(\ens[a],\ens[b])$ \chk;
+\item[(f)] every map $T$ between ensemble spaces that preserves mixtures satisfies
+  $D(T\ens[a],T\ens[b])\le D(\ens[a],\ens[b])$;
+\item[(g)] if $\Ens'\subseteq\Ens$ is closed under mixing, its mixing distance is at least
+  that of $\Ens$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Take $k=1$, $\ens[c]=\ens[b]$, $\ens[d]=\ens[a]$; symmetry is clear.
+(b) Let $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ and $\ens[b]\pk l\ens[e]=\ens[x]\pk l\ens[f]$.
+Mix $\ens[a],\ens[c],\ens[e]$ in the proportions $1:k:l$. Grouping $\ens[a]$ with $\ens[c]$ and
+using the first equation replaces them by $\ens[b],\ens[d]$; grouping $\ens[b]$ with $\ens[e]$
+and using the second replaces them by $\ens[x],\ens[f]$. Hence
+$\ens[a]\pk{k+l}\ens[g]=\ens[x]\pk{k+l}\ens[h]$ with $\ens[g]=\frac{k\ens[c]+l\ens[e]}{k+l}$,
+$\ens[h]=\frac{k\ens[d]+l\ens[f]}{k+l}$, so $D(\ens[a],\ens[x])\le k+l$ (or $\le1$).
+(c) If $\ens[c]\pk k\ens[x]=\ens[d]\pk k\ens[y]$, then mixing $\ens,\ens[c],\ens[x]$ in the
+proportions $p:\bar p:\bar pk$ shows
+$(p\ens+\bar p\ens[c])\pk{\bar pk}\ens[x]=(p\ens+\bar p\ens[d])\pk{\bar pk}\ens[y]$.
+(d) For $p>q$ both ensembles have the common component
+$\ens[z]=\frac{q\ens[a]+\bar p\ens[b]}{1-(p-q)}$ with weight $1-(p-q)$:
+$p\ens[a]+\bar p\ens[b]=(1-p+q)\ens[z]+(p-q)\ens[a]$ and
+$q\ens[a]+\bar q\ens[b]=(1-p+q)\ens[z]+(p-q)\ens[b]$; apply (c). The second inequality follows
+with (b) and (c).
+(e) $F$ is affine, so $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ gives
+$F(\ens[a])-F(\ens[b])=k(F(\ens[d])-F(\ens[c]))$.
+(f) Apply $T$ to the defining equation. (g) Fewer $\ens[c],\ens[d]$ are available.
+\end{proof}
+
+Gudder proved (a), (b) and (f) \cite[Thm.~2.3, Lemma~2.6]{Gudder1973}. Item (f) says that
+no process that respects mixing makes ensembles easier to tell apart. Item (e) says that a
+statistical quantity cannot separate two ensembles by more than the dilution that hides their
+difference, in units of its own range.
+
+\begin{remark}[Common components are not enough]\label{rem:common}
+One could measure closeness by the largest common component: $\ens[a]=p\ens+\bar p\ens[c]$,
+$\ens[b]=p\ens+\bar p\ens[d]$ with $p$ as large as possible. By (c) this bounds $D$ by $\bar p$,
+and classically the two agree. In quantum mechanics two pure states at a small angle have no
+common component, yet they are close; the book's lesson \emph{Convergence of points without
+convergence of fraction} is exactly this. Dilution, not common components, is the
+relation that matches the topology.
+\end{remark}
+
+\section{The entropy makes the mixing distance a distance}\label{sec:MSD}
+
+\begin{theorem}\label{thm:MSD}
+If $(1-\lambda)\ens[a]+\lambda\ens[c]=(1-\lambda)\ens[b]+\lambda\ens[d]$ with
+$\lambda\in[0,1)$, then
+\begin{equation}\label{eq:MSlam}
+(1-\lambda)\,MS(\ens[a],\ens[b])+\lambda\,MS(\ens[c],\ens[d])\le I(\lambda)\qquad\chk.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Call the common mixture $\ens[x]$. It is also
+$\ens[x]=(1-\lambda)\big(\tfrac12\ens[a]+\tfrac12\ens[b]\big)+\lambda\big(\tfrac12\ens[c]+\tfrac12\ens[d]\big)$,
+the equal mixture of the two expressions. Concavity gives
+$S(\ens[x])\ge(1-\lambda)S(\tfrac12\ens[a]+\tfrac12\ens[b])+\lambda S(\tfrac12\ens[c]+\tfrac12\ens[d])$.
+The upper variability bound applied to the two decompositions and averaged gives
+$S(\ens[x])\le I(\lambda)+(1-\lambda)\frac{S(\ens[a])+S(\ens[b])}2+\lambda\frac{S(\ens[c])+S(\ens[d])}2$.
+Subtracting, $I(\lambda)-(1-\lambda)MS(\ens[a],\ens[b])-\lambda MS(\ens[c],\ens[d])$ equals the
+concavity gap plus the mean of the two upper-bound gaps, which are non-negative.
+\end{proof}
+
+\begin{corollary}\label{cor:phi}
+For all ensembles
+\begin{equation}\label{eq:phi}
+MS(\ens[a],\ens[b])\le\varphi\big(D(\ens[a],\ens[b])\big),\qquad
+\varphi(k)=(1+k)\,I\!\big(\tfrac k{1+k}\big)=(1+k)\log(1+k)-k\log k\qquad\chk.
+\end{equation}
+$\varphi$ is increasing, $\varphi'(k)=\log\frac{1+k}k$, $\varphi(0^+)=0$, $\varphi=1$ at
+$k\approx0.294$ and $\varphi(1)=2$ \chk. Hence $D(\ens[a],\ens[b])=0$ implies
+$\ens[a]=\ens[b]$: $D$ is a metric on every ensemble space, and $D(\ens[a]_n,\ens[a])\to0$
+implies $MS(\ens[a]_n,\ens[a])\to0$.
+\end{corollary}
+
+\begin{proof}
+Drop the second term of~\eqref{eq:MSlam}, put $\lambda=\frac k{1+k}$ and take the infimum
+over $k$, using that $\varphi$ is increasing.
+\end{proof}
+
+\paragraph{Meaning.} If a small dilution hides the difference between $\ens[a]$ and
+$\ens[b]$, then mixing them cannot add much variability. The bound is general and therefore
+weak: for $\ens[b]$ on the segment from $\ens[a]$ to $\ens[c]$ the book proves
+$MS(\ens[a],p\ens[a]+\bar p\ens[c])\le\frac1{1+p}I(\frac{1+p}2)$
+(\lbl{pm-es-mixingEntropyUniformBound}), while~\eqref{eq:phi} with
+$D\le\bar p$ gives $\varphi(\bar p)$, which is larger for every $p\in(0,1)$ \chk. The book's
+bound uses that the three ensembles lie on a line; \eqref{eq:phi} holds for any pair.
+
+\begin{corollary}\label{cor:ray}
+An ensemble space contains no ray: for $\ens[a]\neq\ens[b]$ the affine combinations
+$(1+t)\ens[b]-t\ens[a]$ do not exist for all $t\ge0$. In particular the real line, with the
+topology and mixing of the book's counterexample of a divergent submixture, satisfies the
+axioms of ensemble and of mixture but admits no entropy.
+\end{corollary}
+
+\begin{proof}
+If $\ens[r]_t=(1+t)\ens[b]-t\ens[a]$ exists, then
+$\ens[a]\pk k\ens[r]_{1/k}=\ens[b]\pk k\ens[b]$, so $D(\ens[a],\ens[b])\le k$ for every $k>0$
+and Corollary~\ref{cor:phi} gives $\ens[a]=\ens[b]$. On the real line
+$a\pk k c=b\pk k(c+\frac{a-b}k)$ for every $k>0$ \chk, so $D\equiv0$.
+\end{proof}
+
+This makes precise the statement of the chapter's introduction that an ensemble space
+``extends over a bounded interval in each direction''. A preparation that could be pushed
+away from another one indefinitely would be indistinguishable from it after an arbitrarily
+small dilution, and mixing the two would produce no entropy.
+
+\section{The norm on differences}\label{sec:norm}
+
+Let $V$ be the space of differences of the open problem \lbl{pm-es-affineLinearExtensions}:
+classes $[r(\ens[b]-\ens[c])]$, $r\ge0$, with $r(\ens[b]-\ens[c])\sim s(\ens[d]-\ens[e])$ if
+and only if $\frac r{r+s}\ens[b]+\frac s{r+s}\ens[e]=\frac s{r+s}\ens[d]+\frac r{r+s}\ens[c]$.
+It needs no internal point. Put
+\[
+\|v\|=\inf\{r\ge0:\ v=[r(\ens[b]-\ens[c])]\text{ for some }\ens[b],\ens[c]\in\Ens\}.
+\]
+
+\begin{proposition}\label{prop:norm}
+\begin{enumerate}
+\item[(a)] $\|\cdot\|$ is a seminorm on $V$ and $\|[1(\ens[a]-\ens[b])]\|=D(\ens[a],\ens[b])$.
+\item[(b)] Under the axiom of entropy it is a norm. $\Ens$ is then isometric to a convex
+  subset of diameter at most one of the normed space $V$, and $W=V\oplus\mathbb R$ with
+  $\|(v,t)\|=\|v\|+|t|$ is a normed, hence Hausdorff locally convex, space containing $\Ens$ in
+  the hyperplane $t=1$.
+\item[(c)] Every bounded statistical quantity extends to a continuous linear functional on
+  $V$ of norm at most $F_+-F_-$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $[k(\ens[d]-\ens[c])]+[l(\ens[f]-\ens[e])]=[(k+l)(\ens[h]-\ens[g])]$ with $\ens[g],\ens[h]$
+as in Proposition~\ref{prop:D}(b) \chk, which gives subadditivity; homogeneity is clear,
+negative factors exchanging the two ensembles. The equation
+$[1(\ens[a]-\ens[b])]=[k(\ens[d]-\ens[c])]$ is $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$.
+(b) If $\|[r(\ens[b]-\ens[c])]\|=0$ with $r>0$, then $D(\ens[b],\ens[c])\le k/r$ for
+arbitrarily small $k$, so $\ens[b]=\ens[c]$ by Corollary~\ref{cor:phi}.
+(c) $\tilde F([r(\ens[b]-\ens[c])])=r(F(\ens[b])-F(\ens[c]))$ is well defined and linear because
+$F$ is affine; the bound is Proposition~\ref{prop:D}(e).
+\end{proof}
+
+Gudder built the same norm for convex sets already inside a vector space
+\cite[Sec.~3]{Gudder1973}; it is the base norm of the theory of ordered vector spaces. The
+proposition settles, for this topology, the question of the open problem
+\lbl{pm-es-affineLinearExtensions} whether the linear extension can be made locally convex.
+It also selects one of the two topologies of the book's lesson \emph{Topology of affine
+extensions}. There the sequence
+$\ens[a]^{(n)}=x_1+\frac1n\sum_{i\le n}(x_{2i}-x_{2i-1})$ converges to $x_1$ in $\ell^\infty$ but
+$\|\ens[a]^{(n)}-x_1\|=1$ \chk: the intrinsic choice is the $\ell^1$ topology, and the
+$\ell^\infty$ topology is an additional choice.
+
+\section{Infinite mixtures}\label{sec:mix}
+
+\begin{proposition}\label{prop:cauchy}
+Let $\sum_ip_i\ens_i$ be an infinite mixture with partial mixtures $m_n$. For $n<n'$
+\[
+m_{n'}=\tfrac{P_n}{P_{n'}}\,m_n+\big(1-\tfrac{P_n}{P_{n'}}\big)\,t_{n,n'},\qquad
+D(m_n,m_{n'})\le1-\tfrac{P_n}{P_{n'}}\le1-P_n\qquad\chk,
+\]
+where $t_{n,n'}$ mixes $\ens_{n+1},\dots,\ens_{n'}$. Hence the partial mixtures form a
+$D$-Cauchy sequence, whatever the $\ens_i$. The same holds for every submixture
+$\sum_{i\in I}\frac{p_i}{p_I}\ens_i$ with $p_I>0$, and the partial mixtures $m^\sigma_n$ of any
+reordering satisfy $D(m_n,m^\sigma_n)\le(1-P_n)+(1-P^\sigma_n)\to0$.
+\end{proposition}
+
+\begin{proof}
+The decomposition is regrouping. $m_n$ is a common component of $m_n$ and $m_{n'}$ with
+weight $P_n/P_{n'}$; apply Proposition~\ref{prop:D}(c). For a reordering, take $N$ so large that
+$m_N$ contains $\ens_{\sigma(1)},\dots,\ens_{\sigma(n)}$; then $D(m^\sigma_n,m_N)\le1-P^\sigma_n$ in
+the same way, $D(m_n,m_N)\le1-P_n$, and the triangle inequality concludes.
+\end{proof}
+
+\begin{theorem}\label{thm:Dcomplete}
+Let $\hat\Ens$ be the completion of $(\Ens,D)$. Mixing extends to $\hat\Ens$, and in $\hat\Ens$
+every infinite mixture converges, independently of the order; every submixture converges; and
+$\sum_ip_i\ens_i=p_I\sum_{i\in I}\frac{p_i}{p_I}\ens_i+\bar p_I\sum_{i\notin I}\frac{p_i}{\bar p_I}\ens_i$.
+\end{theorem}
+
+\begin{proof}
+Mixing is Lipschitz by Proposition~\ref{prop:D}(d), so it extends. Convergence and order
+independence follow from Proposition~\ref{prop:cauchy}. Regroup
+$m_n=\frac{P^I_n}{P_n}m^I_n+\frac{P_n-P^I_n}{P_n}m^{I^c}_n$ and pass to the limit.
+\end{proof}
+
+Completeness for $D$ would answer the three questions of the book at once. In the book's
+counterexample it fails because $D\equiv0$ there. In a physical ensemble space it fails because
+the completion contains too much:
+
+\begin{example}\label{ex:infS}
+Let $\Ens$ be the discrete classical space of distributions on $\mathbb N$ with finite entropy,
+$\ens_i=\delta_i$ (zero entropy, pairwise orthogonal) and $p_i=c/(i\ln^2i)$ for $i\ge2$. The
+partial mixtures are in $\Ens$ and form a $D$-Cauchy sequence. Their limit in the space of all
+distributions is $p$, and $H(p)\ge\frac c{\ln2}\sum_i\frac1{i\ln i}=\infty$ \chk{} (integral
+test). By Proposition~\ref{prop:Dstd} the distance is the $\ell^1$ one, so there is no limit in
+$\Ens$. The preparation selects among infinitely many mutually exclusive outcomes with a tail so
+slow that the variability is unbounded.
+\end{example}
+
+So the entropy must enter the notion of completeness. Two facts hold in every ensemble
+space.
+
+\begin{proposition}\label{prop:finmix}
+For a finite mixture,
+\[
+\sum_iq_iS(\ens_i)\le S\Big(\sum_iq_i\ens_i\Big)\le H(q)+\sum_iq_iS(\ens_i),
+\]
+with equality on the right if and only if the $\ens_i$ are pairwise orthogonal \chk.
+\end{proposition}
+
+\begin{proof}
+The left inequality is concavity. For the right one write
+$\sum_iq_i\ens_i=q_1\ens_1+\bar q_1\ens[r]$, use the upper variability bound with
+$I=$ Shannon (\lbl{pm-es-entropyUnique}), and induct; the grouping property
+$I(q_1)+\bar q_1H(\frac{q_2}{\bar q_1},\dots)=H(q)$ \chk{} collects the terms. Equality holds
+if and only if it holds at every step, that is $\ens_1\ortho\ens[r]$ and so on; since mixtures
+preserve orthogonality this is pairwise orthogonality.
+\end{proof}
+
+\begin{corollary}\label{cor:nec}
+If an infinite mixture of pairwise orthogonal ensembles with $S(\ens_i)\ge s_0$ converges in
+$\tau$, then $H(p)<\infty$.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:finmix}, $S(m_n)=H(p^{(n)})+\sum_{i\le n}\frac{p_i}{P_n}S(\ens_i)\ge
+H(p^{(n)})+s_0$ with $p^{(n)}_i=p_i/P_n$, and
+$H(p^{(n)})=\frac1{P_n}\sum_{i\le n}p_i\log\frac1{p_i}+\log P_n\to H(p)$. Convergence in
+$\tau$ and continuity of $S$ make $S(m_n)$ converge to a finite value.
+\end{proof}
+
+This turns the book's remark that an infinite mixture of finite-entropy ensembles need not
+have finite entropy into a statement about every ensemble space.
+
+\begin{proposition}\label{prop:Sconv}
+If $H(p)<\infty$ and $\sum_ip_i|S(\ens_i)|<\infty$, the entropies $S(m_n)$ of the partial
+mixtures converge to a value $s$ with $\sum_ip_iS(\ens_i)\le s\le H(p)+\sum_ip_iS(\ens_i)$.
+\end{proposition}
+
+\begin{proof}
+For $n<n'$ write $F=P_n/P_{n'}$. By the axioms,
+$S(m_{n'})-FS(m_n)-\bar FS(t_{n,n'})\in[0,I(F)]$, and by Proposition~\ref{prop:finmix}
+$|\bar FS(t_{n,n'})|\le\frac1{P_{n'}}\sum_{i>n}\big(p_i|S(\ens_i)|+p_i\log\frac1{p_i}\big)$,
+which tends to zero with $n$, uniformly in $n'$. The same proposition bounds $|S(m_n)|$, so
+$S(m_n)$ is Cauchy; the bounds on $s$ are those of Proposition~\ref{prop:finmix} in the limit.
+\end{proof}
+
+\begin{definition}\label{def:mc}
+An ensemble space is \emph{mixture complete} if every infinite mixture whose partial mixtures
+have bounded entropy converges.
+\end{definition}
+
+\paragraph{Meaning.} Bounded entropy of the partial mixtures means that the variability of
+the preparations stays bounded as more and more procedures are added to the selection. The
+definition asks that such a process of adding procedures always defines a preparation.
+Unbounded entropy excludes convergence (the entropy is continuous), so the definition asks for
+as much as the entropy allows.
+
+\begin{theorem}\label{thm:sub}
+Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$, and suppose $D$ is
+continuous for $\tau$. Then an infinite mixture converges if and only if the entropies of its
+partial mixtures are bounded. If it converges, then every submixture converges, every
+reordering converges to the same ensemble,
+$\sum_ip_i\ens_i=p_I\sum_{i\in I}\frac{p_i}{p_I}\ens_i+\bar p_I\sum_{i\notin I}\frac{p_i}{\bar p_I}\ens_i$,
+and $S(\sum_ip_i\ens_i)=\lim_nS(m_n)$.
+\end{theorem}
+
+\begin{proof}
+A convergent mixture has $S(m_n)\to S(\sum_ip_i\ens_i)$, so bounded entropies. For a submixture,
+concavity applied to $m_n=\frac{P^I_n}{P_n}m^I_n+(1-\frac{P^I_n}{P_n})m^{I^c}_n$ gives
+$S(m^I_n)\le\frac{P_n}{P^I_n}\big(S(m_n)-(1-\frac{P^I_n}{P_n})s_0\big)$, which is bounded; mixture
+completeness gives convergence. A reordered partial mixture $m^\sigma_n$ is a component of some
+$m_N$ with weight at least $P^\sigma_n$, so its entropy is bounded in the same way and it
+converges. Since $D$ is $\tau$-continuous, $\tau$-limits are $D$-limits, and
+$D(m_n,m^\sigma_n)\to0$ (Proposition~\ref{prop:cauchy}) makes them equal. The regrouping of
+Theorem~\ref{thm:Dcomplete} passes to the limit by continuity of mixing, and the last
+statement is continuity of $S$.
+\end{proof}
+
+\section{The standard cases}\label{sec:std}
+
+We take the discrete classical, continuous classical and quantum ensemble spaces with finite
+entropy, as the book's verification of the axiom of entropy suggests.
+
+\begin{proposition}\label{prop:Dstd}
+Classically $D(\ens[a],\ens[b])=\frac12\int|\rho_{\ens[a]}-\rho_{\ens[b]}|\,d\mu$ (a sum in the
+discrete case), the total variation distance. In quantum mechanics
+$D(\rho,\sigma)=\frac12\operatorname{tr}|\rho-\sigma|$, the trace distance. The infimum is
+attained \chk. Equivalently, $D$ is the largest difference of the probabilities of ``yes''
+that the two ensembles give in a single yes/no test (an event, or a projective
+measurement).
+\end{proposition}
+
+\begin{proof}
+$\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ means $\rho_{\ens[a]}-\rho_{\ens[b]}=k(\rho_{\ens[d]}-\rho_{\ens[c]})$.
+Since $\rho_{\ens[c]}\ge0$, $k\rho_{\ens[d]}\ge(\rho_{\ens[a]}-\rho_{\ens[b]})^+$, and integrating,
+$k\ge T$, the total variation. For $k=T$ take $\rho_{\ens[c]}=(\rho_{\ens[b]}-\rho_{\ens[a]})^+/T$
+and $\rho_{\ens[d]}=(\rho_{\ens[a]}-\rho_{\ens[b]})^+/T$ \chk. They have finite entropy because
+$\rho_{\ens[c]}\le\rho_{\ens[b]}/T$ and $\rho_{\ens[d]}\le\rho_{\ens[a]}/T$. In the quantum case
+the same argument uses the projector onto the positive part of $\rho-\sigma$; the parts
+$(\rho-\sigma)^\pm/T$ have finite entropy because their eigenvalues are bounded by those of
+$\sigma$ and $\rho$ (Weyl's monotonicity, $\sigma-\rho\le\sigma$) \chk. The last statement is
+Proposition~\ref{prop:D}(e) with $F$ the probability of ``yes'', equality being reached by the
+event $\{\rho_{\ens[a]}>\rho_{\ens[b]}\}$ or by the projector.
+\end{proof}
+
+\begin{proposition}[Briët--Harremoës]\label{prop:BH}
+In the standard cases
+\[
+1-I\Big(\frac{1+D}2\Big)\le MS\le D,\qquad 1-I\Big(\frac{1+D}2\Big)\ge\frac{D^2}{2\ln2}\qquad\chk.
+\]
+\end{proposition}
+
+This is \cite[Thm.~9 for $\alpha=1$; Thm.~14]{BrietHarremoes2009} in our units, for
+densities by finite partitions, since $MS$ and $D$ are both suprema over finite partitions of
+phase space. The second
+inequality follows from $\frac{d^2}{dD^2}\big(1-I(\frac{1+D}2)\big)=\frac1{\ln2\,(1-D^2)}$
+\chk. Both bounds are attained on two-outcome distributions. So in the standard cases $MS$,
+$\sqrt{MS}$ and $D$ have the same Cauchy sequences and define the same topology $\tau_D$, and
+$\sqrt{MS}$ is itself a metric \cite{EndresSchindelin2003,Virosztek2021}.
+
+The book observes that the entropy is not continuous for $\tau_D$ and that the topology of the
+standard cases must be refined. The next theorem identifies the least refinement.
+
+\begin{theorem}\label{thm:tauS}
+In the three standard cases let $\tauS$ be the topology of the metric
+$D(\ens[a],\ens[b])+|S(\ens[a])-S(\ens[b])|$. Then:
+\begin{enumerate}
+\item[(a)] $(\Ens,\tauS)$ satisfies the axioms of ensemble, mixture and entropy;
+\item[(b)] every topology on $\Ens$ that satisfies these axioms contains $\tauS$;
+\item[(c)] in infinite dimension $\tauS$ is strictly finer than $\tau_D$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\tauS$ is metric, hence Hausdorff. The map $\ens\mapsto(\rho_{\ens},S(\ens))$ embeds
+$\Ens$ isometrically (up to the factor $\frac12$) in the separable space $L^1(\mu)\times\mathbb R$,
+or trace class $\times\,\mathbb R$; subspaces of separable metric spaces are separable, so
+$\tauS$ is second countable. $S$ is continuous by construction. For mixing, write
+$S(p\ens[a]+\bar p\ens[b])=MS_p(\ens[a],\ens[b])+pS(\ens[a])+\bar pS(\ens[b])$; it suffices that
+the gap $MS_p$ is continuous for $D$. Classically, with $\rho=p\rho_{\ens[a]}+\bar p\rho_{\ens[b]}$
+and $u=p\rho_{\ens[a]}/\rho$, the gap is $\int\rho\,g\,d\mu$ with
+$g=u\log\frac up+\bar u\log\frac{\bar u}{\bar p}\in[0,\log\frac1{\min(p,\bar p)}]$, so the
+integrands are dominated by a multiple of $\rho$, which converges in $L^1$, and dominated
+convergence applies (near $p\in\{0,1\}$ use $MS_p\le I(p)$). In the quantum case the gap
+is the Holevo quantity of the classical--quantum state
+$\omega=p\,|0\rangle\langle0|\otimes\ens[a]+\bar p\,|1\rangle\langle1|\otimes\ens[b]$, namely
+$I(p)-S(X|Q)_\omega$, and Winter's continuity bound for the conditional entropy of such states
+\cite[Lemma~2]{Winter2016} gives
+\[
+\begin{gathered}
+|MS_p(\ens[a],\ens[b])-MS_{p'}(\ens[a]',\ens[b]')|\le|I(p)-I(p')|+\epsilon+(1+\epsilon)\,
+I\Big(\frac\epsilon{1+\epsilon}\Big),\\
+\epsilon\le|p-p'|+pD(\ens[a],\ens[a]')+\bar pD(\ens[b],\ens[b]')\qquad\chk.
+\end{gathered}
+\]
+Together with Proposition~\ref{prop:D}(d) this makes mixing continuous.
+(b) If $\tau$ satisfies the axioms, $MS$ is $\tau$-continuous, so $\ens[a]_n\to\ens[a]$ in $\tau$
+gives $MS(\ens[a]_n,\ens[a])\to0$, hence $D(\ens[a]_n,\ens[a])\to0$ by
+Proposition~\ref{prop:BH}, and $S(\ens[a]_n)\to S(\ens[a])$. So the identity
+$(\Ens,\tau)\to(\Ens,\tauS)$ is sequentially continuous, hence continuous because $\tau$ is
+first countable.
+(c) The book's example $p^{(n)}=(1-\frac1n)\delta_1+\frac1n\cdot$(uniform on $2^n$ new
+outcomes) has $D(p^{(n)},\delta_1)=\frac1n$ but $S(p^{(n)})=I(\frac1n)+1\to1\ne0$ \chk.
+\end{proof}
+
+\paragraph{Meaning.} Any topology of verifiable statements must at least decide how well a
+single test can tell an ensemble from another and how much variability it has. $\tauS$
+decides exactly these and nothing more. Whether the physical topology is $\tauS$ or finer,
+for example because some quantities must have finite and continuous expectations, is a
+separate question (Remark~\ref{rem:N}).
+
+\begin{theorem}\label{thm:mcstd}
+The discrete classical and the quantum spaces with finite entropy and the topology $\tauS$ are
+mixture complete. An infinite mixture converges in them if and only if the entropies of its
+partial mixtures are bounded, and Theorem~\ref{thm:sub} applies.
+\end{theorem}
+
+\begin{proof}
+Here $S\ge0$. Let $\sup_nS(m_n)<\infty$. (1) The partial mixtures are $D$-Cauchy, so they
+converge in total variation (trace norm) to a distribution (density operator) $m$, because
+those form a closed set. (2) Concavity and $S\ge0$ give $S(m_{n'})\ge\frac{P_n}{P_{n'}}S(m_n)$,
+so $\liminf_{n'}S(m_{n'})\ge P_nS(m_n)$ for every $n$, and the bounded sequence $S(m_n)$
+converges to some $s$. (3) The entropy is lower semicontinuous on all distributions (Fatou's
+lemma) and on all density operators \cite[Sec.~II.D.1]{Wehrl1978}, so $S(m)\le s$. (4) $m$
+has $m_n$ as a component with weight $P_n$, and concavity, which holds on the whole space with
+values in $[0,\infty]$, gives $S(m)\ge P_nS(m_n)$, hence $S(m)\ge s$. So $S(m)=s$ is finite,
+$m\in\Ens$, and $m_n\to m$ in $\tauS$. Theorem~\ref{thm:sub} applies with $s_0=0$, since $D$
+is $\tauS$-continuous.
+\end{proof}
+
+\begin{example}[The continuous classical space is not mixture complete]\label{ex:cont}
+Let the phase space have infinite Liouville volume. Choose pairwise disjoint regions of volume
+$A_i$ and $1/A_i$ (in units of $\mu$), $A_i=2^{2^i}$, and let $\ens_i$ be the equal mixture of
+the uniform distributions on the two regions of index $i$; let $p_i=2^{-i}$. Then
+$S(\ens_i)=1$ bit, the $\ens_i$ are pairwise orthogonal, $H(p)=2$ bits, and
+$S(m_n)\to3$ bits in every order, so the hypotheses of Proposition~\ref{prop:Sconv} hold.
+But $\int\ens_i|\log\ens_i|\,d\mu=\log A_i$, and in $m=\sum_ip_i\ens_i$ the narrow part of index
+$i$ contributes $\frac12(1-\frac{i+1}{2^i})$ to $\int m\log m$ and the broad part
+$-\frac12(1+\frac{i+1}{2^i})$ \chk. Hence $\int m\log^+m=\int m\log^-m=\infty$, the entropy of $m$ is not
+defined, and the $D$-limit $m$ is not in $\Ens$.
+\end{example}
+
+\paragraph{Meaning.} Each $\ens_i$ is half a very broad and half a very narrow preparation, with
+entropies that cancel. In the limit the broad parts carry unbounded entropy and the narrow
+parts unbounded negative entropy. A classical continuous entropy, unbounded below, cannot
+control this; the discrete and quantum entropies, bounded below by the entropy of a single
+state, can. The following condition, stronger than that of Proposition~\ref{prop:Sconv},
+suffices.
+
+\begin{proposition}\label{prop:contsuff}
+In the continuous classical space, if $H(p)<\infty$ and
+$\sum_ip_i\int\rho_{\ens_i}|\log\rho_{\ens_i}|\,d\mu<\infty$, then $\sum_ip_i\ens_i$ converges in
+$\tauS$, in every order, with every submixture, and
+$\sum_ip_iS(\ens_i)\le S(\sum_ip_i\ens_i)\le H(p)+\sum_ip_iS(\ens_i)$.
+\end{proposition}
+
+\begin{proof}
+Write $f(x)=-x\log x$ and $\rho=\sum_ip_i\rho_i$. Pointwise, concavity with $f(0)=0$ gives
+$f(\sum_{i\le n}p_i\rho_i)\ge\sum_{i\le n}p_if(\rho_i)$, and $\rho\ge p_i\rho_i$ gives
+$f(\rho)\le\sum_ip_if(\rho_i)+\sum_ip_i\rho_i\log\frac1{p_i}$. So
+$|f(\sum_{i\le n}p_i\rho_i)|$ is bounded by
+$\sum_ip_i|f(\rho_i)|+\sum_ip_i\rho_i\log\frac1{p_i}$, whose integral is finite by hypothesis.
+Dominated convergence gives $S(m_n)\to S(m)$ finite, and $D(m_n,m)\to0$. The hypotheses do not
+depend on order and pass to submixtures.
+\end{proof}
+
+\begin{remark}[Other quantities]\label{rem:N}
+The book's example $p_i=6/(\pi^2i^2)$ particles has finite entropy, $H(p)\approx2.362$
+bits \chk, so it converges in $\tauS$, although the mean particle number is infinite \chk.
+Excluding it needs a further requirement on a quantity. The proof of
+Theorem~\ref{thm:mcstd} works for any non-negative quantity $N$ in place of $S$, because
+$N(m_{n'})\ge\frac{P_n}{P_{n'}}N(m_n)$ and $N$ is lower semicontinuous by Fatou's lemma. This is
+where a Schwartz-type restriction, as discussed for the quantum case in the note on open
+problem QM3, would enter.
+\end{remark}
+
+\section{The mixing entropy as a uniformity}\label{sec:MS}
+
+\begin{example}[The axioms do not imply a Pinsker-type inequality]\label{ex:weighted}
+On distributions on $\mathbb N$ let $S_w(p)=-\sum_iw_ip_i\log p_i$ with $w_1=w_2=1$,
+$0<w_i\le1$ and $w_i\to0$, restricted to $S_w<\infty$, with the topology of the metric
+$D+|\Delta S_w|$. $S_w$ is strictly concave. Its mixing gap is $\sum_iw_i$ times
+non-negative terms whose unweighted sum is at most $I(p)$, so the upper variability bound
+holds, with equality exactly for disjoint supports inside $\{i:w_i=1\}$; this is
+orthogonality, and mixtures preserve it \chk. Mixing is continuous by the dominated-convergence
+argument of Theorem~\ref{thm:tauS}(a), each weighted term being bounded by
+$\log\frac1{\min(p,\bar p)}$ times the corresponding probability of the mixture.
+But $D(\delta_i,\delta_j)=1$ while $MS_w(\delta_i,\delta_j)=\frac{w_i+w_j}2\to0$ \chk.
+\end{example}
+
+In this space the point distributions $\delta_i$ form an $MS$-Cauchy sequence of pairwise
+separate preparations that no dilution brings together. A completeness notion based on $MS$ or
+$\sqrt{MS}$ would ask this sequence to converge, which is absurd; one based on $D$ does not.
+The $\delta_i$ with $i\ge3$ are separate but not orthogonal, so this space is not
+reducible in the sense of the open problem \lbl{pm-es-reducibility}, like the book's simplex
+with non-orthogonal extreme points. The continuity of $D$ for $\tau$, used in
+Theorem~\ref{thm:sub}, holds in this example by the choice of topology, but we do not see how
+to derive it from the axioms. Both would follow from
+\[
+\textbf{(P)}\qquad MS(\ens[a],\ens[b])\ge\psi\big(D(\ens[a],\ens[b])\big)\quad
+\text{for a universal increasing }\psi\text{ with }\psi(0)=0,\ \psi>0\text{ on }(0,1],
+\]
+because $MS$ is $\tau$-continuous. In the standard cases (P) holds with
+$\psi(D)=1-I(\frac{1+D}2)$, which is sharp. Physically (P) says that the entropy detects every
+difference that dilution cannot hide.
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item The real line of the divergent-submixture counterexample has $D\equiv0$ and admits no
+  entropy (Corollary~\ref{cor:ray}): the counterexample is not an ensemble space.
+\item The chapter introduction states that an ensemble space extends over a bounded interval in
+  each direction; Corollary~\ref{cor:ray} proves it.
+\item The book proves the Hausdorff property from the continuity of $MS$. Corollary~\ref{cor:phi}
+  gives in addition that $D$ separates ensembles.
+\item The two topologies of the lesson \emph{Topology of affine extensions}: the intrinsic norm
+  selects $\ell^1$ (Proposition~\ref{prop:norm}).
+\item The entropy discontinuity example converges for $D$ and $MS$ but not for $\tauS$
+  (Theorem~\ref{thm:tauS}(c)). It is not a sequence of partial mixtures: the largest fraction
+  of $p^{(n)}$ in $p^{(n+1)}$ is $\frac n{2(n+1)}<\frac12$ \chk, consistent with
+  Theorem~\ref{thm:mcstd}.
+\item The insight that a topology with continuous entropy and mixing must refine the standard
+  one becomes Theorem~\ref{thm:tauS}(b), with the least refinement identified.
+\item The particle-number example has finite entropy and infinite mean
+  (Remark~\ref{rem:N}).
+\item The book's bound $MS(\ens[a],p\ens[a]+\bar p\ens[c])\le\frac1{1+p}I(\frac{1+p}2)$ is
+  sharper than Corollary~\ref{cor:phi} on segments, as it should be.
+\end{enumerate}
+
+\section{What is settled and what is not}
+
+\paragraph{Exact, in every ensemble space.} The mixing distance and its properties
+(Proposition~\ref{prop:D}); the bound $MS\le\varphi(D)$ and the metric property
+(Theorem~\ref{thm:MSD}, Corollary~\ref{cor:phi}); the absence of rays
+(Corollary~\ref{cor:ray}); the normed space of differences (Proposition~\ref{prop:norm}); the
+Cauchy property of all partial mixtures (Proposition~\ref{prop:cauchy}); the completion
+(Theorem~\ref{thm:Dcomplete}); the entropy bounds and the necessary condition $H(p)<\infty$
+(Proposition~\ref{prop:finmix}, Corollary~\ref{cor:nec}, Proposition~\ref{prop:Sconv}); the
+consequences of mixture completeness (Theorem~\ref{thm:sub}); the counterexample to
+Pinsker-type inequalities (Example~\ref{ex:weighted}).
+
+\paragraph{Exact, in the standard cases, with cited inputs.} $D$ as total variation and trace
+distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
+(Proposition~\ref{prop:BH}); the coarsest admissible topology $\tauS$
+(Theorem~\ref{thm:tauS}, quantum mixing continuity from Winter's bound); mixture completeness of
+the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
+semicontinuity from Wehrl); the failure for the continuous classical space and a sufficient
+condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is approximate.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{A physical reason for (P).} Is there a requirement on preparations that gives a
+  Pinsker-type inequality? Does reducibility imply it? Independently of (P): is $D$
+  continuous for $\tau$ in every ensemble space?
+\item \emph{Continuous classical completeness.} Bounded entropy does not suffice. A candidate
+  is to bound the \emph{absolute entropy}
+  $|S|(\ens)=\sup\sum_jq_j|S(\ens[f]_j)|$ over orthogonal decompositions
+  $\ens=\sum_jq_j\ens[f]_j$, which is expressible in the book's terms and should equal
+  $\int\rho|\log\rho|\,d\mu$ up to bounded terms. Not proved.
+\item \emph{The physical topology.} Is it $\tauS$, or finer because of quantities that must
+  have finite expectation (Remark~\ref{rem:N})? This links to the Schwartz spaces of the
+  quantum chapter.
+\item \emph{Convex integrals} (\lbl{pm-es-ConvexIntegralProblem}). Joint convexity,
+  Proposition~\ref{prop:D}(d), gives by induction and continuity
+  $D(\sum_ip_i\ens[a]_i,\sum_ip_i\ens[a]'_i)\le\sum_ip_iD(\ens[a]_i,\ens[a]'_i)$ whenever both
+  mixtures converge for $D$, so approximations
+  over partitions whose cells have small $D$-diameter differ little whatever the
+  representatives. Whether mixture completeness suffices for the limits is the next step.
+\item \emph{Sharpness of $\varphi$.} Is~\eqref{eq:phi} attained in some ensemble space?
+\item \emph{Phase space.} For atomless measures the completed and the mixture-complete
+  classical spaces depend only on the measure algebra, entropy included, so neither recovers
+  the phase space (compare \lbl{pm-es-reducibility}). This information must come from
+  further structure, such as the quantities of item 3.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} Replace ``We would need a notion of completeness, which
+is for now left as an open problem'' in \emph{Finite and infinite mixtures} by
+Definition~\ref{def:D}, Proposition~\ref{prop:cauchy} and Definition~\ref{def:mc}. Add
+Corollaries~\ref{cor:phi} and~\ref{cor:ray} to \emph{Mixing entropy as pseudo-distance}. In the
+verification of the axiom of entropy for the standard cases, the refined topology is
+$\tauS$ of Theorem~\ref{thm:tauS}.
+
+\begin{thebibliography}{9}
+\bibitem{BrietHarremoes2009} J. Briët, P. Harremoës, \emph{Properties of classical and
+  quantum Jensen--Shannon divergence}, Phys.\ Rev.\ A 79 (2009) 052311, arXiv:0806.4472.
+\bibitem{EndresSchindelin2003} D. M. Endres, J. E. Schindelin, \emph{A new metric for
+  probability distributions}, IEEE Trans.\ Inf.\ Theory 49 (2003) 1858--1860.
+\bibitem{Gudder1973} S. Gudder, \emph{Convex structures and operational quantum mechanics},
+  Commun.\ Math.\ Phys.\ 29 (1973) 249--264.
+\bibitem{Virosztek2021} D. Virosztek, \emph{The metric property of the quantum
+  Jensen--Shannon divergence}, Adv.\ Math.\ 380 (2021) 107595, arXiv:1910.10447.
+\bibitem{Wehrl1978} A. Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ 50
+  (1978) 221--260.
+\bibitem{Winter2016} A. Winter, \emph{Tight uniform continuity bounds for quantum entropies:
+  conditional entropy, relative entropy distance and energy constraints}, Commun.\ Math.\
+  Phys.\ 347 (2016) 291--313, arXiv:1507.07775.
+\end{thebibliography}
+
+\end{document}
