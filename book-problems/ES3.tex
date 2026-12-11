@@ -349,6 +349,17 @@ small dilution. The book's example $p^{(n)}=(1-\frac1n)\delta_1+\frac1n\,U_{2^n}
 uniform on $N$ new outcomes, is the extreme case: $p^{(n)}\pk{1/n}\delta_1=\delta_1\pk{1/n}U_{2^n}$
 \chk, the diluent has $n$ bits, and $S(p^{(n)})-S(\delta_1)=I(\frac1n)+1\le\varphi(\frac1n)+1$ \chk.
 
+\paragraph{Comparison.} In the standard cases the best dilution is the Jordan--Hahn
+decomposition: with $k=D(\ens[a],\ens[b])$, $\ens[d]$ and $\ens[c]$ the normalized positive and
+negative parts of $\rho_{\ens[a]}-\rho_{\ens[b]}$ [ES4, Prop.~16]. For this choice Audenaert et
+al.\ prove the tight bound $S(\ens[a])-S(\ens[b])\le I(k)+k(S(\ens[d])-S(\ens[c]))$ for quantum
+states, also in infinite dimension \cite[Thm.~1]{Audenaert2024}. Lemma~\ref{lem:dil} has
+$\varphi(k)$ in place of $I(k)$, and $\varphi(k)-I(k)=(1+k)\log(1+k)+(1-k)\log(1-k)\ge0$ \chk. The
+difference is small, of order $k^2$, and it is the price of using only the axioms: their proof uses
+that the two parts are orthogonal, which an abstract dilution need not be. What is new in
+Lemma~\ref{lem:dil} is therefore its validity in every ensemble space and for every
+dilution, not its strength in the quantum case.
+
 For a finite mixture with weights $q$ let
 $\chi(q;\ens_1,\dots,\ens_n)=S(\sum_iq_i\ens_i)-\sum_iq_iS(\ens_i)$ be its mixing entropy, the
 variability added by the random selection. $MS(\ens[a],\ens[b])=\chi(\frac12,\frac12;\ens[a],\ens[b])$, and
@@ -620,7 +631,8 @@ integral in $\hEns$ whose entropy is undefined. Existence there needs a conditio
 
 \paragraph{Exact, in every ensemble space.} The weight and pairing bounds
 (Proposition~\ref{prop:weights}, Theorem~\ref{thm:coupling}); the entropy across a dilution
-(Lemma~\ref{lem:dil}); the continuity of the mixing entropy (Theorem~\ref{thm:chi}), with the
+(Lemma~\ref{lem:dil}; in the quantum case it is weaker than the tight bound of
+\cite{Audenaert2024}); the continuity of the mixing entropy (Theorem~\ref{thm:chi}), with the
 example that shows the information term is needed (Example~\ref{ex:fresh}).
 
 \paragraph{Exact, under assumption (C).} The existence of fine partitions
@@ -670,6 +682,9 @@ Theorem~\ref{thm:std}, and record Example~\ref{ex:curve}: refinement in the topo
 not make the limit independent of the representatives.
 
 \begin{thebibliography}{9}
+\bibitem{Audenaert2024} K. Audenaert, B. Bergh, N. Datta, M. G. Jabbour, \'A. Capel,
+  P. Gondolf, \emph{Continuity bounds for quantum entropies arising from a fundamental entropic
+  inequality}, arXiv:2408.15306 (2024).
 \bibitem{CapraroFritz2013} V. Capraro, T. Fritz, \emph{On the axiomatization of convex subsets
   of Banach spaces}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013) 2127--2135, arXiv:1105.1270.
 \bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem

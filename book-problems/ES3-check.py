@@ -185,6 +185,27 @@ for trial in range(30):
 assert worst > 0
 print(f'ok   S(a) - S(b) <= phi(k) + k(S(d) - S(c)) on random classical and 3x3 quantum (margin {mp.nstr(worst, 3)})')
 
+# comparison with Audenaert et al. 2024, Thm 1: I(k) in place of phi(k)
+kk = sp.symbols('k', positive=True)
+gap = (1 + kk)*sp.log(1 + kk) + (1 - kk)*sp.log(1 - kk)       # (phi - I)*ln 2
+phiI = ((1 + kk)*sp.log(1 + kk) - kk*sp.log(kk)) - (-kk*sp.log(kk) - (1 - kk)*sp.log(1 - kk))
+assert sp.simplify(phiI - gap) == 0
+assert gap.subs(kk, 0) == 0 and sp.diff(gap, kk).subs(kk, 0) == 0
+assert sp.simplify(sp.diff(gap, kk, 2) - (1/(1 + kk) + 1/(1 - kk))) == 0   # convex on (0,1)
+assert sp.limit(gap/kk**2, kk, 0) == 1                                       # order k^2
+w2 = mp.inf
+for trial in range(40):
+    av, bv = rnd_dist(6), rnd_dist(6)
+    T, c, d = opt_cd_classical(av, bv)
+    w2 = min(w2, h2(T) + T*(H2(d) - H2(c)) - (H2(av) - H2(bv)))
+for trial in range(20):
+    A, B = rnd_rho(3), rnd_rho(3)
+    P, N = posneg(A - B)
+    T = tdist(A, B)
+    w2 = min(w2, h2(T) + T*(S_q(P/T) - S_q(N/T)) - (S_q(A) - S_q(B)))
+assert w2 >= 0
+print(f'ok   phi(k) - I(k) = (1+k)log(1+k) + (1-k)log(1-k) >= 0, ~k^2/ln2; Audenaert bound holds on samples (margin {mp.nstr(w2, 3)})')
+
 # book example p^(n) = (1-1/n) delta_1 + (1/n) U(2^n): a +_k delta_1 = delta_1 +_k U with k = 1/n
 worst = mp.inf
 for n in range(2, 9):
