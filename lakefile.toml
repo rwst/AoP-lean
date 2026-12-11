@@ -7,7 +7,7 @@ defaultTargets = ["ForMathlib", "SuperpositionAndLinearity", "SuperpositionAndMu
   "BornRuleEntropy", "ClassicalUncertaintyPrinciple", "PureStatesNotEnough", "NonLinearQuantum",
   "InconsistentConvergence", "SchwartzMomentProblem", "EntropyTopology", "HilbertUnphysicality",
   "SchwartzNorms", "QuantumVectorSpaces", "UnitaryEntropy", "SchroedingerEvolution",
-  "ProjectiveMeasurement", "UnitaryProjectiveEvolution", "ForPhyslib"]
+  "ProjectiveMeasurement", "UnitaryProjectiveEvolution", "ForPhyslib", "EnsembleSpace"]
 
 # physlib's own pin is Mathlib v4.35.0; the root Mathlib below takes precedence.
 # Pinned (2026-10-30): the infinite-dimensional layer builds on PhyslibAlpha (trace class,
@@ -42,6 +42,12 @@ globs = ["ForMathlib.+"]
 [[lean_lib]]
 name = "ForPhyslib"
 globs = ["ForPhyslib.+"]
+
+# Ensemble spaces: the axioms of the book's chapter "Ensemble spaces" and the results of the
+# chapter that the book-problem notes ES1, ES3, ES4 rely on.
+[[lean_lib]]
+name = "EnsembleSpace"
+globs = ["EnsembleSpace.+"]
 
 # Technical brief: directional vectors vs quantum state vectors.
 [[lean_lib]]
