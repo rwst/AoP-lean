@@ -296,4 +296,42 @@ for _ in range(30):
     assert abs(val - (2*tt + 2*eta(tt) + tt*(H(ek) + H(a)))) < mp.mpf(10)**-45
 ok("nu(t.e_k) + nu(t.a) = 2t + 2eta(t) + t(S(e_k) + S(a))")
 
+# ---------------------------------------------------------------- literature comparisons
+# Ribe's function F0(x) = sum x_i ln x_i - (sum x_i) ln(sum x_i) equals -m S_nats(b) on x = m b
+mm = sp.symbols('m', positive=True)
+bs = sp.symbols('b1:4', positive=True)
+F0 = sum(mm*b*sp.log(mm*b) for b in bs) - (mm*sum(bs))*sp.log(mm*sum(bs))
+target = mm*sum(b*sp.log(b) for b in bs)       # = -m S_nats(b) when sum b = 1
+expr = sp.expand_log(F0 - target, force=True).subs(bs[2], 1 - bs[0] - bs[1])
+assert sp.simplify(expr) == 0
+ok("Ribe F0(m b) = -m S(b) (nats) for a probability vector b")
+# quasilinearity: 0 <= Sigma(x+y) - Sigma(x) - Sigma(y) <= m(x)+m(y) bits
+gmax = mp.mpf(0)
+for _ in range(100):
+    b, c = [mp.mpf(x) for x in rnd_dist(5)], [mp.mpf(x) for x in rnd_dist(5)]
+    r, s = mp.mpf(random.randint(1, 50))/10, mp.mpf(random.randint(1, 50))/10
+    mixd = [(r*u + s*v)/(r+s) for u, v in zip(b, c)]
+    gap = (r+s)*H(mixd) - r*H(b) - s*H(c)
+    assert gap >= 0 and gap <= r + s
+    gmax = max(gmax, gap/(r+s))
+print("      max quasilinearity gap / mass = %.4f bit" % gmax)
+ok("extensive entropy quasilinear with constant 1 bit")
+# phi(eps) >= I(eps) on (0,1]
+e_ = sp.symbols('e', positive=True)
+diff = (1+e_)*sp.log(1+e_) + (1-e_)*sp.log(1-e_)   # (phi - I)*ln2
+assert sp.simplify(sp.diff(diff, e_, 2) - (1/(1+e_) + 1/(1-e_))) == 0   # convex on (0,1)
+assert diff.subs(e_, 0) == 0 and sp.diff(diff, e_).subs(e_, 0) == 0
+worst = min(mp.mpf((1+x)*mp.log(1+x) - x*mp.log(x)) - (-x*mp.log(x) - (1-x)*mp.log(1-x))
+            for x in [mp.mpf(k)/1000 for k in range(1, 1000)])
+assert worst > 0
+print("      min (phi - I)*ln2 on grid %.3e" % worst)
+ok("phi(eps) >= I(eps): phi - I = [(1+e)ln(1+e) + (1-e)ln(1-e)]/ln2 >= 0")
+# N(tP) for a pure state = t + eta(t); convex minorant of F(t) = t + eta(t) on [0,1] is t
+for k in range(1, 37):
+    tt = mp.mpf(k)/100
+    assert abs(sum(eta(x) for x in [tt, 0, 0]) + tt - (tt + eta(tt))) == 0
+    assert tt + eta(tt) >= tt                       # F >= t
+assert 1 + eta(1) == 1                              # F(1) = 1, so t is the largest convex minorant
+ok("nu(t.P) = t + eta(t); F(t) >= t with F(1) = 1")
+
 print("all checks passed")

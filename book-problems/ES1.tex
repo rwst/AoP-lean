@@ -101,7 +101,9 @@ locally convex, and how all this differs from a topological completion.
   weighted ensemble as pooling $s$ of $\ens[d]$ with $r$ of $\ens[c]$
   (Definition~\ref{def:cone}, Theorem~\ref{thm:V}). Equivalence, well-definedness and the
   vector space axioms follow from cancellativity of pooling (Lemma~\ref{lem:cone}), which is
-  the book's theorem \lbl{pm-es-ensembleSpaceCancellative}.
+  the book's theorem \lbl{pm-es-ensembleSpaceCancellative}. The mathematics is known (Stone;
+  Gudder; in categorical form Cho); what is new is that the book's relation is exactly this
+  construction, and the reading in terms of preparations.
 \item \emph{Three extensions, no origin.} $W$ is built directly as differences of weighted
   ensembles (Theorem~\ref{thm:W}); the mass $m$ is linear, $V=\ker m$, the affine extension is
   $\aff=m^{-1}(1)$ and $\Ens$ is its positive part. Every element of $W$ is $r\ens[b]-s\ens[c]$,
@@ -129,6 +131,9 @@ locally convex, and how all this differs from a topological completion.
   a weighted ensemble defines a Hausdorff vector topology $\TS$ on $W$
   (Theorem~\ref{thm:TS}). In the discrete classical and quantum cases it induces on $\Ens$
   exactly the coarsest topology $\tauS$ that satisfies the axioms, and $W$ is complete.
+  Classically $(W,\TS)$ is a known non-locally convex Orlicz sequence space. Its continuous
+  linear functionals are exactly the bounded statistical quantities, so the entropy adds
+  verifiable statements but no new linear quantities (Proposition~\ref{prop:mackey}).
   (d) In finite dimension a compatible Hausdorff vector topology exists if and only if the
   ensemble topology is Euclidean (Proposition~\ref{prop:findim}); the book's disk refined by
   parabolas has none.
@@ -242,10 +247,17 @@ $\cone\to W$ is cancellation, and $j$ is affine because
 $\w1{(p\ens[a]+\bar p\ens[b])}=\w p{\ens[a]}+\w{\bar p}{\ens[b]}$.
 \end{proof}
 
-This is the Grothendieck construction applied to pooling, which Capraro and Fritz point out
-behind Stone's embedding theorem \cite[Thm.~4 and p.~6]{CapraroFritz2013}, \cite[Thm.~2]{Stone1949}.
-Stone uses a quotient of the free vector space instead; the weighted ensembles make each
-step a statement about preparations.
+This is the Grothendieck construction applied to pooling. Capraro and Fritz point out that it
+lies behind Stone's embedding theorem \cite[Thm.~4 and p.~6]{CapraroFritz2013},
+\cite[Thm.~2]{Stone1949}; Stone himself uses a quotient of the free vector space. Gudder works
+with the same space $K-K$ for a convex set already lying in a vector space
+\cite[Sec.~3]{Gudder1973}. The construction is in Cho's thesis in categorical form: the weighted
+ensembles are the cancellative weight cone of a convex set, its Grothendieck group is a directed
+ordered vector space, and cancellative convex sets, cancellative weight modules and
+semi-base-norm spaces are equivalent categories \cite[Lemma~7.2.3(ii), Thm.~7.2.12]{Cho2019}.
+New here is the observation that the book's relation \eqref{eq:book-rel} is the Grothendieck
+relation, so that its verification needs nothing beyond cancellation, and the reading of each
+step as a statement about preparations.
 
 \begin{theorem}[The book's construction]\label{thm:V}
 Let $V=\ker m$. Every $v\in V$ is $\w r{\ens[b]}-\w r{\ens[c]}$ for some $r\ge0$ and
@@ -338,6 +350,9 @@ $\tilde F(x-y)=F(x)-F(y)$ is well defined and linear; uniqueness holds because $
 $W$. For an affine space, choose an origin in it and apply the first part to the vector part;
 restrict to $\aff$. The rest is the standard consequence of a universal property.
 \end{proof}
+
+For convex sets inside a vector space, the linear extension of affine maps is due to Gudder
+\cite[Thm.~3.4]{Gudder1973}.
 
 For a statistical quantity $F$, $\tilde F$ is the book's extension
 \[
@@ -446,6 +461,11 @@ $w=v+t\,j(\ens[a])$: $\beta(w)\le2\|v\|+|t|$, and $|t|\le\beta(w)$, $2\|v\|=\bet
 $\|w\|_1\le r+s$, with equality for $w^\pm$, which are admissible by Proposition~\ref{prop:Wstd}.
 \end{proof}
 
+$\beta$ is Gudder's natural seminorm, and (b) is his identity $\rho_1=2\rho$ for the intrinsic
+metric \cite[Lemma~3.1, Thm.~3.2 and p.~260]{Gudder1973}. The quantum case of (d), including the
+minimality of the positive and negative parts, is his Lemma~3.8. The base-norm setting is
+the one of \cite[Sec.~7.2]{Cho2019}.
+
 So the linear extension is always a normed, hence Hausdorff and locally convex, space, and
 the embedding is isometric for $2D$. It is continuous for the ensemble topology whenever $D$
 is (the assumption (C) of \cite{ES3}), as in the standard cases. It preserves the ensemble
@@ -511,6 +531,19 @@ both terms are $\ge0$. (c) $trS(\ens[b])+\eta(tr)\to0$.
 
 So the upper variability bound, read for portions, says that pooling never creates
 variability beyond what the portions carry; it can only destroy some by overlap.
+
+\begin{remark}[The entropy axioms and Ribe's function]\label{rem:ribe}
+Let $\Sigma(\w r{\ens[b]})=r\,S(\ens[b])$ be the extensive entropy, so that $\Sh=\Sigma+\eta(m)$.
+Concavity and the upper variability bound with $I\le1$ say together that
+$0\le\Sigma(x+y)-\Sigma(x)-\Sigma(y)\le m(x)+m(y)$ (in bits). In the language of
+non-locally convex space theory, $\Sigma$ is a quasilinear map on the cone. For finitely
+supported positive sequences, $-\ln2\cdot\Sigma$ is Ribe's function
+$F_0(x)=\sum_ix_i\ln|x_i|-(\sum_ix_i)\ln|\sum_ix_i|$ \chk. Ribe used it to build a
+non-locally convex twisted sum of $\mathbb R$ and $\ell^1$ \cite{Ribe1979}, in the form stated
+in \cite{Peck1993}. So the book's two entropy axioms say exactly that the extensive entropy is
+quasilinear with constant one bit. The topology $\TS$ below uses the same function in a
+different way, as an Orlicz modulus.
+\end{remark}
 
 \begin{definition}\label{def:N}
 Let $c_0=\frac1e$. For $x\in\cone$ put $\nu(x)=\min\{c_0,\,m(x)+\Sh(x)\}$ if $m(x)<c_0$ and
@@ -596,6 +629,39 @@ preserves the coarsest admissible ensemble topology. It also gives the completen
 \cite{ES4} a second answer: the entropy defines a uniformity ($G$) for which these spaces are
 complete, not merely mixture complete.
 
+The entropy estimate of (c) comes from the dilution lemma of \cite{ES3}, which holds in every
+ensemble space. For the optimal decomposition $\rho_1-\rho_2=\epsilon(\rho_+-\rho_-)$ in the
+quantum case, Audenaert et al.\ prove the tight bound
+$S(\rho_1)-S(\rho_2)\le\epsilon S(\rho_+)-\epsilon S(\rho_-)+I(\epsilon)$, also in infinite
+dimension \cite[Thm.~1]{Audenaert2024}. Ours has $\varphi(\epsilon)\ge I(\epsilon)$ \chk{} in
+place of $I(\epsilon)$; the difference is the price of using only the axioms.
+
+\begin{proposition}[Dual and Mackey topology]\label{prop:mackey}
+In the discrete classical and quantum cases a seminorm on $W$ is $\TS$-continuous if and only if
+it is $\beta$-continuous. Hence the $\TS$-continuous linear functionals on $W$ are exactly the
+extensions $\tilde F$ of the bounded statistical quantities, and the finest locally convex
+topology coarser than $\TS$ is that of the base norm.
+\end{proposition}
+
+\begin{proof}
+$\beta$-continuous seminorms are $\TS$-continuous because $N\ge\min\{c_0,\beta\}$. Conversely let
+$p$ be $\TS$-continuous, so $p\le1$ on $\{N<\delta\}$. For a pure state $P$ (a point mass,
+a rank-one projector), $N(tP)=\nu(\w tP)=t+\eta(t)$ \chk{} does not depend on $P$. Choose $t$
+with $t+\eta(t)<\delta$; then $p(P)\le\frac1t$ for every $P$. For $w$ of finite support or
+finite rank, the spectral decomposition $w=\sum_k\lambda_kP_k$ gives $p(w)\le\frac1t\beta(w)$.
+Such $w$ are $\TS$-dense: for the truncation $w_K$ to the $K$ largest $|\lambda_k|$,
+$N(w-w_K)\le\sum_{k>K}(|\lambda_k|+\eta(|\lambda_k|))\to0$. Since $p$ is $\TS$-continuous and
+$\beta$ is $\TS$-continuous, $p\le\frac1t\beta$ on $W$. For linear functionals take $p=|f|$
+and Proposition~\ref{prop:beta}(c).
+\end{proof}
+
+Classically, $(W,\TS)$ is the Orlicz sequence space $\ell_F$ with $F(t)=t+\eta(t)$ near $0$,
+which satisfies the $\Delta_2$-condition. Its Mackey topology is induced by the largest convex
+minorant of $F$ on $[0,1]$ \cite[Thm.~3.3]{Kalton1977}, and here that minorant is $t$ \chk;
+this is the classical half of Proposition~\ref{prop:mackey}. Physically, the entropy adds
+verifiable statements (``the variability is near $s$'') but no statistical quantities: every
+linear, continuous way of reading out an ensemble is already a bounded statistical quantity.
+
 \subsection{Local convexity fails}
 
 \begin{theorem}\label{thm:nolc}
@@ -642,8 +708,11 @@ in infinite dimension. The proposal of the first assessment, that statistical qu
 generate the topology so that local convexity is free, is therefore incompatible with a
 continuous entropy whenever (B) and arbitrarily large orthogonal families are present. The
 book's remark that weak convergence does not give entropy convergence is the same fact seen
-from the other side. Whether some strictly finer admissible topology is induced by a locally
-convex one is open.
+from the other side. In the terminology of Jamison, O'Brien and Taylor \cite{JOT1976} and of
+Roberts \cite{Roberts1978}, $(\Ens,\tauS)$ is not even \emph{weakly locally convex}. For
+\emph{compact} convex sets, weak local convexity is exactly what is needed for an affine
+homeomorphism onto a convex subset of a locally convex space \cite[Theorem]{Roberts1978}.
+Whether some strictly finer admissible topology is induced by a locally convex one is open.
 
 \subsection{Finite dimension}
 
@@ -729,8 +798,19 @@ convexity (Theorem~\ref{thm:nolc}).
 \paragraph{Exact, in the standard cases.} The description of $W$ (Proposition~\ref{prop:Wstd});
 $\beta$ as the $\ell^1$, $L^1$ and trace norms; $\TS$ inducing $\tauS$, completeness, and the
 absence of any locally convex topology inducing $\tauS$ in infinite dimension
-(Theorems~\ref{thm:TS}(d), \ref{thm:nolc}). The quantum steps use only the min--max principle
+(Theorems~\ref{thm:TS}(d), \ref{thm:nolc}); the dual and Mackey topology of $(W,\TS)$
+(Proposition~\ref{prop:mackey}). The quantum steps use only the min--max principle
 and Weyl's perturbation bound. No step is approximate.
+
+\paragraph{Known in the literature.} The construction of $W$ from a cancellative convex set
+\cite{Stone1949,CapraroFritz2013,Cho2019}, the base norm and the extension of affine maps
+\cite{Gudder1973}. In the classical case, $(W,\TS)$ as an Orlicz sequence space, its non-local
+convexity and its Mackey topology \cite{Kalton1977}; the quasilinearity of the extensive
+entropy in the form of Ribe's function \cite{Ribe1979,Peck1993}. To our knowledge, the
+following are new: the identification of the book's relation and of the standard $W$; the intrinsic
+entropic topology $\TS$ for any ensemble space satisfying (B); its coincidence with $\tauS$; the
+quantum case of Proposition~\ref{prop:mackey}; and Theorem~\ref{thm:nolc}(a), (b) on all locally
+convex topologies.
 
 \paragraph{Open.}
 \begin{enumerate}
@@ -750,7 +830,8 @@ and Weyl's perturbation bound. No step is approximate.
   replace $\eta$ in $\Sh$ by $|\eta|$, which is related to the absolute entropy of \cite{ES4}.
 \item \emph{General criterion.} Which ensemble topologies are induced by some Hausdorff vector
   topology on $W$? Continuity of affine combinations wherever they exist is necessary. In finite
-  dimension the answer is ``the Euclidean ones''; in general it is open.
+  dimension the answer is ``the Euclidean ones''. For compact convex sets and locally convex
+  targets the answer is weak local convexity \cite{Roberts1978}. In general it is open.
 \end{enumerate}
 
 \paragraph{Suggestion for the book.} In \emph{Vector space embedding}, replace the construction at
@@ -764,12 +845,30 @@ one. Suggested terms: \emph{weighted ensemble} for $\w r{\ens[b]}$, \emph{weight
 \emph{amount} for $r$, \emph{entropy contributed} for $\Sh$.
 
 \begin{thebibliography}{9}
+\bibitem{Audenaert2024} K. Audenaert, B. Bergh, N. Datta, M. G. Jabbour, \'A. Capel,
+  P. Gondolf, \emph{Continuity bounds for quantum entropies arising from a fundamental entropic
+  inequality}, arXiv:2408.15306 (2024).
 \bibitem{CapraroFritz2013} V. Capraro, T. Fritz, \emph{On the axiomatization of convex subsets of
   Banach spaces}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013) 2127--2135, arXiv:1105.1270.
+\bibitem{Cho2019} K. Cho, \emph{Effectuses in categorical quantum foundations}, PhD thesis,
+  Radboud University Nijmegen (2019), arXiv:1910.12198.
 \bibitem{ES3} R. Stephan, \emph{Convex integrals of ensembles}, note on the open problem
   \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3.tex} in this repository (2026).
 \bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
   \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{Gudder1973} S. Gudder, \emph{Convex structures and operational quantum mechanics},
+  Commun.\ Math.\ Phys.\ 29 (1973) 249--264.
+\bibitem{JOT1976} R. E. Jamison, R. C. O'Brien, P. D. Taylor, \emph{On embedding a compact
+  convex set into a locally convex topological vector space}, Pacific J.\ Math.\ 64 (1976)
+  no.~1.
+\bibitem{Kalton1977} N. J. Kalton, \emph{Orlicz sequence spaces without local convexity},
+  Math.\ Proc.\ Cambridge Philos.\ Soc.\ 81 (1977) 253--277.
+\bibitem{Peck1993} N. T. Peck, \emph{Twisted sums and a problem of Klee}, arXiv:math/9302205
+  (1993).
+\bibitem{Ribe1979} M. Ribe, \emph{Examples for the nonlocally convex three space problem},
+  Proc.\ Amer.\ Math.\ Soc.\ 73 (1979) 351--355.
+\bibitem{Roberts1978} J. W. Roberts, \emph{The embedding of compact convex sets in locally
+  convex spaces}, Canad.\ J.\ Math.\ 30 (1978) 449--454.
 \bibitem{Stone1949} M. H. Stone, \emph{Postulates for the barycentric calculus}, Ann.\ Mat.\ Pura
   Appl.\ (4) 29 (1949) 25--30.
 \end{thebibliography}
