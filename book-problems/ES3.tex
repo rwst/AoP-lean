@@ -1,0 +1,693 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\hEns}{\hat{\mathcal{E}}}
+\newcommand{\pk}[1]{\mathbin{+_{#1}}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\appr}{\mathsf{A}}
+
+\title{Convex integrals of ensembles}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We work out the open problem \emph{Convex integrals of ensembles} of the book
+\emph{Assumptions of Physics} (label \lbl{pm-es-ConvexIntegralProblem}) in the book's
+framework, building on the note on ensemble space completeness (ES4). A probability measure
+$p$ on the ensemble space describes a preparation that first selects a preparation procedure
+at random and then runs it; the integral $\int\ens\,dp$ is the ensemble it produces. We
+measure the size of a cell of a partition by the mixing distance $D$ of ES4, the least
+dilution that hides a difference. Then the book's approximations over refining partitions,
+with arbitrary representatives, always converge for $D$, to a limit that does not depend on
+the partitions or on the representatives. The limit has the expected statistics: every bounded
+statistical quantity takes the $p$-average of its values. Whether the limit is an ensemble, and
+whether the approximations converge in the topology of the ensemble space, is decided by the
+entropy. From the axioms alone we prove that the entropy can exceed that of a nearby ensemble
+only by the entropy of the preparations used to dilute it. From this follows a continuity
+bound for the mixing entropy of finite mixtures, which in quantum mechanics reproduces a
+known bound for the Holevo quantity up to one term. In the discrete classical and quantum
+spaces the approximations converge in the coarsest admissible topology if and only if the
+integral has finite entropy, provided the partitions refine in an entropy-weighted sense. Cells
+that are small in the topology are not enough: we give an example in which they shrink while
+the entropy of the approximations diverges. Every result is exact. Some inputs for the
+standard cases are cited.
+\end{abstract}
+
+\section{The problem and the answer}
+
+The book defines infinite mixtures $\sum_ip_i\ens_i$ as limits of finite mixtures and asks
+whether this extends to integrals. Let $p:\Sigma_{\Ens}\to[0,1]$ be a probability measure on the
+Borel sets of the ensemble space. A partition is a countable family of non-empty, pairwise
+disjoint Borel sets $\{A_i\}$ that covers $\Ens$; representatives are ensembles $\ens[a]_i\in A_i$;
+the approximation of $p$ over the partition with these representatives is the infinite mixture
+$\sum_ip(A_i)\ens[a]_i$, if it exists. The problem asks for a notion of increasing refinement of
+partitions such that the limit of the approximations, if it exists, does not depend on the
+sequence of partitions or on the choice of representatives.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{Refinement measured by dilution.} Measure a cell by its diameter for the mixing
+  distance $D$ of ES4 (the least relative amount of other preparations that makes two
+  ensembles equal) and refine so that the largest diameter of a cell of positive probability
+  tends to zero. If $D$ is continuous for the topology (assumption (C), true in the standard
+  cases), such partitions exist (Lemma~\ref{lem:part}). Any two approximations of mesh
+  $\delta$ and $\delta'$ are within $\delta+\delta'$ of each other, so the approximations converge
+  in the completion $\hEns$ of $\Ens$ for $D$. The limit $\int\ens\,dp$ does not depend on the
+  partitions or the representatives (Theorem~\ref{thm:int}).
+\item \emph{Uniqueness in the book's sense.} If the approximations converge in the topology of
+  $\Ens$ along some refining sequence, the limit is $\int\ens\,dp$ (Theorem~\ref{thm:int}(c)).
+  This answers the question as posed. Infinite mixtures are the integrals of discrete
+  measures, and every bounded statistical quantity satisfies $F(\int\ens\,dp)=\int F\,dp$.
+  Two random selections that can be paired so that the paired procedures are on average within
+  dilution $k$ produce ensembles within $k$ (Theorem~\ref{thm:coupling}).
+\item \emph{What the entropy adds, in every ensemble space.} If a dilution $k$ makes $\ens[a]$ and
+  $\ens[b]$ equal, $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$, then
+  $S(\ens[a])-S(\ens[b])\le\varphi(k)+k(S(\ens[d])-S(\ens[c]))$ (Lemma~\ref{lem:dil}). The
+  entropy fails to be continuous for $D$ only through the entropy of the diluting
+  preparations. For finite mixtures this gives a continuity bound for the mixing entropy
+  (Theorem~\ref{thm:chi}), with a term $\sum_iq_ik_i\log\frac1{q_i}$ that cannot be removed
+  (Example~\ref{ex:fresh}).
+\item \emph{Existence in the standard cases.} In the discrete classical and quantum spaces with
+  the coarsest admissible topology $\tauS$ of ES4, the integral has at least the average entropy
+  (Proposition~\ref{prop:jensen}). The approximations converge in $\tauS$ for all
+  representatives if and only if $S(\int\ens\,dp)<\infty$, provided the partitions are
+  refined so that the cells are small in $\tauS$ and the entropy-weighted mesh
+  $M=\sum_ip(A_i)\diam_D(A_i)\log\frac1{p(A_i)}$ tends to zero (Theorem~\ref{thm:std}).
+  Smallness in $\tauS$ alone is not enough (Example~\ref{ex:curve}), and even measures on a
+  convergent sequence can have integrals of infinite entropy (Example~\ref{ex:seq}): unlike a
+  complete convex set in Choquet theory, an ensemble space is not closed under integrals over
+  compact sets (Remark~\ref{rem:choquet}). In finite dimension, for
+  discrete measures, and for measures of small metric entropy, suitable partitions exist
+  (Proposition~\ref{prop:exist}).
+\end{enumerate}
+Every formula marked \chk{} is verified by \texttt{ES3-check.py}: identities in exact
+arithmetic, inequalities between logarithms at 50 decimal digits.
+
+\section{Notation and units}
+
+We use the conventions of the chapter \emph{Ensemble spaces} and of the note ES4
+\cite{ES4}, cited as [ES4, Prop.~2] and so on. Ensembles are $\ens,\ens[a],\ens[b],\dots\in\Ens$, $\bar
+p=1-p$, logarithms are in base two and entropies in bits. $I(p)=-p\log p-\bar p\log\bar p$ and
+$H(q)=-\sum_iq_i\log q_i$. For $k\ge0$,
+$\ens[a]\pk k\ens[c]=\frac1{1+k}\ens[a]+\frac k{1+k}\ens[c]$ selects $\ens[a]$ and $\ens[c]$ in the
+proportion $1:k$, and $\varphi(k)=(1+k)\log(1+k)-k\log k$ [ES4, Cor.~5].
+
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{9.4cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+p & probability measure on $\Ens$: a random selection of preparation procedures & 1\\
+\int\ens\,dp & the ensemble prepared by selecting with $p$ and running the selected procedure & --\\
+\Pi=\{A_i\} & partition of $\Ens$ into Borel cells; $p_i=p(A_i)$ & --, 1\\
+\appr(\Pi,\ens[a]) & approximation $\sum_ip_i\ens[a]_i$ with representatives $\ens[a]_i\in A_i$ & --\\
+D,\ k & mixing distance; a dilution: amount of other preparations, relative to the ensemble
+  itself & 1\\
+\delta_D(\Pi) & mesh: largest $D$-diameter of a cell of positive probability & 1\\
+\osc_S(\Pi) & largest spread of entropies within a cell of positive probability & bit\\
+\delta_S(\Pi) & mesh for $d_S=D+|\Delta S|$, the metric of $\tauS$; $\delta_D,\osc_S\le\delta_S$ & --\\
+M(\Pi) & entropy-weighted mesh, Definition~\ref{def:M} & bit\\
+W_D(p,q) & least average dilution over pairings of the two selections & 1\\
+S,\ \chi & entropy; mixing entropy of a mixture, $\chi=S(\text{mixture})-\text{average }S$ & bit\\
+F & bounded statistical quantity, values in $[F_-,F_+]$ & those of $F$\\
+\hEns & completion of $(\Ens,D)$; in the standard cases all distributions (density
+  operators), with $S\in[0,\infty]$ & --\\
+\hline
+\end{tabular}
+\end{center}
+A partition, representatives and approximations are those of the book. $\tau$ is the topology
+of $\Ens$, and $\Sigma_{\Ens}$ its Borel sets. In the quantum case ensembles are density
+operators. The standard cases are those of [ES4, Sec.~7]: the discrete classical, continuous
+classical and quantum spaces with finite entropy. In section~\ref{sec:std} we treat the
+discrete classical and the quantum space with the topology $\tauS$ of the metric
+$d_S(\ens[a],\ens[b])=D(\ens[a],\ens[b])+|S(\ens[a])-S(\ens[b])|$, the coarsest that satisfies the
+axioms [ES4, Thm.~18].
+
+One assumption enters section~\ref{sec:int}:
+\begin{itemize}
+\item[\textbf{(C)}] $D$ is continuous for $\tau$.
+\end{itemize}
+It holds in the standard cases with $\tauS$, and in every ensemble space in which the mixing
+entropy bounds $D$ from below (condition (P) of [ES4, Sec.~8]). Whether it holds in every
+ensemble space is open [ES4, open question~1].
+
+\section{The integral for the mixing distance}\label{sec:int}
+
+\paragraph{Meaning of the construction.} A measure $p$ on $\Ens$ is a preparation procedure in
+two stages: a random device selects a procedure, with probability $p(A)$ that it lies in $A$,
+and the selected procedure is run. A partition groups the procedures into cells, and an
+approximation replaces every procedure of a cell by one representative. If all procedures of
+a cell are within dilution $\delta$ of each other, the replacement can be hidden by diluting
+with a fraction $\delta$ of other preparations. The theorems of this section make this
+precise.
+
+\begin{lemma}\label{lem:part}
+Assume (C). Then $D$-balls are open, hence Borel; $(\Ens,D)$ is separable; and for every
+$\delta>0$ and every countable Borel partition $\Pi_0$ there is a countable Borel partition with
+$\delta_D\le\delta$ whose cells lie in cells of $\Pi_0$.
+\end{lemma}
+
+\begin{proof}
+A $D$-ball is open for $D$, hence for $\tau$ by (C). $\tau$ is second countable, so a countable
+set $Q=\{\ens[q]_1,\ens[q]_2,\dots\}$ is dense for $\tau$; every non-empty $D$-ball is $\tau$-open
+and meets $Q$. Put $B_j=\{\ens:D(\ens,\ens[q]_j)<\delta/2\}\setminus\bigcup_{l<j}\{\ens:D(\ens,\ens[q]_l)<\delta/2\}$,
+intersect with the cells of $\Pi_0$ and drop the empty sets.
+\end{proof}
+
+Approximations always exist in $\hEns$: the partial mixtures of $\sum_ip_i\ens[a]_i$ are
+$D$-Cauchy whatever the $\ens[a]_i$ [ES4, Prop.~8], and mixing extends to $\hEns$ [ES4, Thm.~9].
+Cells with $p_i=0$ drop out. Under (C), a limit in $\tau$ is also a limit for $D$, so the
+approximation in the book's sense, if it exists, is the element of $\hEns$ just described.
+
+\begin{proposition}\label{prop:weights}
+For $\ens[a]_i\in\hEns$ and probability vectors $w,v$,
+$D\big(\sum_iw_i\ens[a]_i,\sum_iv_i\ens[a]_i\big)\le\frac12\sum_i|w_i-v_i|$ \chk.
+\end{proposition}
+
+\begin{proof}
+For finitely many terms put $T=\frac12\sum_i|w_i-v_i|$. Both mixtures have the common component
+$\ens[z]=\sum_i\frac{\min(w_i,v_i)}{1-T}\ens[a]_i$ with weight $1-T$ \chk, and [ES4, Prop.~2(c)]
+gives $D\le T$. For countably many terms apply this to the normalized partial mixtures and pass
+to the limit, using that mixing is continuous on $\hEns$.
+\end{proof}
+
+\begin{theorem}[Pairing bound]\label{thm:coupling}
+Let $\ens[a]_i,\ens[b]_j\in\hEns$, and let $r_{ij}\ge0$ have row sums $p_i$ and column sums $q_j$,
+$\sum_{ij}r_{ij}=1$. Then
+\[
+D\Big(\sum_ip_i\ens[a]_i,\ \sum_jq_j\ens[b]_j\Big)\le\sum_{ij}r_{ij}\,D(\ens[a]_i,\ens[b]_j)\qquad\chk.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $F$ be a finite set of pairs with total weight $r_F$. The finite mixture
+$X_F=\sum_{(i,j)\in F}\frac{r_{ij}}{r_F}\ens[a]_i$ is a mixture of the $\ens[a]_i$ with weights
+$w_i=r_{iF}/r_F$, $r_{iF}=\sum_{j:(i,j)\in F}r_{ij}\le p_i$. Since $w_i\ge r_{iF}$,
+$\frac12\sum_i|w_i-p_i|=\sum_i(p_i-w_i)^+\le\sum_i(p_i-r_{iF})=1-r_F$ \chk, so
+Proposition~\ref{prop:weights} gives $D(X_F,\sum_ip_i\ens[a]_i)\le1-r_F$; the same holds for
+$Y_F=\sum_F\frac{r_{ij}}{r_F}\ens[b]_j$. Joint convexity [ES4, Prop.~2(d)], by induction, gives
+$D(X_F,Y_F)\le\sum_F\frac{r_{ij}}{r_F}D(\ens[a]_i,\ens[b]_j)$. Let $F$ exhaust all pairs.
+\end{proof}
+
+\paragraph{Meaning.} $r_{ij}$ is a joint selection that runs $\ens[a]_i$ in one preparation and
+$\ens[b]_j$ in the other. If the paired procedures are on average within dilution $k$, so are the
+two prepared ensembles. Classically this is the Kantorovich--Rubinstein bound with cost
+$D$; here it follows from mixing alone.
+
+\begin{definition}\label{def:int}
+For a Borel probability measure $p$ on $\Ens$, the \emph{convex integral} $\int\ens\,dp\in\hEns$ is
+the limit of the approximations $\appr(\Pi,\ens[a])$ as $\delta_D(\Pi)\to0$.
+\end{definition}
+
+\begin{theorem}\label{thm:int}
+Assume (C) and let $p,q$ be Borel probability measures on $\Ens$.
+\begin{enumerate}
+\item[(a)] For partitions of finite mesh and any representatives,
+  $D(\appr(\Pi,\ens[a]),\appr(\Pi',\ens[a]'))\le\delta_D(\Pi)+\delta_D(\Pi')$.
+\item[(b)] The limit of Definition~\ref{def:int} exists, does not depend on the partitions or the
+  representatives, and $D(\appr(\Pi,\ens[a]),\int\ens\,dp)\le\delta_D(\Pi)$.
+\item[(c)] If along some sequence with $\delta_D(\Pi_n)\to0$ the approximations exist in $\Ens$ and
+  converge for $\tau$, the limit is $\int\ens\,dp$. In particular such a limit does not depend on
+  the sequence or on the representatives.
+\item[(d)] $\int\ens\,d\delta_{\ens[x]}=\ens[x]$; for $p=\sum_ip_i\delta_{\ens_i}$, $\int\ens\,dp=\sum_ip_i\ens_i$;
+  $\int\ens\,d(\lambda p+\bar\lambda q)=\lambda\int\ens\,dp+\bar\lambda\int\ens\,dq$; and for a countable
+  Borel partition $\{B_k\}$, $\int\ens\,dp=\sum_kp(B_k)\int\ens\,dp_{B_k}$ with $p_{B_k}$ the
+  conditional measure.
+\item[(e)] Every bounded statistical quantity $F$ satisfies $F(\int\ens\,dp)=\int_{\Ens}F\,dp$, with $F$
+  extended to $\hEns$ by continuity.
+\item[(f)] $D(\int\ens\,dp,\int\ens\,dq)\le W_D(p,q)=\inf_\pi\int D\,d\pi$, over all measures $\pi$ on
+  $\Ens\times\Ens$ with marginals $p$ and $q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Take $r_{ij}=p(A_i\cap A'_j)$. If $r_{ij}>0$, both cells have positive probability and
+contain a common $\ens[x]$, so $D(\ens[a]_i,\ens[a]'_j)\le D(\ens[a]_i,\ens[x])+D(\ens[x],\ens[a]'_j)\le
+\delta_D(\Pi)+\delta_D(\Pi')$. Apply Theorem~\ref{thm:coupling}.
+(b) Partitions of arbitrarily small mesh exist by Lemma~\ref{lem:part}; by (a) the
+approximations are Cauchy as the mesh tends to zero, and $\hEns$ is complete. Let $\delta_D(\Pi')\to0$ in (a).
+(c) By (C) a $\tau$-limit is a $D$-limit, and (b) identifies it.
+(d) For $p=\sum_ip_i\delta_{\ens_i}$ pair each $\ens_i$, with weight $p_i$, with the representative of
+its cell, which lies within $\delta_D(\Pi)$ of it. Theorem~\ref{thm:coupling} gives
+$D(\appr(\Pi,\ens[a]),\sum_ip_i\ens_i)\le\delta_D(\Pi)$; the point mass is the case of one term.
+Linearity: on a common partition the approximations of $\lambda p+\bar\lambda q$ regroup into
+$\lambda$ times those of $p$ plus $\bar\lambda$ times those of $q$ [ES4, Thm.~9]. Associativity:
+take partitions that refine $\{B_k\}$ (Lemma~\ref{lem:part}) and regroup in the same way.
+(e) $F$ is $D$-Lipschitz with constant $F_+-F_-$ [ES4, Prop.~2(e)], so it extends to $\hEns$ and
+commutes with infinite mixtures. Hence $F(\appr(\Pi,\ens[a]))=\sum_ip_iF(\ens[a]_i)$, which differs
+from $\int F\,dp=\sum_i\int_{A_i}F\,dp$ by at most $(F_+-F_-)\delta_D(\Pi)$.
+(f) $D$ is Borel on $\Ens\times\Ens$ by (C) and second countability. For partitions $\Pi,\Pi'$
+of mesh at most $\delta$ the numbers $r_{ij}=\pi(A_i\times A'_j)$ pair $p_i$ with $q_j$, and
+$D(\ens[a]_i,\ens[a]'_j)\le D(\ens[x],\ens[y])+2\delta$ on $A_i\times A'_j$. Theorem~\ref{thm:coupling} gives
+$D(\appr(\Pi,\ens[a]),\appr(\Pi',\ens[a]'))\le\int D\,d\pi+2\delta$; let $\delta\to0$.
+\end{proof}
+
+\paragraph{Meaning.} (b) and (c) are the answer to the question as posed: as long as cells are
+measured by the dilution that hides differences within them, neither the partitions nor the
+representatives matter. (e) says that the integral has the statistics one expects of the
+two-stage procedure: the average of a bounded quantity is the $p$-average of its averages.
+If the bounded quantities separate the ensembles of $\hEns$, as in the standard cases by the
+book's characterization of statistical quantities, (e) determines $\int\ens\,dp$; this is
+the Pettis form of the integral used by Holevo and Shirokov for quantum states
+\cite{HolevoShirokov2005}.
+
+\begin{remark}[Relation to the literature]\label{rem:FP}
+By [ES4, Prop.~2(c)], $D(\lambda\ens[x]+\bar\lambda\ens[z],\lambda\ens[y]+\bar\lambda\ens[z])\le\lambda D(\ens[x],\ens[y])$,
+which is the compatibility condition (5.7) of Fritz and Perrone \cite{FritzPerrone2019} on the
+complete metric space $\hEns$. By their Theorem~5.2.1, $\hEns$ is an algebra of the Kantorovich
+monad, and by their Theorem~5.3.1, which rests on \cite{CapraroFritz2013}, it is a closed convex
+subset of a Banach space, in line with [ES4, Prop.~7]. Their structure map, defined on Radon
+measures of finite first moment, is short for the Wasserstein distance and is the mixture
+on finitely supported measures, so it agrees with our integral on measures with a
+Radon image in $\hEns$. Their construction from finite samples that become dense is the book's
+idea of combinations ``that become dense at infinity''. The part of the problem that concerns
+$D$ alone is therefore known in substance, as the first assessment expected. We derive it from
+mixing in a few lines, without Radon or moment conditions (since $D\le1$), and with the book's
+partitions. What is not in this literature is the entropy, which decides whether the limit
+is an ensemble and whether the approximations converge in the topology of $\Ens$.
+\end{remark}
+
+\begin{remark}[Choquet theory]\label{rem:choquet}
+In Choquet theory, the barycentre of a measure is the point at which every continuous linear
+functional takes its average \cite[p.~1]{Phelps2001}, \cite[Def.~1.1.1]{Winkler1985}; this is
+Theorem~\ref{thm:int}(e). For a bounded subset of a locally convex space the barycentre
+always exists in the completion, and the barycentre map is continuous (Haydon, in
+\cite[Prop.~1.1.3]{Winkler1985}). The proof covers the set by sets of small diameter, as
+Theorem~\ref{thm:int} does for the norm of [ES4, Prop.~7]. A set is \emph{measure convex} if it
+contains the barycentres of all measures on it \cite[Def.~1.2.1]{Winkler1985}. Complete bounded
+convex sets are measure convex (Khurana, \cite[Cor.~1.2.4]{Winkler1985}), so $\hEns$ is. Fremlin
+and Pryce characterize measure convexity as a weak completeness: closed convex hulls of compact
+subsets must be compact subsets of the set \cite[Prop.~1.2.5]{Winkler1985}. Winkler's first
+counterexample, $\sum_k2^{-k}\delta_{e_k}$ on the union of the finite simplices in $\ell^1$
+\cite[Sec.~1.2, Ex.~1]{Winkler1985}, has the same structure as [ES4, Ex.~10]. A physical ensemble
+space is not measure convex, even over compact sets (Example~\ref{ex:seq}). Its closure under
+integrals is decided by the entropy, which Choquet theory does not have. Finally, the
+existence of representing measures on the extreme points of non-compact sets is tied to the
+Radon--Nikodým property. $\ell^1$ has it, as does the trace class (a separable dual space), and
+$L^1$ does not \cite[Def.~16.11, Thm.~16.12]{Phelps2001}. This matches the book: discrete
+classical and quantum ensembles are integrals over pure states, while the continuous classical
+space has no extreme points.
+\end{remark}
+
+\section{Entropy across a dilution}\label{sec:ent}
+
+All results of this section hold in every ensemble space, without (C).
+
+\begin{lemma}[Entropy across a dilution]\label{lem:dil}
+If $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ with $k\ge0$, then
+\begin{equation}\label{eq:dil}
+S(\ens[a])-S(\ens[b])\le\varphi(k)+k\big(S(\ens[d])-S(\ens[c])\big)\qquad\chk.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\ens[x]$ be the common mixture and $\lambda=\frac k{1+k}$. Concavity on the first form gives
+$S(\ens[x])\ge(1-\lambda)S(\ens[a])+\lambda S(\ens[c])$; the upper variability bound on the second
+gives $S(\ens[x])\le I(\lambda)+(1-\lambda)S(\ens[b])+\lambda S(\ens[d])$. Subtract and multiply by
+$1+k$; $(1+k)I(\lambda)=\varphi(k)$ \chk. The difference between the two sides
+of~\eqref{eq:dil} is $1+k$ times the sum of the two gaps \chk.
+\end{proof}
+
+\paragraph{Meaning.} If adding a fraction $k$ of other preparations makes $\ens[a]$ and $\ens[b]$ the
+same ensemble, then $\ens[a]$ can have more variability than $\ens[b]$ by at most $\varphi(k)$, which
+is small for small $k$, plus $k$ times the excess variability of what was added to $\ens[b]$ over
+what was added to $\ens[a]$. The entropy is not continuous for $D$ [ES4, Thm.~18(c)], and the
+lemma says why: only the diluting preparations can carry a large entropy difference into a
+small dilution. The book's example $p^{(n)}=(1-\frac1n)\delta_1+\frac1n\,U_{2^n}$, with $U_N$
+uniform on $N$ new outcomes, is the extreme case: $p^{(n)}\pk{1/n}\delta_1=\delta_1\pk{1/n}U_{2^n}$
+\chk, the diluent has $n$ bits, and $S(p^{(n)})-S(\delta_1)=I(\frac1n)+1\le\varphi(\frac1n)+1$ \chk.
+
+For a finite mixture with weights $q$ let
+$\chi(q;\ens_1,\dots,\ens_n)=S(\sum_iq_i\ens_i)-\sum_iq_iS(\ens_i)$ be its mixing entropy, the
+variability added by the random selection. $MS(\ens[a],\ens[b])=\chi(\frac12,\frac12;\ens[a],\ens[b])$, and
+$0\le\chi\le H(q)$ with equality on the right for orthogonal ensembles [ES4, Prop.~11]. In
+quantum mechanics $\chi$ is the Holevo quantity of the ensemble $\{q_i,\ens_i\}$; classically it is
+the mutual information between the selection and the outcome.
+
+\begin{theorem}[Continuity of the mixing entropy]\label{thm:chi}
+Let $q$ be a finite probability vector and $\ens[a]_i,\ens[b]_i\in\Ens$ with $k_i=D(\ens[a]_i,\ens[b]_i)$,
+$K=\sum_iq_ik_i>0$ and $q'_i=q_ik_i/K$. Then
+\begin{equation}\label{eq:chi}
+\chi(q;\ens[a])-\chi(q;\ens[b])\le\varphi(K)+K\,H(q')+\sum_iq_i\varphi(k_i)
+\le\varphi(K)+\sum_iq_i\varphi(k_i)+\sum_iq_ik_i\log\frac1{q_i}\qquad\chk.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First let $k_i$ be such that $\ens[a]_i\pk{k_i}\ens[c]_i=\ens[b]_i\pk{k_i}\ens[d]_i$ for some
+$\ens[c]_i,\ens[d]_i$. Put $\ens[A]=\sum_iq_i\ens[a]_i$, $\ens[B]=\sum_iq_i\ens[b]_i$,
+$\ens[C]=\sum_iq'_i\ens[c]_i$, $\ens[D]=\sum_iq'_i\ens[d]_i$. Both $\ens[A]\pk K\ens[C]$ and
+$\ens[B]\pk K\ens[D]$ are the mixture of the common mixtures $\ens[x]_i$ with weights
+$q_i(1+k_i)/(1+K)$, so they are equal. Lemma~\ref{lem:dil} gives
+$S(\ens[A])-S(\ens[B])\le\varphi(K)+K(S(\ens[D])-S(\ens[C]))$. By [ES4, Prop.~11],
+$S(\ens[D])\le H(q')+\sum_iq'_iS(\ens[d]_i)$ and $S(\ens[C])\ge\sum_iq'_iS(\ens[c]_i)$, so
+$K(S(\ens[D])-S(\ens[C]))\le KH(q')+\sum_iq_ik_i(S(\ens[d]_i)-S(\ens[c]_i))$. Lemma~\ref{lem:dil} with the
+roles of $\ens[a]_i$ and $\ens[b]_i$ exchanged gives
+$k_i(S(\ens[d]_i)-S(\ens[c]_i))\le\varphi(k_i)+S(\ens[a]_i)-S(\ens[b]_i)$. Collecting terms gives the
+first inequality. For the second,
+$KH(q')=\sum_iq_ik_i\log\frac1{q_i}+K\sum_iq'_i\log\frac K{k_i}$ and the last sum is at most
+$\log\sum_iq'_i\frac K{k_i}=\log1=0$ by concavity of the logarithm \chk. Finally, $D$ is an
+infimum: apply the result to $k_i'\downarrow k_i$ and use continuity of the right-hand side.
+\end{proof}
+
+\paragraph{Meaning and comparison.} Replacing every component of a mixture by one within
+dilution $k_i$ changes the variability added by the selection by little, except for a term
+$\sum_iq_ik_i\log\frac1{q_i}$: the information that identifies the component, weighted by how
+much the component may change. In quantum mechanics, for ensembles with the same probabilities,
+Shirokov proved $|\chi(q;\ens[a])-\chi(q;\ens[b])|\le KH(q')+\varphi(K)$, and showed it is tight
+\cite[Prop.~5B and the remark after it; his $g$ is our $\varphi$, his $\varepsilon_0$ our $K$, his
+$\gamma$ our $q'$]{Shirokov2017}. The axioms alone give the same bound up to the extra term
+$\sum_iq_i\varphi(k_i)$. That term is the price of controlling the diluents by
+Lemma~\ref{lem:dil} instead of by the structure of trace-class operators.
+The random tests of \texttt{ES3-check.py} confirm both bounds.
+
+\begin{example}[The information term is needed]\label{ex:fresh}
+In the discrete classical space let $\ens[f]_i=(1-t_i)\delta_0+t_i\delta_1$ and
+$\ens[a]_i=(1-s)\ens[f]_i+s\,\delta_{i+1}$, so that each $\ens[a]_i$ carries a small admixture of an
+outcome that identifies $i$. Then $D(\ens[a]_i,\ens[f]_i)=s$ and
+$\chi(q;\ens[a])-\chi(q;\ens[f])=s\big(H(q)-\chi(q;\ens[f])\big)\ge s(H(q)-1)$ \chk, while the right-hand
+side of~\eqref{eq:chi} exceeds the left by at most $2\varphi(s)+s$ \chk. The change grows
+without bound with the number of components at fixed dilution $s$.
+\end{example}
+
+\section{The standard cases}\label{sec:std}
+
+In the discrete classical and the quantum space with $\tauS$ we use: $S\ge0$; on $\hEns$, the set
+of all distributions or density operators, $S$ takes values in $[0,\infty]$, is lower
+semicontinuous for $D$, concave, and satisfies the upper bound
+$S(\sum_iq_i\rho_i)\le H(q)+\sum_iq_iS(\rho_i)$ for countable mixtures
+\cite[Secs.~II.B and II.D.1]{Wehrl1978}; $D$ is attained, with $\ens[c],\ens[d]\in\Ens$ [ES4, Prop.~16];
+(C) holds [ES4, Thm.~18]. Since $D$ is the total variation or trace distance, convergence for
+$D$ is convergence of the probabilities of every event, uniformly in the event.
+
+\begin{proposition}[The integral has at least the average entropy]\label{prop:jensen}
+$S(\int\ens\,dp)\ge\int_{\Ens}S\,dp$. Hence the mixing entropy of $p$,
+$\chi(p)=S(\int\ens\,dp)-\int S\,dp$, lies in $[0,\infty]$ when $\int S\,dp<\infty$.
+\end{proposition}
+
+\begin{proof}
+Let $\ens[b]=\int\ens\,dp$ and $\{|j\rangle\}$ an eigenbasis of $\ens[b]$ (the outcomes, classically).
+$F_j(\rho)=\langle j|\rho|j\rangle$ is the probability of a yes/no test, a bounded statistical
+quantity, so $\langle j|\ens[b]|j\rangle=\int F_j\,dp$ by Theorem~\ref{thm:int}(e). With
+$\eta(x)=-x\log x$, concave and non-negative on $[0,1]$, Jensen's inequality and Tonelli's
+theorem give $S(\ens[b])=\sum_j\eta(\int F_j\,dp)\ge\int\sum_j\eta(F_j)\,dp\ge\int S\,dp$. The last
+step is the fact that deleting off-diagonal elements does not decrease entropy
+\cite[Sec.~II.C]{Wehrl1978} \chk.
+\end{proof}
+
+This matches the identity $\chi(p)=\int H(\rho\|\ens[b])\,p(d\rho)$ of Holevo and Shirokov
+\cite[Prop.~1]{HolevoShirokov2005}, which needs relative entropy; we only need yes/no tests.
+
+\begin{lemma}\label{lem:diluent}
+If $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ with $k=D(\ens[a],\ens[b])$ and $\ens[c],\ens[d]$ as in
+[ES4, Prop.~16], then $kS(\ens[d])\le S(\ens[a])$ classically and
+$kS(\ens[d])\le S(\ens[a])+2\frac{\log e}e$ in quantum mechanics \chk.
+\end{lemma}
+
+\begin{proof}
+$k\ens[d]=(\ens[a]-\ens[b])^+$. Classically $k\ens[d]\le\ens[a]$ pointwise, so
+$\ens[a]=k\ens[d]+(1-k)\ens[r]$ with $\ens[r]\ge0$, and concavity with $S\ge0$ gives $S(\ens[a])\ge kS(\ens[d])$.
+In quantum mechanics the eigenvalues $\mu_j$ of $k\ens[d]$ are at most those of $\ens[a]$, $\alpha_j$, in
+decreasing order (Weyl, since $\ens[a]-\ens[b]\le\ens[a]$) \chk, and
+$kS(\ens[d])=\sum_j\eta(\mu_j)-k\log\frac1k\le\sum_j\eta(\mu_j)$. $\eta$ increases on $[0,\frac1e]$,
+so $\eta(\mu_j)\le\eta(\alpha_j)$ when $\alpha_j\le\frac1e$; at most two $\alpha_j$ exceed $\frac1e$, and
+there $\eta(\mu_j)\le\max\eta=\frac{\log e}e$.
+\end{proof}
+
+\begin{definition}\label{def:M}
+The \emph{entropy-weighted mesh} of a partition is
+$M(\Pi)=\sum_ip_i\,\diam_D(A_i)\log\frac1{p_i}$, summed over the cells with $p_i>0$.
+\end{definition}
+
+\paragraph{Meaning.} $\log\frac1{p_i}$ is the information that identifies cell $i$, and
+$\diam_D(A_i)$ is the largest dilution by which a representative can differ from the other
+procedures of its cell. A representative may hide identifying information in its difference,
+as in Example~\ref{ex:fresh}, and $M$ bounds the entropy that this adds. Singleton cells contribute
+nothing, however small their probability.
+
+\begin{theorem}\label{thm:std}
+In the discrete classical and the quantum space with $\tauS$, let $p$ be a Borel probability
+measure on $\Ens$ and $\ens[b]=\int\ens\,dp\in\hEns$.
+\begin{enumerate}
+\item[(a)] If along some sequence with $\delta_D(\Pi_n)\to0$ the approximations exist and converge in
+  $\tauS$, the limit is $\ens[b]$, and $S(\ens[b])<\infty$.
+\item[(b)] If $S(\ens[b])<\infty$ and $M(\Pi)<\infty$, then for all representatives the approximation
+  $\appr=\appr(\Pi,\ens[a])$ exists in $\Ens$, and
+  \begin{equation}\label{eq:std}
+  D(\appr,\ens[b])\le\delta_D(\Pi),\qquad S(\appr)\le S(\ens[b])+2\varphi(\delta_D(\Pi))+M(\Pi)+\osc_S(\Pi).
+  \end{equation}
+\item[(c)] If $S(\ens[b])<\infty$, then along every sequence with $\delta_S(\Pi_n)\to0$ and $M(\Pi_n)\to0$, and
+  for all representatives, the approximations converge to $\ens[b]$ in $\tauS$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is Theorem~\ref{thm:int}(c); the limit lies in $\Ens$, whose entropies are finite.
+
+(b) Keep the cells with $p_i>0$. By Theorem~\ref{thm:int}(d), $\ens[b]=\sum_ip_i\ens[b]_i$ with
+$\ens[b]_i=\int\ens\,dp_{A_i}$, and concavity gives $p_iS(\ens[b]_i)\le S(\ens[b])$, so $\ens[b]_i\in\Ens$. By
+Theorem~\ref{thm:int}(f) with $\delta_{\ens[a]_i}$ and $p_{A_i}$,
+$k_i=D(\ens[a]_i,\ens[b]_i)\le\diam_D(A_i)$. Choose $\ens[c]_i,\ens[d]_i$ with
+$\ens[a]_i\pk{k_i}\ens[c]_i=\ens[b]_i\pk{k_i}\ens[d]_i$ [ES4, Prop.~16] and repeat the proof of
+Theorem~\ref{thm:chi} with countable mixtures in $\hEns$; the regroupings are rearrangements of
+absolutely convergent series of trace-class operators (or of $\ell^1$ sequences). The steps
+need finite entropies. $KH(q')\le M(\Pi)$. By Lemma~\ref{lem:diluent},
+$\sum_ip_ik_iS(\ens[d]_i)\le\sum_ip_iS(\ens[a]_i)+2\frac{\log e}e$. The sum $\sum_ip_iS(\ens[a]_i)$ is at most
+$\int S\,dp+\osc_S(\Pi)$, and $\int S\,dp\le S(\ens[b])$ by Proposition~\ref{prop:jensen}. So
+$S(\ens[D])<\infty$; the upper bound for $S(\ens[x])$ is then finite, and so are $S(\appr)$ and
+$S(\ens[C])$. The proof of Theorem~\ref{thm:chi} gives
+\[
+S(\appr)-S(\ens[b])\le\varphi(K)+KH(q')+\sum_ip_i\varphi(k_i)+\sum_ip_i\big(S(\ens[a]_i)-S(\ens[b]_i)\big).
+\]
+Here $K\le\delta_D(\Pi)$ and $k_i\le\delta_D(\Pi)$, and $\varphi$ is increasing. Proposition~\ref{prop:jensen}
+applied to $p_{A_i}$ gives $S(\ens[b]_i)\ge\frac1{p_i}\int_{A_i}S\,dp$, so the last sum is at most
+$\sum_i\int_{A_i}(S(\ens[a]_i)-S)\,dp\le\osc_S(\Pi)$. The partial mixtures $m_n$ of $\appr$ satisfy
+$S(\appr)\ge P_nS(m_n)$, so their entropies are bounded, and $\appr$ is their limit in $\tauS$
+[ES4, Thm.~19]. $D(\appr,\ens[b])\le\delta_D(\Pi)$ is Theorem~\ref{thm:int}(b).
+
+(c) $\delta_D,\osc_S\le\delta_S$. By (b), $D(\appr_n,\ens[b])\to0$ and $\limsup S(\appr_n)\le S(\ens[b])$;
+lower semicontinuity gives $\liminf S(\appr_n)\ge S(\ens[b])$.
+\end{proof}
+
+\paragraph{Meaning.} In these spaces an integral exists as an ensemble exactly when the
+two-stage procedure has finite variability. When it does, the book's construction works with
+arbitrary representatives, as long as each cell is small in the topology and the cells do
+not carry too much identifying information relative to their size. No condition beyond
+$S(\ens[b])<\infty$ is needed for the $D$-limit, and the entropy bound in~\eqref{eq:std} is one-sided
+because the lower bound comes free from lower semicontinuity.
+
+\begin{example}[Small cells are not enough]\label{ex:curve}
+In the discrete classical space let $\ens[f]_t=(1-t)\delta_0+t\delta_1$ and let $p$ be the image of
+the uniform measure on $[0,1]$; $t\mapsto\ens[f]_t$ is continuous for $\tauS$, since $D(\ens[f]_t,\ens[f]_{t'})=|t-t'|$
+and $S(\ens[f]_t)=I(t)$. By Theorem~\ref{thm:int}(e) with the probability of outcome $1$,
+$\ens[b]=\int\ens\,dp=\frac12\delta_0+\frac12\delta_1$, and $S(\ens[b])=1$ bit. For $n\ge2$ and $s\in(0,\frac12]$
+let the cells be $A_i=\{\ens[f]_t:t\in J_i\}\cup\{\ens[a]_i\}$, with $J_i$ the $n$ intervals of length
+$\frac1n$ and midpoints $t_i$, and $\ens[a]_i=(1-s)\ens[f]_{t_i}+s\,\delta_{i+1}$. The rest of $\Ens$ is
+partitioned by Lemma~\ref{lem:part} into cells of probability zero. With $\ens[a]_i$ as
+representatives,
+\[
+\appr_n=(1-s)\ens[b]+s\,U_n,\qquad S(\appr_n)=I(s)+(1-s)+s\log n\qquad\chk,
+\]
+where $U_n$ is uniform on the $n$ new outcomes. Using $|I(x)-I(y)|\le I(|x-y|)$, which follows
+from subadditivity and symmetry of $I$ \chk, the cells have $\delta_S\le2s+I(s)+\frac1n+I(\frac1n)$
+\chk. With $s_n=(\log n)^{-1/2}$ the mesh tends to zero, and $D(\appr_n,\ens[b])=s_n\to0$, but
+$S(\appr_n)-S(\ens[b])\ge\sqrt{\log n}-1/\sqrt{\log n}\to\infty$ \chk. The approximations do not
+converge in $\tauS$, nor in any topology that satisfies the axioms [ES4, Thm.~18(b)]. Here
+$M(\Pi_n)\ge s_n\log n\to\infty$, as Theorem~\ref{thm:std} requires. With the representatives
+$\ens[f]_{t_i}$ instead, $\appr_n=\ens[b]$ exactly. With countably many cells of probabilities $w_i$,
+$H(w)=\infty$, and a fixed $s$, the approximation has infinite entropy and does not exist in
+$\Ens$ at all.
+\end{example}
+
+So the notion of refinement must control identifying information, not only the size of
+cells in the topology. $M$ does this.
+
+\begin{example}[A convergent sequence whose integral is not an ensemble]\label{ex:seq}
+In the discrete classical space let $\ens[f]_n=(1-\varepsilon_n)\delta_0+\varepsilon_n\delta_n$ with
+$\varepsilon_n=1/\ln\ln n$ for $n\ge16$. Then $D(\ens[f]_n,\delta_0)=\varepsilon_n\to0$ and
+$S(\ens[f]_n)=I(\varepsilon_n)\to0$, so $K=\{\delta_0\}\cup\{\ens[f]_n\}$ is compact for $\tauS$. Let
+$p=\sum_nw_n\delta_{\ens[f]_n}$ with $w_n=c/(n\ln^2n)$, $c$ normalizing ($c\approx2.741\le\ln^216$
+\chk). Its integral $\ens[b]=(1-\sum_nw_n\varepsilon_n)\delta_0+\sum_nw_n\varepsilon_n\delta_n$ has
+\[
+S(\ens[b])\ge\sum_nw_n\varepsilon_n\log\frac1{w_n\varepsilon_n}\ge\frac c{\ln2}\sum_{n\ge16}\frac1{n\ln n\,\ln\ln n}=\infty
+\qquad\chk\ \text{(integral test)}.
+\]
+By Theorem~\ref{thm:std}(a) no sequence of approximations converges in $\tauS$, although every
+selected procedure lies in a compact set and the procedures converge to $\delta_0$. The small
+deviations $\varepsilon_n\delta_n$ identify the selected procedure, and their identifying information is
+unbounded. Measured by Fremlin and Pryce's criterion (Remark~\ref{rem:choquet}), the closed
+convex hull of the compact set $K$ leaves $\Ens$. Partitions into singletons have $M=0$ here;
+Theorem~\ref{thm:std} does not apply because $S(\ens[b])=\infty$.
+\end{example}
+
+\begin{example}[The book's qubit]\label{ex:qubit}
+The book observes that the maximally mixed qubit state is the equal mixture of any two opposite
+pure states, and also the equal mixture of the whole sphere. Let $p$ be the uniform measure on the
+pure states. By symmetry and Theorem~\ref{thm:int}(e), $\int\ens\,dp=\frac12\mathbb 1$ \chk, so
+$\chi(p)=1-0=1$ bit, the same as for two opposite states. For partitions of the sphere into
+$n_z\times n_\phi$ cells of equal area and representatives chosen at random in the cells,
+$S(\appr)=0.955,\ 0.998,\ 0.99993,\ 0.99999$ bits for $8,32,128,512$ cells \chk, and
+the cell-by-cell bound of Theorem~\ref{thm:chi}, with the exact cell barycentres, holds \chk.
+\end{example}
+
+\begin{proposition}[When suitable partitions exist]\label{prop:exist}
+Let $S(\int\ens\,dp)<\infty$. Partitions with $\delta_S\to0$ and $M\to0$ exist in each of the
+following cases, and then Theorem~\ref{thm:std}(c) applies.
+\begin{enumerate}
+\item[(a)] Finite dimension (finitely many outcomes, or $\dim\mathcal H<\infty$). There, every sequence
+  with $\delta_D\to0$ gives convergence in $\tauS$ for all representatives.
+\item[(b)] $p=\sum_ip_i\delta_{\ens_i}$ is discrete. Singleton cells give $\delta_S=M=0$ and
+  $\appr=\sum_ip_i\ens_i$, which recovers [ES4, Thm.~19].
+\item[(c)] The support of $p$ is covered by $N(\delta)$ balls of radius $\delta$ for $d_S$ with
+  $\delta\log N(\delta)\to0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\hEns$ is compact and $S$ is continuous on it, hence uniformly continuous for $D$, so $\tauS$
+is the topology of $D$; apply Theorem~\ref{thm:int}(b). (b) The cells of probability zero do not
+count. (c) Disjointify the balls; the cells of the support have $d_S$-diameter at most $2\delta$,
+and $M\le2\delta H(p_1,\dots,p_N)\le2\delta\log N(\delta)$.
+\end{proof}
+
+\begin{remark}[Unbounded quantities and the continuous classical space]\label{rem:other}
+Theorem~\ref{thm:int}(e) holds for bounded quantities only. The book's example of
+$p_i=6/(\pi^2i^2)$ particles is the integral of a discrete measure with finite entropy and
+infinite mean particle number [ES4, Rem.~22], so the integral exists while the average does not;
+a requirement on such quantities is a separate choice. In the continuous classical space
+Lemma~\ref{lem:dil} and Theorem~\ref{thm:chi} hold, but the entropy is neither bounded below nor
+lower semicontinuous, and [ES4, Ex.~20], read as the discrete measure $\sum_ip_i\delta_{\ens_i}$, has an
+integral in $\hEns$ whose entropy is undefined. Existence there needs a condition of the type of
+[ES4, Prop.~21].
+\end{remark}
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item Infinite mixtures are the integrals of discrete measures (Theorem~\ref{thm:int}(d)), and
+  for them Theorem~\ref{thm:std} reduces to the mixture completeness of [ES4, Thm.~19]
+  (Proposition~\ref{prop:exist}(b)).
+\item The maximally mixed qubit state as the equal mixture of the whole sphere
+  (\emph{Quantum ensemble spaces}, finite-dimensional case, in the chapter's introduction) is the integral of the uniform
+  measure, with one bit of mixing entropy (Example~\ref{ex:qubit}).
+\item The entropy-discontinuity example $p^{(n)}$ is the extreme case of Lemma~\ref{lem:dil}: a
+  dilution $\frac1n$ with a diluent of $n$ bits \chk.
+\item The book's remark that an infinite mixture of finite-entropy ensembles may have infinite
+  entropy becomes the necessary condition $S(\int\ens\,dp)<\infty$ of Theorem~\ref{thm:std}(a).
+\item The problem asks for independence from the partitions and the representatives. For
+  the $D$-limit this holds with no condition (Theorem~\ref{thm:int}). For the limit in the
+  topology it holds under the entropy-weighted refinement (Theorem~\ref{thm:std}), and
+  Example~\ref{ex:curve} shows that cells small in the topology are not enough.
+\item Statistical quantities: the book characterizes bounded quantities as expectations of
+  bounded random variables or observables. Theorem~\ref{thm:int}(e) says the integral is
+  compatible with these expectations, as the book's definition of the quantities as
+  continuous affine maps suggests.
+\end{enumerate}
+
+\section{What is settled and what is not}
+
+\paragraph{Exact, in every ensemble space.} The weight and pairing bounds
+(Proposition~\ref{prop:weights}, Theorem~\ref{thm:coupling}); the entropy across a dilution
+(Lemma~\ref{lem:dil}); the continuity of the mixing entropy (Theorem~\ref{thm:chi}), with the
+example that shows the information term is needed (Example~\ref{ex:fresh}).
+
+\paragraph{Exact, under assumption (C).} The existence of fine partitions
+(Lemma~\ref{lem:part}); the convex integral in $\hEns$, its independence from partitions and
+representatives, uniqueness of limits in $\tau$, and its properties (Theorem~\ref{thm:int}). The
+identification with the Kantorovich-monad structure of Fritz and Perrone
+(Remark~\ref{rem:FP}) and the comparison with Choquet theory (Remark~\ref{rem:choquet}) use
+their theorems.
+
+\paragraph{Exact, in the discrete classical and quantum spaces, with cited inputs.} The average
+entropy bound (Proposition~\ref{prop:jensen}, using \cite{Wehrl1978}); the diluent bound
+(Lemma~\ref{lem:diluent}); existence and convergence of integrals
+(Theorem~\ref{thm:std}, using [ES4, Prop.~16, Thms.~18, 19]); the counterexamples
+(Examples~\ref{ex:curve} and~\ref{ex:seq}); the cases with suitable partitions (Proposition~\ref{prop:exist}). No step
+is approximate.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Assumption (C).} Is $D$ continuous for $\tau$ in every ensemble space? This is
+  [ES4, open question~1]; without it the integral still exists in $\hEns$ for measures that admit
+  partitions of small $D$-mesh, but limits in $\tau$ need not be identified.
+\item \emph{Existence of suitable partitions.} Does every $p$ with $S(\int\ens\,dp)<\infty$ admit
+  partitions with $\delta_S\to0$ and $M\to0$? Proposition~\ref{prop:exist} covers finite
+  dimension, discrete measures and measures of small metric entropy. In general this is a
+  question about the $\varepsilon$-entropy of measures (the least entropy of a partition into cells of
+  diameter $\varepsilon$), weighted by $\varepsilon$.
+\item \emph{Necessity of $M\to0$.} Example~\ref{ex:curve} shows that a large $M$ can destroy
+  convergence. Whether every sequence with $\delta_S\to0$ but $M\not\to0$ admits representatives
+  for which the approximations fail to converge is open.
+\item \emph{Integral completeness.} In the standard discrete and quantum spaces, mixture
+  completeness [ES4, Def.~14] already gives closure under integrals of finite entropy
+  (Theorem~\ref{thm:std}). Does the same hold in every mixture complete ensemble space that
+  satisfies (C), or must closure under integrals be required separately? Example~\ref{ex:seq}
+  rules out the topological answer of Choquet theory (compact sets have measure convex hulls);
+  an entropic analogue of the Fremlin--Pryce characterization is what is missing.
+\item \emph{Continuous classical space.} Existence of integrals needs a substitute for lower
+  semicontinuity and a lower bound on the entropy (Remark~\ref{rem:other}).
+\item \emph{Sharpness.} Can the term $\sum_iq_i\varphi(k_i)$ of Theorem~\ref{thm:chi}, absent from
+  Shirokov's tight quantum bound, be removed using the axioms alone?
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} In \emph{Finite and infinite mixtures}, replace ``Another
+open problem is whether we can extend infinite convex combinations to integrals'' by
+Definition~\ref{def:int} and Theorem~\ref{thm:int}, with the mesh measured by the mixing distance.
+In the open problem, add Lemma~\ref{lem:dil}, the entropy-weighted mesh and
+Theorem~\ref{thm:std}, and record Example~\ref{ex:curve}: refinement in the topology alone does
+not make the limit independent of the representatives.
+
+\begin{thebibliography}{9}
+\bibitem{CapraroFritz2013} V. Capraro, T. Fritz, \emph{On the axiomatization of convex subsets
+  of Banach spaces}, Proc.\ Amer.\ Math.\ Soc.\ 141 (2013) 2127--2135, arXiv:1105.1270.
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4.tex} in this repository (2026).
+\bibitem{FritzPerrone2019} T. Fritz, P. Perrone, \emph{A probability monad as the colimit of
+  spaces of finite samples}, Theory Appl.\ Categ.\ 34 (2019) 170--220, arXiv:1712.05363.
+\bibitem{HolevoShirokov2005} A. S. Holevo, M. E. Shirokov, \emph{Continuous ensembles and the
+  $\chi$-capacity of infinite-dimensional channels}, Theory Probab.\ Appl.\ 50 (2005) 86--114,
+  arXiv:quant-ph/0408176.
+\bibitem{Phelps2001} R. R. Phelps, \emph{Lectures on Choquet's Theorem}, 2nd ed., Lecture Notes
+  in Math.\ 1757, Springer, Berlin (2001).
+\bibitem{Shirokov2017} M. E. Shirokov, \emph{Tight continuity bounds for the quantum conditional
+  mutual information, for the Holevo quantity and for capacities of quantum channels},
+  J.\ Math.\ Phys.\ 58 (2017) 102202, arXiv:1512.09047.
+\bibitem{Wehrl1978} A. Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ 50
+  (1978) 221--260.
+\bibitem{Winkler1985} G. Winkler, \emph{Choquet Order and Simplices, with Applications in
+  Probabilistic Models}, Lecture Notes in Math.\ 1145, Springer, Berlin (1985).
+\end{thebibliography}
+
+\end{document}
