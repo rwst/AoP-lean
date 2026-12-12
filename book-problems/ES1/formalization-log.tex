@@ -1,0 +1,397 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\pk}[1]{\oplus_{#1}}
+\newcommand{\Sh}{\hat S}
+\newcommand{\aff}{A}
+
+\title{Lean formalization of the note on affine and linear extensions of ensemble spaces (ES1):\\
+  log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the note on affine and linear extensions of ensemble
+spaces (\lean{book-problems/ES1/ES1.tex}) were checked in Lean, where the formal version differs
+from the note, and any problems found in it. It covers the general part of the note: the results
+that the note lists as exact in every ensemble space (Sections~3--5 and~7). The standard cases of
+Section~6 and the standard-case items of Section~7 are not formalized
+(Section~\ref{sec:not} of this log). The formalization builds on that of the notes ES4, ES4-op1
+and ES3 (\lean{book-problems/ES4/formalization-log.tex},
+\lean{book-problems/ES3/formalization-log.tex}), whose conventions it keeps.
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
+  \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) and TauCeti (commit \texttt{c1cbf6a}) as
+  further dependencies of the project; the files below use neither.
+\item Build: \texttt{lake build EnsembleSpace} in the project root.
+\item Every file is checked with \texttt{\#print axioms} on its main results. A result is
+  recorded here only if it depends on no axioms beyond \lean{propext},
+  \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
+\item Imports are kept to the Mathlib modules actually needed.
+\item Material that belongs in Mathlib is kept in \lean{ForMathlib/}, in Mathlib's directory
+  layout (library \lean{ForMathlib}).
+\end{itemize}
+
+\paragraph{Files.} Library \lean{EnsembleSpace}, directory \lean{EnsembleSpace/}:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{LinearExtension} & Sections~3--5: Definition~1, Lemma~2, Theorems~3 and~4,
+  Propositions~5--8 \\
+\lean{BaseNorm} & Section~7.1: Proposition~10(a)--(c), Proposition~11 \\
+\lean{EntropicTopology} & Section~7.2: Definition~12, Lemma~13, Remark~14, Definition~15,
+  Theorem~16(a)--(c) \\
+\lean{NonLocallyConvex} & Sections~7.3 and~7.4: Theorem~18, Proposition~19 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+New \lean{ForMathlib} material, in \lean{ForMathlib/Geometry/Convex/ConvexSpace/Cancellative.lean}
+(the linear extension of a convex space, Stone's embedding, from the ES4 formalization):
+\begin{itemize}
+\item \lean{LinearExtension.span_range_of}: the points of the convex space span its linear
+  extension; hence \lean{LinearExtension.linearMap_ext} and \lean{LinearExtension.eq_lift}: a
+  linear map on the linear extension is determined by its values on the points.
+\item \lean{LinearExtension.mass}: the linear functional that is $1$ on the points.
+\end{itemize}
+
+\paragraph{Conventions throughout.}
+\begin{itemize}
+\item \emph{The linear extension.} $W$ is \lean{LinearExtension}~$\mathbb R$~$X$ of the ES4
+  formalization: the free vector space on $X$ modulo the relations that identify a point with its
+  representations as convex combinations. The embedding $j$ is \lean{LinearExtension.of}, the mass
+  $m$ is \lean{LinearExtension.mass}. The space of differences $V$ is \lean{Differences}~$X$ of
+  ES4 Proposition~7, a subspace of $W$ (inclusion \lean{Differences.val}); its elements
+  $r(\mathsf b - \mathsf c)$ are $r\cdot$\lean{diff}~$\mathsf b$~$\mathsf c$, and its norm is the
+  norm of ES4 Proposition~7.
+\item \emph{Weighted ensembles} are the inductive type \lean{WeightedEnsemble}~$X$ with
+  constructors \lean{zero} and \lean{pos}~$r$~$h_r$~$\mathsf b$ ($r > 0$); rescaling is by
+  $t \in \mathbb R_{\ge0}$ (\lean{NNReal}). \lean{toW} sends $r\cdot\mathsf b$ to $r\,j(\mathsf b)$.
+\item \emph{Entropy in nats}, as for ES4 and ES3. $\eta(x) = -x\log x$ is \lean{Real.negMulLog},
+  $I$ is \lean{binEntropy}, $\varphi$ is \lean{mixingBound}. The constant $c_0 = 1/e$ is
+  \lean{exp}~$(-1)$: $\eta$ increases on $[0, 1/e]$ in every base. Definitions~12 and~15 are read in
+  nats, so $\Sh$, $\nu$ and $N$ are those of the note with the entropy in nats. This changes $N$,
+  which adds a weight and an entropy, but not the topology it defines: the two versions of $\nu$
+  are within a factor $\log 2$ of each other. The statements of Theorem~16 and of Remark~14 hold
+  as printed with nats in place of bits (Remark~14 with the constant $\log 2$ in place of one bit).
+\item \emph{Assumption (B)} is the class \lean{NonnegEntropy}~$X$: $S \ge 0$.
+\item \emph{Type synonyms.} The normed space $(W, \beta)$ is \lean{BaseNormed}~$X$, the space
+  $(W, \sigma)$ of Proposition~11 is \lean{WeakExtension}~$X$, and $(W, \mathcal T_S)$ is
+  \lean{EntropicExtension}~$X$. Each is $W$ with one more structure, and \lean{ofW} is the
+  identity map onto it.
+\end{itemize}
+
+%======================================================================
+
+\section{Weighted ensembles, the linear extension and the space of differences (note,
+Sections 3 and 4)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Definition~1: weighted ensembles, pooling, rescaling, weight & \lean{WeightedEnsemble},
+  \lean{WeightedEnsemble.pos_add_pos}, \lean{WeightedEnsemble.weight} \\
+Lemma~2: commutative monoid, cancellative & instance
+  \lean{AddCancelCommMonoid}~(\lean{WeightedEnsemble}~$X$) \\
+Lemma~2: scalar laws & instance \lean{Module}~\lean{NNReal}~(\lean{WeightedEnsemble}~$X$) \\
+Lemma~2: $m$ additive, $m(x) = 0$ only for $x = 0$ & \lean{WeightedEnsemble.weight_add},
+  \lean{WeightedEnsemble.weight_smul}, \lean{WeightedEnsemble.weight_eq_zero_iff} \\
+Theorem~3: $\mathcal C$ embeds in $W$ & \lean{WeightedEnsemble.toW_injective},
+  \lean{WeightedEnsemble.toW_add}, \lean{WeightedEnsemble.toW_smul} \\
+Theorem~3: every element is $x - y$ & \lean{WeightedEnsemble.exists_eq_toW_sub_toW} \\
+Theorem~3: $x - y = x' - y'$ iff $x + y' = x' + y$ & \lean{WeightedEnsemble.toW_sub_toW_eq_iff} \\
+Theorem~3: $W$ is the Grothendieck group & \lean{WeightedEnsemble.grothendieckEquiv} \\
+Theorem~3: $m(x - y) = m(x) - m(y)$ & \lean{WeightedEnsemble.mass_toW} \\
+Theorem~3: $j$ injective and affine & \lean{LinearExtension.of_injective}, \lean{of_mix} \\
+Theorem~4: $V = \ker m$ & \lean{diffSubmodule_eq_ker_mass}, \lean{mass_val} \\
+Theorem~4: every $v \in V$ is $r(\mathsf b - \mathsf c)$ & \lean{exists_eq_smul_diff} (ES4) \\
+Theorem~4(a): the book's relation & \lean{smul_diff_eq_smul_diff_iff} \\
+Theorem~4(b): the book's addition and scalar multiplication & \lean{smul_diff_add_smul_diff},
+  \lean{exists_smul_smul_diff}, \lean{neg_diff} (ES4) \\
+Theorem~4(c): $\iota_{\mathsf a}(\mathsf b) = j(\mathsf b) - j(\mathsf a)$ & \lean{val_diff} \\
+Proposition~5: normal form $r\,j(\mathsf b) - s\,j(\mathsf c)$, $m = r - s$ &
+  \lean{exists_eq_smul_of_sub_smul_of}, \lean{mass_smul_of_sub_smul_of} \\
+Proposition~5: $\aff = m^{-1}(1)$ & \lean{mass_eq_one_iff} \\
+Proposition~5: formal affine combinations & \lean{sum_smul_of_eq_finMix} \\
+Proposition~5: membership in $j(\mathcal E)$ & \lean{smul_of_sub_smul_of_eq_of_iff},
+  \lean{smul_of_sub_smul_of_mem_range_iff} \\
+Proposition~5: $j(\mathcal E) = \aff \cap \mathcal C$ & \lean{range_of_eq} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{The construction of $W$.} The note builds $W$ as classes of pairs of weighted
+  ensembles. Lean takes the linear extension of ES4, which already is a real vector space, and
+  proves that \lean{toW} has the properties that characterize the Grothendieck construction:
+  it is additive, injective and homogeneous, every element is \lean{toW}~$x$ $-$ \lean{toW}~$y$, and
+  two such differences agree exactly under the Grothendieck relation. \lean{grothendieckEquiv}
+  identifies $W$ with Mathlib's Grothendieck group of the monoid of weighted ensembles.
+\item \emph{Lemma~2.} Pooling and rescaling are defined by the formulas of Definition~1. The
+  monoid and scalar laws are transported along the injective map \lean{toW} instead of being
+  checked from the mixing axioms. This uses cancellativity, which every ensemble space has, earlier
+  than the note does.
+\item \emph{Theorem~4(a)} is stated for $r, s \ge 0$, $r + s > 0$ as
+  $p\,\mathsf b + \bar p\,\mathsf e = p\,\mathsf c + \bar p\,\mathsf d$ with $p = r/(r+s)$, which is
+  the book's relation with the two sides of the right-hand mixture in the other order.
+\item \emph{Proposition~5, affine combinations.} \lean{sum_smul_of_eq_finMix} assumes at least
+  one negative coefficient; otherwise $s = 0$ and the combination is a mixture. The mixtures are the
+  finite mixtures \lean{finMix} of ES4.
+\item \emph{Proposition~5, membership.} The condition
+  $\mathsf b = \frac1{1+s}\mathsf a + \frac s{1+s}\mathsf c$ is $\mathsf b = \mathsf a \pk s
+  \mathsf c$ (\lean{dilute}).
+\end{itemize}
+
+%======================================================================
+
+\section{Origins and uniqueness (note, Section 5)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~6: $\theta_{\mathsf a} : W \cong V \oplus \mathbb R$ & \lean{originEquiv},
+  \lean{originEquiv_symm_apply}, \lean{val_originEquiv_fst}, \lean{originEquiv_snd} \\
+Proposition~6: $\theta_{\mathsf a} \circ j = j_{\mathsf a}$ & \lean{originEquiv_of} \\
+Proposition~6: $V \to V \oplus 0$, $\aff \to V \oplus 1$ & \lean{originEquiv_val},
+  \lean{originEquiv_mem_iff} \\
+Proposition~6: change of origin & \lean{originEquiv_symm_trans} \\
+Proposition~7: linear extension $\tilde F$ & \lean{extendLinear}, \lean{extendLinear_of},
+  \lean{extendLinear_smul_of_sub_smul_of} \\
+Proposition~7: uniqueness & \lean{eq_extendLinear} \\
+Proposition~7: mixture preserving maps & \lean{mapW}, \lean{mapW_of}, \lean{mass_mapW},
+  \lean{eq_mapW} \\
+Proposition~11: $\tilde 1 = m$ & \lean{mass_eq_extendLinear} \\
+Proposition~8: $K_{\mathsf a}$ & \lean{rootedCone} \\
+Proposition~8(a) & \lean{mem_rootedCone_iff} \\
+Proposition~8(b) & \lean{convex_rootedCone}, \lean{add_mem_rootedCone},
+  \lean{smul_mem_rootedCone}, \lean{span_rootedCone} \\
+Proposition~8(c) & \lean{rootedCone_eq_univ_iff}, with \lean{IsInternal} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item $V \oplus \mathbb R$ is the product \lean{Differences}~$X \times \mathbb R$.
+\item \emph{Proposition~7.} An affine map is a map $F : \mathcal E \to M$ into a real vector space
+  with $F(p\mathsf a + \bar p\mathsf b) = pF(\mathsf a) + \bar pF(\mathsf b)$; it respects all
+  finite mixtures (\lean{map_sConvexComb_of_mix'}). The extension to affine maps into an affine
+  space is not formalized (Section~\ref{sec:not}). The statement that $W$, $V$, $\aff$ are
+  determined up to unique isomorphism is the uniqueness statement \lean{eq_extendLinear}, not a
+  separate theorem.
+\item \emph{Proposition~8(c).} An internal point is one of which every ensemble is a component:
+  for every $\mathsf c$ there are $p \in (0,1]$ and $\mathsf d$ with $\mathsf a = p\,\mathsf c +
+  \bar p\,\mathsf d$ (\lean{IsInternal}), as in the note.
+\end{itemize}
+
+%======================================================================
+
+\section{The base norm and the weak topology (note, Section 7.1)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$\beta$ & \lean{baseNorm} \\
+Proposition~10(a): seminorm & \lean{baseNorm_add_le}, \lean{baseNorm_smul},
+  \lean{baseNorm_zero}, \lean{baseNorm_nonneg} \\
+Proposition~10(a): $|m(w)| \le \beta(w)$ & \lean{abs_mass_le_baseNorm} \\
+Proposition~10(a): norm & \lean{eq_zero_of_baseNorm_eq_zero},
+  \lean{BaseNormed.normedSpaceCore}; instances \lean{NormedAddCommGroup},
+  \lean{NormedSpace}~$\mathbb R$ on \lean{BaseNormed}~$X$ \\
+Proposition~10(a): Minkowski functional & \lean{baseNorm_eq_gauge}, with
+  \lean{mem_convexHull_iff} \\
+Proposition~10(b): $\beta(j\mathsf a - j\mathsf b) = 2D(\mathsf a, \mathsf b)$ &
+  \lean{baseNorm_of_sub_of}, \lean{BaseNormed.dist_ofW_of} \\
+Proposition~10(b): $\beta = 2\|\cdot\|$ on $V$ & \lean{baseNorm_val} \\
+Proposition~10(b): equivalence with $\|v\| + |t|$ & \lean{le_baseNorm_originEquiv_symm},
+  \lean{baseNorm_originEquiv_symm_le} \\
+Proposition~10(c) & \lean{abs_extendLinear_le} \\
+bounded statistical quantities & \lean{BoundedQuantity} \\
+Proposition~11: $\sigma$ & \lean{WeakExtension.seminormFamily}, \lean{WeakExtension.withSeminorms} \\
+Proposition~11: locally convex vector topology & instances \lean{IsTopologicalAddGroup},
+  \lean{ContinuousSMul}~$\mathbb R$, \lean{WeakExtension.locallyConvexSpace} \\
+Proposition~11: $j$ continuous & \lean{WeakExtension.continuous_of} \\
+Proposition~11: Hausdorff iff quantities separate & \lean{WeakExtension.t2Space_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Proposition~10(a).} Subadditivity and homogeneity hold in every convex space; that
+  $\beta$ is a norm uses the entropy through ES4 Proposition~7(b), as in the note. The Minkowski
+  functional is Mathlib's \lean{gauge}, which takes the infimum over $t > 0$; for $w \ne 0$ every
+  representation has $r + s > 0$, and for $w = 0$ both sides vanish.
+\item \emph{Proposition~10(b).} The equivalence is stated for
+  $\theta_{\mathsf a}^{-1}(v, t) = v + t\,j(\mathsf a)$ with the bounds of the note.
+\item \emph{Proposition~11.} A bounded statistical quantity is a function that respects mixing, is
+  bounded and is continuous for the topology of the ensemble space (\lean{BoundedQuantity}); the
+  continuity of $j$ uses the last condition, as the proof of the note does. The topology $\sigma$ is
+  the one Mathlib generates from the family of seminorms $|\tilde F|$ (\lean{WithSeminorms}).
+\end{itemize}
+
+%======================================================================
+
+\section{The entropic vector topology (note, Section 7.2)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+assumption (B) & \lean{NonnegEntropy}~$X$ \\
+Definition~12: $\Sh$ & \lean{WeightedEnsemble.entropyContributed} \\
+Lemma~13(a): $\Sh(x + y) \le \Sh(x) + \Sh(y)$ & \lean{WeightedEnsemble.entropyContributed_add_le},
+  with \lean{mul_binEntropy_div}: $(r+s)I(\frac r{r+s}) = \eta(r) + \eta(s) - \eta(r+s)$ \\
+Lemma~13(a): equality iff orthogonal & \lean{WeightedEnsemble.entropyContributed_add_eq_iff} \\
+Lemma~13(b) & \lean{WeightedEnsemble.entropyContributed_nonneg},
+  \lean{WeightedEnsemble.entropyContributed_smul_le}, with \lean{monotoneOn_negMulLog} \\
+Lemma~13(c) & \lean{WeightedEnsemble.tendsto_entropyContributed_smul} \\
+Remark~14: $\Sigma$ & \lean{WeightedEnsemble.extensiveEntropy} \\
+Remark~14: $0 \le \Sigma(x+y) - \Sigma(x) - \Sigma(y) \le (m(x) + m(y))\log 2$ &
+  \lean{WeightedEnsemble.extensiveEntropy_add_ge}, \lean{WeightedEnsemble.extensiveEntropy_add_le} \\
+Definition~15: $\nu$, $N$ & \lean{WeightedEnsemble.nu}, \lean{entropicSize} \\
+Theorem~16(a): properties of $\nu$ & \lean{WeightedEnsemble.nu_nonneg},
+  \lean{WeightedEnsemble.nu_le}, \lean{WeightedEnsemble.min_le_nu},
+  \lean{WeightedEnsemble.nu_add_le}, \lean{WeightedEnsemble.nu_smul_le},
+  \lean{WeightedEnsemble.tendsto_nu_smul} \\
+Theorem~16(a): $N$ is an F-norm & \lean{entropicSize_zero}, \lean{entropicSize_neg},
+  \lean{entropicSize_smul_le}, \lean{entropicSize_add_le}, \lean{tendsto_entropicSize_smul},
+  \lean{entropicSize_eq_zero_iff}; as an additive group norm, \lean{entropicNorm} \\
+Theorem~16(a): $\min\{c_0, \beta\} \le N \le 2c_0$ & \lean{min_le_entropicSize},
+  \lean{entropicSize_le_two_mul} \\
+Theorem~16(b): metrizable Hausdorff vector topology & instances \lean{NormedAddCommGroup},
+  \lean{ContinuousSMul}~$\mathbb R$ on \lean{EntropicExtension}~$X$, with
+  \lean{entropicSize_smul_le_nat}: $N(tw) \le n\,N(w)$ for $|t| \le n$ \\
+Theorem~16(b): $G$ is a metric & \lean{EntropicExtension.dist_ofW_of},
+  \lean{EntropicExtension.injective_ofW_of} \\
+Theorem~16(c) & \lean{mixingDistance_lt_of_entropicSize_lt},
+  \lean{abs_entropy_sub_lt_of_entropicSize_lt}, with \lean{exists_dilute_eq_of_entropicSize_lt}
+  and \lean{monotoneOn_mixingBound} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Lemma~13(a)}, equality, is stated for two nonzero weighted ensembles; if one is $0$
+  equality is trivial. The proof writes $\Sh(x+y)$ as $\Sh(x) + \Sh(y)$ minus $(r+s)$ times the
+  defect in the upper variability bound (\lean{entropyContributed_pos_add_pos}), so equality is
+  equality in the bound at $p = r/(r+s) \in (0,1)$, which is orthogonality by the axioms.
+\item \emph{Lemma~13(b)}: $\Sh(x) \ge 0$ is proved for $m(x) \le 1$, monotonicity for
+  $m(x) \le 1/e$.
+\item \emph{Theorem~16(b).} $N$ is packaged as Mathlib's \lean{AddGroupNorm}, which gives the
+  metric $N(w - w')$, the topological group and the Hausdorff property. Continuity of scalar
+  multiplication is proved as in the note. That $\aff$ is a Hausdorff affine space for the induced
+  topology (a subspace of a Hausdorff space) is not stated separately.
+\item \emph{Theorem~16(c)} is stated for $\varepsilon \le c_0$ (the note: $\varepsilon < c_0$),
+  in two parts. The comparison of topologies in its last sentence is the content of these
+  $\varepsilon$-statements and is not stated separately. The monotonicity of $\varphi$, which the
+  proof uses, is proved from $\varphi(k) = \eta(k) - \eta(1+k)$ (\lean{mixingBound_eq}) and the
+  sign of the derivative $\log\frac{1+k}{k}$.
+\end{itemize}
+
+%======================================================================
+
+\section{Local convexity fails; finite dimension (note, Sections 7.3 and 7.4)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+hypothesis of Theorem~18 & \lean{HasOrthogonalFamilies}~$X$~$s_1$ \\
+convex subsets of $\mathcal E$; $(D + |\Delta S|)$-balls & \lean{IsMixConvex},
+  \lean{entropicBall} \\
+Theorem~18, unbounded entropy & \lean{not_bddAbove_entropy_of_entropicBall_subset}, with
+  \lean{mem_entropicBall_mix}, \lean{log_le_entropy_uniformMix}, \lean{uniformMix_mix},
+  \lean{IsMixConvex.finMix_mem} \\
+Theorem~18(a) & \lean{not_forall_exists_isMixConvex_nhds} \\
+Theorem~18(b), general part & \lean{not_forall_entropicBall_subset_of_locallyConvex} \\
+Theorem~18(c) & \lean{EntropicExtension.not_locallyConvexSpace}, with
+  \lean{of_mix_uniformMix_sub} \\
+Proposition~19: Hausdorff vector topologies are Euclidean & \lean{eq_moduleTopology_of_t2} \\
+Proposition~19: existence iff $\tau$ Euclidean & \lean{exists_t2_vector_topology_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Hypothesis.} ``$n$ pairwise orthogonal ensembles for every $n$'' is formalized with
+  $n + 1$ ensembles, $n \in \mathbb N$; the entropy bound $s_1$ enters through $\max\{s_1, 0\}$.
+\item \emph{Theorem~18(a)} is stated for a filter $F$ on $\mathcal E$ (the neighbourhood filter of
+  $\mathsf a$ for $\tau$): if every set of $F$ contains a $(D + |\Delta S|)$-ball around
+  $\mathsf a$ and $S$ tends to $S(\mathsf a)$ along $F$, then the mixing-closed sets of $F$ are not
+  a base of $F$. This is the note's statement for $F$ the neighbourhood filter, and it avoids a
+  second topology on $\mathcal E$ beside the one of the ensemble space.
+\item \emph{Theorem~18(b)} is stated for any topology $T$ on $W$ with a base of convex
+  neighbourhoods (\lean{LocallyConvexSpace}), not necessarily a vector topology, and the induced
+  topology on $\mathcal E$. The variant for topologies on $\aff$ is not formalized.
+\item \emph{Theorem~18(c).} The proof follows the note, with the average of the vectors
+  $t(j(\mathsf e_k) - j(\mathsf a))$ written as $j((1-t)\mathsf a + t\bar{\mathsf e}_n) -
+  j(\mathsf a)$ (\lean{of_mix_uniformMix_sub}).
+\item \emph{Proposition~19.} ``$\dim\mathcal E < \infty$'' is \lean{FiniteDimensional}~$\mathbb R$~$W$, and
+  the Euclidean topology is Mathlib's module topology (\lean{moduleTopology}), which a
+  finite-dimensional Hausdorff vector space carries (\lean{isModuleTopologyOfFiniteDimensional}).
+  The existence statement is formalized for $W$; the variant for $\aff$ is not.
+\end{itemize}
+
+%======================================================================
+
+\section{Not formalized}\label{sec:not}
+
+\begin{itemize}
+\item Section~6 and the standard-case items of Section~7: Proposition~9, Proposition~10(d),
+  Theorem~16(d), Proposition~17, the standard-case clause of Theorem~18(b), and the identification
+  with Ribe's function in Remark~14. They need the discrete classical and quantum ensemble spaces
+  as models of \lean{EnsembleSpace}, which the library does not yet provide, and inputs from
+  operator theory (min--max, Weyl). Their calculations are checked by \lean{ES1-check.py}.
+\item Proposition~7 for affine maps into an affine space, and the variants of Theorem~18(b) and
+  Proposition~19 for topologies on $\aff$.
+\item Remark~20 and the section ``Checks against the book''.
+\end{itemize}
+
+\paragraph{Problems found in the note.} None. The formalization supplies the following points
+that the note leaves implicit:
+\begin{itemize}
+\item Proposition~11: the continuity of $j$ needs the bounded statistical quantities to be
+  continuous; this is part of their definition here.
+\item Theorem~16(c): the step $k\,S(\mathsf d) \le \Sh(x)$ needs $\eta(k) \ge 0$, that is
+  $k \le 1$; it holds because $k = m(x) < c_0$.
+\item Theorem~18: with (B), the family of orthogonal ensembles forces $s_1 \ge 0$; the bound
+  $|S(\mathsf x_k) - S(\mathsf a)| \le tS(\mathsf a) + I(t) + ts_1$ uses $S(\mathsf a) \ge 0$.
+\end{itemize}
+
+\end{document}

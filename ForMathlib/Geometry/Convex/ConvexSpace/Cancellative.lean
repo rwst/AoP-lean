@@ -36,11 +36,14 @@ read directly as an equation between two convex combinations, which cancellation
 * `Convexity.LinearExtension.of`: the canonical map `X → LinearExtension R X`.
 * `Convexity.LinearExtension.lift`: the linear map induced by a map into a module that respects
   convex combinations.
+* `Convexity.LinearExtension.mass`: the linear functional that is `1` on `X`.
 
 ## Main results
 
 * `Convexity.LinearExtension.of_sConvexComb`: `of` sends convex combinations to weighted sums.
 * `Convexity.LinearExtension.of_injective`: `of` is injective if `X` is cancellative.
+* `Convexity.LinearExtension.span_range_of`, `Convexity.LinearExtension.eq_lift`: `X` spans the
+  linear extension, so `lift f` is the only linear map extending `f`.
 * `Convexity.isCancellativeConvexSpace_iff_exists_injective`: a convex space is cancellative if
   and only if it embeds into a module in a way that respects convex combinations.
 
@@ -193,7 +196,36 @@ lemma lift_of (f : X → M)
     lift f hf (of R x) = f x := by
   simp [lift, of, Submodule.liftQ_apply]
 
+variable (R X) in
+/-- The image of `of` spans the linear extension. -/
+lemma span_range_of : Submodule.span R (Set.range (of R : X → LinearExtension R X)) = ⊤ := by
+  refine eq_top_iff.2 fun w _ ↦ ?_
+  obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ w
+  rw [mk_eq_sum]
+  exact Submodule.sum_mem _ fun x _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨x, rfl⟩)
+
+/-- Two linear maps on the linear extension that agree on `X` are equal. -/
+@[ext]
+lemma linearMap_ext {f g : LinearExtension R X →ₗ[R] M} (h : ∀ x, f (of R x) = g (of R x)) :
+    f = g :=
+  LinearMap.ext_on_range (span_range_of R X) h
+
+/-- The universal property: `lift f hf` is the only linear map that restricts to `f`. -/
+lemma eq_lift (f : X → M)
+    (hf : ∀ w : StdSimplex R X, f w.sConvexComb = w.weights.sum fun x r ↦ r • f x)
+    {g : LinearExtension R X →ₗ[R] M} (hg : ∀ x, g (of R x) = f x) : g = lift f hf :=
+  linearMap_ext fun x ↦ by rw [hg, lift_of]
+
 end lift
+
+variable (R X) in
+/-- The *mass* of an element of the linear extension: the linear functional that is `1` on
+`X`. -/
+def mass : LinearExtension R X →ₗ[R] R :=
+  lift (fun _ ↦ 1) fun w ↦ by simp [w.total]
+
+@[simp]
+lemma mass_of (x : X) : mass R X (of R x) = 1 := lift_of _ _ x
 
 end LinearExtension
 
