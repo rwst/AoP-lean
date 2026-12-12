@@ -1,0 +1,253 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\pk}[1]{\oplus_{#1}}
+
+\title{Lean formalization of the note on convex integrals of ensembles (ES3):\\ log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the note on convex integrals of ensembles
+(\lean{book-problems/ES3/ES3.tex}) were checked in Lean, where the formal version differs from
+the note, and any problems found in it. It covers the general part of the note: Sections~3
+and~4, which hold in every ensemble space. The standard cases of Section~5 and the examples are
+not formalized (Section~\ref{sec:not} of this log). The formalization builds on that of the notes ES4 and
+ES4-op1 (\lean{book-problems/ES4/formalization-log.tex}), whose conventions it keeps.
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
+  \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) and TauCeti (commit \texttt{c1cbf6a}) as
+  further dependencies of the project; the files below use neither.
+\item Build: \texttt{lake build EnsembleSpace} in the project root.
+\item Every file is checked with \texttt{\#print axioms} on its main results. A result is
+  recorded here only if it depends on no axioms beyond \lean{propext},
+  \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
+\item Imports are kept to the Mathlib modules actually needed.
+\item Material that belongs in Mathlib is kept in \lean{ForMathlib/}, in Mathlib's directory
+  layout (library \lean{ForMathlib}).
+\end{itemize}
+
+\paragraph{Files.} Library \lean{EnsembleSpace}, directory \lean{EnsembleSpace/}:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{EntropyDilution} & Section~4: Lemma~8, Theorem~9 \\
+\lean{ConvexIntegral} & Section~3: Lemma~1, Proposition~2, Theorem~3, Definition~4,
+  Theorem~5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+New \lean{ForMathlib} material:
+\begin{itemize}
+\item \lean{ForMathlib/Analysis/Convex/Tsum.lean}: \lean{Convex.tsum_mem}: a closed convex set
+  in a real topological vector space contains the convergent countable convex combinations
+  $\sum_i w_i z_i$ of its points.
+\end{itemize}
+
+\paragraph{Conventions throughout.}
+\begin{itemize}
+\item \emph{Entropy in nats}, as for ES4: the note's bits correspond to dividing by $\log 2$. All
+  statements of Section~4 are homogeneous in the base of the logarithm, so they read the same in
+  both units. $\varphi(k) = (1+k)\,I(\frac1{1+k}) = (1+k)\log(1+k) - k\log k$ is
+  \lean{mixingBound}, $\eta(x) = -x\log x$ is \lean{Real.negMulLog}.
+\item \emph{The completion.} $\hat{\mathcal E}$ is \lean{MixingCompletion}~$X$ of ES4
+  Theorem~9, and $D$ on it is its distance. Points of $X$ are sent to it by \lean{toCompletion}.
+\item \emph{Measures} are Mathlib measures on $X$ for a $\sigma$-algebra
+  \lean{MeasurableSpace}~$X$; the note's Borel sets are the case \lean{BorelSpace}~$X$, which is
+  needed only to derive (C$'$) from (C). Probability measures carry the instance
+  \lean{IsProbabilityMeasure}.
+\item \emph{Partitions} (\lean{MeasurablePartition}~$X$) are indexed by $\mathbb N$, with
+  measurable, pairwise disjoint cells that cover $X$. Cells may be empty, so finite partitions are
+  included. Representatives $a : \mathbb N \to X$ need to lie in their cell only when the cell has
+  positive probability (\lean{IsRepresentative}); the other cells drop out of the approximation.
+\item \emph{Countable mixtures} in $\hat{\mathcal E}$ (\lean{hatSum}~$w\ u$) allow zero weights:
+  $w_i \ge 0$, $\sum_i w_i = 1$. The infinite mixtures \lean{Weights.hatMixture} of ES4, with
+  positive weights, are a special case (\lean{Weights.hatMixture_eq_hatSum}).
+\end{itemize}
+
+%======================================================================
+
+\section{The integral for the mixing distance (note, Section 3)}
+
+\paragraph{Setting.} By ES4 Proposition~7, $a \mapsto a - x_0$ embeds $(X, D)$ isometrically as a
+convex set into the normed space $V$ of differences. Its completion $\hat V$
+(\lean{DiffCompletion}~$X$) is a Banach space, and $\hat{\mathcal E}$ embeds isometrically into it
+(\lean{hatEmbed}, \lean{isometry_hatEmbed}) as a closed convex set (\lean{isClosed_range_hatEmbed},
+\lean{convex_range_hatEmbed}) of diameter at most one (\lean{dist_le_one},
+\lean{norm_hatEmbed_le_one}); mixing becomes the convex combination (\lean{hatEmbed_hatMix}).
+Countable mixtures are convergent series in $\hat V$ (\lean{hatEmbed_hatSum}), and the ensembles
+are the points \lean{ensEmbed}~$x$ of $\hat V$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+assumption (C$'$) & \lean{MixingSeparable}~$X$: $(X, D)$ separable and $D$ measurable on
+  $X \times X$ \\
+(C) implies (C$'$) & \lean{mixingSeparable_of_continuous} \\
+Lemma~1, $D$-balls are measurable & \lean{MixingSeparable.measurableSet_ball} \\
+Lemma~1, refinements of small mesh & \lean{MixingSeparable.exists_refinement}: every cell of
+  $D$-diameter less than $\delta$, every cell inside a cell of the given partition \\
+Proposition~2 & \lean{dist_hatSum_hatSum_le} \\
+Theorem~3, pairing bound & \lean{dist_hatSum_hatSum_le_tsum} \\
+partitions, representatives, mesh, approximations & \lean{MeasurablePartition},
+  \lean{IsRepresentative}, \lean{IsMeshLE}~$\mu\ \Pi\ \delta$ (that is,
+  $\delta_D(\Pi) \le \delta$), \lean{approx} \\
+Definition~4 & \lean{convexIntegral}; \lean{MixingSeparable.hatEmbed_convexIntegral} \\
+Theorem~5(a) & \lean{MixingSeparable.dist_approx_approx_le} \\
+Theorem~5(b) & \lean{MixingSeparable.dist_approx_convexIntegral_le},
+  \lean{MixingSeparable.tendsto_approx} \\
+Theorem~5(c), under (C) & \lean{MixingSeparable.toCompletion_eq_convexIntegral} \\
+Theorem~5(c), second case & \lean{MixingSeparable.eq_of_convexIntegral_eq}, with
+  \lean{Weights.toCompletion_eq_hatMixture} \\
+Theorem~5(d), point masses & \lean{MixingSeparable.convexIntegral_dirac} \\
+Theorem~5(d), discrete measures & \lean{MixingSeparable.convexIntegral_discreteMeasure},
+  \lean{MixingSeparable.convexIntegral_discreteMeasure_eq_hatMixture}; in a mixture complete
+  space with entropy bounded below, \lean{MixingSeparable.convexIntegral_discreteMeasure_eq} \\
+Theorem~5(d), mixtures of measures & \lean{MixingSeparable.convexIntegral_mix} \\
+Theorem~5(d), regrouping & \lean{MixingSeparable.convexIntegral_eq_hatSum_cond} \\
+Theorem~5(e) & \lean{MixingSeparable.extendQuantity_convexIntegral}; the extension to
+  $\hat{\mathcal E}$ is \lean{extendQuantity}, with \lean{extendQuantity_toCompletion} \\
+Theorem~5(f) & \lean{MixingSeparable.dist_convexIntegral_le} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Proof method.} The note argues in $\hat{\mathcal E}$ with common components
+  (Proposition~2) and with the pairing bound (Theorem~5). Lean argues in the Banach space
+  $\hat V$ with norm estimates. Proposition~2: $\sum_i (w_i - v_i)\,a_i$ is split into the positive
+  and negative parts of $w - v$, each of total weight $T = \frac12\sum_i |w_i - v_i|$, which gives
+  $T$ times the difference of two points of $\hat{\mathcal E}$. Theorem~3: both mixtures are
+  sums over the pairs $(i,j)$, and the norm of the difference is at most
+  $\sum_{ij} r_{ij}\,D(a_i, b_j)$.
+\item \emph{Definition~4.} The note defines the integral as the limit of the approximations. Lean
+  defines it as the Bochner integral of \lean{ensEmbed} in $\hat V$, pulled back to
+  $\hat{\mathcal E}$; the integral lies in the closed convex image of $\hat{\mathcal E}$
+  (\lean{Convex.integral_mem}). Theorem~5(b) then proves
+  $D(\mathsf A(\Pi, a), \int e\,d\mu) \le \delta_D(\Pi)$, so the integral is the limit of the note.
+  Strong measurability of \lean{ensEmbed} follows from (C$'$): the identity
+  $X \to (X, D)$ is measurable because $(X, D)$ is second countable and its balls are measurable
+  (\lean{MixingSeparable.measurable_toMixingMetric}).
+\item \emph{Assumption (C$'$)} asks that $D$ be measurable for the product $\sigma$-algebra on
+  $X \times X$. An ensemble space is second countable, so for the Borel sets of $X$ this is the
+  Borel $\sigma$-algebra of $X \times X$, as in the note.
+\item \emph{Mesh and limit.} $\delta_D(\Pi) \le \delta$ is the predicate \lean{IsMeshLE}, not a
+  supremum. ``The limit as $\delta_D(\Pi) \to 0$'' is formalized along sequences of partitions with
+  $\delta_D(\Pi_n) \le \delta_n \to 0$ (\lean{MixingSeparable.tendsto_approx}); the uniform bound of
+  (b) makes this the same.
+\item \emph{Lemma~1} is stated for a refinement of a given partition, as in the note. Taking the
+  partition $\{X, \emptyset, \emptyset, \dots\}$ gives partitions of arbitrarily small mesh.
+\item \emph{Theorem~5(c), second case.} The note assumes a mixture complete space with entropy
+  bounded below and $\int e\,d\mu \in \mathcal E$, and identifies each approximation in
+  $\mathcal E$ with the point of $\hat{\mathcal E}$ by ES4-op1 Theorem~3(e). Lean splits the
+  argument. \lean{MixingSeparable.eq_of_convexIntegral_eq} assumes only that the approximations
+  and the integral are points of $X$; this needs neither (C) nor mixture completeness.
+  \lean{Weights.toCompletion_eq_hatMixture} gives the identification: in a mixture complete space
+  with entropy bounded below, an infinite mixture that converges for the topology has the same
+  limit in $\hat{\mathcal E}$. It is stated for infinite mixtures with positive weights, that is
+  for approximations over infinitely many cells of positive probability; reindexing the cells of a
+  general partition is not formalized.
+\item \emph{Theorem~5(d).} The discrete measure $\sum_i w_i \delta_{e_i}$ is
+  \lean{discreteMeasure}, a sum of Dirac measures. The mixture of measures is
+  $\lambda\mu + \bar\lambda\nu$ with $\lambda \in [0,1]$. The conditional measure $\mu_{B_k}$ is
+  Mathlib's \lean{ProbabilityTheory.cond}; for $\mu(B_k) = 0$ its term has weight zero.
+\item \emph{Theorem~5(e).} The quantity $F$ is affine for binary mixtures and takes values in
+  $[F_-, F_+]$; it is extended to $\hat{\mathcal E}$ by \texttt{UniformSpace.Completion.extension},
+  using that it is $D$-Lipschitz (ES4 Proposition~2(e)). The proof writes $F = f(\cdot - x_0) +
+  F(x_0)$ with the continuous functional $f$ of ES4 Proposition~7(c), extended to $\hat V$, and
+  commutes $f$ with the Bochner integral. Measurability of $F$ is not assumed: it follows.
+\item \emph{Theorem~5(f)} is stated for every coupling $\pi$ of $\mu$ and $\nu$:
+  $D(\int e\,d\mu, \int e\,d\nu) \le \int D\,d\pi$. The bound by $W_D(\mu, \nu)$ is its infimum.
+\end{itemize}
+
+%======================================================================
+
+\section{Entropy across a dilution (note, Section 4)}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Lemma~8 & \lean{entropy_sub_entropy_le_of_dilute_eq} \\
+mixing entropy $\chi(q; e)$ of a finite mixture & \lean{finMixingEntropy} \\
+Theorem~9, first inequality & \lean{finMixingEntropy_sub_le} \\
+Theorem~9, second inequality & \lean{finMixingEntropy_sub_le'}, with
+  \lean{mul_sum_negMulLog_div_le}: $K H(q') \le \sum_i q_i k_i \log\frac1{q_i}$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Auxiliary results: \lean{of_finMix} (a finite mixture is the weighted sum in the linear
+extension), \lean{finMix_congr_fun}, \lean{Hides.mono} (a larger dilution also hides a
+difference).
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item Finite mixtures are \lean{finMix} of ES4 over a finite set $s$, with weights $q_i > 0$ on $s$
+  and $\sum_{i \in s} q_i = 1$. Zero weights can be dropped.
+\item Theorem~9 is stated for all $K \ge 0$; the note assumes $K > 0$. For $K = 0$ the components
+  agree, both sides vanish, and $K H(q')$ is read as zero.
+\item The proof follows the note. The identity $A \pk K C = B \pk K D$ is checked in the linear
+  extension of ES4 Proposition~7, where both sides are $\frac1{1+K}\sum_i q_i(1+k_i)\,x_i$. The
+  limit $k_i' \downarrow k_i$ at the end is taken along hiding dilutions, with $K H(q')$ written
+  as $\sum_i \eta(q_i k_i) - \eta(K)$ (\lean{mul_sum_negMulLog_div}), which is continuous also
+  where some $k_i$ vanish.
+\item The second inequality is proved termwise from $\log x \le x - 1$ instead of by concavity of
+  the logarithm.
+\end{itemize}
+
+%======================================================================
+
+\section{Not formalized}\label{sec:not}
+
+\begin{itemize}
+\item Remarks~6 and~7: the comparison with Fritz--Perrone and with Choquet theory.
+\item Example~10 and the whole of Section~5: the standard cases (Propositions~11 and~18,
+  Lemma~12, Definition~13, Theorem~14, Examples~15--17, Remark~19). They need the discrete
+  classical and quantum ensemble spaces as models of \lean{EnsembleSpace}, which the library does
+  not yet provide, and inputs from the literature (Wehrl). Their calculations are checked by
+  \lean{ES3-check.py}.
+\item The section ``Checks against the book''. Check~1, that infinite mixtures are the integrals
+  of discrete measures, is \lean{MixingSeparable.convexIntegral_discreteMeasure_eq_hatMixture}.
+\end{itemize}
+
+\paragraph{Problems found in the note.} None. The formalization supplies the following points
+that the note leaves implicit:
+\begin{itemize}
+\item Proposition~2: the common component $z = \sum_i \frac{\min(w_i, v_i)}{1-T}\,a_i$ needs
+  $T < 1$. For $T = 1$ the bound is $D \le 1$, which always holds.
+\item Theorem~5(e): $\int F\,d\mu$ needs $F$ to be measurable. Under (C$'$) it is: $F$ is
+  $D$-Lipschitz, and the identity $X \to (X, D)$ is measurable.
+\item (C) implies (C$'$): a countable set dense for $\tau$ exists because an ensemble space is
+  second countable, an axiom of the book.
+\end{itemize}
+
+\end{document}
