@@ -91,6 +91,10 @@ File & Content \\
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
 \lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
+\lean{HilbertBall/Basic} & the ball of $\ell^2$ with the topology of the coordinates, the space of
+  ES4-op1 Remark~8 \\
+\lean{HilbertBall/MixingDistance} & ES4-op1 Remark~8: its bounded affine maps are continuous, it is
+  separable for $D$, and $D$ is not continuous \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -114,7 +118,11 @@ New \lean{ForMathlib} material:
   (\lean{Real.sq_div_two_le_log_two_sub_binEntropy}, \lean{Real.log_two_sub_binEntropy_le});
   \lean{Real.negMulLogGap_eq}: the midpoint gap
   $\eta(\frac{x+y}2) - \frac12\eta(x) - \frac12\eta(y)$ is
-  $\frac{x+y}2\,\psi\bigl(\frac{|x-y|}{x+y}\bigr)$.
+  $\frac{x+y}2\,\psi\bigl(\frac{|x-y|}{x+y}\bigr)$;
+  \lean{Real.two_mul_mul_one_sub_le_binEntropy}: $I(p) \ge 2p\bar p$.
+\item \lean{ForMathlib/Analysis/InnerProductSpace/l2Space.lean}:
+  \lean{HilbertBasis.separableSpace}, \lean{lp.separableSpace}: a space with a countable Hilbert
+  basis is separable, in particular $\ell^2$.
 \item \lean{ForMathlib/InformationTheory/JensenShannon.lean}: the bounds of Bri\"et and
   Harremo\"es between the Jensen--Shannon divergence and the total variation distance of two
   probability densities with respect to any measure
@@ -401,10 +409,11 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
-\section{Models: the discrete classical and the finite quantum space}\label{sec:models}
+\section{Models: the discrete classical and the finite quantum space, and a counterexample}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Four pieces are formalized so far.
+\lean{EnsembleSpace}. Five pieces are formalized so far, the last
+one a counterexample.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
 subspace topology and the restricted entropy, is an ensemble space (\lean{EnsembleSpace.subtype}).
@@ -642,6 +651,54 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \end{tabularx}
 \end{center}
 
+\emph{The ball of $\ell^2$ (ES4-op1, Remark~8).} The points of \lean{HilbertBall.Ball} are the
+sequences $x$ with $\sum_i x_i^2 \le \frac14$, as the ball of radius $\frac12$ in Mathlib's
+$\ell^2(\mathbb N, \mathbb R)$. The topology is defined as that of the coordinates, and
+$S(x) = -\sum_i x_i^2/(i+1)$ with $i = 0, 1, \dots$ (\lean{HilbertBall.ballEntropy}). With
+$Q(v) = \sum_i v_i^2/(i+1)$:
+\begin{itemize}
+\item $S(pa + \bar pb) = pS(a) + \bar pS(b) + p\bar p\,Q(a-b)$ (\lean{HilbertBall.ballEntropy_mix}),
+  and $0 < Q(a-b) \le \|a-b\|^2 \le 1$ for $a \ne b$. This gives strict concavity and, since
+  $I(p) \ge 2p\bar p$ in nats, a strict upper variability bound for $p \in (0,1)$. So no two
+  ensembles are orthogonal, and the axioms on orthogonality hold trivially;
+\item $S$ is the uniform limit of its partial sums, because the terms with $i \ge N$ contribute at
+  most $\frac1{4(N+1)}$;
+\item $D(a,b) = \|a-b\|$: from $a + kc = b + kd$ follows $\|a-b\| = k\|d-c\| \le k$, and for
+  $k = \|a-b\| > 0$ the points $c = \frac{b-a}{2k}$ and $d = \frac{a-b}{2k}$ hide the difference;
+\item a bounded affine map $F$ extends to a linear functional that is bounded on the unit ball of
+  $\ell^2$. Riesz's theorem gives $F(x) = \langle y, x\rangle + F(0)$ with $y \in \ell^2$. This is the
+  uniform limit on the ball of its partial sums, hence continuous for the topology of the
+  coordinates.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Remark~8, the axioms hold & \lean{HilbertBall.instEnsembleSpace} \\
+Remark~8, there is no orthogonal pair & \lean{HilbertBall.not_orthogonal} \\
+Remark~8, $D(a,b) = \bigl(\sum_i(a_i-b_i)^2\bigr)^{1/2}$ &
+  \lean{HilbertBall.mixingDistance_eq_norm} \\
+Remark~8, $F(x) = \sum_i y_ix_i + c$ with $\sum_i y_i^2 < \infty$ &
+  \lean{HilbertBall.exists_eq_inner} \\
+Remark~8, Proposition~7(i) holds: bounded affine maps are continuous &
+  \lean{HilbertBall.continuous_of_bounded_affine} \\
+Remark~8, Proposition~7(ii) holds: $(X, D)$ is separable &
+  \lean{HilbertBall.instSeparableSpaceMixingMetric} \\
+Remark~8, $\frac12e_n \to 0$ but $D(\frac12e_n, 0) = \frac12$ &
+  \lean{HilbertBall.tendsto_halfUnit}, \lean{HilbertBall.mixingDistance_halfUnit_zero} \\
+Remark~8, $D$ is not continuous & \lean{HilbertBall.not_continuous_mixingDistance} \\
+Remark~8, the tests $F_n(x) = x_n + \frac12$ are continuous one by one, not uniformly &
+  \lean{HilbertBall.isTest_coordTest}, \lean{HilbertBall.continuous_coordTest},
+  \lean{HilbertBall.coordTest_halfUnit_sub}: $F_n(\frac12e_n) - F_n(0) = \frac12$ \\
+Section~7 of ES4-op1, $\frac12e_1$ and $\frac12e_2$ are separate and not orthogonal &
+  \lean{HilbertBall.halfUnit_separate_not_orthogonal}, for all $m \ne n$ \\
+Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetric} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \paragraph{Differences from the note.}
 \begin{itemize}
 \item The quantum space is finite-dimensional. The note's continuous classical space and its quantum
@@ -668,6 +725,10 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
   probability of ``yes'' is $\operatorname{tr}\Pi\rho$. The bound holds more generally for
   effects $0 \le E \le 1$, which the note does not consider.
 \item The statements about $D$ use only the convex structure, not the entropy.
+\item ES4-op1 Remark~8: the space is compact (\lean{HilbertBall.instCompactSpace}), which the note
+  does not say. So Proposition~7(i) and~(ii) do not give the continuity of $D$ in compact ensemble
+  spaces either, and $D$ is lower semicontinuous there by Proposition~9. The sequences start at
+  $i = 0$, so the note's weight $\frac1i$ is written $\frac1{i+1}$.
 \end{itemize}
 
 %======================================================================
@@ -684,8 +745,7 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
   continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
   \lean{ES4-check.py}.
-\item ES4-op1 Examples~4 and~5 and Remark~8: the counterexamples. Their calculations are checked by
-  \lean{ES4-op1-check.py}.
+\item ES4-op1 Examples~4 and~5. Their calculations are checked by \lean{ES4-op1-check.py}.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 

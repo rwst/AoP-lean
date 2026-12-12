@@ -15,6 +15,9 @@ The function `ψ(u) = log 2 - binEntropy ((1 + u) / 2)` on `[-1, 1]` is the amou
 entropy of a biased coin falls short of that of a fair one, in terms of the bias `u`. It is even
 and convex, with `ψ(0) = 0` and `ψ(±1) = log 2`, and lies between `u² / 2` and `|u| log 2`.
 
+In the other direction `2 p (1 - p) ≤ binEntropy p`: the binary entropy is at least the probability
+that two independent trials differ.
+
 For `x, y ≥ 0` the midpoint gap `η((x + y) / 2) - (η(x) + η(y)) / 2` of `η(x) = -x log x`, the
 integrand of the Jensen–Shannon divergence, is `(x + y) / 2 · ψ(|x - y| / (x + y))`.
 
@@ -24,6 +27,7 @@ integrand of the Jensen–Shannon divergence, is `(x + y) / 2 · ψ(|x - y| / (x
 
 ## Main statements
 
+* `Real.two_mul_mul_one_sub_le_binEntropy`: `2 p (1 - p) ≤ binEntropy p`;
 * `Real.convexOn_log_two_sub_binEntropy`: `ψ` is convex on `[-1, 1]`;
 * `Real.strictMonoOn_log_two_sub_binEntropy`: `ψ` is strictly increasing on `[0, 1]`;
 * `Real.sq_div_two_le_log_two_sub_binEntropy`: `u² / 2 ≤ ψ(u)`;
@@ -39,6 +43,19 @@ public section
 open Set
 
 namespace Real
+
+/-- The binary entropy is at least the probability `2 p (1 - p)` that two independent trials
+differ. -/
+theorem two_mul_mul_one_sub_le_binEntropy {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
+    2 * (p * (1 - p)) ≤ binEntropy p := by
+  have key {x : ℝ} (hx : 0 ≤ x) : x * (1 - x) ≤ negMulLog x := by
+    rcases hx.eq_or_lt with rfl | hx
+    · simp
+    · rw [negMulLog, neg_mul, ← mul_neg]
+      gcongr
+      linarith [log_le_sub_one_of_pos hx]
+  rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+  linarith [key hp₀, key (sub_nonneg.2 hp₁)]
 
 /-! ### The defect `log 2 - binEntropy ((1 + u) / 2)` -/
 

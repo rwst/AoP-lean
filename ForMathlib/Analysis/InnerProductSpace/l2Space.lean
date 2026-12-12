@@ -20,6 +20,8 @@ isometrically isomorphic to `ℓ²(ℕ)`.
 * `Orthonormal.countable`: an orthonormal family in a separable space is countable;
 * `HilbertBasis.finiteDimensional`: a Hilbert basis with a finite index set spans a
   finite-dimensional space;
+* `HilbertBasis.separableSpace`: a space with a countable Hilbert basis is separable; in particular
+  `ℓ²(ι, 𝕜)` is, for countable `ι`;
 * `nonempty_hilbertBasis_nat`, `nonempty_linearIsometryEquiv_lp_nat`: the classification.
 -/
 
@@ -50,6 +52,17 @@ theorem HilbertBasis.finiteDimensional {ι : Type*} [Finite ι] (b : HilbertBasi
     rw [← b.dense_span, (Submodule.isClosed_of_finiteDimensional S).submodule_topologicalClosure_eq]
   have : FiniteDimensional 𝕜 (⊤ : Submodule 𝕜 E) := hS ▸ inferInstance
   exact Submodule.topEquiv.finiteDimensional
+
+/-- A space with a countable Hilbert basis is separable. -/
+theorem HilbertBasis.separableSpace {ι : Type*} [Countable ι] (b : HilbertBasis ι 𝕜 E) :
+    TopologicalSpace.SeparableSpace E := by
+  have h := (Set.countable_range b).isSeparable.span (R := 𝕜) |>.closure
+  rwa [← Submodule.topologicalClosure_coe, b.dense_span, Submodule.top_coe,
+    TopologicalSpace.isSeparable_univ_iff] at h
+
+instance lp.separableSpace {ι : Type*} [Countable ι] :
+    TopologicalSpace.SeparableSpace (lp (fun _ : ι => 𝕜) 2) :=
+  (HilbertBasis.ofRepr (.refl 𝕜 (lp (fun _ : ι => 𝕜) 2))).separableSpace
 
 /-- A separable infinite-dimensional Hilbert space has a Hilbert basis indexed by `ℕ`. -/
 theorem nonempty_hilbertBasis_nat [CompleteSpace E] [TopologicalSpace.SeparableSpace E]
