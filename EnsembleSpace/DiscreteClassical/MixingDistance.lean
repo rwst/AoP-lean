@@ -156,18 +156,24 @@ def posPart (a b : Distribution w) (h : 0 < tvDist a b) : Distribution w :=
     (summable_negMulLog_mul _ (fun _ ↦ le_max_right _ _) (summable_max_sub a b)
       (summable_negMulLog_max_sub a b))
 
-/-- The total variation distance hides the difference: with `T = D(a, b) > 0`,
-`a ⊕_T ((b - a)⁺ / T) = b ⊕_T ((a - b)⁺ / T)`. -/
+lemma posPart_apply (a b : Distribution w) (h : 0 < tvDist a b) (i : α) :
+    posPart a b h i = (tvDist a b)⁻¹ * max (a i - b i) 0 := rfl
+
+/-- With `T = D(a, b) > 0`, `a ⊕_T ((b - a)⁺ / T) = b ⊕_T ((a - b)⁺ / T)`. -/
+lemma dilute_posPart {a b : Distribution w} (h : 0 < tvDist a b) (h' : 0 < tvDist b a) :
+    dilute (tvDist a b) a (posPart b a h') = dilute (tvDist a b) b (posPart a b h) := by
+  refine Distribution.ext fun i ↦ ?_
+  rw [dilute_apply h.le, dilute_apply h.le, posPart_apply, posPart_apply, tvDist_comm b a,
+    mul_inv_cancel_left₀ h.ne', mul_inv_cancel_left₀ h.ne']
+  congr 1
+  linarith [max_sub_sub_max (a i) (b i)]
+
+/-- The total variation distance hides the difference. -/
 lemma hides_tvDist (a b : Distribution w) : Hides (tvDist a b) a b := by
   rcases (tvDist_nonneg a b).eq_or_lt with hT | hT
   · rw [← hT, eq_of_tvDist_eq_zero hT.symm]
     exact hides_zero_self b
-  refine ⟨posPart b a (tvDist_comm a b ▸ hT), posPart a b hT, Distribution.ext fun i ↦ ?_⟩
-  rw [dilute_apply hT.le, dilute_apply hT.le, posPart, posPart, Distribution.ofFun_apply,
-    Distribution.ofFun_apply, tvDist_comm b a, mul_inv_cancel_left₀ hT.ne',
-    mul_inv_cancel_left₀ hT.ne']
-  congr 1
-  linarith [max_sub_sub_max (a i) (b i)]
+  exact ⟨posPart b a (tvDist_comm a b ▸ hT), posPart a b hT, dilute_posPart hT _⟩
 
 /-- **Proposition 16**, discrete classical case: the mixing distance is the total variation
 distance. -/

@@ -16,6 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
   `negMulLog (x + y) ≤ negMulLog x + negMulLog y` for `x, y ≥ 0` (`Real.negMulLog_add_le`) is
   strict for `x, y > 0`, so equality holds exactly when `x = 0` or `y = 0`.
 * `Real.abs_negMulLog_le`: `|negMulLog x| ≤ 1 + x ^ 2` for `x ≥ 0`.
+* `Real.negMulLog_le_exp_neg_one`: `negMulLog x ≤ e⁻¹` for `x ≥ 0`.
 * `Real.negMulLog_le_add_negMulLog`: `negMulLog x ≤ y + negMulLog y` for `0 ≤ x ≤ y ≤ 1`.
   So sub-probability weights dominated by weights of finite Shannon entropy have finite Shannon
   entropy.
@@ -52,6 +53,14 @@ lemma abs_negMulLog_le {x : ℝ} (hx : 0 ≤ x) : |negMulLog x| ≤ 1 + x ^ 2 :=
     have h0 : 0 ≤ x * log x := mul_log_nonneg h1.le
     rw [negMulLog_eq_neg, abs_neg, abs_of_nonneg h0]
     nlinarith
+
+lemma negMulLog_le_exp_neg_one {x : ℝ} (hx : 0 ≤ x) : negMulLog x ≤ exp (-1) := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simpa using (exp_pos _).le
+  · have h := mul_exp_neg_le_exp_neg_one (-log x)
+    rw [neg_neg, exp_log hx] at h
+    rw [negMulLog]
+    linarith
 
 lemma negMulLog_le_add_negMulLog {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
     negMulLog x ≤ y + negMulLog y := by

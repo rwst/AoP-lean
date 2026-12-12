@@ -28,6 +28,7 @@ If `s ⊆ s'`, then `m_s` is a component of `m_{s'}` with weight `P_s / P_{s'}`,
 * `EnsembleSpace.finMix_eq_mix`: `m_{s'} = (P_s/P_{s'}) m_s + (1 - P_s/P_{s'}) m_{s' \ s}`.
 * `EnsembleSpace.finMix_comp`: reindexing along an embedding and rescaling the weights do not
   change the mixture.
+* `EnsembleSpace.map_finMix`: a quantity that respects mixing takes on `m_s` the mean of its values.
 * `EnsembleSpace.mixingDistance_finMix_le`: `D(m_s, m_{s'}) ≤ 1 - P_s / P_{s'}`.
 -/
 
@@ -173,6 +174,27 @@ lemma finMix_cons (e : ι → X) {a : ι} {t : Finset ι} (h : a ∉ t) (hp : �
   rw [finMix_eq_mix e hss _ ha (by rw [hsd]; exact hpt), finMix_singleton, Finset.sum_singleton]
   congr 1
   exact finMix_congr e hsd _ _ _ _
+
+omit [DecidableEq ι] in
+/-- A quantity that respects mixing takes on a finite mixture the mean of its values:
+`F(m_s) = P_s⁻¹ Σ_{i ∈ s} pᵢ F(eᵢ)`. -/
+lemma map_finMix {F : X → ℝ} (hF : ∀ (t : I) (a b : X), F (mix t a b) = t * F a + σ t * F b)
+    (e : ι → X) (hs : s.Nonempty) (hp : ∀ i ∈ s, 0 < p i) :
+    F (finMix p e s (fun i hi ↦ (hp i hi).le) (Finset.sum_pos hp hs)) =
+      (∑ i ∈ s, p i)⁻¹ * ∑ i ∈ s, p i * F (e i) := by
+  classical
+  induction hs using Finset.Nonempty.cons_induction with
+  | singleton a =>
+    rw [finMix_singleton, Finset.sum_singleton, Finset.sum_singleton,
+      inv_mul_cancel_left₀ (hp a (mem_singleton_self a)).ne']
+  | cons a t h ht ih =>
+    have hpt (i : ι) (hi : i ∈ t) : 0 < p i := hp i (mem_cons_of_mem hi)
+    have ha := hp a (mem_cons_self a t)
+    have hP := Finset.sum_pos hpt ht
+    rw [finMix_cons e h hp ht, hF, ih hpt, coe_symm_eq, Finset.sum_cons, Finset.sum_cons,
+      coe_toI (by positivity) ((div_le_one (by positivity)).2 (by linarith))]
+    field_simp
+    ring
 
 /-- Proposition 8 of the note, for finite sets: `D(m_s, m_{s'}) ≤ 1 - P_s / P_{s'}` for
 `s ⊆ s'`. -/

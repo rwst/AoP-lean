@@ -24,6 +24,9 @@ it converges (Theorem 15 of the note, `book-problems/ES4/ES4-op1.tex`, Theorem 3
 * (d) `S(m) = lim S(mₙ)`;
 * (e) `D(mₙ, m) ≤ 1 - Pₙ`: the partial mixtures converge to `m` also for the mixing distance.
 
+A compact ensemble space is mixture complete, and all its infinite mixtures converge
+(`EnsembleSpace.mixtureComplete_of_compactSpace`).
+
 Submixtures are described by `EnsembleSpace.Weights.comp p f`, the weights `p_{f k} / p_f` along
 an injective `f : ℕ ↪ ℕ`; a reordering is the case of a bijection.
 
@@ -84,6 +87,36 @@ def MixtureComplete (X : Type*) [ConvexSpace ℝ X] [TopologicalSpace X] [Ensemb
     Prop :=
   ∀ (p : Weights) (e : ℕ → X), BddAbove (Set.range fun n ↦ entropy (p.partialMix e n)) →
     BddBelow (Set.range fun n ↦ entropy (p.partialMix e n)) → ∃ m, p.HasMixture e m
+
+/-- In a compact ensemble space every infinite mixture converges: its partial mixtures have a
+cluster point, and two cluster points agree because the mixing distance of the partial mixtures
+tends to zero. -/
+theorem Weights.exists_hasMixture_of_compactSpace {X : Type*} [ConvexSpace ℝ X]
+    [TopologicalSpace X] [EnsembleSpace X] [CompactSpace X] (p : Weights) (e : ℕ → X) :
+    ∃ m, p.HasMixture e m := by
+  have hD : Tendsto (fun q : ℕ × ℕ ↦ mixingDistance (p.partialMix e q.1) (p.partialMix e q.2))
+      (atTop ×ˢ atTop) (𝓝 0) := by
+    have h₀ : Tendsto (fun n ↦ 1 - p.P n) atTop (𝓝 0) := by
+      simpa using p.tendsto_P.const_sub 1
+    refine squeeze_zero (fun _ ↦ mixingDistance_nonneg _ _) (fun q ↦ ?_)
+      (by simpa using (h₀.comp tendsto_fst).add (h₀.comp tendsto_snd))
+    rcases le_total q.1 q.2 with h | h
+    · exact (p.mixingDistance_partialMix_le e h).trans
+        (le_add_of_nonneg_right (sub_nonneg.2 (p.P_le_one _)))
+    · rw [mixingDistance_comm]
+      exact (p.mixingDistance_partialMix_le e h).trans
+        (le_add_of_nonneg_left (sub_nonneg.2 (p.P_le_one _)))
+  obtain ⟨m, hm⟩ := exists_clusterPt_of_compactSpace (map (p.partialMix e) atTop)
+  refine ⟨m, le_nhds_of_unique_clusterPt fun m' hm' ↦ ?_⟩
+  obtain ⟨U, hU, hUm⟩ := mapClusterPt_iff_ultrafilter.1 hm
+  obtain ⟨V, hV, hVm⟩ := mapClusterPt_iff_ultrafilter.1 hm'
+  exact eq_of_tendsto_of_tendsto_mixingDistance (l := (V : Filter ℕ) ×ˢ (U : Filter ℕ))
+    (hVm.comp tendsto_fst) (hUm.comp tendsto_snd) (hD.mono_left (Filter.prod_mono hV hU))
+
+/-- A compact ensemble space is mixture complete. -/
+theorem mixtureComplete_of_compactSpace (X : Type*) [ConvexSpace ℝ X] [TopologicalSpace X]
+    [EnsembleSpace X] [CompactSpace X] : MixtureComplete X :=
+  fun p e _ _ ↦ p.exists_hasMixture_of_compactSpace e
 
 namespace Weights
 

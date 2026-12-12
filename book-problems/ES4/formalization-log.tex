@@ -34,8 +34,8 @@ This log records which statements of the note on ensemble space completeness
 the notes, and any problems found in them. It covers the general part of the notes: everything
 that holds in every ensemble space. Of the standard cases, the discrete classical space and the
 quantum space of a finite-dimensional system are models in Lean, together with the weighted entropy
-of ES4 Example~23 (Section~\ref{sec:models}). The other standard cases and the other examples are
-not formalized (Section~\ref{sec:not}).
+of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). The other standard
+cases and Examples~10 and~20 of ES4 are not formalized (Section~\ref{sec:not}).
 
 \section*{Setup}
 
@@ -70,11 +70,22 @@ File & Content \\
   ES4-op1 Proposition~2 \\
 \lean{Completion} & ES4 Theorem~9 \\
 \lean{MixtureEntropy} & ES4 Proposition~11, Corollary~12, Proposition~13 \\
-\lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3) \\
+\lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3); compact ensemble
+  spaces are mixture complete \\
 \lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
   Propositions~9 and~10 \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
 \lean{Submodel} & convex subsets of an ensemble space are ensemble spaces \\
+\lean{Refinement} & refining the topology by a quantity that respects mixing keeps the axioms \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The models:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
 \lean{FiniteClassical/Basic} & the classical ensemble space over a finite set of outcomes \\
 \lean{FiniteClassical/MixingDistance} & ES4 Proposition~16, classical case with finitely many
   outcomes \\
@@ -91,6 +102,14 @@ File & Content \\
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
 \lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
+\lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
+  that rarely succeed \\
+\lean{UnreliableChannels/MixingDistance} & ES4-op1 Example~4: the mixing distance, which is not
+  continuous; the topologies that make it continuous \\
+\lean{MissingTail/Basic} & the space of ES4-op1 Example~5: finite mixtures of $m$ and the
+  $\delta_i$ \\
+\lean{MissingTail/MixingDistance} & ES4-op1 Example~5: $D(m_n, m) = 1$; the space is not mixture
+  complete, and $D$ is not lower semicontinuous \\
 \lean{HilbertBall/Basic} & the ball of $\ell^2$ with the topology of the coordinates, the space of
   ES4-op1 Remark~8 \\
 \lean{HilbertBall/MixingDistance} & ES4-op1 Remark~8: its bounded affine maps are continuous, it is
@@ -111,7 +130,11 @@ New \lean{ForMathlib} material:
 \item \lean{ForMathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean}: \lean{Real.negMulLog_add_lt},
   \lean{Real.negMulLog_add_eq_iff}: $-x\log x$ is strictly subadditive on $(0,\infty)$, so
   $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$;
-  \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$.
+  \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$;
+  \lean{Real.negMulLog_le_exp_neg_one}: $\eta(x) \le \frac1e$ for $x \ge 0$.
+\item \lean{ForMathlib/Analysis/Normed/Group/FunctionSeries.lean}:
+  \lean{continuous_tsum_smul_of_tendsto_zero}: if the $f_i$ are continuous,
+  $\sum_i|f_i(x)| \le C$ for all $x$ and $b_i \to 0$, then $\sum_i f_i(x)b_i$ is continuous in $x$.
 \item \lean{ForMathlib/Analysis/SpecialFunctions/BinaryEntropy.lean}: the function
   $\psi(u) = \log2 - I(\frac{1+u}2)$ on $[-1,1]$ is convex
   (\lean{Real.convexOn_log_two_sub_binEntropy}) and lies between $\frac{u^2}2$ and $|u|\log2$
@@ -373,6 +396,7 @@ Proposition~7 (a)$\Leftrightarrow$(d) & \lean{continuous_embed_iff} \\
 Proposition~7, sufficient condition $MS \ge \psi(D)$ & \lean{continuous_toMixingMetric_of_le} \\
 Proposition~7(i) & \lean{continuous_of_affine} \\
 Proposition~7(ii) & \lean{separableSpace_mixingMetric} \\
+Examples~4 and~5, Remark~8 & see Section~\ref{sec:models} \\
 Proposition~9 & \lean{lowerSemicontinuous_mixingDistance} \\
 Proposition~10(a) & \lean{mixingDistance_le_and_le_mixingEntropy} \\
 Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
@@ -409,11 +433,11 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
-\section{Models: the discrete classical and the finite quantum space, and a counterexample}\label{sec:models}
+\section{Models: the discrete classical and the finite quantum space, and counterexamples}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Five pieces are formalized so far, the last
-one a counterexample.
+\lean{EnsembleSpace}. Seven pieces are formalized so far; the last three are the counterexamples of
+ES4-op1.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
 subspace topology and the restricted entropy, is an ensemble space (\lean{EnsembleSpace.subtype}).
@@ -651,6 +675,120 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \end{tabularx}
 \end{center}
 
+\emph{Unreliable channels (ES4-op1, Example~4).} The success probabilities $\varepsilon_i \in (0,1]$
+with $\sum_i\varepsilon_i < \infty$ are \lean{UnreliableChannels.Channels}. The space
+\lean{UnreliableChannels.Selection}~$\varepsilon$ is the submodel of the discrete classical space over
+$\mathbb N$ whose points are the distributions $x = \sum_i q_iu_i$; it is an ensemble space by the
+construction above. The probabilities $q$ are \lean{Selection.coeff}, and \lean{Selection.dist} is the
+inclusion $x$. Write $\eta(t) = -t\log t$.
+\begin{itemize}
+\item As in the note, $S(x) = \eta(x_0) + \sum_{i\ge1}\varepsilon_i\eta(q_i) +
+  \sum_{i\ge1}q_i\eta(\varepsilon_i)$ (\lean{UnreliableChannels.hasSum_negMulLog_outcomeProb}) and
+  $\eta \le \frac1e$ bound the entropy.
+\item The tails $(q_i)_{i\ge1}$ form the set of non-negative sequences with all finite sums at most
+  one, a compact subset of $[0,1]^{\mathbb N}$. The outcome $x$ depends continuously on the tail
+  (\lean{UnreliableChannels.continuous_ofTail}): $x_0$ and the second part of $S$ are uniformly
+  convergent series with the bounds $\varepsilon_i$ and $\varepsilon_i/e$. The third part is
+  continuous because $\sum_{i\ge1}q_i \le 1$ and $\eta(\varepsilon_i) \to 0$. So the space is a
+  continuous image of a compact set, and $x \mapsto (q_i)_{i\ge1}$ is a closed embedding.
+\item The distributions $q$ are exactly the points of
+  \lean{DiscreteClassical.Distribution}~$\varepsilon$, the space of Example~23 of ES4 with the weight
+  $\varepsilon$: every $q$ has the finite weighted entropy
+  $\sum_i\varepsilon_i\eta(q_i) \le \frac1e\sum_i\varepsilon_i$. The correspondence
+  (\lean{UnreliableChannels.law}, \lean{UnreliableChannels.ofLaw}) preserves mixtures in both
+  directions, and $D$ depends only on the mixtures. So Proposition~16 for weighted entropies gives
+  $D(x,x') = \frac12\sum_i|q_i-q_i'|$.
+\item If $q_0$ is continuous as well, $q$ is continuous as a point of that space, whose mixing
+  distance is continuous. So $D$ is continuous.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Example~4, the axioms hold & \lean{UnreliableChannels.instEnsembleSpace} \\
+Example~4, $x = \sum_i q_iu_i$ with $u_i = \bar\varepsilon_i\delta_0 + \varepsilon_i\delta_i$ &
+  \lean{UnreliableChannels.hasSum_coeff_mul_attempt}, \lean{UnreliableChannels.dist_attempt} \\
+Example~4, the space is $\{x : \sum_{i\ge1}x_i/\varepsilon_i \le 1\}$ &
+  \lean{UnreliableChannels.mem_selections_iff} \\
+Example~4, $\tau_S$ is the topology of convergence of each $q_i$, $i \ge 1$ &
+  \lean{UnreliableChannels.isClosedEmbedding_coeff}, \lean{UnreliableChannels.tendsto_iff} \\
+Example~4(a), compact and mixture complete & \lean{UnreliableChannels.instCompactSpace},
+  \lean{UnreliableChannels.mixtureComplete} \\
+Example~4(a), $S \le (2 + \sum_{i\ge1}\varepsilon_i)/e$ nats & \lean{UnreliableChannels.entropy_le} \\
+Example~4(a), $u_0 \perp u_1$ if $\varepsilon_1 = 1$ &
+  \lean{UnreliableChannels.orthogonal_attempt_zero_one} \\
+Example~4(b), $u_n \to u_0$ & \lean{UnreliableChannels.tendsto_attempt} \\
+Example~4(b), the total variation distance of the outcomes is $\varepsilon_n$,
+  $S(u_n) = I(\varepsilon_n)$ & \lean{UnreliableChannels.mixingDistance_dist_attempt_zero},
+  \lean{UnreliableChannels.entropy_attempt} \\
+Example~4(b), $MS(u_n,u_0) = I(\frac{\varepsilon_n}2) - \frac12I(\varepsilon_n) \le \varepsilon_n$ &
+  \lean{UnreliableChannels.mixingEntropy_attempt_zero},
+  \lean{UnreliableChannels.mixingEntropy_attempt_zero_le} (in nats, with the factor $\log 2$) \\
+Example~4(c), $D(u_n,u_0) = 1$ & \lean{UnreliableChannels.mixingDistance_attempt_zero}; for all
+  $i \ne j$, \lean{UnreliableChannels.mixingDistance_attempt} \\
+Example~4(d), $D = \frac12\sum_i|q_i - q_i'|$ & \lean{UnreliableChannels.mixingDistance_eq} \\
+Example~4(e), the topology generated by $\tau_S$ and $q_0$ satisfies the axioms, and $D$ is continuous
+  for it & \lean{UnreliableChannels.refinedEnsembleSpace},
+  \lean{UnreliableChannels.continuous_mixingDistance_refinedTopology} \\
+Example~4, $D$ and $q_0$ are not continuous for $\tau_S$ &
+  \lean{UnreliableChannels.not_continuous_mixingDistance},
+  \lean{UnreliableChannels.not_continuous_coeff_zero} \\
+Meaning, $1 + kq_n(c) = kq_n(d)$ if $k$ hides the difference &
+  \lean{UnreliableChannels.one_add_mul_coeff_eq} \\
+Meaning, the continuity of $D$ is the verifiability of $q_0$ &
+  \lean{UnreliableChannels.continuous_mixingDistance_iff}, for every topology that satisfies the
+  axioms with the same entropy \\
+Meaning, the $u_i$ are extreme and pairwise separate & \lean{UnreliableChannels.eq_attempt_of_mix_eq},
+  \lean{UnreliableChannels.not_hasCommonComponent_attempt} \\
+Meaning, which $u_i$ are orthogonal & \lean{UnreliableChannels.orthogonal_attempt_iff} \\
+Section~7 of ES4-op1, $u_2$ and $u_3$ are separate and not orthogonal &
+  \lean{UnreliableChannels.attempt_separate_not_orthogonal} \\
+Example~4 in one statement & \lean{UnreliableChannels.exists_compactSpace_not_continuous} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{A missing tail (ES4-op1, Example~5).} The probabilities $p_i > 0$ of finite entropy are
+\lean{MissingTail.Procedure}. The space \lean{MissingTail.FinMixture}~$p$ is the submodel of the
+distributions $x$ with $x_i = \alpha p_i + \beta_i$, where $\alpha \ge 0$ and $\beta \ge 0$ is finitely
+supported; $\alpha + \sum_i\beta_i = 1$ follows. The weight $\alpha$ of $m$ is
+\lean{MissingTail.weight}. It is determined by the values of $x$ on any infinite set of outcomes
+(\lean{MissingTail.weight_eq_of_infinite}), which gives that it respects mixing and that the
+submixtures have no limit.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Example~5, the axioms hold & \lean{MissingTail.instEnsembleSpace} \\
+Example~5, $\alpha$ is an affine map into $[0,1]$ & \lean{MissingTail.weight_mix},
+  \lean{MissingTail.weight_nonneg}, \lean{MissingTail.weight_le_one} \\
+Example~5(a), $\sum_ip_i\delta_i$ converges to $m$ & \lean{MissingTail.hasMixture_full} \\
+Example~5(a), $S(m) = 2$ bits for $p_i = 2^{-i}$ & \lean{MissingTail.entropy_full_halving} \\
+Example~5(b), $D'(m_n,m) = 1$; $D'$ is not continuous &
+  \lean{MissingTail.mixingDistance_partialMix_full},
+  \lean{MissingTail.not_continuous_mixingDistance} \\
+Example~5(c), the infinite proper submixtures do not converge &
+  \lean{MissingTail.not_exists_hasMixture_comp} \\
+Example~5(d), $m$ is extreme & \lean{MissingTail.eq_full_of_mix_eq} \\
+Example~5(d) and Section~7 of ES4-op1, $m$ and $\delta_i$ are separate and not orthogonal &
+  \lean{MissingTail.full_separate_not_orthogonal} \\
+Example~5(e), $D'(m_n,\delta_j) = 1 - \frac{p_j}{P_n} \to 1 - p_j$, but $D'(m,\delta_j) = 1$ &
+  \lean{MissingTail.mixingDistance_partialMix_point},
+  \lean{MissingTail.tendsto_mixingDistance_partialMix_point},
+  \lean{MissingTail.mixingDistance_full_point}, for every $j$ \\
+Meaning, the space is neither compact nor mixture complete & \lean{MissingTail.not_compactSpace},
+  \lean{MissingTail.not_mixtureComplete} \\
+Section~6 of ES4-op1, $D'$ is not lower semicontinuous &
+  \lean{MissingTail.not_lowerSemicontinuous_mixingDistance} \\
+Example~5 in one statement & \lean{MissingTail.exists_hasMixture_not_continuous} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{The ball of $\ell^2$ (ES4-op1, Remark~8).} The points of \lean{HilbertBall.Ball} are the
 sequences $x$ with $\sum_i x_i^2 \le \frac14$, as the ball of radius $\frac12$ in Mathlib's
 $\ell^2(\mathbb N, \mathbb R)$. The topology is defined as that of the coordinates, and
@@ -726,6 +864,17 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   probability of ``yes'' is $\operatorname{tr}\Pi\rho$. The bound holds more generally for
   effects $0 \le E \le 1$, which the note does not consider.
 \item The statements about $D$ use only the convex structure, not the entropy.
+\item ES4-op1 Example~4: the conditions $\varepsilon_1 = 1$ and $\varepsilon_i < 1$ for $i \ge 2$ are
+  assumed only for the statements on orthogonality. A value $\varepsilon_0$ is carried along and plays
+  no role. The note proves mixture completeness from the convergence of each $q_i$; Lean derives it
+  from compactness, see Section~\ref{sec:not}. For (d) the note repeats the argument of
+  Proposition~16; Lean applies the proposition to the weight $\varepsilon$.
+\item ES4-op1 Example~4, Meaning: the note compares $\tau_S$ with the topology of (e). Lean proves that
+  $\tau_S$ is the coarsest topology on this space that satisfies the axioms with the same entropy
+  (\lean{UnreliableChannels.le_of_ensembleSpace}), and that for each such topology $D$ is continuous
+  exactly when $q_0$ is.
+\item ES4-op1 Example~5: the outcomes are numbered from $0$, those of the note from $1$, so
+  $p_i = 2^{-i}$ becomes $2^{-(i+1)}$. The set $J$ is the support of $\beta$.
 \item ES4-op1 Remark~8: the sequences start at $i = 0$, so the note's weight $\frac1i$ is written
   $\frac1{i+1}$. The compactness of the space was found during the formalization and then added to
   the note.
@@ -745,7 +894,6 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
   \lean{ES4-check.py}.
-\item ES4-op1 Examples~4 and~5. Their calculations are checked by \lean{ES4-op1-check.py}.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
@@ -770,6 +918,11 @@ The formalization supplies the following points that the notes leave implicit:
   mixtures to a linear functional on $V$; this needs $F$ to respect all finite mixtures, which
   follows by induction on the number of components.
 \item ES4 Theorem~15(c) holds without mixture completeness whenever the two submixtures converge.
+\item In a compact ensemble space every infinite mixture converges, so the space is mixture complete
+  (\lean{Weights.exists_hasMixture_of_compactSpace}, \lean{mixtureComplete_of_compactSpace}). The
+  partial mixtures have a cluster point. Two cluster points are limits of partial mixtures whose
+  mixing distance tends to zero, so they agree by ES4-op1 Proposition~1. The notes prove mixture
+  completeness for ES4-op1 Example~4 only. It holds also for the space of Remark~8.
 \end{itemize}
 
 \end{document}
