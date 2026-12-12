@@ -24,7 +24,7 @@ matrices, that is their quantum Jensen–Shannon divergence and their trace dist
 
 `D² / 2 ≤ log 2 - I((1 + D) / 2) ≤ MS ≤ D log 2`.
 
-The note cites Briët and Harremoës. The proof here compares the entropy `S(ρ_p)` along the segment
+The proof is the one of the note. It compares the entropy `S(ρ_p)` along the segment
 `ρ_p = p ρ + (1 - p) τ` with two binary entropies. For positive definite `ρ` and `τ` its derivative
 is `G(p) = -Tr ((ρ - τ) log ρ_p)`, by Klein's inequality.
 

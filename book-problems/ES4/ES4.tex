@@ -521,13 +521,104 @@ In the standard cases
 \end{proposition}
 
 This is \cite[Thm.~9 for $\alpha=1$; Thm.~14]{BrietHarremoes2009} in our units, for
-densities by finite partitions, since $MS$ and $D$ are both suprema over finite partitions of
+classical densities by finite partitions, since $MS$ and $D$ are both suprema over finite partitions of
 phase space. The second
 inequality follows from $\frac{d^2}{dD^2}\big(1-I(\frac{1+D}2)\big)=\frac1{\ln2\,(1-D^2)}$
 \chk. The lower bound is attained on two-outcome distributions, the upper one on three-outcome
 distributions. So in the standard cases $MS$,
 $\sqrt{MS}$ and $D$ have the same Cauchy sequences and define the same topology $\tau_D$, and
 $\sqrt{MS}$ is itself a metric \cite{EndresSchindelin2003,Virosztek2021}.
+
+For the quantum case we give a direct proof. It follows the entropy along the segment from
+$\sigma$ to $\rho$ and shows more than the proposition.
+
+\begin{proof}[Proof in the quantum case]
+Let $\rho_p=p\rho+\bar p\sigma$ and $D=D(\rho,\sigma)$. First let the Hilbert space have finite
+dimension and let $\rho$ and $\sigma$ have no eigenvalue zero. For $0\le p\le1$ let
+$G(p)=-\operatorname{tr}(\rho-\sigma)\log\rho_p$. Klein's inequality
+$\operatorname{tr}\rho_q(\log\rho_q-\log\rho_p)\ge0$ is
+\[
+S(\rho_q)\le S(\rho_p)+(q-p)\,G(p).
+\]
+$G$ is continuous, so it is the derivative of $p\mapsto S(\rho_p)$.
+
+\emph{Upper bound: $S(\rho_p)-D\,I(p)$ is convex in $p$.} Let $0<p\le q<1$. Then
+$\rho_q\le\frac qp\rho_p$ and $\rho_p\le\frac{\bar p}{\bar q}\rho_q$, because
+$\frac qp\rho_p-\rho_q=\frac{q-p}p\sigma$ and
+$\frac{\bar p}{\bar q}\rho_q-\rho_p=\frac{q-p}{\bar q}\rho$ \chk. The logarithm preserves the order
+of positive operators: $\ln A=\int_0^\infty\big(\frac1{1+t}-(A+t)^{-1}\big)dt$, and inversion
+reverses the order. So $\log\rho_q-\log\rho_p$ lies between $-\log\frac{\bar p}{\bar q}$ and
+$\log\frac qp$. The positive and the negative part of $\rho-\sigma$ both have trace $D$
+(Proposition~\ref{prop:Dstd}), hence
+\[
+G(p)-G(q)=\operatorname{tr}(\rho-\sigma)(\log\rho_q-\log\rho_p)
+\le D\Big(\log\frac qp+\log\frac{\bar p}{\bar q}\Big)=D\,\big(I'(p)-I'(q)\big)\qquad\chk.
+\]
+So the derivative $G-D\,I'$ of $S(\rho_p)-D\,I(p)$ does not decrease. Comparing $p$ with the
+end points $0$ and $1$, where $I=0$, gives
+\begin{equation}\label{eq:DI}
+S(p\rho+\bar p\sigma)\le p\,S(\rho)+\bar p\,S(\sigma)+D(\rho,\sigma)\,I(p)\qquad\chk,
+\end{equation}
+and $p=\frac12$ is $MS\le D$.
+
+\emph{Lower bound: for every projective yes/no test $\Pi$, $S(\rho_p)-I(x_p)$ is concave in $p$,
+where $x_p=\operatorname{tr}\Pi\rho_p$ is the probability of ``yes''.} Let
+$\delta=\operatorname{tr}\Pi(\rho-\sigma)$, so $x_q-x_p=(q-p)\delta$. If $\delta=0$, the claim is
+the concavity of $S$. Let $\delta\ne0$ and $0<p<q<1$, so that $x_p,x_q\in(0,1)$. Let $r_i,u_i$ be the
+eigenvalues and eigenvectors of $\rho_q$, and $s_j,v_j$ those of $\rho_p$. For every self-adjoint $X$
+\begin{align*}
+\operatorname{tr}X(\rho_q-\rho_p)&=\sum_{ij}(r_i-s_j)\langle v_j,u_i\rangle\langle u_i,Xv_j\rangle,\\
+\operatorname{tr}(\rho_q-\rho_p)(\log\rho_q-\log\rho_p)&=
+  \sum_{ij}(r_i-s_j)(\log r_i-\log s_j)\,|\langle v_j,u_i\rangle|^2,\\
+\operatorname{tr}X^2(\rho_q+\rho_p)&=\sum_{ij}(r_i+s_j)\,|\langle u_i,Xv_j\rangle|^2.
+\end{align*}
+The logarithmic mean of two positive numbers is at most their arithmetic mean, so
+$(r-s)(\log r-\log s)\ge\frac2{\ln2}\frac{(r-s)^2}{r+s}$ \chk. With this the Cauchy--Schwarz
+inequality gives
+\[
+\big(\operatorname{tr}X(\rho_q-\rho_p)\big)^2\le\frac{\ln2}2\,
+\operatorname{tr}X^2(\rho_q+\rho_p)\;\operatorname{tr}(\rho_q-\rho_p)(\log\rho_q-\log\rho_p)
+\qquad\chk.
+\]
+Take $X=\Pi-x$ with $x=\frac12(x_p+x_q)$. Then $\operatorname{tr}X(\rho_q-\rho_p)=(q-p)\delta$,
+$\frac12\operatorname{tr}X^2(\rho_q+\rho_p)=x\bar x$, and the last trace is $(q-p)(G(p)-G(q))$.
+Hence
+\[
+G(p)-G(q)\ge\frac{(q-p)\,\delta^2}{\ln2\;x\bar x}\qquad\chk.
+\]
+The second derivative of $I(x_p)$ in $p$ is $-\delta^2/(\ln2\;x_p\bar x_p)$. So from $p$ to $q$ the
+derivative of $S(\rho_p)-I(x_p)$ increases at most by a term of smaller order than $q-p$, uniformly
+on every closed subinterval of $(0,1)$. Dividing an interval into many small ones shows that it
+does not increase at all, which is the claim. At $p=\frac12$ it says
+\begin{equation}\label{eq:test}
+MS(\rho,\sigma)\ge I\Big(\frac{x_0+x_1}2\Big)-\frac12I(x_0)-\frac12I(x_1),\qquad
+x_1=\operatorname{tr}\Pi\rho,\quad x_0=\operatorname{tr}\Pi\sigma\qquad\chk.
+\end{equation}
+Choose for $\Pi$ the projector onto the positive part of $\rho-\sigma$, for which $x_1-x_0=D$
+(Proposition~\ref{prop:Dstd}). It remains to bound the right side of~\eqref{eq:test} for a given $D$.
+As a function of the midpoint $m=\frac12(x_0+x_1)$ it is $I(m)-\frac12I(m-\frac D2)-\frac12I(m+\frac D2)$.
+It is symmetric about $m=\frac12$, and convex because $-I''(x)=\frac1{\ln2\;x\bar x}$ is convex. So
+its least value is the one at $m=\frac12$, which is $1-I(\frac{1+D}2)$ \chk.
+
+\emph{All density operators.} In finite dimension both sides of the inequalities are continuous and
+the operators without eigenvalue zero are dense. In infinite dimension let $P_N$ be projectors of
+rank $N$ that increase to $1$. The operators $P_N\rho P_N/\operatorname{tr}P_N\rho$ converge to
+$\rho$ for $D$, and likewise for $\sigma$. The mixing entropy, and
+$S(\rho_p)-pS(\rho)-\bar pS(\sigma)$ for every $p$, are continuous for $D$ by Winter's bound in the
+proof of Theorem~\ref{thm:tauS}(a), which does not use this proposition.
+\end{proof}
+
+\paragraph{Meaning.} The book's upper variability bound says that a random selection between two
+preparations adds at most its own entropy $I(p)$. By~\eqref{eq:DI} it adds at most the fraction $D$
+of it: the selection adds variability only as far as the output shows which preparation was used,
+and no yes/no test shows this with a difference in probability of more than $D$. At $D=1$ this is
+the book's bound. Classically \eqref{eq:DI} holds too \chk. There the gap is a sum over the
+outcomes (an integral) of terms that are convex and homogeneous in the pair of probabilities, hence
+subadditive; the common part $\min(\rho_{\ens[a]},\rho_{\ens[b]})$ contributes nothing, and the rest
+contributes $D\,I(p)$. By~\eqref{eq:test} the mixture of two ensembles gains at least as much
+variability as the mixture of the answers to any single yes/no question about them: keeping only the
+answer cannot make the two preparations look more different. The test that separates them best then
+gives the lower bound.
 
 The book observes that the entropy is not continuous for $\tau_D$ and that the topology of the
 standard cases must be refined. The next theorem identifies the least refinement.
@@ -717,7 +808,8 @@ $\tau$ is shown in \cite{ES4op1}.
 
 \paragraph{Exact, in the standard cases, with cited inputs.} $D$ as total variation and trace
 distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
-(Proposition~\ref{prop:BH}); the coarsest admissible topology $\tauS$
+(Proposition~\ref{prop:BH}, with a direct proof in the quantum case, which in infinite dimension
+uses Winter's bound); the coarsest admissible topology $\tauS$
 (Theorem~\ref{thm:tauS}, quantum mixing continuity from Winter's bound); mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
 semicontinuity from Wehrl); the failure for the continuous classical space and a sufficient

@@ -280,6 +280,58 @@ for trial in range(30):
 assert lo_m > 0 and hi_m > 0
 print(f'ok   1 - h((1+D)/2) <= MS <= D classical and quantum (margins {mp.nstr(lo_m, 3)}, {mp.nstr(hi_m, 3)}); psi\'\' = 1/(ln2 (1-D^2))')
 
+# direct proof of the quantum case: rho_p = p rho + (1-p) sigma, G(p) = -tr (rho-sigma) log rho_p
+def log_q(M):
+    E, Q = eigh(M)
+    return Q*mp.diag([mp.log(t, 2) for t in E])*Q.H
+
+def tr(M):
+    return mp.re(sum(M[j, j] for j in range(M.rows)))
+
+rs, ss = sp.MatrixSymbol('rho', 2, 2), sp.MatrixSymbol('sigma', 2, 2)
+ps, qs = sp.symbols('p q', positive=True)
+seg = lambda w: w*rs.as_explicit() + (1 - w)*ss.as_explicit()
+assert sp.simplify(qs/ps*seg(ps) - seg(qs) - (qs - ps)/ps*ss.as_explicit()) == sp.zeros(2, 2)
+assert sp.simplify((1 - ps)/(1 - qs)*seg(qs) - seg(ps) - (qs - ps)/(1 - qs)*rs.as_explicit()) == sp.zeros(2, 2)
+m_up, m_seg, m_cs, m_G, m_test, m_cl, m_two = [mp.inf]*7
+for trial in range(60):
+    rho, sig = rnd_rho(3), rnd_rho(3)
+    E, Q = eigh(rho - sig)
+    Dv = sum(abs(t) for t in E)/2
+    p1, p2 = sorted([mp.mpf(random.uniform(0.02, 0.98)) for _ in range(2)])
+    rp, rq = p1*rho + (1 - p1)*sig, p2*rho + (1 - p2)*sig
+    dL = log_q(rq) - log_q(rp)
+    dG = tr((rho - sig)*dL)                                   # G(p) - G(q)
+    m_up = min(m_up, Dv*(mp.log(p2/p1, 2) + mp.log((1 - p1)/(1 - p2), 2)) - dG)
+    gp = S_q(rp) - p1*S_q(rho) - (1 - p1)*S_q(sig)
+    m_seg = min(m_seg, Dv*I2(p1) - gp)
+    _, Qr = eigh(rnd_rho(3))                                  # a random projector of rank 1
+    Pi = Qr[:, 0]*Qr[:, 0].H
+    x1, x0 = tr(Pi*rho), tr(Pi*sig)
+    dl = x1 - x0
+    xm = (tr(Pi*rp) + tr(Pi*rq))/2
+    X = Pi - xm*mp.eye(3)
+    assert abs(tr(X*X*(rq + rp))/2 - xm*(1 - xm)) < mp.mpf(10)**-40
+    Y = rnd_rho(3) - rnd_rho(3)                               # a random self-adjoint operator
+    m_cs = min(m_cs, mp.log(2)/2*tr(Y*Y*(rq + rp))*tr((rq - rp)*dL) - tr(Y*(rq - rp))**2)
+    m_G = min(m_G, dG - (p2 - p1)*dl**2/(mp.log(2)*xm*(1 - xm)))
+    MS = S_q((rho + sig)/2) - (S_q(rho) + S_q(sig))/2
+    m_test = min(m_test, MS - (I2((x0 + x1)/2) - (I2(x0) + I2(x1))/2))
+    av_, bv_ = rnd_dist(5), rnd_dist(5)                       # the bound D I(p), classical case
+    gc = H2([p1*s1 + (1 - p1)*s2 for s1, s2 in zip(av_, bv_)]) - p1*H2(av_) - (1 - p1)*H2(bv_)
+    m_cl = min(m_cl, mp.mpf(tv(av_, bv_))*I2(p1) - gc)
+    y0, y1 = [mp.mpf(random.uniform(0.01, 0.99)) for _ in range(2)]
+    m_two = min(m_two, I2((y0 + y1)/2) - (I2(y0) + I2(y1))/2 - (1 - I2((1 + abs(y1 - y0))/2)))
+assert min(m_up, m_seg, m_cs, m_G, m_test, m_cl, m_two) > 0
+print('ok   quantum, segment: rho_q <= (q/p) rho_p, rho_p <= ((1-p)/(1-q)) rho_q exact; '
+      f'G(p)-G(q) <= D (I\'(p)-I\'(q)) (margin {mp.nstr(m_up, 3)}); gap_p <= D I(p) (margins {mp.nstr(m_seg, 3)}, classical {mp.nstr(m_cl, 3)})')
+print(f'ok   quantum, test: Cauchy-Schwarz (margin {mp.nstr(m_cs, 3)}), G(p)-G(q) >= (q-p) delta^2/(ln2 x(1-x)) (margin {mp.nstr(m_G, 3)}), '
+      f'MS >= MS of the answers (margin {mp.nstr(m_test, 3)}), two outcomes (margin {mp.nstr(m_two, 3)})')
+t_ = sp.symbols('t', positive=True)                           # 2 (t-1)/(t+1) <= ln t for t >= 1
+assert sp.simplify(sp.diff(sp.log(t_) - 2*(t_ - 1)/(t_ + 1), t_) - (t_ - 1)**2/(t_*(t_ + 1)**2)) == 0
+assert sp.simplify(sp.diff(1/(t_*(1 - t_)), t_, 2) - 2*(1/t_**3 + 1/(1 - t_)**3)) == 0
+print('ok   logarithmic mean <= arithmetic mean; 1/(x(1-x)) is convex')
+
 # Winter (cq form): |MS_p(a,b) - MS_p'(a',b')| <= |I(p)-I(p')| + eps + (1+eps) h(eps/(1+eps))
 def gap(pv, A, B, S_):
     return S_(pv*A + (1 - pv)*B) - pv*S_(A) - (1 - pv)*S_(B)

@@ -727,51 +727,28 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \end{tabularx}
 \end{center}
 
-\emph{Proposition~17, finite quantum case.} The note cites Bri\"et and Harremo\"es. The formal proof is
-a different one and is given here in full. Let
-$\rho_p = p\rho + \bar p\tau$, let $D = D(\rho,\tau)$, and let $\rho$ and $\tau$ first be positive
-definite. By Klein's inequality $p \mapsto S(\rho_p)$ has the derivative
-$G(p) = -\operatorname{tr}(\rho-\tau)\log\rho_p$ on $(0,1)$: $G$ is a continuous supergradient. All
-entropies are in nats.
+\emph{Proposition~17, finite quantum case.} The note first cited only Bri\"et and Harremo\"es. The proof
+was found during the formalization and then added to the note: the entropy along the segment
+$\rho_p = p\rho + \bar p\sigma$ is compared with $D\,I(p)$ and with the entropy $I(x_p)$ of the answer
+to a test. Lean follows it, in nats and with these differences.
 \begin{itemize}
-\item \emph{Upper bound:} $S(\rho_p) - D\,I(p)$ is convex in $p$. Write $\rho - \tau = U - V$ with the
-  positive part $U$ and the negative part $V$, both of trace $D$. For $p \le q$,
-  $\rho_q \le \frac qp\rho_p$ and $\rho_p \le \frac{\bar p}{\bar q}\rho_q$. The logarithm is operator
-  monotone, so
-  \[
-  G(p) - G(q) = \operatorname{tr}(U-V)(\log\rho_q - \log\rho_p) \le
-  D\Bigl(\log\frac qp + \log\frac{\bar p}{\bar q}\Bigr).
-  \]
-  The right-hand side is the corresponding difference of the derivative of $D\,I(p)$. Comparing $p$ with the
-  endpoints gives
-  \[
-  S(p\rho + \bar p\tau) \le pS(\rho) + \bar pS(\tau) + D(\rho,\tau)\,I(p),
-  \]
-  a sharper form of the upper variability bound. At $p = \frac12$ it is $MS \le D\log2$.
-\item \emph{Lower bound:} for every yes/no test $0 \le E \le 1$, $S(\rho_p) - I(x_p)$ is concave in $p$,
-  where $x_p = \operatorname{tr}E\rho_p$ is the probability of ``yes''. Let $u_i$, $a_i$ be the
-  eigenvectors and eigenvalues of $A = \rho_q$, and $v_j$, $b_j$ those of $B = \rho_p$. For Hermitian $H$
-  \begin{align*}
-  \operatorname{tr}H(A-B) &= \sum_{ij}(a_i-b_j)\langle v_j,u_i\rangle\langle u_i,Hv_j\rangle,\\
-  \operatorname{tr}(A-B)(\log A-\log B) &=
-    \sum_{ij}(a_i-b_j)(\log a_i-\log b_j)|\langle v_j,u_i\rangle|^2,\\
-  \operatorname{tr}H^2(A+B) &= \sum_{ij}(a_i+b_j)|\langle u_i,Hv_j\rangle|^2.
-  \end{align*}
-  Since $(a-b)(\log a-\log b) \ge \frac{2(a-b)^2}{a+b}$, comparing the sums term by term gives
-  $2\operatorname{tr}H(A-B) \le \operatorname{tr}(A-B)(\log A-\log B) + \frac12\operatorname{tr}H^2(A+B)$.
-  Take $H = y(E - x)$ with the mean $x$ of $x_p$ and $x_q$ and the best $y$. This is, with
-  $\delta = \operatorname{tr}E(\rho-\tau)$,
-  \[
-  G(p) - G(q) \ge \frac{(q-p)\,\delta^2}{x(1-x)}.
-  \]
-  For $q \to p$ the right-hand side agrees to first order with the decrease of the derivative of
-  $I(x_p)$, so the derivative of $S(\rho_p) - I(x_p)$ does not increase. At $p = \frac12$ this says
-  that $MS$ is at least the mixing entropy of the two outcomes of the test. For the projector that
-  reaches $D$ (Proposition~16) the classical lower bound on two outcomes finishes the proof.
+\item The tests are effects $0 \le E \le 1$, not only projectors. Then
+  $\operatorname{tr}E^2\rho_p \le \operatorname{tr}E\rho_p$ replaces $\Pi^2 = \Pi$, because
+  $E - E^2 = E(1-E)E + (1-E)E(1-E) \ge 0$.
+\item The Cauchy--Schwarz inequality is used in the form
+  $2\operatorname{tr}X(A-B) \le \operatorname{tr}(A-B)(\log A-\log B) + \frac12\operatorname{tr}X^2(A+B)$
+  (\lean{Matrix.PosDef.two_mul_re_trace_mul_sub_le}), which is proved term by term.
+\item The order of the logarithm comes from Mathlib, which has it for complex matrices. It is carried over
+  to real ones by the embedding of $\mathbb R$ in $\mathbb C$.
+\item That the derivative of $S(\rho_p) - I(x_p)$ does not increase is proved from its upper right
+  derivatives, with Mathlib's fencing theorem in place of the division into small intervals.
+\item The classical bound on two outcomes is taken from the classical case above. The note now proves it
+  directly.
+\item The passage to infinite dimension, by projectors of finite rank, is not formalized.
 \end{itemize}
-Both inequalities pass to all density matrices, because the positive definite ones are dense and both
-sides are continuous; the continuity of $D$ is \lean{FiniteQuantum.continuous_mixingDistance}. The proof
-uses neither the monotonicity of the relative entropy under quantum channels nor Lieb's theorem.
+The positive definite density matrices are dense (\lean{FiniteQuantum.dense_posDef}), and $D$ is
+continuous (\lean{FiniteQuantum.continuous_mixingDistance}). Neither the monotonicity of the relative
+entropy under quantum channels nor Lieb's theorem is used.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -784,9 +761,9 @@ Proposition~17, $MS \le D$ & \lean{FiniteQuantum.mixingEntropy_le} \\
 Proposition~17, $\frac{D^2}{2\ln2} \le MS$ & \lean{FiniteQuantum.sq_div_two_le_mixingEntropy} \\
 Section~7, $MS$ and $D$ have the same limits and Cauchy sequences &
   \lean{FiniteQuantum.tendsto_mixingEntropy_iff} \\
-The sharper upper variability bound (not in the note) &
+Proposition~17, eq.~(3), $S(p\rho+\bar p\sigma) \le pS(\rho)+\bar pS(\sigma)+D\,I(p)$ &
   \lean{FiniteQuantum.vonNeumann_mix_le_mixingDistance} \\
-A yes/no test does not increase $MS$ (not in the note) &
+Proposition~17, eq.~(4), a yes/no test does not increase $MS$ &
   \lean{FiniteQuantum.negMulLogGap_add_le_mixingEntropy}; for every $p$,
   \lean{FiniteQuantum.binEntropy_sub_le} \\
 \bottomrule
@@ -1000,7 +977,7 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   $p$ near $0$ and $1$. The semicontinuity argument above needs no bound and no case distinction.
 \item $\tau_S$ is defined by the probabilities and the entropy, and the description by the metric
   $D + |\Delta S|$ is a theorem.
-\item For Proposition~17 the note cites Bri\"et and Harremo\"es, who reduce the lower bound to two
+\item For the classical case of Proposition~17 the note cites Bri\"et and Harremo\"es, who reduce the lower bound to two
   outcomes by the joint convexity of the divergence, and passes to densities by finite partitions.
   Jensen's inequality replaces both steps.
 \item Proposition~17 and Theorem~18(b) are proved for weighted entropies too: the upper bound for
