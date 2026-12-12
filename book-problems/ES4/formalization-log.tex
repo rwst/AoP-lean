@@ -1,0 +1,379 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\pk}[1]{\oplus_{#1}}
+
+\title{Lean formalization of the notes on ensemble space completeness (ES4, ES4-op1):\\ log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the note on ensemble space completeness
+(\lean{book-problems/ES4/ES4.tex}) and of its follow-up on the continuity of the mixing distance
+(\lean{book-problems/ES4/ES4-op1.tex}) were checked in Lean, where the formal version differs from
+the notes, and any problems found in them. It covers the general part of the notes: everything
+that holds in every ensemble space. The standard cases and the examples are not formalized
+(Section~\ref{sec:not}).
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
+  \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) and TauCeti (commit \texttt{c1cbf6a}) as
+  further dependencies of the project; the files below use neither.
+\item Build: \texttt{lake build EnsembleSpace} in the project root.
+\item Every file is checked with \texttt{\#print axioms} on its main results. A result is
+  recorded here only if it depends on no axioms beyond \lean{propext},
+  \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
+\item Imports are kept to the Mathlib modules actually needed.
+\item Material that belongs in Mathlib is kept in \lean{ForMathlib/}, in Mathlib's directory
+  layout (library \lean{ForMathlib}).
+\end{itemize}
+
+\paragraph{Files.} Library \lean{EnsembleSpace}, directory \lean{EnsembleSpace/}:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{Basic} & the axioms of ensemble, mixture and entropy; orthogonality \\
+\lean{MixingEntropy} & the mixing entropy $MS$; ensemble spaces are Hausdorff \\
+\lean{Cancellative} & ensemble spaces are cancellative and embed into a vector space \\
+\lean{MixingDistance} & ES4 Definition~1, Proposition~2 \\
+\lean{MixingDistanceEntropy} & ES4 Theorem~4, Corollaries~5 and~6; ES4-op1 Proposition~1;
+  the metric space \lean{MixingMetric} \\
+\lean{Differences} & ES4 Proposition~7: the normed space $V$ of differences \\
+\lean{FiniteMixture}, \lean{InfiniteMixture} & ES4 Proposition~8, Theorem~15(c);
+  ES4-op1 Proposition~2 \\
+\lean{Completion} & ES4 Theorem~9 \\
+\lean{MixtureEntropy} & ES4 Proposition~11, Corollary~12, Proposition~13 \\
+\lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3) \\
+\lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
+  Propositions~9 and~10 \\
+\lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+New \lean{ForMathlib} material:
+\begin{itemize}
+\item \lean{ForMathlib/Geometry/Convex/ConvexSpace/Cancellative.lean}: cancellative convex spaces,
+  the linear extension \lean{Convexity.LinearExtension} (the free module modulo the relations of
+  convex combinations), \lean{LinearExtension.of_injective}: the canonical map is injective for a
+  cancellative space, \lean{isCancellativeConvexSpace_iff_exists_injective}: Stone's theorem
+  (1949), \lean{LinearExtension.lift}: the universal property.
+\item \lean{ForMathlib/Geometry/Convex/ConvexSpace/AffineMap.lean}:
+  \lean{IsAffineMap.of_convexCombPair}: over an ordered field, a map that preserves binary convex
+  combinations preserves all finite ones.
+\end{itemize}
+
+\paragraph{Conventions throughout.}
+\begin{itemize}
+\item \emph{Entropy in nats.} The book leaves the universal function $I(p)$ of the entropy axiom
+  open and proves that it is Shannon's entropy up to the unit. Lean fixes
+  $I = $ \lean{Real.binEntropy}, so entropies are in nats; the notes' bits correspond to dividing
+  by $\log 2$. Where a statement contains a constant this is noted below.
+\item \emph{Mixing.} The convex structure is Mathlib's \lean{Convexity.ConvexSpace}~$\mathbb R$,
+  which provides all finite convex combinations; \lean{mix}~$p\ a\ b = pa + \bar pb$ is its
+  binary combination, and the book's identity, idempotence, commutativity and associativity are
+  lemmas (\lean{mix_one}, \lean{mix_self}, \lean{mix_symm}, \lean{mix_assoc}). The note's
+  $a \pk k c = \frac1{1+k}a + \frac k{1+k}c$ is \lean{dilute}~$k\ a\ c$.
+\item \emph{Infinite mixtures} use weights \lean{Weights}: $p_i > 0$ on $\mathbb N$ with
+  $\sum_i p_i = 1$. Terms of weight zero can be dropped, so this loses nothing.
+  \lean{HasMixture}~$e\ m$ says that the partial mixtures $m_n$ converge to $m$ in the topology.
+\item \emph{Submixtures} are indexed by an injective map $f : \mathbb N \hookrightarrow \mathbb N$
+  (\lean{Weights.comp}~$p\ f$, weights $p_{f(k)}/p_f$, $p_f = \sum_k p_{f(k)}$). A reordering is
+  the case of a bijection; a split $\mathbb N = I \cup I^c$ is a pair $f, g$ with complementary
+  ranges. So the index sets $I$ and $I^c$ are both infinite; finite submixtures are finite
+  mixtures and are covered by \lean{FiniteMixture}.
+\end{itemize}
+
+%======================================================================
+
+\section{Foundations from the book}
+
+The notes use the chapter \emph{Ensemble spaces} of the book. Formalized:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+axioms of ensemble, mixture and entropy & class \lean{EnsembleSpace}: $T_0$, second countable,
+  non-empty; mixing continuous on $[0,1] \times X \times X$; continuous entropy, strictly concave,
+  with the upper variability bound, orthogonality for one $p \in (0,1)$ giving it for all, and
+  mixtures preserving orthogonality \\
+mixing entropy & \lean{mixingEntropy}; \lean{continuous_mixingEntropy},
+  \lean{mixingEntropy_eq_zero_iff}, \lean{mixingEntropy_le_log_two},
+  \lean{mixingEntropy_eq_log_two_iff} (orthogonal ensembles) \\
+\texttt{pm-es-Hausdorff} & \lean{instT2Space} \\
+\texttt{pm-es-mixingEntropyConverge} & \lean{tendsto_mixingEntropy} \\
+\texttt{pm-es-ensembleSpaceCancellative} & \lean{eq_of_mix_eq}; \lean{instIsCancellativeConvexSpace} \\
+embedding into a vector space & \lean{linearExtension_of_injective} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The axiom ``if equality holds for any $p \in (0,1)$, it holds for all'' is read as ``for
+every''.
+
+%======================================================================
+
+\section{ES4: the mixing distance}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Definition~1, $D$ & \lean{mixingDistance}; \lean{Hides}~$k\ a\ b$: $a \pk k c = b \pk k d$ for
+  some $c, d$ \\
+Proposition~2(a) & \lean{mixingDistance_nonneg}, \lean{mixingDistance_le_one},
+  \lean{mixingDistance_self}, \lean{mixingDistance_comm} \\
+Proposition~2(b), triangle inequality & \lean{mixingDistance_triangle} \\
+Proposition~2(c), common components & \lean{mixingDistance_mix_le} \\
+Proposition~2(d) & \lean{mixingDistance_mix_mix_le}, \lean{mixingDistance_mix_mix_le'} \\
+Proposition~2(e) & \lean{abs_sub_le_mul_mixingDistance} \\
+Proposition~2(f), (g) & \lean{mixingDistance_map_le}; (g) is the case of the inclusion \\
+Theorem~4 & \lean{mul_mixingEntropy_add_le_binEntropy} \\
+Corollary~5, $MS \le \varphi(D)$ & \lean{mixingEntropy_le_mixingBound} \\
+Corollary~5, $D$ is a metric & \lean{mixingDistance_eq_zero_iff}; the metric space
+  \lean{MixingMetric}~$X$ \\
+Corollary~6, no rays & \lean{eq_of_forall_exists_mix_eq} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item Proposition~2 uses only the convex structure, as the note says; the Lean statements assume
+  only \lean{ConvexSpace}.
+\item Corollary~5: the note takes the infimum over $k$ using that $\varphi$ is increasing. The Lean
+  proof uses instead that $\varphi$ is continuous at $D$ and passes to the limit along hiding
+  dilutions $k_n \downarrow D$. The numerical properties of $\varphi$ ($\varphi = 1$ at
+  $k \approx 0.294$, $\varphi(1) = 2$) are not formalized; they are checked by
+  \lean{ES4-check.py}. In nats, $\varphi(k) = (1+k)\,I(\frac1{1+k})$
+  (\lean{mixingBound}).
+\item $D$ need not be continuous for the topology (ES4-op1, Example~4), so the metric is put on a
+  type synonym \lean{MixingMetric}~$X$, not on $X$.
+\end{itemize}
+
+%======================================================================
+
+\section{ES4: the normed space of differences (Proposition 7)}
+
+\paragraph{Setting.} $V$ (\lean{Differences}~$X$) is realized inside the linear extension of the
+convex space: it is the span of the differences $a - b$ of the images of ensembles. Every element
+has the form $r(b - c)$ with $r \ge 0$ (\lean{exists_eq_smul_diff}), and the base norm is
+$\|v\| = \inf\{r \ge 0 : v = r(b - c)\}$. The difference $a - b$ is \lean{diff}~$a\ b$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+(a) $\|\cdot\|$ is a seminorm & \lean{Differences.seminormedSpaceCore}, in every convex space \\
+(a) $[1(a-b)] = [k(d-c)]$ iff $a \pk k c = b \pk k d$ & \lean{diff_eq_smul_diff_iff},
+  in every cancellative convex space \\
+(a) $\|[1(a-b)]\| = D(a,b)$ & \lean{Differences.norm_diff}, in every cancellative convex space \\
+(b) a norm under the axiom of entropy & \lean{Differences.eq_zero_of_norm_eq_zero}; instances
+  \lean{Differences.instNormedAddCommGroup}, \lean{Differences.instNormedSpace} \\
+(b) $X$ isometric to a convex subset of diameter at most one &
+  \lean{Differences.isometry_embed}, \lean{Differences.convex_range_embed},
+  \lean{Differences.diam_range_embed_le}, for $a \mapsto a - x_0$ (\lean{Differences.embed});
+  it sends mixtures to weighted sums (\lean{Differences.embed_mix}) \\
+(b) $X$ in the hyperplane $t = 1$ of $W$ & \lean{Differences.isometry_embedProd}, into
+  $V \times \mathbb R$ \\
+(c) bounded statistical quantities are continuous functionals of norm at most $F_+ - F_-$ &
+  \lean{Differences.exists_continuousLinearMap}; the functional is
+  \lean{diffFunctional}, $\tilde F(r(b - c)) = r(F(b) - F(c))$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item The note defines $V$ as classes of formal differences $r(b - c)$ under the relation
+  $r(b-c) \sim s(d-e)$ iff $\frac r{r+s}b + \frac s{r+s}e = \frac s{r+s}d + \frac r{r+s}c$. Lean
+  takes the corresponding subspace of the linear extension instead, where the relation is
+  equality and no transitivity has to be checked. The identification of the two, and with it
+  $\|a - b\| = D(a,b)$, uses that the space is cancellative; every ensemble space is.
+\item The note's $W = V \oplus \mathbb R$ has the norm $\|v\| + |t|$. Lean uses
+  $V \times \mathbb R$ with Mathlib's norm $\max(\|v\|, |t|)$. The two are equivalent, and they
+  agree on the differences $(v, 0)$ of points of the hyperplane, so the embedding is isometric for
+  both. Local convexity is automatic for a normed space.
+\item (c) does not need $F$ to be continuous: any affine $F$ with values in $[F_-, F_+]$ gives the
+  functional. Lean proves that $F$, affine for binary mixtures, respects all finite mixtures
+  (\lean{IsAffineMap.of_convexCombPair}); this is needed to pass $F$ to the linear extension.
+\end{itemize}
+
+%======================================================================
+
+\section{ES4: infinite mixtures}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~8, decomposition & \lean{finMix_eq_mix} (finite sets $s \subseteq s'$),
+  \lean{Weights.partialMix_add_eq_mix} (partial mixtures) \\
+Proposition~8, $D(m_n, m_{n'}) \le 1 - P_n/P_{n'} \le 1 - P_n$ &
+  \lean{mixingDistance_finMix_le}, \lean{Weights.mixingDistance_partialMix_le} \\
+Proposition~8, $D$-Cauchy & \lean{Weights.cauchySeq_partialMix} \\
+Proposition~8, submixtures & the same lemmas applied to \lean{Weights.comp}~$p\ f$ \\
+Proposition~8, reorderings & \lean{Weights.mixingDistance_partialMix_reorderMix_le},
+  \lean{Weights.tendsto_mixingDistance_partialMix_reorderMix} \\
+Theorem~9, mixing extends & \lean{hatMix} on \lean{MixingCompletion}~$X$, with
+  \lean{hatMix_toCompletion}, \lean{continuous_hatMix} \\
+Theorem~9, every infinite mixture converges & \lean{Weights.exists_tendsto_completion},
+  \lean{Weights.hatMixture} \\
+Theorem~9, independently of the order & \lean{Weights.hatMixture_comp_equiv} \\
+Theorem~9, regrouping & \lean{Weights.hatMixture_eq_hatMix} \\
+Proposition~11, lower bound & \lean{sum_mul_entropy_le_entropy_finMix} \\
+Proposition~11, upper bound & \lean{entropy_finMix_le} \\
+Proposition~11, equality iff pairwise orthogonal & \lean{entropy_finMix_eq_iff}; with
+  \lean{orthogonal_finMix_iff}: $x \perp m_s$ iff $x \perp e_i$ for all $i \in s$ \\
+Corollary~12 & \lean{Weights.summable_negMulLog_of_hasMixture} \\
+Proposition~13 & \lean{Weights.exists_tendsto_entropy_partialMix} \\
+Definition~14 & \lean{MixtureComplete} \\
+Theorem~15, converges iff bounded entropies & \lean{Weights.exists_hasMixture_iff} \\
+Theorem~15(a), submixtures & \lean{Weights.exists_hasMixture_comp} \\
+Theorem~15(b), reorderings & \lean{Weights.hasMixture_comp_equiv} \\
+Theorem~15(c), regrouping & \lean{Weights.eq_mix_of_hasMixture_comp} \\
+Theorem~15(d), $S(m) = \lim S(m_n)$ & \lean{Weights.HasMixture.tendsto_entropy} \\
+Theorem~15(e), $D(m_n, m) \le 1 - P_n$ &
+  \lean{Weights.mixingDistance_partialMix_le_of_hasMixture} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item Submixtures, reorderings and splits are over infinite index sets (see the conventions).
+  Theorem~9's and Theorem~15(c)'s regrouping is stated for a split of $\mathbb N$ into two
+  infinite sets; if one part is finite, the regrouping is the finite identity
+  \lean{finMix_eq_mix} in the limit.
+\item Theorem~9: mixing is extended with \texttt{UniformSpace.Completion.map}$_2$, using that it is
+  $1$-Lipschitz for the maximum of the distances of the components
+  (\lean{lipschitzWith_mixMetric}, from Proposition~2(d) with $p = q$). A mixture that converges
+  in $X$ for $D$ has the same limit in the completion (\lean{Weights.hatMixture_eq_of_tendsto}).
+\item Proposition~13: the Lean proof bounds the tails uniformly with
+  \lean{abs_mul_entropy_finMix_le}, $|\frac{P_u}{P'}S(m_u)| \le \frac1{P'}\sum_{i\in u}
+  (-p_i\log p_i + p_i|S(e_i)|)$ for $P_u \le P' \le 1$, which is the bound used in the note's
+  proof.
+\item Definition~14 is formalized with ``bounded'' as ``bounded above and below''. Under the
+  hypothesis of Theorem~15, entropy bounded below by $s_0$, this is bounded above, and
+  \lean{Weights.exists_hasMixture_iff} states it so.
+\item Theorem~15(c) is proved without mixture completeness: whenever the two submixtures converge,
+  to $a$ and $b$, the mixture is $p_f a + \bar p_f b$. Mixture completeness enters only through
+  (a), which supplies $a$ and $b$. The proof regroups the partial mixtures into
+  $p_f m^f_k + p_g m^g_k$ up to a mixing distance that tends to zero
+  (\lean{Weights.exists_tendsto_mixingDistance_regroup}, convex structure only) and identifies the
+  limits by ES4-op1 Proposition~1. So it does not use the continuity of $D$.
+\item Theorem~15(b): the limit of a reordering is identified by ES4-op1 Proposition~2(a), as in the
+  current note; the earlier assumption that $D$ is continuous is not used.
+\end{itemize}
+
+%======================================================================
+
+\section{ES4-op1: the continuity of the mixing distance}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~1 & \lean{eq_of_tendsto_of_tendsto_mixingDistance} (two families);
+  \lean{eq_of_tendsto_of_tendsto_mixingDistance'} (one family, limits for the topology and for
+  $D$) \\
+Proposition~2(a) & \lean{Weights.eq_of_hasMixture_of_tendsto_reorderMix} \\
+Proposition~2(b) & \lean{Weights.eq_mix_of_hasMixture_rest},
+  \lean{Weights.mixingDistance_partialMix_le_of_hasMixture_rest} \\
+Theorem~3 & = ES4 Theorem~15, above \\
+Proposition~6, $D = \max_F (F(a) - F(b))$ & \lean{mixingDistance_eq_max_tests}; tests
+  \lean{IsTest}; the maximizing test \lean{exists_isTest_sub_eq} \\
+Proposition~7 (a)$\Leftrightarrow$(b) & \lean{continuous_mixingDistance_iff} \\
+Proposition~7 (a)$\Leftrightarrow$(c) & \lean{continuous_toMixingMetric_iff_tests} \\
+Proposition~7 (a)$\Leftrightarrow$(d) & \lean{continuous_embed_iff} \\
+Proposition~7, sufficient condition $MS \ge \psi(D)$ & \lean{continuous_toMixingMetric_of_le} \\
+Proposition~7(i) & \lean{continuous_of_affine} \\
+Proposition~7(ii) & \lean{separableSpace_mixingMetric} \\
+Proposition~9 & \lean{lowerSemicontinuous_mixingDistance} \\
+Proposition~10(a) & \lean{mixingDistance_le_and_le_mixingEntropy} \\
+Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
+  \lean{HasCommonComponent.mixingDistance_lt_one} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item Sequences become filters: Propositions~1 and~10(b) are stated for any family converging
+  along a non-trivial filter.
+\item Proposition~7(c) is stated with neighbourhoods: for every $a$ and $\varepsilon > 0$, near
+  $a$ every test $F$ has $|F(x) - F(a)| < \varepsilon$. This needs no countability. The note's
+  sequential form and its proof of (b)$\Leftrightarrow$(c) use that $\tau$ is second countable;
+  an ensemble space is, so the forms agree.
+\item Proposition~7(d) is proved directly: the embedding into $V$ is an isometry for $D$, so it is
+  continuous exactly when the identity $X \to (X, D)$ is.
+\item Proposition~7, sufficient condition: $\psi$ need only be monotone on $[0,1]$ and positive on
+  $(0,1]$.
+\item Proposition~9 is stated as lower semicontinuity of $(a,b) \mapsto D(a,b)$ on
+  $X \times X$, equivalent to the note's $\liminf$ form. The proof differs: for each $r$, the set
+  of pairs hidden by a dilution at most $r$ is the projection of a closed subset of the compact
+  space $[0,1] \times X^4$, hence closed (\lean{isClosed_setOf_exists_hides}). No subsequences or
+  sequential compactness are needed.
+\item Proposition~10(a) in nats: $MS(a,b) \ge \lambda \log 2 - I(\lambda)$, which is the note's
+  $\lambda - I(\lambda)$ in bits. The numerical statements after it (increasing for
+  $\lambda > \frac13$, positive for $\lambda > 0.7729\ldots$) are not formalized; they are
+  checked by \lean{ES4-op1-check.py}.
+\item Proposition~10(b): ``separate'' is formalized as ``without a common component''
+  (\lean{HasCommonComponent}), as in the note's notation section, and the hypothesis ``separate
+  ensembles are orthogonal'' is an explicit argument.
+\end{itemize}
+
+%======================================================================
+
+\section{Not formalized}\label{sec:not}
+
+\begin{itemize}
+\item ES4 Remark~3, Example~10 and Sections 7 and 8: the standard (classical and quantum) cases,
+  Propositions~16, 17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. They need the
+  classical and quantum ensemble spaces as models of \lean{EnsembleSpace}, which the library does
+  not yet provide. Their calculations are checked by \lean{ES4-check.py}.
+\item ES4-op1 Examples~4 and~5 and Remark~8: the counterexamples. Their calculations are checked by
+  \lean{ES4-op1-check.py}.
+\item The section ``Checks against the book'' of both notes.
+\end{itemize}
+
+\paragraph{Problems found in the notes.} None. The formalization supplies the following points
+that the notes leave implicit:
+\begin{itemize}
+\item ES4 Proposition~7: that the relation defining $V$ is an equivalence relation, and the
+  identity $\|a - b\| = D(a,b)$, use cancellativity, which ensemble spaces have by the book's
+  theorem; the seminorm property holds in every convex space.
+\item ES4 Proposition~7(c) and ES4-op1 Proposition~6 pass from an $F$ that is affine for binary
+  mixtures to a linear functional on $V$; this needs $F$ to respect all finite mixtures, which
+  follows by induction on the number of components.
+\item ES4 Theorem~15(c) holds without mixture completeness whenever the two submixtures converge.
+\end{itemize}
+
+\end{document}
