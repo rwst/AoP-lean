@@ -75,6 +75,17 @@ for trial in range(30):
         assert all(Pj*mj[t] + (1 - Pj)*tj[t] == full[t] for t in range(5))
         assert tv(mj, full) == (1 - Pj)*tv(mj, tj) <= 1 - Pj
 print('ok   m = P_n m_n + (1-P_n) t_n, so D(m_n, m) = (1-P_n) D(m_n, t_n) <= 1 - P_n')
+# two partial mixtures, n < n': D(m_n, m_n') <= 1 - P_n/P_n' <= 1 - P_n
+for trial in range(30):
+    n = 8
+    e_list = [rnd_dist(5) for _ in range(n)]
+    pw = rnd_dist(n + 1)                     # the last weight stands for the cases beyond n
+    P_ = [sum(pw[:j + 1]) for j in range(n)]
+    m_ = [[sum(pw[i]*e_list[i][t] for i in range(j + 1))/P_[j] for t in range(5)] for j in range(n)]
+    for j in range(n):
+        for l in range(j + 1, n):
+            assert tv(m_[j], m_[l]) <= 1 - P_[j]/P_[l] <= 1 - P_[j]
+print("ok   two partial mixtures, n < n': D(m_n, m_n') <= 1 - P_n/P_n' <= 1 - P_n")
 
 
 # ------------------------------------------------------------------ section 5: the two examples

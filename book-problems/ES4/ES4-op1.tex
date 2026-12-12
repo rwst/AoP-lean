@@ -97,7 +97,8 @@ precision, then a small dilution hides their difference.
 \item \emph{The assumption is not needed for infinite mixtures.} The theorem on submixtures
   and reorderings holds without it. In a mixture complete space with entropy bounded below,
   $D(m_n,\sum_ip_i\ens_i)\le1-P_n$ for the partial mixtures $m_n$ of every convergent mixture
-  (Theorem~\ref{thm:mix}).
+  (Theorem~\ref{thm:mix}). Every compact ensemble space is mixture complete, and in it every
+  infinite mixture converges (Proposition~\ref{prop:mixany}(c)).
 \item \emph{What continuity means.} $D(\ens[a],\ens[b])$ is the largest difference of the
   probabilities of ``yes'' in a yes/no test, in every ensemble space
   (Proposition~\ref{prop:tests}). $D$ is continuous if and only if experimentally close
@@ -213,13 +214,17 @@ the constant sequences $0$ and $1$ violate it.
 \section{Infinite mixtures do not need the assumption}\label{sec:mix}
 
 \begin{proposition}\label{prop:mixany}
-In an ensemble space let the infinite mixture $\sum_ip_i\ens_i$ converge to $m$.
+Let $\sum_ip_i\ens_i$ be an infinite mixture in an ensemble space $\Ens$.
 \begin{enumerate}
-\item[(a)] Every reordering of the mixture that converges, converges to $m$.
-\item[(b)] If the rest $\sum_{i>n}\frac{p_i}{1-P_n}\ens_i$ converges, to $t_n$, then
+\item[(a)] If the mixture converges to $m$, then every reordering of it that converges,
+  converges to $m$.
+\item[(b)] If the mixture converges to $m$ and the rest $\sum_{i>n}\frac{p_i}{1-P_n}\ens_i$
+  converges, to $t_n$, then
   \[
   m=P_nm_n+(1-P_n)\,t_n\qquad\text{and}\qquad D(m_n,m)\le1-P_n\qquad\chk.
   \]
+\item[(c)] If $\Ens$ is compact, then the mixture converges. In particular, every compact
+  ensemble space is mixture complete.
 \end{enumerate}
 \end{proposition}
 
@@ -231,7 +236,25 @@ $\frac{P_n}{P_{n'}}\to P_n$ and $t_{n,n'}\to t_n$, since the $t_{n,n'}$ are the 
 of the rest. Mixing is continuous in the coefficient and in both ensembles, so the right side
 tends to $P_nm_n+(1-P_n)t_n$. Limits are unique. Then $m_n=P_nm_n+(1-P_n)m_n$ and (U2) give
 $D(m_n,m)\le(1-P_n)\,D(m_n,t_n)\le1-P_n$.
+(c) For $n<n'$, (U6), $m_n=\frac{P_n}{P_{n'}}m_n+(1-\frac{P_n}{P_{n'}})m_n$ and (U2) give
+\[
+D(m_n,m_{n'})\le1-\frac{P_n}{P_{n'}}\le1-P_n\qquad\chk.
+\]
+A compact second countable space is sequentially compact, so every subsequence of $(m_n)$ has a
+convergent subsequence. Let $m_{n_j}\to m$ and $m_{n'_j}\to m'$ be two convergent subsequences.
+Then $D(m_{n_j},m_{n'_j})\le1-P_{\min(n_j,n'_j)}\to0$, so $m=m'$ by
+Proposition~\ref{prop:limits}. All convergent subsequences have the same limit $m$, hence
+$m_n\to m$.
 \end{proof}
+
+\paragraph{Meaning of (c).} In a compact ensemble space every sequence of preparations has a
+subsequence that approaches a preparation of the space. The partial mixtures $m_n$ differ from
+each other by smaller and smaller dilutions, so by Proposition~\ref{prop:limits} they can
+approach only one preparation. That preparation is the infinite mixture. No bound on the
+entropies has to be assumed: $S$ is continuous, hence bounded on a compact space. So in a compact
+ensemble space all of Theorem~\ref{thm:mix} below holds for every infinite mixture. The converse
+of (c) is false. The discrete classical space with infinitely many outcomes is mixture complete
+\cite[Thm.~19]{ES4} and not compact, because its entropy is unbounded.
 
 \begin{theorem}\label{thm:mix}
 Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$. Then an infinite mixture
@@ -331,8 +354,8 @@ $\sum_i\varepsilon_i<\infty$ and $\varepsilon_i\to0$. Conversely convergence in 
 gives convergence of each $x_i=\varepsilon_iq_i$.
 
 (a) By the last paragraph $\Ens$ is homeomorphic to the closed subset
-$\{q_i\ge0,\ \sum_{i\ge1}q_i\le1\}$ of $[0,1]^{\mathbb N}$, which is compact. The partial
-mixtures of any infinite mixture converge in each $q_i$, so every infinite mixture converges.
+$\{q_i\ge0,\ \sum_{i\ge1}q_i\le1\}$ of $[0,1]^{\mathbb N}$, which is compact. So $\Ens$ is
+mixture complete by Proposition~\ref{prop:mixany}(c).
 $\ens[u]_0=\delta_0$ and $\ens[u]_1=\delta_1$ have disjoint supports.
 (b) is a computation with $\ens[u]_n=\bar\varepsilon_n\delta_0+\varepsilon_n\delta_n$.
 (c) $q_0$ is affine with values in $[0,1]$, $q_0(\ens[u]_0)=1$ and $q_0(\ens[u]_n)=0$; apply
@@ -440,7 +463,8 @@ $\sum_{i\ge2}\frac{p_i}{1-p_1}\delta_i$ have bounded entropy and no limit in $\E
 
 Both examples carry the standard entropy and topology, and both are parts of the classical
 ensemble space in which some preparations are not available. Example~\ref{ex:faint} is
-compact and mixture complete; Example~\ref{ex:tail} is neither. In the full classical and
+compact, hence mixture complete; Example~\ref{ex:tail} is not mixture complete, hence not
+compact. In the full classical and
 quantum spaces $D$ is continuous (U9). So the continuity of $D$ is not a property of the
 entropy. It says that the ensemble space contains the preparations needed to dilute nearby
 ensembles into each other.
@@ -526,7 +550,8 @@ axioms hold, with no orthogonal pair: $S$ is continuous because
 $\sum_{i>N}x_i^2/i\le\frac1{4N}$, it is strictly concave, and its increase in a mixture is
 $p\bar p\sum_i(a_i-b_i)^2/i\le p\bar p<2\min(p,\bar p)\le I(p)$ \chk. The space is compact:
 $\sum_ix_i^2\le\frac14$ says that every finite partial sum is at most $\frac14$, so $\Ens$ is a
-closed subset of the product of the intervals $[-\frac12,\frac12]$. Here
+closed subset of the product of the intervals $[-\frac12,\frac12]$. By
+Proposition~\ref{prop:mixany}(c) it is mixture complete. Here
 $D(a,b)=(\sum_i(a_i-b_i)^2)^{1/2}$ \chk, so $(\Ens,D)$ is separable. A bounded affine map is
 Lipschitz for $D$ by (U3), hence of the form $x\mapsto\sum_iy_ix_i+c$ with $\sum_iy_i^2<\infty$
 (Riesz), hence continuous for $\tau$, since
@@ -639,7 +664,8 @@ exact only if the common part is itself orthogonal to the two remainders.
 
 \paragraph{Exact, in every ensemble space.} Limits for $\tau$ and for $D$ agree
 (Proposition~\ref{prop:limits}); reorderings and the rate $1-P_n$
-(Proposition~\ref{prop:mixany}, Theorem~\ref{thm:mix}); $D$ as the largest advantage of a test
+(Proposition~\ref{prop:mixany}, Theorem~\ref{thm:mix}); the convergence of all infinite mixtures
+in compact spaces (Proposition~\ref{prop:mixany}(c)); $D$ as the largest advantage of a test
 (Proposition~\ref{prop:tests}, with the Hahn--Banach theorem as the only cited input); the
 equivalent forms and the consequences of continuity (Proposition~\ref{prop:cont}); lower
 semicontinuity in compact spaces (Proposition~\ref{prop:lsc}); the two statements on common

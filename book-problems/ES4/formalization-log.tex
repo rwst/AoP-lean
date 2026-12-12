@@ -70,8 +70,8 @@ File & Content \\
   ES4-op1 Proposition~2 \\
 \lean{Completion} & ES4 Theorem~9 \\
 \lean{MixtureEntropy} & ES4 Proposition~11, Corollary~12, Proposition~13 \\
-\lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3); compact ensemble
-  spaces are mixture complete \\
+\lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3); ES4-op1
+  Proposition~2(c) \\
 \lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
   Propositions~9 and~10 \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
@@ -387,6 +387,8 @@ Proposition~1 & \lean{eq_of_tendsto_of_tendsto_mixingDistance} (two families);
 Proposition~2(a) & \lean{Weights.eq_of_hasMixture_of_tendsto_reorderMix} \\
 Proposition~2(b) & \lean{Weights.eq_mix_of_hasMixture_rest},
   \lean{Weights.mixingDistance_partialMix_le_of_hasMixture_rest} \\
+Proposition~2(c) & \lean{Weights.exists_hasMixture_of_compactSpace},
+  \lean{mixtureComplete_of_compactSpace} \\
 Theorem~3 & = ES4 Theorem~15, above \\
 Proposition~6, $D = \max_F (F(a) - F(b))$ & \lean{mixingDistance_eq_max_tests}; tests
   \lean{IsTest}; the maximizing test \lean{exists_isTest_sub_eq} \\
@@ -866,8 +868,7 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \item The statements about $D$ use only the convex structure, not the entropy.
 \item ES4-op1 Example~4: the conditions $\varepsilon_1 = 1$ and $\varepsilon_i < 1$ for $i \ge 2$ are
   assumed only for the statements on orthogonality. A value $\varepsilon_0$ is carried along and plays
-  no role. The note proves mixture completeness from the convergence of each $q_i$; Lean derives it
-  from compactness, see Section~\ref{sec:not}. For (d) the note repeats the argument of
+  no role. For (d) the note repeats the argument of
   Proposition~16; Lean applies the proposition to the weight $\varepsilon$.
 \item ES4-op1 Example~4, Meaning: the note compares $\tau_S$ with the topology of (e). Lean proves that
   $\tau_S$ is the coarsest topology on this space that satisfies the axioms with the same entropy
@@ -918,11 +919,10 @@ The formalization supplies the following points that the notes leave implicit:
   mixtures to a linear functional on $V$; this needs $F$ to respect all finite mixtures, which
   follows by induction on the number of components.
 \item ES4 Theorem~15(c) holds without mixture completeness whenever the two submixtures converge.
-\item In a compact ensemble space every infinite mixture converges, so the space is mixture complete
-  (\lean{Weights.exists_hasMixture_of_compactSpace}, \lean{mixtureComplete_of_compactSpace}). The
-  partial mixtures have a cluster point. Two cluster points are limits of partial mixtures whose
-  mixing distance tends to zero, so they agree by ES4-op1 Proposition~1. The notes prove mixture
-  completeness for ES4-op1 Example~4 only. It holds also for the space of Remark~8.
+\item ES4-op1 Proposition~2(c), that every compact ensemble space is mixture complete, was found
+  during the formalization and then added to the note, which had proved mixture completeness for
+  Example~4 only. The proof in Lean is that of the note, with cluster points of the sequence of
+  partial mixtures in place of convergent subsequences.
 \end{itemize}
 
 \end{document}
