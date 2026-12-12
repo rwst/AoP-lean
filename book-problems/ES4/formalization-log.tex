@@ -81,6 +81,7 @@ File & Content \\
 \lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
+\lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -97,6 +98,13 @@ New \lean{ForMathlib} material:
 \item \lean{ForMathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean}: \lean{Real.negMulLog_add_lt},
   \lean{Real.negMulLog_add_eq_iff}: $-x\log x$ is strictly subadditive on $(0,\infty)$, so
   $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$.
+\item \lean{ForMathlib/Analysis/Matrix/PositivePart.lean}: for a Hermitian matrix $A$ with
+  eigenvalues $a_i$, \lean{Matrix.IsHermitian.sum_posPart_eigenvalues_le}: $A \le B$ and
+  $0 \le B$ give $\sum_i a_i^+ \le \operatorname{tr}B$;
+  \lean{Matrix.IsHermitian.re_trace_mul_le_sum_posPart}: $\operatorname{tr}EA \le \sum_i a_i^+$
+  for $0 \le E \le 1$, with equality for the projector onto the positive eigenspace
+  (\lean{Matrix.IsHermitian.re_trace_cfc_indicator_mul}); \lean{Matrix.trace_eq_sum_inner}: the
+  trace in an orthonormal basis.
 \end{itemize}
 
 \paragraph{Conventions throughout.}
@@ -450,6 +458,24 @@ $w_{ij} = |\langle u_i, v_j\rangle|^2$ are their overlaps, with $\sum_j w_{ij} =
   $\rho$ lies in the kernel of $p\tau + \bar p\omega$, which is contained in the kernels of
   $\tau$ and $\omega$.
 \end{itemize}
+Proposition~16 follows the note's proof. Let $a_i$ and $u_i$ be the eigenvalues and eigenvectors
+of $A = \rho - \tau$. Since $\operatorname{tr}A = 0$, $\sum_i a_i^+ = \sum_i a_i^- = T$, the
+trace distance (\lean{FiniteQuantum.traceDist}, defined as $\frac12\sum_i|a_i|$ and equal to
+$\frac12\operatorname{tr}|A|$ with $|A|$ from the functional calculus).
+\begin{itemize}
+\item If $\rho \pk k c = \tau \pk k d$, then $A = kd - kc \le kd$. The positive eigenvalues of
+  a matrix below $kd \ge 0$ sum to at most $\operatorname{tr}kd = k$, because
+  $a_i^+ \le \langle u_i, kd\,u_i\rangle$ and the trace is $\sum_i\langle u_i, kd\,u_i\rangle$.
+  So $k \ge T$ (\lean{FiniteQuantum.traceDist_le_of_hides}).
+\item For $T > 0$, $c = A^-/T$ and $d = A^+/T$ are density matrices and
+  $\rho + A^- = \tau + A^+$, so $T$ hides the difference
+  (\lean{FiniteQuantum.hides_traceDist}). The note's remark on finite entropy is not needed in
+  finite dimension.
+\item For an effect $0 \le E \le 1$,
+  $\operatorname{tr}EA = \sum_i a_i\langle u_i, Eu_i\rangle \le \sum_i a_i^+$, since
+  $0 \le \langle u_i, Eu_i\rangle \le 1$. The projector onto the span of the $u_i$ with
+  $a_i > 0$ attains the bound.
+\end{itemize}
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -463,6 +489,15 @@ Orthogonality is $\rho\tau = 0$ (used, not stated, in the note) &
 In finite dimension every entropy is finite, $0 \le S(\rho) \le \log n$ &
   \lean{FiniteQuantum.vonNeumann_nonneg}, \lean{FiniteQuantum.vonNeumann_le_log_card}
   (TauCeti) \\
+Proposition~16, $D(\rho,\tau) = \frac12\operatorname{tr}|\rho - \tau|$ &
+  \lean{FiniteQuantum.mixingDistance_eq_traceDist}
+  (\lean{FiniteQuantum.traceDist_eq_re_trace_cfc_abs}) \\
+Proposition~16, the infimum is attained & \lean{FiniteQuantum.hides_mixingDistance} \\
+Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in a projective
+  measurement & \lean{FiniteQuantum.isGreatest_re_trace_mul_sub}, reached by the projector onto
+  the positive eigenspace of $\rho - \tau$
+  (\lean{FiniteQuantum.re_trace_cfc_indicator_mul_sub}); for every effect $0 \le E \le 1$,
+  \lean{FiniteQuantum.re_trace_mul_sub_le_mixingDistance} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -472,9 +507,9 @@ In finite dimension every entropy is finite, $0 \le S(\rho) \le \log n$ &
 \item Only finitely many outcomes and finite dimension. The note's discrete classical space on
   $\mathbb N$, its continuous classical space and its quantum space on an infinite-dimensional
   Hilbert space are not yet models in Lean (Section~\ref{sec:not}).
-\item Proposition~16 is formalized only in the classical case. The quantum case,
-  $D(\rho,\tau) = \frac12\operatorname{tr}|\rho - \tau|$, is not formalized, even in finite
-  dimension.
+\item In the last statement of Proposition~16 a yes/no test is a projector $\Pi$, and the
+  probability of ``yes'' is $\operatorname{tr}\Pi\rho$. The bound holds more generally for
+  effects $0 \le E \le 1$, which the note does not consider.
 \item The statements about $D$ use only the convex structure, not the entropy.
 \end{itemize}
 
@@ -484,7 +519,8 @@ In finite dimension every entropy is finite, $0 \le S(\rho) \le \log n$ &
 
 \begin{itemize}
 \item ES4 Remark~3, Example~10 and Sections 7 and 8: the standard (classical and quantum) cases,
-  Propositions~16 (except for finitely many classical outcomes, Section~\ref{sec:models}),
+  Propositions~16 (except for finitely many classical outcomes and finite dimension,
+  Section~\ref{sec:models}),
   17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. Most of them need the discrete
   classical space on $\mathbb N$, the continuous classical space and the infinite-dimensional
   quantum space as models of \lean{EnsembleSpace}, which the library does not yet provide; the
