@@ -265,6 +265,28 @@ Dsym = sp.symbols('D', positive=True)
 psi = 1 - Ish((1 + Dsym)/2)
 assert sp.simplify(sp.diff(psi, Dsym, 2) - 1/(sp.log(2)*(1 - Dsym**2))) == 0
 assert sp.simplify(psi.subs(Dsym, 0)) == 0 and sp.simplify(sp.diff(psi, Dsym).subs(Dsym, 0)) == 0
+# classical proof: with a, b = m(1 +- u) the integrand of MS is m psi(u), psi(u) = 1 - I((1+u)/2)
+ms_, us_ = sp.symbols('m u', positive=True)
+v_ = sp.symbols('v', positive=True)                           # v = 1 - u > 0
+eta2 = lambda t: -t*sp.log(t)/sp.log(2)
+diff_ = (eta2(ms_) - (eta2(ms_*(2 - v_)) + eta2(ms_*v_))/2
+         - ms_*(1 - eta2((2 - v_)/2) - eta2(v_/2)))
+diff_ = diff_.subs(sp.log(ms_*(2 - v_)), sp.log(ms_) + sp.log(2 - v_))
+diff_ = diff_.subs(sp.log((2 - v_)/2), sp.log(2 - v_) - sp.log(2)).subs(sp.log(1 - v_/2), sp.log(2 - v_) - sp.log(2))
+assert sp.simplify(sp.expand(sp.expand_log(diff_))) == 0
+for trial in range(40):
+    av_, bv_ = rnd_dist(5), rnd_dist(5)
+    ml = [(s1 + s2)/2 for s1, s2 in zip(av_, bv_)]
+    ul = [abs(s1 - s2)/(s1 + s2) for s1, s2 in zip(av_, bv_)]
+    assert sum(ml) == 1 and sum(m1*u1 for m1, u1 in zip(ml, ul)) == tv(av_, bv_)
+    assert all(1 - h2((1 + u1)/2) <= mp.mpf(u1) for u1 in ul if 0 < u1 < 1)
+for Dq in [R(1, 7), R(1, 2), R(9, 10)]:                       # the two cases of equality
+    MSof = lambda a1, b1: H2([(s1 + s2)/2 for s1, s2 in zip(a1, b1)]) - (H2(a1) + H2(b1))/2
+    a1, b1 = [(1 + Dq)/2, (1 - Dq)/2], [(1 - Dq)/2, (1 + Dq)/2]
+    assert tv(a1, b1) == Dq and abs(MSof(a1, b1) - (1 - h2((1 + Dq)/2))) < mp.mpf(10)**-45
+    a1, b1 = [Dq, 0, 1 - Dq], [0, Dq, 1 - Dq]
+    assert tv(a1, b1) == Dq and abs(MSof(a1, b1) - mp.mpf(Dq.p)/Dq.q) < mp.mpf(10)**-45
+print('ok   classical proof: integrand of MS = m psi(u), mean of u = D, psi(u) <= u; equality on two and on three outcomes')
 lo_m, hi_m = mp.inf, mp.inf
 for trial in range(100):
     av_, bv_ = rnd_dist(5), rnd_dist(5)
@@ -329,8 +351,7 @@ print(f'ok   quantum, test: Cauchy-Schwarz (margin {mp.nstr(m_cs, 3)}), G(p)-G(q
       f'MS >= MS of the answers (margin {mp.nstr(m_test, 3)}), two outcomes (margin {mp.nstr(m_two, 3)})')
 t_ = sp.symbols('t', positive=True)                           # 2 (t-1)/(t+1) <= ln t for t >= 1
 assert sp.simplify(sp.diff(sp.log(t_) - 2*(t_ - 1)/(t_ + 1), t_) - (t_ - 1)**2/(t_*(t_ + 1)**2)) == 0
-assert sp.simplify(sp.diff(1/(t_*(1 - t_)), t_, 2) - 2*(1/t_**3 + 1/(1 - t_)**3)) == 0
-print('ok   logarithmic mean <= arithmetic mean; 1/(x(1-x)) is convex')
+print('ok   logarithmic mean <= arithmetic mean')
 
 # Winter (cq form): |MS_p(a,b) - MS_p'(a',b')| <= |I(p)-I(p')| + eps + (1+eps) h(eps/(1+eps))
 def gap(pv, A, B, S_):

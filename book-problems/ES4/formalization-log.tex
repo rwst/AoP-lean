@@ -557,7 +557,8 @@ Section~8, the axioms do not imply (P) &
 \end{center}
 
 \emph{Proposition~17 (Bri\"et--Harremo\"es), classical case.} Write
-$\psi(u) = \log2 - I(\frac{1+u}2)$, in nats. The proof goes outcome by outcome:
+$\psi(u) = \log2 - I(\frac{1+u}2)$, in nats. The proof goes outcome by outcome, and the note now gives
+it in this form:
 \begin{itemize}
 \item $MS_w(a,b) = \sum_i w_i\bigl(\eta(\tfrac{a_i+b_i}2) - \tfrac12\eta(a_i) - \tfrac12\eta(b_i)\bigr)$
   (\lean{DiscreteClassical.hasSum_mixingEntropy}), and the bracket is $m_i\psi(u_i)$ with
@@ -742,8 +743,6 @@ to a test. Lean follows it, in nats and with these differences.
   to real ones by the embedding of $\mathbb R$ in $\mathbb C$.
 \item That the derivative of $S(\rho_p) - I(x_p)$ does not increase is proved from its upper right
   derivatives, with Mathlib's fencing theorem in place of the division into small intervals.
-\item The classical bound on two outcomes is taken from the classical case above. The note now proves it
-  directly.
 \item The passage to infinite dimension, by projectors of finite rank, is not formalized.
 \end{itemize}
 The positive definite density matrices are dense (\lean{FiniteQuantum.dense_posDef}), and $D$ is
@@ -977,9 +976,9 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   $p$ near $0$ and $1$. The semicontinuity argument above needs no bound and no case distinction.
 \item $\tau_S$ is defined by the probabilities and the entropy, and the description by the metric
   $D + |\Delta S|$ is a theorem.
-\item For the classical case of Proposition~17 the note cites Bri\"et and Harremo\"es, who reduce the lower bound to two
-  outcomes by the joint convexity of the divergence, and passes to densities by finite partitions.
-  Jensen's inequality replaces both steps.
+\item For Proposition~17 the note first cited Bri\"et and Harremo\"es, who reduce the lower bound to two
+  outcomes by the joint convexity of the divergence, and passed to densities by finite partitions. In
+  the formalization Jensen's inequality replaces both steps. This proof has been added to the note.
 \item Proposition~17 and Theorem~18(b) are proved for weighted entropies too: the upper bound for
   every weight, the lower bound with the factor $c$ and Theorem~18(b) for weights $w_i \ge c > 0$.
 \item Theorem~19 is proved for weighted entropies too, for every weight. The proof in the note ends
@@ -1038,9 +1037,10 @@ $D = 0$ and $D = 1$, and for $0 < D < 1$ the inequality is strict
 (\lean{DiscreteClassical.mixingEntropy_lt_of_two_outcomes}). Three outcomes are enough for every $D$:
 $a = D\delta_1 + (1-D)\delta_3$ and $b = D\delta_2 + (1-D)\delta_3$ have $MS = D$ bits. This agrees
 with Bri\"et and Harremo\"es, whose Theorem~9 has the upper bound for $n \ge 3$ outcomes and a
-smaller one for $n = 2$. Nothing else in the note depends on the sentence. It now reads: ``The
-lower bound is attained on two-outcome distributions, the upper one on three-outcome
-distributions.''
+smaller one for $n = 2$. Nothing else in the note depends on the sentence. The note now proves both
+bounds and says exactly when each is attained: the lower one when all possible outcomes are equally
+informative, as on two outcomes, the upper one when every outcome decides between the preparations or
+says nothing, which for $0 < D < 1$ needs three outcomes.
 
 The formalization supplies the following points that the notes leave implicit:
 \begin{itemize}

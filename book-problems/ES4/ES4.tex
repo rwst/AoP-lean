@@ -520,17 +520,50 @@ In the standard cases
 \]
 \end{proposition}
 
-This is \cite[Thm.~9 for $\alpha=1$; Thm.~14]{BrietHarremoes2009} in our units, for
-classical densities by finite partitions, since $MS$ and $D$ are both suprema over finite partitions of
-phase space. The second
-inequality follows from $\frac{d^2}{dD^2}\big(1-I(\frac{1+D}2)\big)=\frac1{\ln2\,(1-D^2)}$
-\chk. The lower bound is attained on two-outcome distributions, the upper one on three-outcome
-distributions. So in the standard cases $MS$,
+This is \cite[Thm.~9 for $\alpha=1$; Thm.~14]{BrietHarremoes2009} in our units. We prove it
+directly. Let
+\[
+\psi(u)=1-I\Big(\frac{1+u}2\Big),\qquad 0\le u\le1.
+\]
+Then $\psi(0)=\psi'(0)=0$, $\psi(1)=1$ and $\psi''(u)=\frac1{\ln2\,(1-u^2)}\ge\frac1{\ln2}$ \chk. So
+$\psi$ is convex and $\psi(u)\ge\frac{u^2}{2\ln2}$, which is the second inequality.
+
+\begin{proof}[Proof in the classical case]
+Write $a,b$ for the densities $\rho_{\ens[a]},\rho_{\ens[b]}$, or for the probabilities of the
+outcomes in the discrete case, where the integrals are sums. Let $m=\frac{a+b}2$ and
+$u=\frac{|a-b|}{a+b}$, with $u=0$ where $a=b=0$. At every point $a$ and $b$ are $m(1\pm u)$, and
+\[
+-m\log m+\tfrac12a\log a+\tfrac12b\log b=m\,\psi(u)\qquad\chk.
+\]
+The left side is the integrand of $MS$, so
+\[
+MS(\ens[a],\ens[b])=\int m\,\psi(u)\,d\mu,\qquad \int m\,d\mu=1,\qquad
+\int m\,u\,d\mu=\frac12\int|a-b|\,d\mu=D(\ens[a],\ens[b]).
+\]
+$MS$ is the mean of $\psi(u)$ and $D$ is the mean of $u$, both with the probability density $m$.
+Since $\psi$ is convex with $\psi(0)=0$ and $\psi(1)=1$, $\psi(u)\le u$, and the mean gives $MS\le D$.
+Jensen's inequality gives $MS\ge\psi(D)$.
+\end{proof}
+
+\paragraph{Meaning.} Select one of two preparations with equal probability and look at the output.
+$m$ is the probability density of the output. If the output is $x$, the two preparations have the
+probabilities $\frac{1\pm u(x)}2$. The entropy of the selection was one bit before the output was
+seen, and is $I(\frac{1+u}2)$ after. So $\psi(u)$ is the information, in bits, that this output gives
+about which preparation was used, and $MS$ is its mean. $D$ is the mean of the bias $u$ itself.
+
+$\psi$ is strictly convex. So the lower bound is attained exactly when $u$ is constant on the
+possible outcomes: all outcomes are equally informative, as for the two-outcome distributions
+$(\frac{1+D}2,\frac{1-D}2)$ and $(\frac{1-D}2,\frac{1+D}2)$. The upper bound is attained exactly when
+$u$ takes only the values $0$ and $1$: every outcome either says nothing about the preparation or
+decides it. For $0<D<1$ this needs three outcomes, as in $(D,0,1-D)$ and $(0,D,1-D)$ \chk.
+
+So in the standard cases $MS$,
 $\sqrt{MS}$ and $D$ have the same Cauchy sequences and define the same topology $\tau_D$, and
 $\sqrt{MS}$ is itself a metric \cite{EndresSchindelin2003,Virosztek2021}.
 
-For the quantum case we give a direct proof. It follows the entropy along the segment from
-$\sigma$ to $\rho$ and shows more than the proposition.
+In the quantum case $\rho$ and $\sigma$ need not commute, and there is no common set of outcomes to
+average over. The proof follows the entropy along the segment from $\sigma$ to $\rho$ instead, and
+shows more than the proposition.
 
 \begin{proof}[Proof in the quantum case]
 Let $\rho_p=p\rho+\bar p\sigma$ and $D=D(\rho,\sigma)$. First let the Hilbert space have finite
@@ -595,10 +628,9 @@ MS(\rho,\sigma)\ge I\Big(\frac{x_0+x_1}2\Big)-\frac12I(x_0)-\frac12I(x_1),\qquad
 x_1=\operatorname{tr}\Pi\rho,\quad x_0=\operatorname{tr}\Pi\sigma\qquad\chk.
 \end{equation}
 Choose for $\Pi$ the projector onto the positive part of $\rho-\sigma$, for which $x_1-x_0=D$
-(Proposition~\ref{prop:Dstd}). It remains to bound the right side of~\eqref{eq:test} for a given $D$.
-As a function of the midpoint $m=\frac12(x_0+x_1)$ it is $I(m)-\frac12I(m-\frac D2)-\frac12I(m+\frac D2)$.
-It is symmetric about $m=\frac12$, and convex because $-I''(x)=\frac1{\ln2\;x\bar x}$ is convex. So
-its least value is the one at $m=\frac12$, which is $1-I(\frac{1+D}2)$ \chk.
+(Proposition~\ref{prop:Dstd}). The right side of~\eqref{eq:test} is the mixing entropy of the
+distributions $(x_1,\bar x_1)$ and $(x_0,\bar x_0)$ on the two answers, whose total variation distance
+is $x_1-x_0=D$. By the classical case it is at least $\psi(D)=1-I(\frac{1+D}2)$ \chk.
 
 \emph{All density operators.} In finite dimension both sides of the inequalities are continuous and
 the operators without eigenvalue zero are dense. In infinite dimension let $P_N$ be projectors of
@@ -808,7 +840,7 @@ $\tau$ is shown in \cite{ES4op1}.
 
 \paragraph{Exact, in the standard cases, with cited inputs.} $D$ as total variation and trace
 distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
-(Proposition~\ref{prop:BH}, with a direct proof in the quantum case, which in infinite dimension
+(Proposition~\ref{prop:BH}, with a direct proof, which for the infinite-dimensional quantum space
 uses Winter's bound); the coarsest admissible topology $\tauS$
 (Theorem~\ref{thm:tauS}, quantum mixing continuity from Winter's bound); mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
