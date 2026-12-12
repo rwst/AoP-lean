@@ -102,8 +102,8 @@ precision, then a small dilution hides their difference.
   probabilities of ``yes'' in a yes/no test, in every ensemble space
   (Proposition~\ref{prop:tests}). $D$ is continuous if and only if experimentally close
   ensembles give close probabilities in all tests uniformly. Then every bounded quantity
-  that respects mixing is a statistical quantity; the converse fails
-  (Proposition~\ref{prop:cont}, Remark~\ref{rem:ball}). In a compact ensemble space $D$ is
+  that respects mixing is a statistical quantity; the converse fails, even in a compact
+  ensemble space (Proposition~\ref{prop:cont}, Remark~\ref{rem:ball}). In a compact ensemble space $D$ is
   lower semicontinuous (Proposition~\ref{prop:lsc}).
 \item \emph{What remains.} None of the examples is reducible. In an ensemble space where
   separate ensembles are orthogonal, ensembles that converge to $\ens[a]$ eventually have a
@@ -524,14 +524,17 @@ Let $\Ens$ be the set of real sequences $x$ with $\sum_ix_i^2\le\frac14$, with t
 sequences, the topology of convergence of each coordinate, and $S(x)=-\sum_ix_i^2/i$. The
 axioms hold, with no orthogonal pair: $S$ is continuous because
 $\sum_{i>N}x_i^2/i\le\frac1{4N}$, it is strictly concave, and its increase in a mixture is
-$p\bar p\sum_i(a_i-b_i)^2/i\le p\bar p<2\min(p,\bar p)\le I(p)$ \chk. Here
+$p\bar p\sum_i(a_i-b_i)^2/i\le p\bar p<2\min(p,\bar p)\le I(p)$ \chk. The space is compact:
+$\sum_ix_i^2\le\frac14$ says that every finite partial sum is at most $\frac14$, so $\Ens$ is a
+closed subset of the product of the intervals $[-\frac12,\frac12]$. Here
 $D(a,b)=(\sum_i(a_i-b_i)^2)^{1/2}$ \chk, so $(\Ens,D)$ is separable. A bounded affine map is
 Lipschitz for $D$ by (U3), hence of the form $x\mapsto\sum_iy_ix_i+c$ with $\sum_iy_i^2<\infty$
 (Riesz), hence continuous for $\tau$, since
 $|\sum_{i>N}y_ix_i|\le\frac12(\sum_{i>N}y_i^2)^{1/2}$. So (i) and (ii) hold. But
 $\frac12e_n\to0$ in $\tau$ for the unit sequences $e_n$, while $D(\frac12e_n,0)=\frac12$. The tests $F_n(x)=x_n+\frac12$ are continuous
-one by one, not uniformly. This space has no mutually exclusive preparations and serves only
-as a counterexample.
+one by one, not uniformly. So (i) and (ii) do not give the continuity of $D$, not even in a
+compact ensemble space. This space has no mutually exclusive preparations and serves only as a
+counterexample.
 \end{remark}
 
 \begin{proposition}[Half of continuity]\label{prop:lsc}
@@ -550,7 +553,8 @@ $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$ and $D(\ens[a],\ens[b])\le k$.
 
 \paragraph{Meaning.} In a compact ensemble space ``more than a dilution $r$ is needed to hide
 the difference from $\ens[a]$'' is verifiable. Continuity adds the opposite statement.
-Example~\ref{ex:faint} is compact, so there exactly this second half fails. Without
+Example~\ref{ex:faint} and the space of Remark~\ref{rem:ball} are compact, so there exactly
+this second half fails. Without
 compactness the first half can fail too: Example~\ref{ex:tail}(e).
 
 \section{Reducible ensemble spaces}\label{sec:red}
@@ -674,8 +678,8 @@ compact and mixture complete one with the standard entropy and topology
   Pinsker-type inequality $MS\ge\psi(D)$ for reducible spaces, the other half of the open
   item of \cite{ES4}, which this note does not address.
 \item \emph{Quantities.} In Example~\ref{ex:faint} the continuity of $D$ is equivalent to the
-  continuity of one bounded affine map. In Remark~\ref{rem:ball} all bounded affine maps are
-  continuous and $D$ is not, but that space has no orthogonal ensembles. Is
+  continuity of one bounded affine map. In Remark~\ref{rem:ball} the space is compact, all
+  bounded affine maps are continuous and $D$ is not, but there are no orthogonal ensembles. Is
   Proposition~\ref{prop:cont}(i) sufficient for continuity in a class of ensemble spaces that
   contains the physical ones? It is sufficient when the ensembles are the mixtures
   $\sum_iq_i\ens[u]_i$ of countably many fixed ensembles, with $q$ determined by the ensemble

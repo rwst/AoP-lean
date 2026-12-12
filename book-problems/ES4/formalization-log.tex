@@ -678,6 +678,7 @@ Note & Lean \\
 \midrule
 Remark~8, the axioms hold & \lean{HilbertBall.instEnsembleSpace} \\
 Remark~8, there is no orthogonal pair & \lean{HilbertBall.not_orthogonal} \\
+Remark~8, the space is compact & \lean{HilbertBall.instCompactSpace} \\
 Remark~8, $D(a,b) = \bigl(\sum_i(a_i-b_i)^2\bigr)^{1/2}$ &
   \lean{HilbertBall.mixingDistance_eq_norm} \\
 Remark~8, $F(x) = \sum_i y_ix_i + c$ with $\sum_i y_i^2 < \infty$ &
@@ -725,10 +726,9 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   probability of ``yes'' is $\operatorname{tr}\Pi\rho$. The bound holds more generally for
   effects $0 \le E \le 1$, which the note does not consider.
 \item The statements about $D$ use only the convex structure, not the entropy.
-\item ES4-op1 Remark~8: the space is compact (\lean{HilbertBall.instCompactSpace}), which the note
-  does not say. So Proposition~7(i) and~(ii) do not give the continuity of $D$ in compact ensemble
-  spaces either, and $D$ is lower semicontinuous there by Proposition~9. The sequences start at
-  $i = 0$, so the note's weight $\frac1i$ is written $\frac1{i+1}$.
+\item ES4-op1 Remark~8: the sequences start at $i = 0$, so the note's weight $\frac1i$ is written
+  $\frac1{i+1}$. The compactness of the space was found during the formalization and then added to
+  the note.
 \end{itemize}
 
 %======================================================================
