@@ -16,6 +16,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
   `negMulLog (x + y) ≤ negMulLog x + negMulLog y` for `x, y ≥ 0` (`Real.negMulLog_add_le`) is
   strict for `x, y > 0`, so equality holds exactly when `x = 0` or `y = 0`.
 * `Real.abs_negMulLog_le`: `|negMulLog x| ≤ 1 + x ^ 2` for `x ≥ 0`.
+* `Real.negMulLog_le_add_negMulLog`: `negMulLog x ≤ y + negMulLog y` for `0 ≤ x ≤ y ≤ 1`.
+  So sub-probability weights dominated by weights of finite Shannon entropy have finite Shannon
+  entropy.
 * `Real.exists_hasSum_one_tsum_negMulLog_eq_top`: there are countably many weights `wᵢ ≥ 0`
   with `∑ᵢ wᵢ = 1` and Shannon entropy `∑ᵢ -wᵢ log wᵢ = ∞`. Block `k` has `2 ^ 2 ^ (k + 1)`
   equal weights of total `2⁻¹ ^ (k + 1)`, and contributes at least `log 2` to the entropy.
@@ -49,6 +52,19 @@ lemma abs_negMulLog_le {x : ℝ} (hx : 0 ≤ x) : |negMulLog x| ≤ 1 + x ^ 2 :=
     have h0 : 0 ≤ x * log x := mul_log_nonneg h1.le
     rw [negMulLog_eq_neg, abs_neg, abs_of_nonneg h0]
     nlinarith
+
+lemma negMulLog_le_add_negMulLog {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
+    negMulLog x ≤ y + negMulLog y := by
+  rcases (hx.trans hxy).eq_or_lt with rfl | hy₀
+  · simp [le_antisymm hxy hx]
+  have ht₀ : 0 ≤ x / y := div_nonneg hx hy₀.le
+  have ht₁ : x / y ≤ 1 := (div_le_one hy₀).2 hxy
+  have h₁ : negMulLog (x / y) ≤ 1 := (negMulLog_le_one_sub_self ht₀).trans (by linarith)
+  calc negMulLog x = negMulLog (x / y * y) := by rw [div_mul_cancel₀ _ hy₀.ne']
+    _ = y * negMulLog (x / y) + x / y * negMulLog y := negMulLog_mul _ _
+    _ ≤ y * 1 + 1 * negMulLog y := add_le_add (mul_le_mul_of_nonneg_left h₁ hy₀.le)
+        (mul_le_mul_of_nonneg_right ht₁ (negMulLog_nonneg hy₀.le hy))
+    _ = y + negMulLog y := by ring
 
 theorem exists_hasSum_one_tsum_negMulLog_eq_top :
     ∃ (ι : Type) (_ : Countable ι) (w : ι → ℝ), (∀ i, 0 ≤ w i) ∧ HasSum w 1 ∧

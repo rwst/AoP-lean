@@ -32,10 +32,10 @@ This log records which statements of the note on ensemble space completeness
 (\lean{book-problems/ES4/ES4.tex}) and of its follow-up on the continuity of the mixing distance
 (\lean{book-problems/ES4/ES4-op1.tex}) were checked in Lean, where the formal version differs from
 the notes, and any problems found in them. It covers the general part of the notes: everything
-that holds in every ensemble space. Of the standard cases, the classical space with finitely many
-outcomes and the quantum space of a finite-dimensional system are models in Lean
-(Section~\ref{sec:models}); the other standard cases and the examples are not formalized
-(Section~\ref{sec:not}).
+that holds in every ensemble space. Of the standard cases, the discrete classical space and the
+quantum space of a finite-dimensional system are models in Lean, together with the weighted entropy
+of ES4 Example~23 (Section~\ref{sec:models}). The other standard cases and the other examples are
+not formalized (Section~\ref{sec:not}).
 
 \section*{Setup}
 
@@ -78,6 +78,11 @@ File & Content \\
 \lean{FiniteClassical/Basic} & the classical ensemble space over a finite set of outcomes \\
 \lean{FiniteClassical/MixingDistance} & ES4 Proposition~16, classical case with finitely many
   outcomes \\
+\lean{DiscreteClassical/Basic} & the distributions of finite weighted entropy on a countable set, with
+  the topology $\tau_S$; weight one is the discrete classical space, ES4 Theorem~18(a) \\
+\lean{DiscreteClassical/MixingDistance} & ES4 Proposition~16, discrete classical case; $\tau_S$ is
+  the topology of $D + |\Delta S|$ \\
+\lean{DiscreteClassical/Pinsker} & ES4 Example~23: no Pinsker-type inequality from the axioms \\
 \lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
@@ -97,7 +102,12 @@ New \lean{ForMathlib} material:
   combinations preserves all finite ones.
 \item \lean{ForMathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean}: \lean{Real.negMulLog_add_lt},
   \lean{Real.negMulLog_add_eq_iff}: $-x\log x$ is strictly subadditive on $(0,\infty)$, so
-  $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$.
+  $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$;
+  \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$.
+\item \lean{ForMathlib/Topology/Semicontinuity/Tsum.lean}:
+  \lean{lowerSemicontinuous_tsum_of_nonneg}: a pointwise convergent series of non-negative lower
+  semicontinuous functions is lower semicontinuous; \lean{continuous_tsum_of_continuous_add}: if
+  two such series have a continuous total, both are continuous.
 \item \lean{ForMathlib/Analysis/Matrix/PositivePart.lean}: for a Hermitian matrix $A$ with
   eigenvalues $a_i$, \lean{Matrix.IsHermitian.sum_posPart_eigenvalues_le}: $A \le B$ and
   $0 \le B$ give $\sum_i a_i^+ \le \operatorname{tr}B$;
@@ -374,10 +384,10 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
-\section{Models: the finite classical and the finite quantum space}\label{sec:models}
+\section{Models: the discrete classical and the finite quantum space}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Three pieces are formalized so far.
+\lean{EnsembleSpace}. Four pieces are formalized so far.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
 subspace topology and the restricted entropy, is an ensemble space (\lean{EnsembleSpace.subtype}).
@@ -417,6 +427,67 @@ Proposition~16, $D$ is the largest difference of the probabilities of an event &
   (\lean{FiniteClassical.sum_filter_sub_eq_mixingDistance}) \\
 Section~7, point masses have zero entropy and are pairwise orthogonal &
   \lean{FiniteClassical.entropy_single}, \lean{FiniteClassical.orthogonal_single} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{The discrete classical space, with a weighted entropy.} Let $\alpha$ be a countable set of
+outcomes, such as $\mathbb N$, and $w : \alpha \to (0,1]$ a weight. The points of
+\lean{DiscreteClassical.Distribution}~$w$ are the probability distributions $a$ on $\alpha$ with
+finite weighted entropy $S_w(a) = \sum_i w_i\eta(a_i)$
+(\lean{DiscreteClassical.weightedEntropy}). The weight $w = 1$ gives the note's discrete classical
+space; $w_i \to 0$ gives its Example~23. The topology $\tau_S$ is defined as the coarsest one that
+makes the probabilities $a_i$ and the entropy continuous. This is an ensemble space for every $w$
+(instance \lean{DiscreteClassical.instEnsembleSpace}):
+\begin{itemize}
+\item mixtures stay in the space, since $\eta(pa_i + \bar pb_i) \le \eta(pa_i) + \eta(\bar pb_i)$
+  and $\eta(pa_i) = a_i\eta(p) + p\eta(a_i)$;
+\item concavity holds outcome by outcome, and it is strict because every $w_i$ is positive;
+\item the gap in the upper variability bound is the sum over $i$ of the non-negative terms
+  \[
+  \eta(p)(1-w_i)a_i + \eta(\bar p)(1-w_i)b_i
+    + w_i\bigl(\eta(pa_i) + \eta(\bar pb_i) - \eta(pa_i + \bar pb_i)\bigr)
+  \]
+  (\lean{DiscreteClassical.hasSum_gapTerm}), so for $p \in (0,1)$ it is zero exactly when the
+  supports of $a$ and $b$ are disjoint and $w = 1$ on both;
+\item this condition is orthogonality (\lean{DiscreteClassical.orthogonal_iff}), and mixtures
+  preserve it;
+\item mixing is continuous: $S_w(pa + \bar pb)$ and the gap are both sums of non-negative
+  continuous terms, hence lower semicontinuous, and their total
+  $I(p) + pS_w(a) + \bar pS_w(b)$ is continuous. So $S_w(pa + \bar pb)$ is also upper
+  semicontinuous (\lean{DiscreteClassical.continuous_weightedEntropy_mix}).
+\end{itemize}
+The same argument with $\sum_i(a_i - b_i)^+ + \sum_i\min(a_i, b_i) = 1$ shows that
+$D(a,b) = \sum_i(a_i-b_i)^+$ is continuous for $\tau_S$ (Scheff\'e's lemma). Therefore $\tau_S$ is
+the topology of the note's metric $D + |\Delta S_w|$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~18(a), discrete classical case: $\tau_S$ satisfies the axioms &
+  \lean{DiscreteClassical.instEnsembleSpace} with $w = 1$ \\
+Theorem~18, $\tau_S$ is the topology of $D + |\Delta S|$ &
+  \lean{DiscreteClassical.entropicMetricSpace_toTopologicalSpace}; for limits,
+  \lean{DiscreteClassical.tendsto_iff} \\
+For $w = 1$, orthogonality is disjointness of supports &
+  \lean{DiscreteClassical.orthogonal_iff_of_one} \\
+Proposition~16, $D(a,b) = \frac12\sum_i|a_i - b_i|$ &
+  \lean{DiscreteClassical.mixingDistance_eq_tvDist} \\
+Proposition~16, the infimum is attained & \lean{DiscreteClassical.hides_mixingDistance} \\
+Proposition~16, $D$ is the largest difference of the probabilities of an event &
+  \lean{DiscreteClassical.isGreatest_prob_sub} \\
+Example~23, $S_w$ satisfies the axioms & \lean{DiscreteClassical.instEnsembleSpace} \\
+Example~23, $D(\delta_i,\delta_j) = 1$ for $i \ne j$ &
+  \lean{DiscreteClassical.mixingDistance_pointMass} \\
+Example~23, $MS_w(\delta_i,\delta_j) = \frac{w_i + w_j}2$ bits for $i \ne j$ &
+  \lean{DiscreteClassical.mixingEntropy_pointMass} (in nats, with the factor $\log 2$) \\
+Section~8, the $\delta_i$ are an $MS$-Cauchy sequence if $w_i \to 0$ &
+  \lean{DiscreteClassical.tendsto_mixingEntropy_pointMass} \\
+Section~8, the axioms do not imply (P) &
+  \lean{DiscreteClassical.not_exists_pinsker}, from
+  \lean{DiscreteClassical.le_zero_of_forall_le_mixingEntropy} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -504,9 +575,21 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 
 \paragraph{Differences from the note.}
 \begin{itemize}
-\item Only finitely many outcomes and finite dimension. The note's discrete classical space on
-  $\mathbb N$, its continuous classical space and its quantum space on an infinite-dimensional
-  Hilbert space are not yet models in Lean (Section~\ref{sec:not}).
+\item The quantum space is finite-dimensional. The note's continuous classical space and its quantum
+  space on an infinite-dimensional Hilbert space are not yet models in Lean
+  (Section~\ref{sec:not}).
+\item The space over a finite set of outcomes is formalized separately from the discrete one, because
+  Mathlib's \lean{StdSimplex} consists of the finitely supported distributions.
+\item Theorem~18(a) and Example~23 are proved at once, for every weight $w : \alpha \to (0,1]$. The
+  note's condition $w_1 = w_2 = 1$ is not needed for the axioms. It provides two orthogonal
+  outcomes, which fix the unit of entropy
+  (\lean{DiscreteClassical.orthogonal_pointMass_natWeight}).
+\item The note proves the continuity of mixing by dominated convergence, with separate treatment of
+  $p$ near $0$ and $1$. The semicontinuity argument above needs no bound and no case distinction.
+\item $\tau_S$ is defined by the probabilities and the entropy, and the description by the metric
+  $D + |\Delta S|$ is a theorem.
+\item The statement that (P) fails is proved for every $\psi$ with $\psi(1) > 0$, without assuming
+  that $\psi$ is increasing or that $\psi(0) = 0$.
 \item In the last statement of Proposition~16 a yes/no test is a projector $\Pi$, and the
   probability of ``yes'' is $\operatorname{tr}\Pi\rho$. The bound holds more generally for
   effects $0 \le E \le 1$, which the note does not consider.
@@ -518,14 +601,14 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item ES4 Remark~3, Example~10 and Sections 7 and 8: the standard (classical and quantum) cases,
-  Propositions~16 (except for finitely many classical outcomes and finite dimension,
-  Section~\ref{sec:models}),
-  17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. Most of them need the discrete
-  classical space on $\mathbb N$, the continuous classical space and the infinite-dimensional
-  quantum space as models of \lean{EnsembleSpace}, which the library does not yet provide; the
-  finite quantum space is available (Section~\ref{sec:models}). Their calculations are checked
-  by \lean{ES4-check.py}.
+\item ES4 Remark~3, Example~10 and the parts of Sections 7 and 8 not listed in
+  Section~\ref{sec:models}: Proposition~16 for the continuous classical and the
+  infinite-dimensional quantum space, Proposition~17 (Bri\"et--Harremo\"es), Theorem~18(a) for these
+  two spaces, Theorem~18(b) and~(c), Theorem~19, Example~20, Proposition~21 and Remark~22. The
+  discrete classical cases of these statements can now be stated in Lean. The others need the
+  continuous classical space and the infinite-dimensional quantum space as models of
+  \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
+  \lean{ES4-check.py}.
 \item ES4-op1 Examples~4 and~5 and Remark~8: the counterexamples. Their calculations are checked by
   \lean{ES4-op1-check.py}.
 \item The section ``Checks against the book'' of both notes.
