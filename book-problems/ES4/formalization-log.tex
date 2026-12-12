@@ -32,7 +32,9 @@ This log records which statements of the note on ensemble space completeness
 (\lean{book-problems/ES4/ES4.tex}) and of its follow-up on the continuity of the mixing distance
 (\lean{book-problems/ES4/ES4-op1.tex}) were checked in Lean, where the formal version differs from
 the notes, and any problems found in them. It covers the general part of the notes: everything
-that holds in every ensemble space. The standard cases and the examples are not formalized
+that holds in every ensemble space. Of the standard cases, the classical space with finitely many
+outcomes and the quantum space of a finite-dimensional system are models in Lean
+(Section~\ref{sec:models}); the other standard cases and the examples are not formalized
 (Section~\ref{sec:not}).
 
 \section*{Setup}
@@ -40,7 +42,8 @@ that holds in every ensemble space. The standard cases and the examples are not 
 \begin{itemize}
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
   \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) and TauCeti (commit \texttt{c1cbf6a}) as
-  further dependencies of the project; the files below use neither.
+  further dependencies of the project. The general files below use neither; the model files
+  (Section~\ref{sec:models}) import TauCeti's entropy calculus.
 \item Build: \texttt{lake build EnsembleSpace} in the project root.
 \item Every file is checked with \texttt{\#print axioms} on its main results. A result is
   recorded here only if it depends on no axioms beyond \lean{propext},
@@ -75,6 +78,9 @@ File & Content \\
 \lean{FiniteClassical/Basic} & the classical ensemble space over a finite set of outcomes \\
 \lean{FiniteClassical/MixingDistance} & ES4 Proposition~16, classical case with finitely many
   outcomes \\
+\lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
+  inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
+\lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -133,7 +139,8 @@ mixing entropy & \lean{mixingEntropy}; \lean{continuous_mixingEntropy},
   \lean{mixingEntropy_eq_log_two_iff} (orthogonal ensembles) \\
 \texttt{pm-es-Hausdorff} & \lean{instT2Space} \\
 \texttt{pm-es-mixingEntropyConverge} & \lean{tendsto_mixingEntropy} \\
-\texttt{pm-es-ensembleSpaceCancellative} & \lean{eq_of_mix_eq}; \lean{instIsCancellativeConvexSpace} \\
+\texttt{pm-es-ensembleSpaceCancellative} & \lean{eq_of_mix_eq};
+  \lean{instIsCancellativeConvexSpace} \\
 embedding into a vector space & \lean{linearExtension_of_injective} \\
 \bottomrule
 \end{tabularx}
@@ -359,10 +366,10 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
-\section{Models: the finite classical space (Proposition 16, in part)}\label{sec:models}
+\section{Models: the finite classical and the finite quantum space}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Two pieces are formalized so far.
+\lean{EnsembleSpace}. Three pieces are formalized so far.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
 subspace topology and the restricted entropy, is an ensemble space (\lean{EnsembleSpace.subtype}).
@@ -393,7 +400,8 @@ $S(w) = -\sum_i w_i \log w_i$ (\lean{FiniteClassical.shannon}) it is an ensemble
 \toprule
 Note & Lean \\
 \midrule
-Proposition~16, $D(a,b) = \frac12\sum_i|a_i - b_i|$ & \lean{FiniteClassical.mixingDistance_eq_tvDist}
+Proposition~16, $D(a,b) = \frac12\sum_i|a_i - b_i|$ &
+  \lean{FiniteClassical.mixingDistance_eq_tvDist}
   (\lean{FiniteClassical.tvDist}) \\
 Proposition~16, the infimum is attained & \lean{FiniteClassical.hides_mixingDistance} \\
 Proposition~16, $D$ is the largest difference of the probabilities of an event &
@@ -405,11 +413,68 @@ Section~7, point masses have zero entropy and are pairwise orthogonal &
 \end{tabularx}
 \end{center}
 
+\emph{The finite quantum space.} For a system with Hilbert space $\mathbb C^n$, $n \ge 1$, the
+density matrices, positive semidefinite $n\times n$ matrices of trace one
+(\lean{FiniteQuantum.DensityMatrix}), form a convex set of matrices. Mixing is
+$p\rho + \bar p\tau$ (\lean{FiniteQuantum.val_mix}), and the topology is that of the matrix
+entries. With the von Neumann entropy $S(\rho) = -\operatorname{tr}\rho\log\rho$
+(\lean{FiniteQuantum.vonNeumann}, TauCeti's \lean{Matrix.vonNeumannEntropy}) it is an ensemble
+space (instance \lean{FiniteQuantum.instEnsembleSpace}). The scalars may be any \lean{RCLike}
+field; $\mathbb C$ is the physical case. Concavity and subadditivity,
+$S(A + B) \le S(A) + S(B)$ for positive semidefinite $A$ and $B$, come from TauCeti, and
+$S(p\rho) = pS(\rho) + \eta(p)$ turns subadditivity into the upper variability bound. The cases
+of equality are new (\lean{FiniteQuantum/Entropy}). They work in eigenbases: $u_i$ and $a_i$ are
+the eigenvectors and eigenvalues of $A$, $v_j$ and $b_j$ those of $B$, and
+$w_{ij} = |\langle u_i, v_j\rangle|^2$ are their overlaps, with $\sum_j w_{ij} = 1$.
+\begin{itemize}
+\item The gap in Klein's inequality
+  $\operatorname{tr}A - \operatorname{tr}B \le \operatorname{tr}A(\log A - \log B)$ is
+  $\sum_{ij} w_{ij}(a_i\log a_i - a_i\log b_j - a_i + b_j)$. When the kernel of $B$ lies in the
+  kernel of $A$, every term is non-negative. A zero gap therefore forces $a_i = b_j$ wherever
+  $w_{ij} \ne 0$. Then every $u_i$ is an eigenvector of $B$ with eigenvalue $a_i$, so $A = B$
+  (\lean{Matrix.PosSemidef.eq_of_re_trace_mul_sub_eq},
+  \lean{Matrix.PosSemidef.relativeEntropy_eq_zero_iff}).
+\item Let $m = p\rho + \bar p\tau$. The concavity gap $S(m) - pS(\rho) - \bar pS(\tau)$ is
+  $p$ times the Klein gap of $\rho$ relative to $m$ plus $\bar p$ times that of $\tau$. Equality
+  for $p \in (0,1)$ therefore gives $\rho = m$, hence $\rho = \tau$. The entropy is strictly
+  concave (\lean{Matrix.strictConcaveOn_vonNeumannEntropy}).
+\item For $0 \le A \le B$, $\operatorname{tr}A\log A \le \operatorname{tr}A\log B$ (TauCeti). If
+  equality holds, every $u_i$ with $a_i > 0$ is an eigenvector of $B$ with eigenvalue $a_i$, so
+  $(B - A)A = 0$. Applied to $A, B \le A + B$ this gives $S(A+B) = S(A) + S(B)$ if and only if
+  $AB = 0$ (\lean{Matrix.PosSemidef.vonNeumannEntropy_add_eq_iff}).
+\item For $p \in (0,1)$, the upper bound is therefore attained exactly when $\rho\tau = 0$
+  (\lean{FiniteQuantum.vonNeumann_mix_eq_upper_iff}), a condition that does not depend on $p$.
+  So two density matrices are orthogonal exactly when $\rho\tau = 0$, that is, when their
+  supports are orthogonal subspaces (\lean{FiniteQuantum.orthogonal_iff}).
+\item Mixtures preserve orthogonality. If $\rho(p\tau + \bar p\omega) = 0$, the range of
+  $\rho$ lies in the kernel of $p\tau + \bar p\omega$, which is contained in the kernels of
+  $\tau$ and $\omega$.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Section~7, the quantum ensemble space, in finite dimension &
+  \lean{FiniteQuantum.instEnsembleSpace} \\
+Orthogonality is $\rho\tau = 0$ (used, not stated, in the note) &
+  \lean{FiniteQuantum.orthogonal_iff} \\
+In finite dimension every entropy is finite, $0 \le S(\rho) \le \log n$ &
+  \lean{FiniteQuantum.vonNeumann_nonneg}, \lean{FiniteQuantum.vonNeumann_le_log_card}
+  (TauCeti) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \paragraph{Differences from the note.}
 \begin{itemize}
-\item Only finitely many outcomes. The note's discrete classical space on $\mathbb N$, its
-  continuous classical space and its quantum space are not yet models in Lean
-  (Section~\ref{sec:not}).
+\item Only finitely many outcomes and finite dimension. The note's discrete classical space on
+  $\mathbb N$, its continuous classical space and its quantum space on an infinite-dimensional
+  Hilbert space are not yet models in Lean (Section~\ref{sec:not}).
+\item Proposition~16 is formalized only in the classical case. The quantum case,
+  $D(\rho,\tau) = \frac12\operatorname{tr}|\rho - \tau|$, is not formalized, even in finite
+  dimension.
 \item The statements about $D$ use only the convex structure, not the entropy.
 \end{itemize}
 
@@ -420,9 +485,10 @@ Section~7, point masses have zero entropy and are pairwise orthogonal &
 \begin{itemize}
 \item ES4 Remark~3, Example~10 and Sections 7 and 8: the standard (classical and quantum) cases,
   Propositions~16 (except for finitely many classical outcomes, Section~\ref{sec:models}),
-  17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. They need the discrete classical
-  space on $\mathbb N$, the continuous classical space and the quantum space as models of
-  \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked
+  17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. Most of them need the discrete
+  classical space on $\mathbb N$, the continuous classical space and the infinite-dimensional
+  quantum space as models of \lean{EnsembleSpace}, which the library does not yet provide; the
+  finite quantum space is available (Section~\ref{sec:models}). Their calculations are checked
   by \lean{ES4-check.py}.
 \item ES4-op1 Examples~4 and~5 and Remark~8: the counterexamples. Their calculations are checked by
   \lean{ES4-op1-check.py}.
