@@ -104,6 +104,8 @@ File & Content \\
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
 \lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
+\lean{FiniteQuantum/BrietHarremoes} & ES4 Proposition~17, quantum case in finite dimension; a
+  yes/no test does not increase $MS$ \\
 \lean{FiniteQuantum/MixtureComplete} & ES4 Theorem~19, quantum case in finite dimension: the space is
   compact, and every infinite mixture converges \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
@@ -167,6 +169,12 @@ New \lean{ForMathlib} material:
   for $0 \le E \le 1$, with equality for the projector onto the positive eigenspace
   (\lean{Matrix.IsHermitian.re_trace_cfc_indicator_mul}); \lean{Matrix.trace_eq_sum_inner}: the
   trace in an orthonormal basis.
+\item \lean{ForMathlib/Analysis/Matrix/Log.lean}: for positive definite $A$ and $B$ over $\mathbb R$
+  or $\mathbb C$, \lean{Matrix.PosDef.re_trace_mul_cfc_log_le}: $A \le B$ and $0 \le C$ give
+  $\operatorname{tr}C\log A \le \operatorname{tr}C\log B$ (Mathlib has the operator monotonicity of the
+  logarithm over $\mathbb C$); \lean{Matrix.PosDef.two_mul_re_trace_mul_sub_le}:
+  $2\operatorname{tr}H(A-B) \le \operatorname{tr}(A-B)(\log A-\log B) +
+  \frac12\operatorname{tr}H^2(A+B)$ for Hermitian $H$.
 \end{itemize}
 
 \paragraph{Conventions throughout.}
@@ -719,7 +727,73 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \end{tabularx}
 \end{center}
 
-Theorem~19 has a short proof in finite dimension. The conditions $\rho \ge 0$ and
+\emph{Proposition~17, finite quantum case.} The note cites Bri\"et and Harremo\"es. The formal proof is
+a different one and is given here in full. Let
+$\rho_p = p\rho + \bar p\tau$, let $D = D(\rho,\tau)$, and let $\rho$ and $\tau$ first be positive
+definite. By Klein's inequality $p \mapsto S(\rho_p)$ has the derivative
+$G(p) = -\operatorname{tr}(\rho-\tau)\log\rho_p$ on $(0,1)$: $G$ is a continuous supergradient. All
+entropies are in nats.
+\begin{itemize}
+\item \emph{Upper bound:} $S(\rho_p) - D\,I(p)$ is convex in $p$. Write $\rho - \tau = U - V$ with the
+  positive part $U$ and the negative part $V$, both of trace $D$. For $p \le q$,
+  $\rho_q \le \frac qp\rho_p$ and $\rho_p \le \frac{\bar p}{\bar q}\rho_q$. The logarithm is operator
+  monotone, so
+  \[
+  G(p) - G(q) = \operatorname{tr}(U-V)(\log\rho_q - \log\rho_p) \le
+  D\Bigl(\log\frac qp + \log\frac{\bar p}{\bar q}\Bigr).
+  \]
+  The right-hand side is the corresponding difference of the derivative of $D\,I(p)$. Comparing $p$ with the
+  endpoints gives
+  \[
+  S(p\rho + \bar p\tau) \le pS(\rho) + \bar pS(\tau) + D(\rho,\tau)\,I(p),
+  \]
+  a sharper form of the upper variability bound. At $p = \frac12$ it is $MS \le D\log2$.
+\item \emph{Lower bound:} for every yes/no test $0 \le E \le 1$, $S(\rho_p) - I(x_p)$ is concave in $p$,
+  where $x_p = \operatorname{tr}E\rho_p$ is the probability of ``yes''. Let $u_i$, $a_i$ be the
+  eigenvectors and eigenvalues of $A = \rho_q$, and $v_j$, $b_j$ those of $B = \rho_p$. For Hermitian $H$
+  \begin{align*}
+  \operatorname{tr}H(A-B) &= \sum_{ij}(a_i-b_j)\langle v_j,u_i\rangle\langle u_i,Hv_j\rangle,\\
+  \operatorname{tr}(A-B)(\log A-\log B) &=
+    \sum_{ij}(a_i-b_j)(\log a_i-\log b_j)|\langle v_j,u_i\rangle|^2,\\
+  \operatorname{tr}H^2(A+B) &= \sum_{ij}(a_i+b_j)|\langle u_i,Hv_j\rangle|^2.
+  \end{align*}
+  Since $(a-b)(\log a-\log b) \ge \frac{2(a-b)^2}{a+b}$, comparing the sums term by term gives
+  $2\operatorname{tr}H(A-B) \le \operatorname{tr}(A-B)(\log A-\log B) + \frac12\operatorname{tr}H^2(A+B)$.
+  Take $H = y(E - x)$ with the mean $x$ of $x_p$ and $x_q$ and the best $y$. This is, with
+  $\delta = \operatorname{tr}E(\rho-\tau)$,
+  \[
+  G(p) - G(q) \ge \frac{(q-p)\,\delta^2}{x(1-x)}.
+  \]
+  For $q \to p$ the right-hand side agrees to first order with the decrease of the derivative of
+  $I(x_p)$, so the derivative of $S(\rho_p) - I(x_p)$ does not increase. At $p = \frac12$ this says
+  that $MS$ is at least the mixing entropy of the two outcomes of the test. For the projector that
+  reaches $D$ (Proposition~16) the classical lower bound on two outcomes finishes the proof.
+\end{itemize}
+Both inequalities pass to all density matrices, because the positive definite ones are dense and both
+sides are continuous; the continuity of $D$ is \lean{FiniteQuantum.continuous_mixingDistance}. The proof
+uses neither the monotonicity of the relative entropy under quantum channels nor Lieb's theorem.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~17, $1 - I(\frac{1+D}2) \le MS$, quantum case in finite dimension &
+  \lean{FiniteQuantum.le_mixingEntropy} \\
+Proposition~17, $MS \le D$ & \lean{FiniteQuantum.mixingEntropy_le} \\
+Proposition~17, $\frac{D^2}{2\ln2} \le MS$ & \lean{FiniteQuantum.sq_div_two_le_mixingEntropy} \\
+Section~7, $MS$ and $D$ have the same limits and Cauchy sequences &
+  \lean{FiniteQuantum.tendsto_mixingEntropy_iff} \\
+The sharper upper variability bound (not in the note) &
+  \lean{FiniteQuantum.vonNeumann_mix_le_mixingDistance} \\
+A yes/no test does not increase $MS$ (not in the note) &
+  \lean{FiniteQuantum.negMulLogGap_add_le_mixingEntropy}; for every $p$,
+  \lean{FiniteQuantum.binEntropy_sub_le} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Theorem~19, finite quantum case.} It has a short proof in finite dimension. The conditions $\rho \ge 0$ and
 $\operatorname{tr}\rho = 1$ are closed. The diagonal entries of a density matrix are non-negative with
 the sum one, and $|\rho_{ij}|^2 \le \rho_{ii}\rho_{jj}$ (TauCeti), so every entry is at most one in
 absolute value (\lean{FiniteQuantum.norm_apply_le_one}). So the density matrices are compact, and
@@ -968,9 +1042,10 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \begin{itemize}
 \item ES4 Remark~3, Example~10 and the parts of Sections 7 and 8 not listed in
   Section~\ref{sec:models}: Proposition~16 and Theorem~18(a),~(b) for the continuous classical and
-  the infinite-dimensional quantum space, Proposition~17 for the quantum spaces, the statement that
+  the infinite-dimensional quantum space, Proposition~17 for the infinite-dimensional quantum space and, as a
+  statement about $MS$ and $D$, for the continuous classical space, the statement that
   $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19 for the infinite-dimensional
-  quantum space, Example~20, Proposition~21 and Remark~22. Proposition~17 for the finite quantum space
+  quantum space, Example~20, Proposition~21 and Remark~22. Theorem~18(b) for the finite quantum space
   and the discrete classical cases of Theorem~18(c), Remark~22 and the metric $\sqrt{MS}$ can now be stated in
   Lean. The others need the continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by

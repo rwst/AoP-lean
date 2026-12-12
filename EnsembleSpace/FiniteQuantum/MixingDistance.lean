@@ -35,6 +35,7 @@ The statements use only the convex structure: the mixing distance does not invol
 
 * `EnsembleSpace.FiniteQuantum.mixingDistance_eq_traceDist`: `D(ρ, τ) = ½ Tr |ρ - τ|`;
 * `EnsembleSpace.FiniteQuantum.hides_mixingDistance`: the infimum is attained;
+* `EnsembleSpace.FiniteQuantum.continuous_mixingDistance`: `D` is continuous;
 * `EnsembleSpace.FiniteQuantum.re_trace_mul_sub_le_mixingDistance`: an effect `0 ≤ E ≤ 1`
   separates the probabilities by at most `D`;
 * `EnsembleSpace.FiniteQuantum.isGreatest_re_trace_mul_sub`: `D` is the largest difference over
@@ -164,6 +165,16 @@ theorem mixingDistance_eq_traceDist (ρ τ : DensityMatrix n 𝕜) :
     mixingDistance ρ τ = traceDist ρ τ :=
   le_antisymm (mixingDistance_le_of_hides (traceDist_nonneg ρ τ) (hides_traceDist ρ τ))
     (le_csInf (nonempty_hides ρ τ) fun _ hk ↦ traceDist_le_of_hides hk.1.1 hk.2)
+
+/-- The mixing distance of density matrices is continuous. -/
+theorem continuous_mixingDistance :
+    Continuous fun q : DensityMatrix n 𝕜 × DensityMatrix n 𝕜 ↦ mixingDistance q.1 q.2 := by
+  simp only [mixingDistance_eq_traceDist, traceDist_eq_re_trace_cfc_abs]
+  have h : Continuous fun q : DensityMatrix n 𝕜 × DensityMatrix n 𝕜 ↦
+      cfc (fun x : ℝ ↦ |x|) (q.1.1 - q.2.1) :=
+    (TauCeti.continuousOn_matrix_cfc continuous_abs).comp_continuous (by fun_prop)
+      fun q ↦ isHermitian_sub q.1 q.2
+  exact (RCLike.continuous_re.comp h.matrix_trace).div_const 2
 
 /-- The infimum in the definition of the mixing distance is attained. -/
 lemma hides_mixingDistance (ρ τ : DensityMatrix n 𝕜) : Hides (mixingDistance ρ τ) ρ τ := by
