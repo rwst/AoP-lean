@@ -8,6 +8,7 @@ module
 public import EnsembleSpace.Basic
 import EnsembleSpace.MixingDistance
 import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 
 /-!
 # The finite classical ensemble space

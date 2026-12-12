@@ -115,7 +115,7 @@ eqs.~(15)--(17), pointwise & \lean{jsdDensity_eq}, \lean{jsdDensity_bounds} \\
 $(\rho+\sigma)/2 \in P_\mu$ (used implicitly) & \lean{isDensity_mid} \\
 $\lambda\rho + (1-\lambda)\sigma \in P_\mu$ for $\lambda \in [0, 1]$ (presupposed by
   Theorem~46) & \lean{isDensity_mixture}; pointwise bounds \lean{negMulLog_mixture_bounds},
-  via $\eta(x+y) \le \eta(x) + \eta(y)$ (\lean{Real.negMulLog_add_le}, ForMathlib) \\
+  via $\eta(x+y) \le \eta(x) + \eta(y)$ (\lean{Real.negMulLog_add_le}, TauCeti) \\
 eq.~(16): $\mathrm{JSD}$ as one integral & \lean{jsd_eq_integral} \\
 eqs.~(18)--(19) & \lean{l1dist_sq_le}: $d_1^2 \le 2\int (\rho-\sigma)^2/(\rho+\sigma)\, d\mu$ \\
 Prop.~10, eq.~(11) & \lean{jsd_bounds} \\

@@ -72,6 +72,7 @@ References (the brief cites none). Both treat the quantum (von Neumann) entropy:
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 public import ForMathlib.MeasureTheory.Integral.DominatedConvergence
 public import ForMathlib.MeasureTheory.Function.L1Space.FiniteDimensional
 public import ForMathlib.MeasureTheory.Measure.TotalVariation.Basic

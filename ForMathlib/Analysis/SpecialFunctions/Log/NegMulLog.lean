@@ -8,13 +8,13 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# Subadditivity of `x ↦ -x log x`, and weights of infinite Shannon entropy
+# Strict subadditivity of `x ↦ -x log x`, and weights of infinite Shannon entropy
 
 ## Main statements
 
-* `Real.negMulLog_add_le`: `negMulLog (x + y) ≤ negMulLog x + negMulLog y` for `x, y ≥ 0`.
-* `Real.negMulLog_add_lt`, `Real.negMulLog_add_eq_iff`: the inequality is strict for `x, y > 0`,
-  so equality holds exactly when `x = 0` or `y = 0`.
+* `Real.negMulLog_add_lt`, `Real.negMulLog_add_eq_iff`: TauCeti's subadditivity
+  `negMulLog (x + y) ≤ negMulLog x + negMulLog y` for `x, y ≥ 0` (`Real.negMulLog_add_le`) is
+  strict for `x, y > 0`, so equality holds exactly when `x = 0` or `y = 0`.
 * `Real.abs_negMulLog_le`: `|negMulLog x| ≤ 1 + x ^ 2` for `x ≥ 0`.
 * `Real.exists_hasSum_one_tsum_negMulLog_eq_top`: there are countably many weights `wᵢ ≥ 0`
   with `∑ᵢ wᵢ = 1` and Shannon entropy `∑ᵢ -wᵢ log wᵢ = ∞`. Block `k` has `2 ^ 2 ^ (k + 1)`
@@ -26,17 +26,6 @@ public section
 open scoped ENNReal
 
 namespace Real
-
-lemma negMulLog_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    negMulLog (x + y) ≤ negMulLog x + negMulLog y := by
-  rcases hx.eq_or_lt with rfl | hx'
-  · simp
-  rcases hy.eq_or_lt with rfl | hy'
-  · simp
-  have h1 : log x ≤ log (x + y) := log_le_log hx' (by linarith)
-  have h2 : log y ≤ log (x + y) := log_le_log hy' (by linarith)
-  simp only [negMulLog]
-  nlinarith [mul_le_mul_of_nonneg_left h1 hx, mul_le_mul_of_nonneg_left h2 hy]
 
 lemma negMulLog_add_lt {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     negMulLog (x + y) < negMulLog x + negMulLog y := by

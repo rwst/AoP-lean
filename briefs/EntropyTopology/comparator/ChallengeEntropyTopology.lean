@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
 
@@ -20,29 +21,6 @@ with `sorry`. Each part opens by clearing Lean's auxiliary-proof cache, as a mod
 See `COMPARATOR.md`.
 -/
 
--- ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
-run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
-section
-attribute [-instance] instT6SpaceOfMetrizableSpace
-attribute [-instance] instT4SpaceOfMetrizableSpace
-attribute [-instance] instPerfectlyNormalSpaceOfPseudoMetrizableSpace
-attribute [-instance] instNormalSpaceOfPseudoMetrizableSpace
-public section
-open scoped ENNReal
-namespace Real
-lemma negMulLog_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    negMulLog (x + y) ≤ negMulLog x + negMulLog y := by
-  rcases hx.eq_or_lt with rfl | hx'
-  · simp
-  rcases hy.eq_or_lt with rfl | hy'
-  · simp
-  have h1 : log x ≤ log (x + y) := log_le_log hx' (by linarith)
-  have h2 : log y ≤ log (x + y) := log_le_log hy' (by linarith)
-  simp only [negMulLog]
-  nlinarith [mul_le_mul_of_nonneg_left h1 hx, mul_le_mul_of_nonneg_left h2 hy]
-end Real
-end
-end
 -- EntropyTopology
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 section
