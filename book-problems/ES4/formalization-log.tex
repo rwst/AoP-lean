@@ -71,6 +71,10 @@ File & Content \\
 \lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
   Propositions~9 and~10 \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
+\lean{Submodel} & convex subsets of an ensemble space are ensemble spaces \\
+\lean{FiniteClassical/Basic} & the classical ensemble space over a finite set of outcomes \\
+\lean{FiniteClassical/MixingDistance} & ES4 Proposition~16, classical case with finitely many
+  outcomes \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -84,6 +88,9 @@ New \lean{ForMathlib} material:
 \item \lean{ForMathlib/Geometry/Convex/ConvexSpace/AffineMap.lean}:
   \lean{IsAffineMap.of_convexCombPair}: over an ordered field, a map that preserves binary convex
   combinations preserves all finite ones.
+\item \lean{ForMathlib/Analysis/SpecialFunctions/Log/NegMulLog.lean}: \lean{Real.negMulLog_add_lt},
+  \lean{Real.negMulLog_add_eq_iff}: $-x\log x$ is strictly subadditive on $(0,\infty)$, so
+  $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$.
 \end{itemize}
 
 \paragraph{Conventions throughout.}
@@ -352,13 +359,71 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
+\section{Models: the finite classical space (Proposition 16, in part)}\label{sec:models}
+
+\paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
+\lean{EnsembleSpace}. Two pieces are formalized so far.
+
+\emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
+subspace topology and the restricted entropy, is an ensemble space (\lean{EnsembleSpace.subtype}).
+Orthogonality is defined by the entropy of mixtures, so it is the same in the subset and in the
+ambient space (\lean{orthogonal_subtype_iff}). This is the construction of the restricted
+models of ES4-op1, Examples~4 and~5.
+
+\emph{The finite classical space.} For a nonempty finite set $\alpha$ of outcomes, the
+distributions on $\alpha$ are Mathlib's \lean{StdSimplex}~$\mathbb R$~$\alpha$, a convex space
+whose topology is that of $\mathbb R^\alpha$. With the Shannon entropy
+$S(w) = -\sum_i w_i \log w_i$ (\lean{FiniteClassical.shannon}) it is an ensemble space
+(instance \lean{FiniteClassical.instEnsembleSpace}). The proofs go outcome by outcome:
+\begin{itemize}
+\item concavity and its strictness follow from the strict concavity of $\eta(x) = -x\log x$;
+\item the gap in the upper variability bound is
+  $\sum_i \bigl(\eta(pa_i) + \eta(\bar pb_i) - \eta(pa_i + \bar pb_i)\bigr)$
+  (\lean{FiniteClassical.upper_sub_shannon_mix}), by $\eta(px) = x\eta(p) + p\eta(x)$;
+\item each term is non-negative, and zero exactly when $a_i = 0$ or $b_i = 0$, for
+  $p \in (0,1)$;
+\item so the bound is attained for one $p \in (0,1)$ exactly when the supports are disjoint, and
+  then for every $p$ (\lean{FiniteClassical.shannon_mix_eq_upper_iff});
+\item two distributions are therefore orthogonal exactly when their supports are disjoint
+  (\lean{FiniteClassical.orthogonal_iff}), and mixtures preserve this.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~16, $D(a,b) = \frac12\sum_i|a_i - b_i|$ & \lean{FiniteClassical.mixingDistance_eq_tvDist}
+  (\lean{FiniteClassical.tvDist}) \\
+Proposition~16, the infimum is attained & \lean{FiniteClassical.hides_mixingDistance} \\
+Proposition~16, $D$ is the largest difference of the probabilities of an event &
+  \lean{FiniteClassical.isGreatest_sum_sub}, reached by $\{i : a_i > b_i\}$
+  (\lean{FiniteClassical.sum_filter_sub_eq_mixingDistance}) \\
+Section~7, point masses have zero entropy and are pairwise orthogonal &
+  \lean{FiniteClassical.entropy_single}, \lean{FiniteClassical.orthogonal_single} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item Only finitely many outcomes. The note's discrete classical space on $\mathbb N$, its
+  continuous classical space and its quantum space are not yet models in Lean
+  (Section~\ref{sec:not}).
+\item The statements about $D$ use only the convex structure, not the entropy.
+\end{itemize}
+
+%======================================================================
+
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
 \item ES4 Remark~3, Example~10 and Sections 7 and 8: the standard (classical and quantum) cases,
-  Propositions~16, 17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. They need the
-  classical and quantum ensemble spaces as models of \lean{EnsembleSpace}, which the library does
-  not yet provide. Their calculations are checked by \lean{ES4-check.py}.
+  Propositions~16 (except for finitely many classical outcomes, Section~\ref{sec:models}),
+  17 (Briët--Harremoës), 21, Theorems~18, 19 and the examples. They need the discrete classical
+  space on $\mathbb N$, the continuous classical space and the quantum space as models of
+  \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked
+  by \lean{ES4-check.py}.
 \item ES4-op1 Examples~4 and~5 and Remark~8: the counterexamples. Their calculations are checked by
   \lean{ES4-op1-check.py}.
 \item The section ``Checks against the book'' of both notes.

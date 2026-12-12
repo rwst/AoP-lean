@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 ## Main statements
 
 * `Real.negMulLog_add_le`: `negMulLog (x + y) ≤ negMulLog x + negMulLog y` for `x, y ≥ 0`.
+* `Real.negMulLog_add_lt`, `Real.negMulLog_add_eq_iff`: the inequality is strict for `x, y > 0`,
+  so equality holds exactly when `x = 0` or `y = 0`.
 * `Real.abs_negMulLog_le`: `|negMulLog x| ≤ 1 + x ^ 2` for `x ≥ 0`.
 * `Real.exists_hasSum_one_tsum_negMulLog_eq_top`: there are countably many weights `wᵢ ≥ 0`
   with `∑ᵢ wᵢ = 1` and Shannon entropy `∑ᵢ -wᵢ log wᵢ = ∞`. Block `k` has `2 ^ 2 ^ (k + 1)`
@@ -35,6 +37,20 @@ lemma negMulLog_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   have h2 : log y ≤ log (x + y) := log_le_log hy' (by linarith)
   simp only [negMulLog]
   nlinarith [mul_le_mul_of_nonneg_left h1 hx, mul_le_mul_of_nonneg_left h2 hy]
+
+lemma negMulLog_add_lt {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    negMulLog (x + y) < negMulLog x + negMulLog y := by
+  have h1 : log x < log (x + y) := log_lt_log hx (by linarith)
+  have h2 : log y < log (x + y) := log_lt_log hy (by linarith)
+  simp only [negMulLog]
+  nlinarith [mul_lt_mul_of_pos_left h1 hx, mul_lt_mul_of_pos_left h2 hy]
+
+lemma negMulLog_add_eq_iff {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    negMulLog (x + y) = negMulLog x + negMulLog y ↔ x = 0 ∨ y = 0 := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · by_contra! hxy
+    exact (negMulLog_add_lt (hx.lt_of_ne' hxy.1) (hy.lt_of_ne' hxy.2)).ne h
+  · rintro (rfl | rfl) <;> simp
 
 lemma abs_negMulLog_le {x : ℝ} (hx : 0 ≤ x) : |negMulLog x| ≤ 1 + x ^ 2 := by
   rcases le_or_gt x 1 with h1 | h1
