@@ -18,7 +18,8 @@ what continuity means and what holds without it.
   the topology of the ensemble space. Sufficient: `MS ≥ ψ(D)` for an increasing `ψ` that is
   positive on `(0, 1]`. Consequences: every bounded affine map is continuous, and `(E, D)` is
   separable. Items (c) and (d), which use the normed space of differences, are in
-  `EnsembleSpace.Tests`.
+  `EnsembleSpace.Tests`. In a compact ensemble space a continuous `D` defines the topology
+  (`EnsembleSpace.isHomeomorph_toMixingMetric`).
 * Proposition 9: in a compact ensemble space, `D` is lower semicontinuous.
 * Proposition 10: (a) if `a = λ a' + λ̄ c`, `b = λ b' + λ̄ c` with `a' ⊥ b'`, then `D(a, b) ≤ λ`
   and `MS(a, b) ≥ λ log 2 - I(λ)` (nats); (b) if separate ensembles are orthogonal and `aₙ → a`,
@@ -54,6 +55,13 @@ theorem continuous_mixingDistance_iff :
     rwa [dist_toMixingMetric]
   · intro h
     exact continuous_dist.comp (h.prodMap h)
+
+/-- If a compact ensemble space has a continuous mixing distance, its topology is the topology of the
+mixing distance. -/
+theorem isHomeomorph_toMixingMetric [CompactSpace X]
+    (hD : Continuous (toMixingMetric : X → MixingMetric X)) :
+    IsHomeomorph (toMixingMetric : X → MixingMetric X) :=
+  isHomeomorph_iff_continuous_bijective.2 ⟨hD, toMixingMetric.bijective⟩
 
 /-- Proposition 7 of `ES4-op1`: the mixing distance is continuous if `MS ≥ ψ(D)` for a `ψ` that is
 increasing on `[0, 1]` and positive on `(0, 1]`. -/

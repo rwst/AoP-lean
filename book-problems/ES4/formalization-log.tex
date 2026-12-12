@@ -106,6 +106,8 @@ File & Content \\
 \lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
 \lean{FiniteQuantum/BrietHarremoes} & ES4 Proposition~17, quantum case in finite dimension; a
   yes/no test does not increase $MS$ \\
+\lean{FiniteQuantum/CoarsestTopology} & ES4 Theorem~18(b), quantum case in finite dimension; $\tau_S$ is
+  the topology of the matrix entries \\
 \lean{FiniteQuantum/MixtureComplete} & ES4 Theorem~19, quantum case in finite dimension: the space is
   compact, and every infinite mixture converges \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
@@ -769,6 +771,33 @@ Proposition~17, eq.~(4), a yes/no test does not increase $MS$ &
 \end{tabularx}
 \end{center}
 
+\emph{Theorem~18(b), finite quantum case.} In finite dimension three topologies on the density matrices
+agree: that of the matrix entries, $\tau_D$ and $\tau_S$. The density matrices are compact (see
+Theorem~19 below) and $D$ is continuous for the matrix entries. The identity map to the metric space of
+$D$ is then a continuous bijection from a compact space to a Hausdorff space, so its inverse is continuous
+too (\lean{isHomeomorph_toMixingMetric}, for every compact ensemble space with a continuous $D$).
+$S$ is also continuous for the matrix entries, so $|\Delta S|$ adds nothing. So the space \lean{FiniteQuantum.instEnsembleSpace}
+carries $\tau_S$, which is Theorem~18(a) in finite dimension, and (c) has no counterpart there.
+
+The proof of (b) is that of the note, as in the discrete classical case: for a topology that satisfies
+the axioms with the same entropy, $\sigma \to \rho$ gives $MS(\sigma,\rho) \to 0$, and then
+$D(\sigma,\rho) \to 0$ by Proposition~17.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~18(a), quantum case in finite dimension: $\tau_S$ satisfies the axioms &
+  \lean{FiniteQuantum.instEnsembleSpace} with
+  \lean{FiniteQuantum.entropicMetricSpace_toTopologicalSpace} \\
+Theorem~18(b), quantum case in finite dimension & \lean{FiniteQuantum.le_of_ensembleSpace} \\
+In finite dimension $\tau_D$ is the topology of the matrix entries (not stated in the note) &
+  \lean{FiniteQuantum.isHomeomorph_toMixingMetric}; for limits, \lean{FiniteQuantum.tendsto_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{Theorem~19, finite quantum case.} It has a short proof in finite dimension. The conditions $\rho \ge 0$ and
 $\operatorname{tr}\rho = 1$ are closed. The diagonal entries of a density matrix are non-negative with
 the sum one, and $|\rho_{ij}|^2 \le \rho_{ii}\rho_{jj}$ (TauCeti), so every entry is at most one in
@@ -1021,8 +1050,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   the infinite-dimensional quantum space, Proposition~17 for the infinite-dimensional quantum space and, as a
   statement about $MS$ and $D$, for the continuous classical space, the statement that
   $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19 for the infinite-dimensional
-  quantum space, Example~20, Proposition~21 and Remark~22. Theorem~18(b) for the finite quantum space
-  and the discrete classical cases of Theorem~18(c), Remark~22 and the metric $\sqrt{MS}$ can now be stated in
+  quantum space, Example~20, Proposition~21 and Remark~22. The discrete classical cases of
+  Theorem~18(c), Remark~22 and the metric $\sqrt{MS}$ can now be stated in
   Lean. The others need the continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
   \lean{ES4-check.py}.
