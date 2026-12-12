@@ -26,6 +26,8 @@ If `s ⊆ s'`, then `m_s` is a component of `m_{s'}` with weight `P_s / P_{s'}`,
 ## Main results
 
 * `EnsembleSpace.finMix_eq_mix`: `m_{s'} = (P_s/P_{s'}) m_s + (1 - P_s/P_{s'}) m_{s' \ s}`.
+* `EnsembleSpace.finMix_comp`: reindexing along an embedding and rescaling the weights do not
+  change the mixture.
 * `EnsembleSpace.mixingDistance_finMix_le`: `D(m_s, m_{s'}) ≤ 1 - P_s / P_{s'}`.
 -/
 
@@ -112,6 +114,66 @@ lemma finMix_eq_of_sum_sdiff_eq_zero (e : ι → X) (hss : s ⊆ s') (hp : ∀ i
   rw [← StdSimplex.weights_inj, weights_finDist, weights_finDist, ← hF, ← hP]
   simp
 
+omit [DecidableEq ι] in
+/-- The mixture depends on the finite set only. -/
+lemma finMix_congr (e : ι → X) {t : Finset ι} (h : s = t) (hp : ∀ i ∈ s, 0 ≤ p i)
+    (hs : 0 < ∑ i ∈ s, p i) (hp' : ∀ i ∈ t, 0 ≤ p i) (ht : 0 < ∑ i ∈ t, p i) :
+    finMix p e s hp hs = finMix p e t hp' ht := by
+  subst h
+  rfl
+
+omit [DecidableEq ι] in
+/-- Reindexing and rescaling: for an embedding `f` and `c > 0`, the mixture over `s` with weights
+`c p_{f k}` and ensembles `e_{f k}` is the mixture over `f(s)` with weights `pᵢ` and ensembles
+`eᵢ`. -/
+lemma finMix_comp {κ : Type*} (f : κ ↪ ι) {c : ℝ} (hc : 0 < c) (e : ι → X)
+    (t : Finset κ) (hp : ∀ k ∈ t, 0 ≤ c * p (f k)) (ht : 0 < ∑ k ∈ t, c * p (f k))
+    (hp' : ∀ i ∈ t.map f, 0 ≤ p i) (ht' : 0 < ∑ i ∈ t.map f, p i) :
+    finMix (fun k ↦ c * p (f k)) (e ∘ f) t hp ht = finMix p e (t.map f) hp' ht' := by
+  have h : (finDist (fun k ↦ c * p (f k)) t hp ht).map f = finDist p (t.map f) hp' ht' := by
+    rw [← StdSimplex.weights_inj, StdSimplex.weights_map, weights_finDist, weights_finDist,
+      Finsupp.mapDomain_smul, Finsupp.mapDomain_finsetSum, Finset.sum_map, Finset.sum_map]
+    simp only [Finsupp.mapDomain_single]
+    rw [← Finset.mul_sum, Finset.sum_congr rfl fun k _ ↦ (Finsupp.smul_single' c (f k) _).symm,
+      ← Finset.smul_sum, smul_smul]
+    rw [Finset.sum_map] at ht'
+    congr 1
+    field_simp
+  simp only [finMix, iConvexComb]
+  rw [StdSimplex.map_comp, h]
+
+omit [DecidableEq ι] in
+lemma finMix_singleton (e : ι → X) (a : ι) (hp : ∀ i ∈ ({a} : Finset ι), 0 ≤ p i)
+    (hs : 0 < ∑ i ∈ {a}, p i) : finMix p e {a} hp hs = e a := by
+  have h : finDist p {a} hp hs = StdSimplex.single a := by
+    rw [Finset.sum_singleton] at hs
+    rw [← StdSimplex.weights_inj, weights_finDist, StdSimplex.weights_single, Finset.sum_singleton,
+      Finset.sum_singleton, Finsupp.smul_single', inv_mul_cancel₀ hs.ne']
+  rw [finMix, iConvexComb, h, StdSimplex.map_single, sConvexComb_single]
+
+/-- `m_{a ∪ t} = (p_a / P) e_a + (P_t / P) m_t` for `a ∉ t`, `P = p_a + P_t`. -/
+lemma finMix_cons (e : ι → X) {a : ι} {t : Finset ι} (h : a ∉ t) (hp : ∀ i ∈ t.cons a h, 0 < p i)
+    (ht : t.Nonempty) :
+    finMix p e (t.cons a h) (fun i hi ↦ (hp i hi).le) (Finset.sum_pos hp (cons_nonempty h)) =
+      mix (toI (p a / ∑ i ∈ t.cons a h, p i)) (e a)
+        (finMix p e t (fun i hi ↦ (hp i (mem_cons_of_mem hi)).le)
+          (Finset.sum_pos (fun i hi ↦ hp i (mem_cons_of_mem hi)) ht)) := by
+  have hss : ({a} : Finset ι) ⊆ t.cons a h := by simp
+  have hsd : t.cons a h \ {a} = t := by
+    ext i
+    simp only [mem_sdiff, mem_cons, mem_singleton]
+    constructor
+    · rintro ⟨rfl | hi, hia⟩
+      · exact absurd rfl hia
+      · exact hi
+    · intro hi
+      exact ⟨Or.inr hi, fun hia ↦ h (hia ▸ hi)⟩
+  have ha : 0 < ∑ i ∈ {a}, p i := by simpa using hp a (mem_cons_self a t)
+  have hpt : 0 < ∑ i ∈ t, p i := Finset.sum_pos (fun i hi ↦ hp i (mem_cons_of_mem hi)) ht
+  rw [finMix_eq_mix e hss _ ha (by rw [hsd]; exact hpt), finMix_singleton, Finset.sum_singleton]
+  congr 1
+  exact finMix_congr e hsd _ _ _ _
+
 /-- Proposition 8 of the note, for finite sets: `D(m_s, m_{s'}) ≤ 1 - P_s / P_{s'}` for
 `s ⊆ s'`. -/
 theorem mixingDistance_finMix_le (e : ι → X) (hss : s ⊆ s') (hp : ∀ i ∈ s', 0 ≤ p i)
@@ -129,12 +191,6 @@ theorem mixingDistance_finMix_le (e : ι → X) (hss : s ⊆ s') (hp : ∀ i ∈
   have hc : (σ (toI ((∑ i ∈ s, p i) / ∑ i ∈ s', p i)) : ℝ) =
       1 - (∑ i ∈ s, p i) / ∑ i ∈ s', p i := by
     rw [coe_symm_eq, coe_toI (div_nonneg hs.le hs'.le) h1]
-  generalize toI ((∑ i ∈ s, p i) / ∑ i ∈ s', p i) = t at hc ⊢
-  generalize finMix p e s (fun i hi ↦ hp i (hss hi)) hs = m
-  generalize finMix p e (s' \ s) (fun i hi ↦ hp i (mem_sdiff.1 hi).1) ht = n
-  calc mixingDistance m (mix t m n) = mixingDistance (mix t m m) (mix t m n) := by rw [mix_self]
-    _ ≤ σ t * mixingDistance m n := mixingDistance_mix_le _ _ _ _
-    _ ≤ σ t := mul_le_of_le_one_right (σ t).2.1 (mixingDistance_le_one _ _)
-    _ = _ := hc
+  exact (mixingDistance_mix_self_le _ _ _).trans hc.le
 
 end EnsembleSpace

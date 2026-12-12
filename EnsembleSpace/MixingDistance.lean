@@ -318,6 +318,12 @@ theorem mixingDistance_mix_le' (p : I) (c d e : X) :
   rw [mix_symm, mix_symm p d]
   simpa using mixingDistance_mix_le (σ p) e c d
 
+/-- An ensemble is within `p̄` of each mixture in which it has weight `p`. -/
+theorem mixingDistance_mix_self_le (p : I) (a b : X) : mixingDistance a (mix p a b) ≤ σ p :=
+  calc mixingDistance a (mix p a b) = mixingDistance (mix p a a) (mix p a b) := by rw [mix_self]
+    _ ≤ σ p * mixingDistance a b := mixingDistance_mix_le _ _ _ _
+    _ ≤ σ p := mul_le_of_le_one_right (σ p).2.1 (mixingDistance_le_one _ _)
+
 /-- Proposition 2(d): `D(p a + p̄ b, q a + q̄ b) ≤ |p - q| D(a, b)`. -/
 theorem mixingDistance_mix_mix_le (p q : I) (a b : X) :
     mixingDistance (mix p a b) (mix q a b) ≤ |(p : ℝ) - q| * mixingDistance a b := by
