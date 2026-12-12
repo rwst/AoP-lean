@@ -689,15 +689,15 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
-\paragraph{Problems found in the notes.} One statement is wrong. After ES4 Proposition~17 the note
-says: ``Both bounds are attained on two-outcome distributions.'' This holds for the lower bound. The
+\paragraph{Problems found in the notes.} One statement was wrong and has been corrected. After ES4
+Proposition~17 the note said: ``Both bounds are attained on two-outcome distributions.'' This holds for the lower bound. The
 upper bound $MS \le D$ is attained exactly when for every outcome $a_i = b_i$, $a_i = 0$ or
 $b_i = 0$ (\lean{DiscreteClassical.mixingEntropy_eq_upper_iff}). On two outcomes this leaves only
 $D = 0$ and $D = 1$, and for $0 < D < 1$ the inequality is strict
 (\lean{DiscreteClassical.mixingEntropy_lt_of_two_outcomes}). Three outcomes are enough for every $D$:
 $a = D\delta_1 + (1-D)\delta_3$ and $b = D\delta_2 + (1-D)\delta_3$ have $MS = D$ bits. This agrees
 with Bri\"et and Harremo\"es, whose Theorem~9 has the upper bound for $n \ge 3$ outcomes and a
-smaller one for $n = 2$. Nothing else in the note depends on the sentence. It should read: ``The
+smaller one for $n = 2$. Nothing else in the note depends on the sentence. It now reads: ``The
 lower bound is attained on two-outcome distributions, the upper one on three-outcome
 distributions.''
 

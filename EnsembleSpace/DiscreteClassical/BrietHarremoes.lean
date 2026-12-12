@@ -30,10 +30,9 @@ the midpoint gap of `η(x) = -x log x`.
 
 Both bounds are sharp for every value `t ∈ [0, 1]` of `D`. The lower one is attained by two
 distributions on two outcomes, with the probabilities `(1 ± t) / 2`. The upper one is attained on
-three outcomes, by `t δᵢ + (1 - t) δₖ` and `t δⱼ + (1 - t) δₖ`. The note says that both are attained
-on two outcomes. For the upper bound this is true only if `D` is `0` or `1`
-(`mixingEntropy_lt_of_two_outcomes`): equality requires that `aᵢ = bᵢ`, `aᵢ = 0` or `bᵢ = 0` for
-every outcome.
+three outcomes, by `t δᵢ + (1 - t) δₖ` and `t δⱼ + (1 - t) δₖ`. Two outcomes are not enough for the
+upper bound, unless `D` is `0` or `1` (`mixingEntropy_lt_of_two_outcomes`): equality requires that
+`aᵢ = bᵢ`, `aᵢ = 0` or `bᵢ = 0` for every outcome.
 
 Two consequences. If the weights are bounded below, `MS` and `D` have the same limits and the same
 Cauchy sequences. Together with Example 23 (`EnsembleSpace.DiscreteClassical.Pinsker`) this shows
