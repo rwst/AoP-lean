@@ -370,6 +370,35 @@ for trial in range(40):
 assert worst > 0
 print(f'ok   continuity of the mixing gap (Winter, cq form), margin {mp.nstr(worst, 3)}')
 
+# finer topology for a qubit: g(rho) = |rho_01|^2/(1 - rho_00), in Bloch coordinates |x_perp|^2/(2(1 - x.z))
+X, Y, Z, th, ep = sp.symbols('x y z theta epsilon', real=True)
+def g_q(r00, r01):
+    return sp.Integer(0) if r00 == 1 else r01*sp.conjugate(r01)/(1 - r00)
+rho_b = sp.Matrix([[1 + Z, X - sp.I*Y], [X + sp.I*Y, 1 - Z]])/2
+assert sp.simplify(g_q(rho_b[0, 0], rho_b[0, 1]) - (X**2 + Y**2)/(2*(1 - Z))) == 0
+vec = sp.Matrix([sp.cos(th), sp.sin(th)])
+pure = vec*vec.T
+assert sp.simplify(g_q(pure[0, 0], pure[0, 1]) - sp.cos(th)**2) == 0
+mixd = (1 - ep)*sp.Matrix([[1, 0], [0, 0]]) + ep*rho_b
+assert sp.simplify(g_q(mixd[0, 0], mixd[0, 1]) - ep*g_q(rho_b[0, 0], rho_b[0, 1])) == 0
+assert sp.simplify((1 - mixd[0, 0]) - ep*(1 - rho_b[0, 0])) == 0
+def rnd_bloch():     # rational Bloch vector in the closed ball; pure (stereographic) half of the time
+    s_, t_ = R(random.randint(-40, 40), 10), R(random.randint(-40, 40), 10)
+    q_ = 1 + s_**2 + t_**2
+    r_ = sp.Integer(1) if random.random() < 0.5 else R(random.randint(0, 99), 100)
+    return [r_*2*s_/q_, r_*2*t_/q_, r_*(1 - 2/q_)]
+def g_b(v):
+    return sp.Integer(0) if v[2] == 1 else (v[0]**2 + v[1]**2)/(2*(1 - v[2]))
+for trial in range(400):
+    u_, v_ = rnd_bloch(), rnd_bloch()
+    pv = R(random.randint(0, 20), 20)
+    if trial % 10 == 0:
+        u_ = [sp.Integer(0), sp.Integer(0), sp.Integer(1)]
+    w_ = [pv*s1 + (1 - pv)*s2 for s1, s2 in zip(u_, v_)]
+    assert 0 <= g_b(u_) <= 1 and 0 <= g_b(v_) <= 1
+    assert g_b(w_) <= pv*g_b(u_) + (1 - pv)*g_b(v_)
+print('ok   finer qubit topology: g = |x_perp|^2/(2(1-x.z)), 0 <= g <= 1, convex; cos^2 on rotated pure states, eps g(sigma) on admixtures')
+
 # book entropy-discontinuity example p^(n) -> delta_1
 nn_ = sp.symbols('n', integer=True, positive=True)
 for n in range(2, 7):

@@ -76,7 +76,8 @@ File & Content \\
   Propositions~9 and~10 \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
 \lean{Submodel} & convex subsets of an ensemble space are ensemble spaces \\
-\lean{Refinement} & refining the topology by a quantity that respects mixing keeps the axioms \\
+\lean{Refinement} & refining the topology by a real function $F$ keeps the axioms, if $F(pa + \bar pb)$ is
+  continuous in $(p,a,b)$, for example if $F$ respects mixing \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -108,6 +109,8 @@ File & Content \\
   yes/no test does not increase $MS$ \\
 \lean{FiniteQuantum/CoarsestTopology} & ES4 Theorem~18(b), quantum case in finite dimension; $\tau_S$ is
   the topology of the matrix entries \\
+\lean{FiniteQuantum/FinerTopology} & ES4 Section~7, after Theorem~18: a strictly finer topology that
+  satisfies the axioms too \\
 \lean{FiniteQuantum/MixtureComplete} & ES4 Theorem~19, quantum case in finite dimension: the space is
   compact, and every infinite mixture converges \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
@@ -797,6 +800,39 @@ In finite dimension $\tau_D$ is the topology of the matrix entries (not stated i
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\emph{A finer topology (ES4, after Theorem~18).} Lean proves it for every finite dimension
+$n \ge 2$ and any two different indices $i$, $j$ in place of $0$, $1$: $h(\rho) = 1 - \rho_{ii}$ is
+\lean{FiniteQuantum.missProb} and $g(\rho) = |\rho_{ij}|^2/h(\rho)$ is \lean{FiniteQuantum.tilt}. The value
+$g(|i\rangle\langle i|) = 0$ is Lean's convention $x/0 = 0$. The topology $\tau_g$ is
+\lean{FiniteQuantum.tiltTopology}, made by the construction of \lean{Refinement}. That construction now takes
+every real $F$ for which $F(pa + \bar pb)$ is continuous in $(p,a,b)$
+(\lean{refineOfContinuous}); before, $F$ had to respect mixing.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$0 \le g \le 1$ & \lean{FiniteQuantum.tilt_nonneg}, \lean{FiniteQuantum.tilt_le_one} \\
+$g$ is $\tau_S$-continuous where $h \ne 0$ & \lean{FiniteQuantum.continuousAt_tilt} \\
+$g$ is convex & \lean{FiniteQuantum.tilt_mix_le} \\
+$\tau_g$ satisfies the axioms with the same entropy & \lean{FiniteQuantum.tiltEnsembleSpace},
+  \lean{FiniteQuantum.entropy_tiltEnsembleSpace} \\
+$g = \cos^2\theta$ on the rotated pure states & \lean{FiniteQuantum.tilt_rotated} \\
+They do not converge in $\tau_g$, which is strictly finer &
+  \lean{FiniteQuantum.not_tendsto_rotated}, \lean{FiniteQuantum.tiltTopology_lt} \\
+The same infinite mixtures converge; mixture completeness &
+  \lean{FiniteQuantum.hasMixture_tiltTopology_iff},
+  \lean{FiniteQuantum.mixtureComplete_tiltTopology} \\
+The space is not compact for $\tau_g$ (not stated in the note) &
+  \lean{FiniteQuantum.not_compactSpace_tiltTopology} \\
+All in one statement & \lean{FiniteQuantum.exists_ensembleSpace_lt} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The form of $g$ in Bloch coordinates and the value $\epsilon\,g(\sigma)$ on admixtures are checked by
+\lean{ES4-check.py} only.
 
 \emph{Theorem~19, finite quantum case.} It has a short proof in finite dimension. The conditions $\rho \ge 0$ and
 $\operatorname{tr}\rho = 1$ are closed. The diagonal entries of a density matrix are non-negative with
