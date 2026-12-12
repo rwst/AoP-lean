@@ -17,7 +17,8 @@ what continuity means and what holds without it.
 * Proposition 7, (a) ⇔ (b): `D` is continuous if and only if the topology of `D` is coarser than
   the topology of the ensemble space. Sufficient: `MS ≥ ψ(D)` for an increasing `ψ` that is
   positive on `(0, 1]`. Consequences: every bounded affine map is continuous, and `(E, D)` is
-  separable.
+  separable. Items (c) and (d), which use the normed space of differences, are in
+  `EnsembleSpace.Tests`.
 * Proposition 9: in a compact ensemble space, `D` is lower semicontinuous.
 * Proposition 10: (a) if `a = λ a' + λ̄ c`, `b = λ b' + λ̄ c` with `a' ⊥ b'`, then `D(a, b) ≤ λ`
   and `MS(a, b) ≥ λ log 2 - I(λ)` (nats); (b) if separate ensembles are orthogonal and `aₙ → a`,
