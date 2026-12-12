@@ -78,11 +78,15 @@ File & Content \\
 \lean{FiniteClassical/Basic} & the classical ensemble space over a finite set of outcomes \\
 \lean{FiniteClassical/MixingDistance} & ES4 Proposition~16, classical case with finitely many
   outcomes \\
+\lean{FiniteClassical/BrietHarremoes} & ES4 Proposition~17, classical case with finitely many
+  outcomes \\
 \lean{DiscreteClassical/Basic} & the distributions of finite weighted entropy on a countable set, with
   the topology $\tau_S$; weight one is the discrete classical space, ES4 Theorem~18(a) \\
 \lean{DiscreteClassical/MixingDistance} & ES4 Proposition~16, discrete classical case; $\tau_S$ is
   the topology of $D + |\Delta S|$ \\
 \lean{DiscreteClassical/Pinsker} & ES4 Example~23: no Pinsker-type inequality from the axioms \\
+\lean{DiscreteClassical/BrietHarremoes} & ES4 Proposition~17 and Theorem~18(b), discrete classical
+  case; the cases of equality; when condition (P) holds \\
 \lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
@@ -104,6 +108,19 @@ New \lean{ForMathlib} material:
   \lean{Real.negMulLog_add_eq_iff}: $-x\log x$ is strictly subadditive on $(0,\infty)$, so
   $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$;
   \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$.
+\item \lean{ForMathlib/Analysis/SpecialFunctions/BinaryEntropy.lean}: the function
+  $\psi(u) = \log2 - I(\frac{1+u}2)$ on $[-1,1]$ is convex
+  (\lean{Real.convexOn_log_two_sub_binEntropy}) and lies between $\frac{u^2}2$ and $|u|\log2$
+  (\lean{Real.sq_div_two_le_log_two_sub_binEntropy}, \lean{Real.log_two_sub_binEntropy_le});
+  \lean{Real.negMulLogGap_eq}: the midpoint gap
+  $\eta(\frac{x+y}2) - \frac12\eta(x) - \frac12\eta(y)$ is
+  $\frac{x+y}2\,\psi\bigl(\frac{|x-y|}{x+y}\bigr)$.
+\item \lean{ForMathlib/InformationTheory/JensenShannon.lean}: the bounds of Bri\"et and
+  Harremo\"es between the Jensen--Shannon divergence and the total variation distance of two
+  probability densities with respect to any measure
+  (\lean{MeasureTheory.le_integral_negMulLogGap}, \lean{MeasureTheory.integral_negMulLogGap_le}),
+  and for distributions on a countable set (\lean{le_tsum_negMulLogGap},
+  \lean{tsum_negMulLogGap_le}).
 \item \lean{ForMathlib/Topology/Semicontinuity/Tsum.lean}:
   \lean{lowerSemicontinuous_tsum_of_nonneg}: a pointwise convergent series of non-negative lower
   semicontinuous functions is lower semicontinuous; \lean{continuous_tsum_of_continuous_add}: if
@@ -492,6 +509,58 @@ Section~8, the axioms do not imply (P) &
 \end{tabularx}
 \end{center}
 
+\emph{Proposition~17 (Bri\"et--Harremo\"es), classical case.} Write
+$\psi(u) = \log2 - I(\frac{1+u}2)$, in nats. The proof goes outcome by outcome:
+\begin{itemize}
+\item $MS_w(a,b) = \sum_i w_i\bigl(\eta(\tfrac{a_i+b_i}2) - \tfrac12\eta(a_i) - \tfrac12\eta(b_i)\bigr)$
+  (\lean{DiscreteClassical.hasSum_mixingEntropy}), and the bracket is $m_i\psi(u_i)$ with
+  $m_i = \frac{a_i+b_i}2$ and $u_i = \frac{|a_i-b_i|}{a_i+b_i}$;
+\item $\sum_i m_i = 1$ and $\sum_i m_iu_i = D(a,b)$;
+\item $\psi$ is convex, so Jensen's inequality gives $\sum_i m_i\psi(u_i) \ge \psi(D)$,
+  which is $MS \ge \psi(D)$ for $w = 1$;
+\item $\psi(u) \le |u|\log2$, the chord from $\psi(0) = 0$ to $\psi(1) = \log2$, gives
+  $MS \le D\log2$;
+\item $\psi(u) - \frac{u^2}2$ is even and convex, so its least value is the one at $0$, and
+  $\psi(D) \ge \frac{D^2}2$.
+\end{itemize}
+The integral version of the argument, with densities and any measure, is
+\lean{ForMathlib/InformationTheory/JensenShannon}. It proves the inequalities of Proposition~17 for
+the continuous classical case too, with $\frac12\int|\rho_a - \rho_b|\,d\mu$ in place of $D$: that
+space is not yet a model of \lean{EnsembleSpace}.
+
+Theorem~18(b) follows as in the note. If a topology satisfies the axioms with the same entropy, $MS$
+is continuous for it, so $b \to a$ gives $MS(b,a) \to 0$ and then $D(b,a) \to 0$. The Lean proof
+works with the neighbourhoods of $a$ instead of sequences and does not use first countability.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proposition~17, $1 - I(\frac{1+D}2) \le MS$ &
+  \lean{DiscreteClassical.le_mixingEntropy}, \lean{FiniteClassical.le_mixingEntropy}; for densities
+  \lean{MeasureTheory.le_integral_negMulLogGap} \\
+Proposition~17, $MS \le D$ &
+  \lean{DiscreteClassical.mixingEntropy_le}, \lean{FiniteClassical.mixingEntropy_le}; for densities
+  \lean{MeasureTheory.integral_negMulLogGap_le} \\
+Proposition~17, $1 - I(\frac{1+D}2) \ge \frac{D^2}{2\ln2}$ &
+  \lean{Real.sq_div_two_le_log_two_sub_binEntropy}; combined with the lower bound,
+  \lean{DiscreteClassical.sq_div_two_le_mixingEntropy} \\
+Section~7, the lower bound is attained on two outcomes &
+  \lean{DiscreteClassical.exists_mixingEntropy_eq_lower}, for every value of $D$ \\
+Section~7, the upper bound is attained &
+  \lean{DiscreteClassical.exists_mixingEntropy_eq_upper}, on three outcomes, for every value of
+  $D$; see the correction in Section~\ref{sec:not} \\
+Section~7, $MS$ and $D$ have the same limits and Cauchy sequences &
+  \lean{DiscreteClassical.tendsto_mixingEntropy_iff} \\
+Theorem~18(b), discrete classical case & \lean{DiscreteClassical.le_of_ensembleSpace_one} \\
+Section~8, (P) holds with $\psi(D) = 1 - I(\frac{1+D}2)$, discrete classical case &
+  \lean{DiscreteClassical.le_mixingEntropy}; for a weight $w$, (P) holds exactly when $w$ is bounded
+  below by a positive number (\lean{DiscreteClassical.exists_pinsker_iff}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{The finite quantum space.} For a system with Hilbert space $\mathbb C^n$, $n \ge 1$, the
 density matrices, positive semidefinite $n\times n$ matrices of trace one
 (\lean{FiniteQuantum.DensityMatrix}), form a convex set of matrices. Mixing is
@@ -588,6 +657,11 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
   $p$ near $0$ and $1$. The semicontinuity argument above needs no bound and no case distinction.
 \item $\tau_S$ is defined by the probabilities and the entropy, and the description by the metric
   $D + |\Delta S|$ is a theorem.
+\item For Proposition~17 the note cites Bri\"et and Harremo\"es, who reduce the lower bound to two
+  outcomes by the joint convexity of the divergence, and passes to densities by finite partitions.
+  Jensen's inequality replaces both steps.
+\item Proposition~17 and Theorem~18(b) are proved for weighted entropies too: the upper bound for
+  every weight, the lower bound with the factor $c$ and Theorem~18(b) for weights $w_i \ge c > 0$.
 \item The statement that (P) fails is proved for every $\psi$ with $\psi(1) > 0$, without assuming
   that $\psi$ is increasing or that $\psi(0) = 0$.
 \item In the last statement of Proposition~16 a yes/no test is a projector $\Pi$, and the
@@ -602,10 +676,11 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 
 \begin{itemize}
 \item ES4 Remark~3, Example~10 and the parts of Sections 7 and 8 not listed in
-  Section~\ref{sec:models}: Proposition~16 for the continuous classical and the
-  infinite-dimensional quantum space, Proposition~17 (Bri\"et--Harremo\"es), Theorem~18(a) for these
-  two spaces, Theorem~18(b) and~(c), Theorem~19, Example~20, Proposition~21 and Remark~22. The
-  discrete classical cases of these statements can now be stated in Lean. The others need the
+  Section~\ref{sec:models}: Proposition~16 and Theorem~18(a),~(b) for the continuous classical and
+  the infinite-dimensional quantum space, Proposition~17 for the quantum spaces, the statement that
+  $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19, Example~20, Proposition~21 and Remark~22.
+  Proposition~17 for the finite quantum space and the discrete classical cases of Theorem~18(c),
+  Theorem~19, Remark~22 and the metric $\sqrt{MS}$ can now be stated in Lean. The others need the
   continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
   \lean{ES4-check.py}.
@@ -614,8 +689,19 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
-\paragraph{Problems found in the notes.} None. The formalization supplies the following points
-that the notes leave implicit:
+\paragraph{Problems found in the notes.} One statement is wrong. After ES4 Proposition~17 the note
+says: ``Both bounds are attained on two-outcome distributions.'' This holds for the lower bound. The
+upper bound $MS \le D$ is attained exactly when for every outcome $a_i = b_i$, $a_i = 0$ or
+$b_i = 0$ (\lean{DiscreteClassical.mixingEntropy_eq_upper_iff}). On two outcomes this leaves only
+$D = 0$ and $D = 1$, and for $0 < D < 1$ the inequality is strict
+(\lean{DiscreteClassical.mixingEntropy_lt_of_two_outcomes}). Three outcomes are enough for every $D$:
+$a = D\delta_1 + (1-D)\delta_3$ and $b = D\delta_2 + (1-D)\delta_3$ have $MS = D$ bits. This agrees
+with Bri\"et and Harremo\"es, whose Theorem~9 has the upper bound for $n \ge 3$ outcomes and a
+smaller one for $n = 2$. Nothing else in the note depends on the sentence. It should read: ``The
+lower bound is attained on two-outcome distributions, the upper one on three-outcome
+distributions.''
+
+The formalization supplies the following points that the notes leave implicit:
 \begin{itemize}
 \item ES4 Proposition~7: that the relation defining $V$ is an equivalence relation, and the
   identity $\|a - b\| = D(a,b)$, use cancellativity, which ensemble spaces have by the book's

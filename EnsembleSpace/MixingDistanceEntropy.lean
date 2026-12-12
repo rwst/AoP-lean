@@ -36,6 +36,8 @@ metric space `MixingMetric X` is a type synonym, not an instance on `X`.
 
 ## Main results
 
+* `EnsembleSpace.mixingEntropy_mix_mix_symm`, `EnsembleSpace.mixingEntropy_mix_left_of_orthogonal`:
+  the mixing entropy of mixtures of orthogonal ensembles.
 * `EnsembleSpace.mul_mixingEntropy_add_le_binEntropy`: Theorem 4.
 * `EnsembleSpace.mixingEntropy_le_mixingBound`: Corollary 5, `MS ≤ φ(D)`.
 * `EnsembleSpace.mixingDistance_eq_zero_iff`: `D(a, b) = 0 ↔ a = b`.
@@ -80,6 +82,28 @@ lemma continuousAt_mixingBound {k : ℝ} (hk : 0 ≤ k) : ContinuousAt mixingBou
     (binEntropy_continuous.continuousAt.comp ((continuousAt_const.add continuousAt_id).inv₀ h))
 
 variable {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X] [EnsembleSpace X]
+
+/-! ### The mixing entropy of two mixtures -/
+
+/-- Mixing two orthogonal ensembles in the proportions `p : p̄` and `p̄ : p` gives two ensembles of
+mixing entropy `log 2 - I(p)`. -/
+lemma mixingEntropy_mix_mix_symm {a b : X} (h : Orthogonal a b) (p : I) :
+    mixingEntropy (mix p a b) (mix (σ p) a b) = log 2 - binEntropy p := by
+  have hσ : σ half = half := Subtype.ext (coe_symm_half.trans coe_half.symm)
+  have hmid : mix half (mix p a b) (mix (σ p) a b) = mix half a b := by
+    rw [mix_symm (σ p) a b, symm_symm, mix_half_mix_mix, mix_symm half b a, hσ, mix_self]
+  rw [mixingEntropy, hmid, h half, h p, h (σ p)]
+  simp only [coe_half, binEntropy_two_inv, coe_symm_eq, binEntropy_one_sub]
+  ring
+
+/-- A common admixture `c`, orthogonal to `a` and `b`, scales the mixing entropy:
+`MS(p a + p̄ c, p b + p̄ c) = p MS(a, b)`. -/
+lemma mixingEntropy_mix_left_of_orthogonal {a b c : X} (ha : Orthogonal c a) (hb : Orthogonal c b)
+    (p : I) : mixingEntropy (mix p a c) (mix p b c) = p * mixingEntropy a b := by
+  have hm : Orthogonal c (mix half a b) :=
+    (isOrthogonalFor_mix_iff half c a b (by norm_num) (by norm_num)).1 ⟨ha, hb⟩
+  rw [mixingEntropy, mix_half_mix_mix, mix_self, ha.symm p, hb.symm p, hm.symm p, mixingEntropy]
+  ring
 
 /-! ### Theorem 4 and Corollary 5 -/
 
