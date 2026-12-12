@@ -98,6 +98,8 @@ File & Content \\
 \lean{DiscreteClassical/Pinsker} & ES4 Example~23: no Pinsker-type inequality from the axioms \\
 \lean{DiscreteClassical/BrietHarremoes} & ES4 Proposition~17 and Theorem~18(b), discrete classical
   case; the cases of equality; when condition (P) holds \\
+\lean{DiscreteClassical/MixtureComplete} & ES4 Theorem~19, discrete classical case: the space is
+  mixture complete; which infinite mixtures converge \\
 \lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
@@ -596,6 +598,44 @@ Section~8, (P) holds with $\psi(D) = 1 - I(\frac{1+D}2)$, discrete classical cas
 \end{tabularx}
 \end{center}
 
+Theorem~19 is proved for every weight $w$, with $S_w$ in place of $S$. The only candidate for the
+limit of an infinite mixture $\sum_jp_je_j$ is the distribution with the probabilities
+$m(i) = \sum_jp_je_j(i)$ (\lean{DiscreteClassical.mixProb}). Their sum is one, by exchanging the two
+sums. The entropy of $m$ can be infinite.
+\begin{itemize}
+\item $m_n(i) \to m(i)$ for every outcome $i$. So every finite part of the series $S(m)$ is the limit
+  of the same finite parts of the series $S(m_n)$. If $S(m_n) \le B$ for all $n$, then $S(m) \le B$.
+  If $S(m) < \infty$, then for every $y < S(m)$ eventually $S(m_n) > y$. This is steps (1) and (3) of
+  the note.
+\item $m = P_nm_n + (1-P_n)t_n$ with $0 \le t_n(i) \le 1$. Since $\eta$ is concave, and non-negative on
+  $[0,1]$, $P_n\eta(m_n(i)) \le \eta(m(i))$ for every $i$, so $P_nS(m_n) \le S(m)$. This is step (4).
+  With $P_n \to 1$ it gives $S(m_n) \to S(m)$.
+\end{itemize}
+So $\sum_jp_je_j$ converges exactly when $S(m)$ is finite, and $m$ is then the limit. Step (2) of
+the note, the convergence of the bounded sequence $S(m_n)$, is not needed.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~19, the discrete classical space is mixture complete &
+  \lean{DiscreteClassical.mixtureComplete} \\
+Theorem~19, a mixture converges if and only if the entropies of its partial mixtures are bounded &
+  \lean{DiscreteClassical.exists_hasMixture_iff} \\
+Theorem~19, Theorem~15 applies & \lean{DiscreteClassical.exists_hasMixture_comp} (a),
+  \lean{DiscreteClassical.hasMixture_comp_equiv} (b),
+  \lean{DiscreteClassical.mixingDistance_partialMix_le_of_hasMixture} (e); (c) and (d) hold
+  for convergent mixtures in every ensemble space \\
+Proof of Theorem~19, the limit is $m(i) = \sum_jp_je_j(i)$ & \lean{DiscreteClassical.hasMixture_iff};
+  it exists if and only if $S(m)$ is finite,
+  \lean{DiscreteClassical.exists_hasMixture_iff_summable} \\
+ES4-op1 Section~4, with infinitely many outcomes the space is not compact &
+  \lean{DiscreteClassical.not_compactSpace} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{The finite quantum space.} For a system with Hilbert space $\mathbb C^n$, $n \ge 1$, the
 density matrices, positive semidefinite $n\times n$ matrices of trace one
 (\lean{FiniteQuantum.DensityMatrix}), form a convex set of matrices. Mixing is
@@ -860,6 +900,13 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   Jensen's inequality replaces both steps.
 \item Proposition~17 and Theorem~18(b) are proved for weighted entropies too: the upper bound for
   every weight, the lower bound with the factor $c$ and Theorem~18(b) for weights $w_i \ge c > 0$.
+\item Theorem~19 is proved for weighted entropies too, for every weight. The proof in the note ends
+  with the remark that Theorem~15 applies ``since $D$ is $\tau_S$-continuous''. Theorem~15 no longer
+  needs this continuity, and Lean does not use it.
+\item ES4-op1, after Proposition~2: the note says that the discrete classical space with infinitely
+  many outcomes is not compact because its entropy is unbounded. Lean proves it for every weight, where
+  the entropy can be bounded: a cluster point of the point masses would give every outcome the
+  probability zero.
 \item The statement that (P) fails is proved for every $\psi$ with $\psi(1) > 0$, without assuming
   that $\psi$ is increasing or that $\psi(0) = 0$.
 \item In the last statement of Proposition~16 a yes/no test is a projector $\Pi$, and the
@@ -889,10 +936,10 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \item ES4 Remark~3, Example~10 and the parts of Sections 7 and 8 not listed in
   Section~\ref{sec:models}: Proposition~16 and Theorem~18(a),~(b) for the continuous classical and
   the infinite-dimensional quantum space, Proposition~17 for the quantum spaces, the statement that
-  $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19, Example~20, Proposition~21 and Remark~22.
-  Proposition~17 for the finite quantum space and the discrete classical cases of Theorem~18(c),
-  Theorem~19, Remark~22 and the metric $\sqrt{MS}$ can now be stated in Lean. The others need the
-  continuous classical space and the infinite-dimensional quantum space as models of
+  $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19 for the quantum spaces, Example~20,
+  Proposition~21 and Remark~22. Proposition~17 and Theorem~19 for the finite quantum space and the
+  discrete classical cases of Theorem~18(c), Remark~22 and the metric $\sqrt{MS}$ can now be stated in
+  Lean. The others need the continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
   \lean{ES4-check.py}.
 \item The section ``Checks against the book'' of both notes.
