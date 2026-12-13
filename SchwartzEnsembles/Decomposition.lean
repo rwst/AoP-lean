@@ -69,17 +69,8 @@ lemma tsum_weight_mul_enorm_sq (hρ : IsDensityOperator ρ) (hp : ∀ i, 0 ≤ p
 theorem exists_spectral_decomposition (hρ : IsDensityOperator ρ) :
     ∃ (κ : Type u) (_ : Countable κ) (p : κ → ℝ) (ψ : κ → L2 ι), Orthonormal ℂ ψ ∧
       (∀ i, 0 < p i) ∧ (∀ i, ρ (ψ i) = (p i : ℂ) • ψ i) ∧
-        ∀ x, HasSum (fun i => (p i : ℂ) • Wigner.proj (ψ i) x) (ρ x) := by
-  obtain ⟨κ, _, ψ, p, hψ, hp0, hp, rfl⟩ := hρ.exists_tsum_smul_proj
-  have hS := (summable_smul_proj hψ hp.summable).hasSum
-  refine ⟨{i // p i ≠ 0}, inferInstance, fun i => p i, fun i => ψ i,
-    hψ.comp _ Subtype.val_injective, fun i => (hp0 i).lt_of_ne' i.2,
-    fun i => tsum_smul_proj_apply_self hψ hp.summable _, fun x => ?_⟩
-  have hx := hS.mapL (ContinuousLinearMap.apply ℂ (L2 ι) x)
-  refine (hasSum_subtype_iff_of_support_subset (s := {i | p i ≠ 0})
-    (f := fun i => (p i : ℂ) • Wigner.proj (ψ i) x) fun i hi => ?_).2 hx
-  rintro h0
-  exact hi (by simp [h0])
+        ∀ x, HasSum (fun i => (p i : ℂ) • Wigner.proj (ψ i) x) (ρ x) :=
+  hρ.exists_spectral_decomposition
 
 /-! ### Theorem 4, (a) ⇔ (d) -/
 

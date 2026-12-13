@@ -7,6 +7,7 @@ module
 
 public import ForPhyslib.QuantumMechanics.TraceNorm
 public import ForPhyslib.QuantumMechanics.VonNeumannEntropyMixture
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Pairing
 
 /-!
 # Density operators as limits of finite mixtures
@@ -24,6 +25,10 @@ physlib the index type is a set of vectors.
 ## ii. Key results
 
 - `QuantumMechanics.trace_eq_tsum_inner`: `tr T = ∑ᵢ ⟨bᵢ, T bᵢ⟩` for every Hilbert basis.
+- `QuantumMechanics.exists_hasSum_rankOne`: an absolutely convergent sum of rank-one operators is
+  trace class.
+- `QuantumMechanics.IsDensityOperator.exists_spectral_decomposition`: countably many orthonormal
+  eigenvectors with positive weights.
 - `QuantumMechanics.IsDensityOperator.exists_seq_finite_mixture`: the truncated spectral
   decompositions converge in the trace norm.
 - `QuantumMechanics.convex_isDensityOperator`: the density operators form a convex set.
@@ -33,7 +38,7 @@ physlib the index type is a set of vectors.
 
 ## iii. Table of contents
 
-- A. The trace in a Hilbert basis
+- A. The trace in a Hilbert basis, sums of rank-one operators
 - B. The truncated spectral decomposition
 - C. Mixtures of states from a dense set
 -/
@@ -63,14 +68,40 @@ theorem trace_eq_tsum_inner {T : E →L[ℂ] E} (hT : IsTraceClass T) {κ : Type
   simp_rw [hc]
   exact tsum_range (fun x : E => ⟪x, T x⟫_ℂ) b.orthonormal.linearIndependent.injective
 
-/-! ## B. The truncated spectral decomposition -/
-
 /-- The coercion from trace-class to bounded operators is continuous. -/
 lemma continuous_traceClass_val : Continuous fun T : TraceClass E => (T.1 : E →L[ℂ] E) :=
   AddMonoidHomClass.continuous_of_bound
     (AddMonoidHom.mk' (fun T : TraceClass E => (T.1 : E →L[ℂ] E)) fun _ _ => rfl) 1 fun T => by
       rw [one_mul]
       exact opNorm_le_traceNorm (TraceClass.isTraceClass_coe T)
+
+/-- `tr |x⟩⟨y| = ⟨y, x⟩`. -/
+lemma trace_rankOne_eq_inner (x y : E) :
+    trace (InnerProductSpace.rankOne ℂ x y) (isTraceClass_rankOne x y) = ⟪y, x⟫_ℂ := by
+  obtain ⟨w, b, -⟩ := exists_hilbertBasis ℂ E
+  rw [trace_eq_tsum_inner _ b, ← (b.hasSum_inner_mul_inner y x).tsum_eq]
+  exact tsum_congr fun i => by rw [InnerProductSpace.rankOne_apply, inner_smul_right]
+
+/-- **Sums of rank-one operators.** If `∑ᵢ ‖xᵢ‖ ‖yᵢ‖ < ∞`, then `∑ᵢ |xᵢ⟩⟨yᵢ|` converges to a trace
+class operator `T` with `‖T‖₁ ≤ ∑ᵢ ‖xᵢ‖ ‖yᵢ‖` and `tr T = ∑ᵢ ⟨yᵢ, xᵢ⟩`. -/
+theorem exists_hasSum_rankOne {κ : Type*} {x y : κ → E} (h : Summable fun i => ‖x i‖ * ‖y i‖) :
+    ∃ (T : E →L[ℂ] E) (hT : IsTraceClass T), (∀ ψ, HasSum (fun i => ⟪y i, ψ⟫_ℂ • x i) (T ψ)) ∧
+      traceNorm T hT ≤ ∑' i, ‖x i‖ * ‖y i‖ ∧ HasSum (fun i => ⟪y i, x i⟫_ℂ) (trace T hT) := by
+  set t : κ → TraceClass E := fun i =>
+    ofOperator (InnerProductSpace.rankOne ℂ (x i) (y i)) (isTraceClass_rankOne _ _)
+  have ht : ∀ i, ‖t i‖ ≤ ‖x i‖ * ‖y i‖ := fun i => traceNorm_rankOne_le _ _
+  have hs := (Summable.of_norm_bounded h ht).hasSum
+  refine ⟨(∑' i, t i).1, isTraceClass_coe _, fun ψ => ?_, tsum_of_norm_bounded h.hasSum ht, ?_⟩
+  · have h1 := hs.map (AddMonoidHom.mk' (fun T : TraceClass E => T.1) fun _ _ => rfl)
+      continuous_traceClass_val
+    exact h1.mapL (ContinuousLinearMap.apply ℂ E ψ)
+  · have h1 := hs.mapL (tracePairing (1 : E →L[ℂ] E))
+    rw [tracePairing_apply, trace_transport (one_mul _)] at h1
+    refine h1.congr_fun fun i => ?_
+    rw [tracePairing_apply, trace_transport (one_mul _)]
+    exact (trace_rankOne_eq_inner _ _).symm
+
+/-! ## B. The truncated spectral decomposition -/
 
 lemma traceClass_val_sum {κ : Type*} (s : Finset κ) (T : κ → TraceClass E) :
     (∑ i ∈ s, T i).1 = ∑ i ∈ s, (T i).1 :=
@@ -91,6 +122,24 @@ lemma hasSum_ofOperator_smul_proj {κ : Type*} {ψ : κ → E} (hψ : ∀ i, ‖
     continuous_traceClass_val
   convert hs.hasSum
   exact Subtype.ext (h.unique h1)
+
+/-- **The spectral decomposition.** Every density operator `ρ` is a mixture `∑ᵢ pᵢ |ψᵢ⟩⟨ψᵢ|` of
+countably many orthonormal eigenvectors `ψᵢ`, with weights `pᵢ > 0`. -/
+theorem IsDensityOperator.exists_spectral_decomposition {ρ : E →L[ℂ] E}
+    (hρ : IsDensityOperator ρ) :
+    ∃ (κ : Type u) (_ : Countable κ) (p : κ → ℝ) (ψ : κ → E), Orthonormal ℂ ψ ∧
+      (∀ i, 0 < p i) ∧ (∀ i, ρ (ψ i) = (p i : ℂ) • ψ i) ∧
+        ∀ x, HasSum (fun i => (p i : ℂ) • proj (ψ i) x) (ρ x) := by
+  obtain ⟨κ, _, ψ, p, hψ, hp0, hp, rfl⟩ := hρ.exists_tsum_smul_proj
+  have hS := (summable_smul_proj hψ hp.summable).hasSum
+  refine ⟨{i // p i ≠ 0}, inferInstance, fun i => p i, fun i => ψ i,
+    hψ.comp _ Subtype.val_injective, fun i => (hp0 i).lt_of_ne' i.2,
+    fun i => tsum_smul_proj_apply_self hψ hp.summable _, fun x => ?_⟩
+  have hx := hS.mapL (ContinuousLinearMap.apply ℂ E x)
+  refine (hasSum_subtype_iff_of_support_subset (s := {i | p i ≠ 0})
+    (f := fun i => (p i : ℂ) • proj (ψ i) x) fun i hi => ?_).2 hx
+  rintro h0
+  exact hi (by simp [h0])
 
 /-- **The truncated spectral decomposition.** A density operator `ρ` is a mixture of orthonormal
 eigenvectors `ψᵢ` with weights `pᵢ`, and there are finite sets `sₙ` of indices of total weight at

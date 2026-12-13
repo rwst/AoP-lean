@@ -23,7 +23,7 @@
 \newcommand{\Hil}{\mathcal H}
 \newcommand{\bk}[2]{\langle #1|#2\rangle}
 
-\title{Lean formalization of the note on ensembles for Schwartz spaces (QM3):\\ log}
+\title{Lean formalization of the notes on ensembles for quantum vector spaces (QM3, QM3-op1):\\ log}
 \author{}
 \date{}
 
@@ -36,6 +36,11 @@ This log records which statements of the note on ensembles for Schwartz spaces
 note, and what the formalization says about the note. It covers all numbered statements: Lemmas~1--3,
 Theorem~4 with all of (a)--(f), Corollary~5, Theorem~6 and Proposition~7. So it is checked that the two
 definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
+
+Section~\ref{sec:op1} is on the follow-up note on every quantum vector space
+(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Theorem~5 of that note: the two definitions
+of the book coincide for every quantum vector space. Statement numbers in the other sections are those
+of QM3.
 
 \section*{Setup}
 
@@ -285,9 +290,118 @@ $\sum_ip_i\psi_i(x)\overline{\psi_i(y)}$ is defined only almost everywhere.
   factor $d$. The bound is the best possible for every $M_1>\frac d2$.
 \end{itemize}
 
+%======================================================================
+
+\section{QM3-op1: every quantum vector space}\label{sec:op1}
+
+Statement numbers in this section are those of QM3-op1. The files are in the directory
+\lean{SchwartzEnsembles/QuantumVectorSpace}, namespace \lean{QuantumEnsembles}.
+
+\paragraph{Setting.} A quantum vector space is given together with its Hilbert completion, as a linear map
+$j:V\to\Hil$ with dense range and $\bk vw=\bk{jv}{jw}$ (\lean{IsStateSpace}). The defining observables are
+symmetric, and $V$ is complete and second-countable in the topology of the semi-norms $\|j(Av)\|$. The
+topology, its uniform structure and the algebra $\mathcal A$ are those of the formalization of the brief
+\emph{Physical vector spaces for quantum mechanics} (\lean{QuantumVectorSpaces}). Every quantum vector
+space of that brief has such a completion (\lean{exists_isStateSpace}). The commutation relations that the
+brief also asks for are not used. The inner product need not be definite.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+$A^\dagger$ & \lean{exists_adjoint} \\
+$\bar A$ & \lean{closureOp}; $\bar A\psi=\lim Av_n$, \lean{closureOp_eq_iff} \\
+Lemma~1, item 1 & \lean{sq_norm_add_le} \\
+Lemma~1, item 2 & \lean{IsStateSpace.exists_seq_dominating} \\
+Lemma~1, item 3 & \lean{IsStateSpace.mem_range_iff} \\
+$M_A(\rho)$ & \lean{meanSq}; $\sum_iq_i\|\bar A\varphi_i\|^2$ for every decomposition, \lean{meanSq_eq_tsum} \\
+$M_A(\sum_iq_i\rho_i)=\sum_iq_iM_A(\rho_i)$ & \lean{meanSq_eq_tsum_meanSq} \\
+$M_A(\rho)\le\liminf_jM_A(\rho_j)$ & \lean{meanSq_le_of_tendsto} \\
+Definition of $\mathcal D(V)$ & \lean{IsEnsemble} \\
+Theorem~3 & \lean{isEnsemble_tfae} \\
+Theorem~3, $\rho(\Hil)\subseteq V$ and $\|A\rho\|_1\le M_A(\rho)^{1/2}$ &
+  \lean{IsEnsemble.exists_apply_eq}, \lean{IsEnsemble.exists_isProduct} \\
+Corollary~4, item 1 & \lean{IsEnsemble.exists_eq_of_apply_eq_smul} \\
+Corollary~4, item 2 & \lean{isEnsemble_proj_iff} \\
+Corollary~4, item 3 & \lean{convex_isEnsemble}, \lean{isEnsemble_mix_iff} \\
+Corollary~4, item 4 & \lean{isEnsemble_iff_tsum_ne_top},
+  \lean{IsStateSpace.exists_eq_of_meanSq_ne_top} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+observables on $V$ are bounded by some $B\in\mathcal A$ & \lean{IsObservable.exists_norm_le} \\
+$E[A|\rho]$ & \lean{expectation}, defined as $\operatorname{tr}(A\rho)$; as the sum over a
+  decomposition, \lean{IsStateSpace.hasSum_expectation} \\
+bound (1) & \lean{IsStateSpace.norm_expectation_le} \\
+$E[A^\dagger A|\rho]=M_A(\rho)$ & \lean{IsStateSpace.expectation_adjoint_mul} \\
+$D(V)$ & \lean{stateMixtures} \\
+Theorem~5, item 1 & \lean{QuantumEnsembles.forall_expectation_bounded_iff} \\
+Theorem~5, item 2 & \lean{isEnsemble_and_tendsto_expectation} \\
+Theorem~5, item 3 & \lean{IsEnsemble.exists_seq_tendsto} \\
+Theorem~5, item 4 & \lean{exists_seq_stateMixtures_tendsto} \\
+``the two definitions of the book give the same set'' & \lean{definitions_tfae} \\
+$V=\Sch(\R^d)$, $d\ge1$: $\mathcal D(V)$ is the set $\mathcal D(\Sch)$ of QM3 &
+  \lean{isEnsemble_schwartz_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{The mean $M_A(\rho)$} is defined as $\sup_C\operatorname{tr}(C\rho C^\dagger)$ over the bounded
+  operators $C$ with $\|Cv\|\le\|Av\|$ on $V$. The note takes the supremum over the operators
+  $T_A^{1/2}E_L$, and starts from the spectral decomposition. The definition in Lean refers to neither. By
+  \lean{meanSq_eq_tsum} both expressions of the note have this value.
+\item \emph{No spectral theorem.} $T_A=A^*\bar A$ and its spectral projectors $E_L$ are not used. Instead of
+  $\bar AE_L$ Lean takes $\bar A_c=\bar A(1+c^2T_A)^{-1}$, $c>0$, which it obtains from the orthogonal
+  projection onto the closed subspace $\{(x,c\bar Ax)\}$ of $\Hil\oplus\Hil$. For $c\to0$ the norms
+  $\|\bar A_c\psi\|$ increase to $\|\bar A\psi\|$, and to $\infty$ if $\psi$ is not in the domain of $\bar A$. This is
+  \lean{ForMathlib/Analysis/InnerProductSpace/LinearPMapApprox.lean}, for every closed operator between
+  Hilbert spaces.
+\item \emph{Theorem~3} is proved for every countable decomposition $\rho=\sum_ip_i\rho_{\varphi_i}$ with
+  $p_i>0$. The $\varphi_i$ need not be orthogonal or normalized.
+\item \emph{Theorem~3, (a) $\Rightarrow$ (c).} Lean does not use $\rho^{1/2}$. The sum
+  $\sum_ip_i|A\psi_i\rangle\langle\psi_i|$ converges in the trace norm, because
+  $\sum_ip_i\|A\psi_i\|\,\|\psi_i\|\le M_A(\rho)^{1/2}$ by the Cauchy--Schwarz inequality. Its value is $A\rho$,
+  because the partial sums of $\rho\psi=\sum_ip_i\bk{\psi_i}\psi\psi_i$ converge in $V$.
+\item \emph{Theorem~3, (c) $\Rightarrow$ (a).} The closures $\bar A$ are not needed for $\rho(\Hil)\subseteq V$: if
+  $v_n\to\psi$, then $(\rho v_n)$ is a Cauchy sequence in $V$, since $A\rho v_n\to R_A\psi$ for every $A$.
+\item \emph{Observables.} As for Lemma~3 of QM3, Lean uses that $V$ is barrelled instead of the closed graph
+  theorem. The general statement is \lean{LinearMap.continuous_of_inner_map_eq}.
+\item \emph{Theorem~5, item 1} is proved for any family of ensembles over $V$, and item~2 for any such family
+  that converges.
+\item \emph{Theorem~5, item 2.} Lean proves the convergence $E[A|\rho_j]\to E[A|\rho]$, but not the step
+  $\|B(\rho_j-\rho)\|_1\to0$ of the note. With the contraction $C$ for which $A=CB$ on $V$,
+  $E[A|\sigma]$ differs from $\operatorname{tr}(C\bar B_c\,\sigma)$ by at most $c\,M_{B^\dagger B}(\sigma)^{1/2}$. The
+  second one is continuous in $\sigma$.
+\item \emph{Theorem~5, item 3.} The bound along the sequence is $M_A(\rho_j)\le2M_A(\rho)$.
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found in Lemma~1 to Theorem~5. Two
+remarks:
+\begin{itemize}
+\item The results need only that $V$ is complete and second-countable. The commutation relations of the
+  book's definition play no role.
+\item Von Neumann's theorem on $A^*\bar A$ and the spectral projectors can be avoided in this part of the
+  note. The bound (2) of the note has the direct analogue
+  $\|\bar B\psi-\bar B_c\psi\|\le c\,\|B^\dagger B\psi\|$ for $\psi\in V$
+  (\lean{LinearPMap.IsClosed.norm_map_sub_regularization_le}).
+\end{itemize}
+
+%======================================================================
+
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
+\item QM3-op1 after Theorem~5: the count condition (Proposition~6), momentum alone (Example~7), entropy
+  (Theorem~9 to Example~12), and the correction (Propositions~13 and~14); in the proof of Theorem~5, item~2,
+  the convergence $\|B(\rho_j-\rho)\|_1\to0$.
 \item Theorem~6: the convergence $\|N^k(\rho_j-\rho)\|_1\to0$, which the note shows in the proof of item~2.
 \item The examples of Section~4.1. Of the thermal ensemble, the finite moments
   (\lean{isSchwartzDensity_thermalEnsemble}) and $M_1$ are proved; its Wigner function is not.
