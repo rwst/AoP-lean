@@ -30,9 +30,14 @@ A compact ensemble space is mixture complete, and all its infinite mixtures conv
 Submixtures are described by `EnsembleSpace.Weights.comp p f`, the weights `p_{f k} / p_f` along
 an injective `f : ℕ ↪ ℕ`; a reordering is the case of a bijection.
 
+If an ensemble must also have a finite mean of another quantity `F`, bounded entropies need not
+suffice, and one has to ask in addition that the values of `F` on the partial mixtures are bounded
+(Remark 22 of the note).
+
 ## Main definitions
 
-* `EnsembleSpace.MixtureComplete`: mixture completeness.
+* `EnsembleSpace.MixtureComplete`: mixture completeness;
+* `EnsembleSpace.MixtureCompleteFor F`: mixture completeness relative to the entropy and `F`.
 -/
 
 @[expose] public noncomputable section
@@ -87,6 +92,20 @@ def MixtureComplete (X : Type*) [ConvexSpace ℝ X] [TopologicalSpace X] [Ensemb
     Prop :=
   ∀ (p : Weights) (e : ℕ → X), BddAbove (Set.range fun n ↦ entropy (p.partialMix e n)) →
     BddBelow (Set.range fun n ↦ entropy (p.partialMix e n)) → ∃ m, p.HasMixture e m
+
+/-- Remark 22 of the note: an ensemble space is mixture complete relative to the entropy and a
+quantity `F` if every infinite mixture converges for whose partial mixtures both are bounded. -/
+def MixtureCompleteFor {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X] [EnsembleSpace X]
+    (F : X → ℝ) : Prop :=
+  ∀ (p : Weights) (e : ℕ → X), BddAbove (Set.range fun n ↦ entropy (p.partialMix e n)) →
+    BddBelow (Set.range fun n ↦ entropy (p.partialMix e n)) →
+    BddAbove (Set.range fun n ↦ F (p.partialMix e n)) →
+    BddBelow (Set.range fun n ↦ F (p.partialMix e n)) → ∃ m, p.HasMixture e m
+
+/-- Mixture completeness is the stronger property. -/
+lemma MixtureComplete.mixtureCompleteFor {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X]
+    [EnsembleSpace X] (h : MixtureComplete X) (F : X → ℝ) : MixtureCompleteFor F :=
+  fun p e h₁ h₂ _ _ ↦ h p e h₁ h₂
 
 /-- In a compact ensemble space every infinite mixture converges: its partial mixtures have a
 cluster point, and two cluster points agree because the mixing distance of the partial mixtures

@@ -7,10 +7,12 @@ module
 
 public import EnsembleSpace.ContinuousClassical.InfiniteMixture
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 import EnsembleSpace.ContinuousClassical.MixingDistance
 import EnsembleSpace.MixtureEntropy
 import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import ForMathlib.MeasureTheory.Measure.PrescribedVolume
+import ForMathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -32,8 +34,9 @@ disjoint regions of the volumes `Aᵢ` (broad) and `1 / Aᵢ` (narrow), with `A�
 
 Regions with these volumes exist in every space of finite non-zero dimension with a Haar measure,
 for instance in the phase space `ℝⁿ × ℝⁿ` with the Liouville measure
-(`MeasureTheory.Measure.exists_pairwise_disjoint_measure_eq`). In a finite volume they cannot exist,
-and there the space is mixture complete
+(`MeasureTheory.Measure.exists_pairwise_disjoint_measure_eq`), and in general for every measure
+without atoms and of infinite total volume, by Sierpiński's theorem. In a finite volume they cannot
+exist, and there the space is mixture complete
 (`EnsembleSpace.ContinuousClassical.mixtureComplete_of_isFiniteMeasure`).
 
 ## Main definitions
@@ -55,6 +58,8 @@ and there the space is mixture complete
 * `EnsembleSpace.ContinuousClassical.Regions.not_exists_hasMixture`,
   `EnsembleSpace.ContinuousClassical.Regions.not_exists_tendsto_mixingDistance`: the mixture does
   not converge;
+* `EnsembleSpace.ContinuousClassical.mixtureComplete_iff`: if `μ` has no atoms, the space is mixture
+  complete if and only if the total volume is finite;
 * `EnsembleSpace.ContinuousClassical.not_mixtureComplete`,
   `EnsembleSpace.ContinuousClassical.not_mixtureComplete_phaseSpace`: Example 20.
 -/
@@ -336,6 +341,30 @@ theorem not_mixtureComplete : ¬ MixtureComplete (Density μ) := fun h ↦
     R.tendsto_entropy_partialMix_halving.bddBelow_range)
 
 end Regions
+
+/-! ### Measures without atoms -/
+
+section NoAtoms
+
+variable [SigmaFinite μ] [NoAtoms μ]
+
+/-- A measure without atoms has the regions if the total volume is infinite. -/
+theorem nonempty_regions_of_noAtoms (hT : μ univ = ∞) : Nonempty (Regions μ) := by
+  obtain ⟨s, hd, hs⟩ := NoAtoms.exists_pairwise_disjoint_measure_eq (μ := μ) .univ hT
+    fun n ↦ (vol (Equiv.natSumNatEquivNat.symm n)).toNNReal
+  exact ⟨⟨fun k ↦ s (Equiv.natSumNatEquivNat k), fun k ↦ (hs _).2.1,
+    fun k l hkl ↦ hd (Equiv.natSumNatEquivNat.injective.ne hkl), fun k ↦ by
+      rw [(hs _).2.2, Equiv.symm_apply_apply]; rfl⟩⟩
+
+variable (μ) in
+/-- If `μ` has no atoms, the continuous classical space is mixture complete if and only if the total
+volume is finite. -/
+theorem mixtureComplete_iff [NeZero μ] [IsSeparable μ] :
+    MixtureComplete (Density μ) ↔ IsFiniteMeasure μ := by
+  refine ⟨fun h ↦ ⟨lt_top_iff_ne_top.2 fun hT ↦ ?_⟩, fun _ ↦ mixtureComplete_of_isFiniteMeasure μ⟩
+  exact (nonempty_regions_of_noAtoms hT).elim fun R ↦ R.not_mixtureComplete h
+
+end NoAtoms
 
 /-! ### Example 20 -/
 

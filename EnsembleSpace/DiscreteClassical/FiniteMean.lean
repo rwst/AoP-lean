@@ -46,6 +46,8 @@ is infinite.
   example converges in `τ_S`, to a distribution of infinite mean;
 * `EnsembleSpace.DiscreteClassical.FiniteMean.exists_hasMixture_iff`: an infinite mixture converges
   in `FiniteMean w N` if and only if the entropies and the means of its partial mixtures are bounded;
+* `EnsembleSpace.DiscreteClassical.FiniteMean.mixtureCompleteFor_mean`: the space is mixture
+  complete relative to the entropy and the mean of `N`;
 * `EnsembleSpace.DiscreteClassical.FiniteMean.exists_hasMixture_comp`,
   `EnsembleSpace.DiscreteClassical.FiniteMean.hasMixture_comp_equiv`,
   `EnsembleSpace.DiscreteClassical.FiniteMean.mixingDistance_partialMix_le_of_hasMixture`: the
@@ -344,6 +346,11 @@ theorem exists_hasMixture_iff :
   rw [exists_hasMixture_iff_summable_mean, DiscreteClassical.exists_hasMixture_iff,
     bddAbove_mean_partialMix_iff]
   simp only [entropy_eq, dist_partialMix]
+
+/-- **Remark 22** of the note: the space is mixture complete relative to the entropy and the mean of
+`N`, for every `N ≥ 0`. -/
+theorem mixtureCompleteFor_mean : MixtureCompleteFor (mean (w := w) (N := N)) :=
+  fun p e h₁ _ h₂ _ ↦ (exists_hasMixture_iff p e).2 ⟨h₁, h₂⟩
 
 variable {p e} {m : FiniteMean w N}
 

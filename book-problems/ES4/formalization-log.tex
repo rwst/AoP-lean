@@ -71,9 +71,11 @@ File & Content \\
 \lean{Completion} & ES4 Theorem~9 \\
 \lean{MixtureEntropy} & ES4 Proposition~11, Corollary~12, Proposition~13 \\
 \lean{MixtureComplete} & ES4 Definition~14, Theorem~15 (= ES4-op1 Theorem~3); ES4-op1
-  Proposition~2(c) \\
+  Proposition~2(c); ES4 Remark~22, completeness relative to a quantity $F$ \\
 \lean{UnboundedEntropy} & an unbounded entropy is not continuous for $D$, the general form of ES4
   Theorem~18(c) \\
+\lean{SqrtMixingEntropy} & the metric $\sqrt{MS}$, if it satisfies the triangle inequality; when it has the
+  Cauchy sequences and the topology of $D$ \\
 \lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
   Propositions~9 and~10 \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
@@ -94,6 +96,7 @@ File & Content \\
   outcomes \\
 \lean{FiniteClassical/BrietHarremoes} & ES4 Proposition~17, classical case with finitely many
   outcomes \\
+\lean{FiniteClassical/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, finitely many outcomes \\
 \lean{DiscreteClassical/Basic} & the distributions of finite weighted entropy on a countable set, with
   the topology $\tau_S$; weight one is the discrete classical space, ES4 Theorem~18(a) \\
 \lean{DiscreteClassical/MixingDistance} & ES4 Proposition~16, discrete classical case; $\tau_S$ is
@@ -101,6 +104,7 @@ File & Content \\
 \lean{DiscreteClassical/Pinsker} & ES4 Example~23: no Pinsker-type inequality from the axioms \\
 \lean{DiscreteClassical/BrietHarremoes} & ES4 Proposition~17 and Theorem~18(b), discrete classical
   case; the cases of equality; when condition (P) holds \\
+\lean{DiscreteClassical/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, discrete classical case \\
 \lean{DiscreteClassical/MixtureComplete} & ES4 Theorem~19, discrete classical case: the space is
   mixture complete; which infinite mixtures converge \\
 \lean{DiscreteClassical/EntropyDiscontinuity} & ES4 Theorem~18(c), discrete classical case: the entropy is
@@ -123,11 +127,17 @@ File & Content \\
   the topology of $D + |\Delta S|$ \\
 \lean{ContinuousClassical/BrietHarremoes} & ES4 Proposition~17 and Theorem~18(b), continuous classical
   case \\
+\lean{ContinuousClassical/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, continuous classical case \\
 \lean{ContinuousClassical/EntropyDiscontinuity} & ES4 Theorem~18(c), continuous classical case \\
 \lean{ContinuousClassical/InfiniteMixture} & ES4 Proposition~21; which infinite mixtures converge; a
   finite volume makes the space mixture complete \\
 \lean{ContinuousClassical/NotMixtureComplete} & ES4 Example~20: in a phase space the continuous classical
-  space is not mixture complete \\
+  space is not mixture complete; without atoms it is mixture complete only for finite volume \\
+\lean{ContinuousClassical/FiniteMean} & ES4 Remark~22, continuous classical case: the densities for which a
+  quantity $N$ has a finite mean; the role of $\int e^{-\beta N}d\mu$ \\
+\lean{ContinuousClassical/FiniteMeanComplete} & ES4 Remark~22, continuous classical case: when this space is
+  mixture complete, relative to the entropy and to both quantities \\
+\lean{ContinuousClassical/HarmonicOscillators} & the example of the energy of harmonic oscillators \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -142,6 +152,7 @@ File & Content \\
 \lean{FiniteQuantum/MixingDistance} & ES4 Proposition~16, quantum case in finite dimension \\
 \lean{FiniteQuantum/BrietHarremoes} & ES4 Proposition~17, quantum case in finite dimension; a
   yes/no test does not increase $MS$ \\
+\lean{FiniteQuantum/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, quantum case in finite dimension \\
 \lean{FiniteQuantum/CoarsestTopology} & ES4 Theorem~18(b), quantum case in finite dimension; $\tau_S$ is
   the topology of the matrix entries \\
 \lean{FiniteQuantum/FinerTopology} & ES4 Section~7, after Theorem~18: a strictly finer topology that
@@ -178,6 +189,7 @@ New \lean{ForMathlib} material:
   $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$;
   \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$;
   \lean{Real.negMulLog_le_exp_neg_one}: $\eta(x) \le \frac1e$ for $x \ge 0$;
+  \lean{Real.negMulLog_le_exp_sub}: $\eta(x) \le e^a - x - ax$ for $x \ge 0$ and every $a$;
   \lean{Real.abs_negMulLog_le_add_abs}: $|\eta(x)| \le y + |\eta(y)|$ for $0 \le x \le y$;
   \lean{Real.abs_negMulLog_tsum_mul_le}: for weights $p_i \ge 0$ of sum at most one and $x_i \ge 0$,
   $\bigl|\eta(\sum_ip_ix_i)\bigr| \le \sum_i\bigl(p_i|\eta(x_i)| + x_i\eta(p_i)\bigr)$.
@@ -192,6 +204,21 @@ New \lean{ForMathlib} material:
   \lean{MeasureTheory.Measure.exists_pairwise_disjoint_measure_eq}: in a real vector space of finite
   non-zero dimension there are disjoint sets of any given finite volumes $v_0, v_1, \dots$, namely
   spherical shells.
+\item \lean{ForMathlib/MeasureTheory/Measure/Typeclasses/NoAtoms.lean}:
+  \lean{MeasureTheory.NoAtoms.exists_measurable_subset_measure_eq}: a measure without atoms takes on the
+  subsets of a set $A$ of finite measure all values between $0$ and $\mu(A)$ (Sierpi\'nski).
+\item \lean{ForMathlib/MeasureTheory/Integral/Minkowski.lean}: \lean{MeasureTheory.sqrt_integral_le_add}: if
+  $\sqrt f \le \sqrt g + \sqrt h$ at almost every point, then
+  $\sqrt{\int f} \le \sqrt{\int g} + \sqrt{\int h}$; \lean{Real.sqrt_tsum_le_add} for sums.
+\item \lean{ForMathlib/Analysis/SpecialFunctions/Log/LogGap.lean}: the midpoint gap of the logarithm
+  (\lean{Real.logGap}), the triangle inequality for its square root (\lean{Real.sqrt_logGap_le_add}) and for
+  that of the midpoint gap of $\eta$ (\lean{Real.sqrt_negMulLogGap_le_add}, Endres and Schindelin).
+\item \lean{ForMathlib/Analysis/Matrix/JacobiFormula.lean}: \lean{Matrix.hasDerivAt_det}: the derivative of
+  $\det M(t)$ is $\operatorname{tr}(\operatorname{adj}(M)\,M')$.
+\item \lean{ForMathlib/Analysis/Matrix/LogDetGap.lean}: the midpoint gap of $\log\det$ on positive definite
+  matrices (\lean{Matrix.logDetGap}), the triangle inequality for its square root
+  (\lean{Matrix.PosDef.sqrt_logDetGap_le_add}, Sra) and for that of the midpoint gap of the von Neumann
+  entropy (\lean{Matrix.PosSemidef.sqrt_vonNeumannEntropy_gap_le_add}, Virosztek).
 \item \lean{ForMathlib/Analysis/PSeriesLog.lean}: \lean{Real.summable_nat_mul_log_rpow_inv}: the series
   $\sum_n\frac1{n\log^sn}$ converges if and only if $s > 1$ (Bertrand).
 \item \lean{ForMathlib/Analysis/Normed/Group/FunctionSeries.lean}:
@@ -776,7 +803,8 @@ Remark~22, a further requirement on a quantity excludes it &
   \lean{DiscreteClassical.FiniteMean.not_exists_hasMixture_invSq}; the ensemble space
   \lean{DiscreteClassical.FiniteMean.instEnsembleSpace} \\
 Remark~22, Theorem~19 for $N$ as for $S$: a mixture converges if and only if $S(m_n)$ and
-  $\langle N\rangle(m_n)$ are bounded & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_iff} \\
+  $\langle N\rangle(m_n)$ are bounded & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_iff},
+  \lean{DiscreteClassical.FiniteMean.mixtureCompleteFor_mean} \\
 Theorem~15(a), (b), (e) for this space & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_comp},
   \lean{DiscreteClassical.FiniteMean.hasMixture_comp_equiv},
   \lean{DiscreteClassical.FiniteMean.mixingDistance_partialMix_le_of_hasMixture} \\
@@ -883,6 +911,8 @@ $D(m_n,m) \le 1 - P_n$ for every convergent mixture (not stated in the note) &
   \lean{ContinuousClassical.mixingDistance_partialMix_le_of_hasMixture} \\
 Meaning after Example~20, for finite volume the space is mixture complete &
   \lean{ContinuousClassical.mixtureComplete_of_isFiniteMeasure} \\
+If $\mu$ has no atoms, it is mixture complete \emph{only} for finite volume (not stated in the note) &
+  \lean{ContinuousClassical.mixtureComplete_iff} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -916,6 +946,73 @@ $\int m\log^+m = \int m\log^-m = \infty$ & \lean{ContinuousClassical.Regions.lin
 the mixture has no limit, neither in $\tau_S$ nor for $D$ &
   \lean{ContinuousClassical.Regions.not_exists_hasMixture},
   \lean{ContinuousClassical.Regions.not_exists_tendsto_mixingDistance} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Remark~22, continuous classical case.} The note states the remark for discrete outcomes. Let $N \ge 0$ be a
+measurable function on $\Omega$, such as the energy. \lean{ContinuousClassical.FiniteMean}~$\mu\ N$ is the set of
+densities $\rho$ of finite entropy and finite mean $\langle N\rangle = \int N\rho\,d\mu$, with the coarsest
+topology that contains $\tau_S$ and makes $\langle N\rangle$ continuous. It is an ensemble space. An infinite
+mixture converges in it exactly when it converges in $\tau_S$ and the means $\langle N\rangle(m_n)$ are
+bounded: one direction is Fatou's lemma, the other is $m_n \le \rho/p_0$. The consequences of Theorem~15
+hold for every convergent mixture.
+
+The discrete and the continuous case differ in what has to be bounded. For discrete outcomes bounded entropies
+and bounded means always suffice. Here the answer depends on the integral $\int e^{-\beta N}d\mu$, which for
+the energy is the partition function at the inverse temperature $\beta$.
+\begin{itemize}
+\item \emph{Entropy and mean.} Let $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$. Pointwise
+  $\eta(\rho) \le \beta N\rho + e^{-\beta N} - \rho$, hence
+  $S(\rho) \le \beta\langle N\rangle + \int e^{-\beta N}d\mu - 1$: a broad density has a large mean. The
+  function $\beta Nm_n + e^{-\beta N} - \eta(m_n)$ is non-negative, and its integral is bounded if the means
+  are bounded and the entropies are bounded below. By Fatou's lemma $\eta(\rho)$ is then integrable, and the
+  mixture converges.
+
+  If $\mu$ has no atoms, the condition is also necessary. Let $\int e^{-\beta N}d\mu = \infty$ for all
+  $\beta > 0$. Then the volumes $\mu(N \le n)$ grow faster than every exponential: for every $\beta$ there are
+  an $n$ and a set in $\{N \le n\}$ of volume $e^{\beta(n+1)}$. Dilute the uniform distribution on this set to
+  the fraction $\frac1{n+1}$ in a fixed density $u$. This contributes $\beta$ to the entropy and at most $1$ to the
+  mean. So there are $b_k$ with $S(b_k) \ge 2^k$ and bounded means, and narrow densities $a_k$ with
+  $S(a_k) = -S(b_k)$ and bounded means. The $e_k = \frac12b_k + \frac12a_k$ have entropies between $0$ and one
+  bit. If $\sum_k2^{-k}e_k$ converged, $\sum_k2^{-k}b_k$ would converge too, because its density is at most twice
+  as large. But its partial mixtures have unbounded entropies. For $N = 0$ this is another form of
+  Example~20.
+\item \emph{Entropy only, Definition~14.} If $\mu$ has no atoms, the space is mixture complete in the sense of
+  Definition~14 exactly when the volume $\mu(\Omega)$ is finite and $\int e^{cN}d\mu < \infty$ for some $c > 0$.
+  This is sufficient because $c\langle N\rangle \le \int e^{cN}d\mu - 1 - S(\rho)$: in such a space a large mean
+  needs a low entropy. If the volume is finite and no $e^{cN}$ is integrable, the volumes $\mu(N \ge n)$ do not
+  decrease exponentially, and diluted uniform distributions on these sets have bounded entropies and means
+  $\ge 2^k$. If the volume is infinite, either the first point applies, or all sets $\{N \ge c\}$ have infinite
+  volume, and uniform distributions of volume one in them have entropy zero and means $\ge 2^k$.
+\end{itemize}
+So the discrete criterion, ``$N$ is bounded'', does not carry over. With infinite volume the space is never mixture
+complete in the sense of Definition~14, even for bounded $N$. With finite volume it can be for unbounded $N$,
+for example $N = -\log x$ on the interval $(0,1)$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Statement (continuous case, not in the note) & Lean \\
+\midrule
+The axioms hold & \lean{ContinuousClassical.FiniteMean.instEnsembleSpace} \\
+A mixture converges if and only if it does in $\tau_S$ and the $\langle N\rangle(m_n)$ are bounded &
+  \lean{ContinuousClassical.FiniteMean.exists_hasMixture_iff} \\
+Theorem~15(a), (b), (e) for this space & \lean{ContinuousClassical.FiniteMean.exists_hasMixture_comp},
+  \lean{ContinuousClassical.FiniteMean.hasMixture_comp_equiv},
+  \lean{ContinuousClassical.FiniteMean.mixingDistance_partialMix_le_of_hasMixture} \\
+$S \le \beta\langle N\rangle + \int e^{-\beta N}d\mu - 1$ & \lean{ContinuousClassical.FiniteMean.entropy_le} \\
+If $\int e^{-\beta N}d\mu < \infty$, bounded entropies and means suffice for the convergence &
+  \lean{ContinuousClassical.FiniteMean.exists_hasMixture_iff_of_integrable},
+  \lean{ContinuousClassical.FiniteMean.mixtureCompleteFor_mean} \\
+They suffice only if $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$, if $\mu$ has no atoms &
+  \lean{ContinuousClassical.FiniteMean.mixtureCompleteFor_mean_iff} \\
+Definition~14 holds if and only if $\mu(\Omega) < \infty$ and $\int e^{cN}d\mu < \infty$ for some $c > 0$, if
+  $\mu$ has no atoms & \lean{ContinuousClassical.FiniteMean.mixtureComplete_iff}; for finite volume also with
+  atoms, \lean{ContinuousClassical.FiniteMean.mixtureComplete_iff_of_isFiniteMeasure} \\
+Energy $\sum_i\frac12(q_i^2 + p_i^2)$ of harmonic oscillators: bounded entropies and mean energies suffice,
+  bounded entropies alone do not & \lean{ContinuousClassical.mixtureCompleteFor_oscillatorEnergy},
+  \lean{ContinuousClassical.not_mixtureComplete_oscillatorEnergy} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1127,6 +1224,54 @@ Theorem~19, Theorem~15 applies & (a) \lean{FiniteQuantum.exists_hasMixture};
   (b) \lean{FiniteQuantum.hasMixture_comp_equiv};
   (e) \lean{FiniteQuantum.mixingDistance_partialMix_le_of_hasMixture}; (c) and (d) hold for
   convergent mixtures in every ensemble space \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{$\sqrt{MS}$ is a metric.} After Proposition~17 the note says that $\sqrt{MS}$ is itself a metric, and cites
+Endres and Schindelin for the classical and Virosztek for the quantum case. Symmetry and
+$MS = 0 \Leftrightarrow a = b$ follow from the axioms. The triangle inequality does not follow from them in any
+way known to us. Lean proves it for the models, by one argument for the classical and the quantum case.
+\begin{itemize}
+\item \emph{Numbers.} For $x, y > 0$ the midpoint gap of the logarithm is
+  $\log\frac{x+y}2 - \frac12\log x - \frac12\log y = \log\cosh u$ with $u = \frac12(\log x - \log y)$. The
+  function $u^{-2}\log\cosh u$ decreases for $u > 0$, so $\sqrt{\log\cosh u}$ is subadditive, and the square root
+  of the gap satisfies the triangle inequality.
+\item \emph{Matrices.} The same holds for the midpoint gap of $\log\det$ of positive definite matrices, by a theorem
+  of Sra. The gap of $A$ and $B$ does not change if both are replaced by $RAR^*$ and $RBR^*$, so the middle matrix
+  may be taken to be $1$. Choose the unitary $U$ that makes $\det(A + UBU^*)$ largest. Then $A$ and $UBU^*$
+  commute: otherwise $C = [UBU^*,\operatorname{adj}(A + UBU^*)]$ is not zero, and the determinant increases along the
+  unitary matrices $(1 - tC)^{-1}(1 + tC)$. In a common basis of eigenvectors the gap is a sum of gaps of
+  numbers, and Minkowski's inequality applies.
+\item \emph{From the logarithm to the entropy.} For $x, y \ge 0$ the midpoint gap of $\eta$ is
+  \[
+  \int_0^\infty\Bigl(\log\bigl(\tfrac{x+y}2 + t\bigr) - \tfrac12\log(x+t) - \tfrac12\log(y+t)\Bigr)dt ,
+  \]
+  because $\eta(x+t) + t$ is an antiderivative of $-\log(x+t)$ in $t$. Summed over the eigenvalues this gives
+  $MS(\rho,\tau)$ as the integral over $t$ of the gap of $\log\det$ at $\rho + t$ and $\tau + t$. Minkowski's
+  inequality in $L^2(dt)$ carries the triangle inequality over to the integral, and in the classical cases once
+  more to the sum over the outcomes or the integral over $\mu$. In the quantum case this is Virosztek's argument.
+  Endres and Schindelin compare derivatives instead.
+\end{itemize}
+The bounds of Proposition~17 show that $\sqrt{MS}$ and $D$ have the same uniform structure, hence the same Cauchy
+sequences and the same topology.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Section~7, $\sqrt{MS}$ is a metric: discrete classical case, for every weighted entropy &
+  \lean{DiscreteClassical.sqrt_mixingEntropy_le_add},
+  \lean{DiscreteClassical.sqrtMixingEntropyMetricSpace}; for finitely many outcomes
+  \lean{FiniteClassical.sqrt_mixingEntropy_le_add} \\
+continuous classical case & \lean{ContinuousClassical.sqrt_mixingEntropy_le_add},
+  \lean{ContinuousClassical.sqrtMixingEntropyMetricSpace} \\
+quantum case in finite dimension & \lean{FiniteQuantum.sqrt_mixingEntropy_le_add},
+  \lean{FiniteQuantum.sqrtMixingEntropyMetricSpace} \\
+Section~7, $\sqrt{MS}$ and $D$ have the same Cauchy sequences and the same topology &
+  \lean{sqrtMixingEntropyMetric_toUniformSpace}; in the models
+  \lean{sqrtMixingEntropyMetricSpace_toUniformSpace}, in the discrete case for weights $w_i \ge c > 0$ \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1359,9 +1504,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 
 \begin{itemize}
 \item ES4 Remark~3 and the parts of Sections 7 and 8 not listed in Section~\ref{sec:models}:
-  Propositions~16 and~17, Theorem~18 and Theorem~19 for the infinite-dimensional quantum space, which the
-  library does not yet provide as a model; Remark~22 for the continuous classical space; and the statement that
-  $\sqrt{MS}$ is a metric, which can be stated for the models above. Their calculations are checked by
+  Propositions~16 and~17, Theorem~18, Theorem~19 and the metric $\sqrt{MS}$ for the infinite-dimensional
+  quantum space, which the library does not yet provide as a model. Their calculations are checked by
   \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
@@ -1393,6 +1537,10 @@ The formalization supplies the following points that the notes leave implicit:
   volume the entropy is unbounded below too, but the space is mixture complete. The example mixes ever broader with ever narrower
   preparations, and a finite volume excludes the broad ones. This was found during
   the formalization and then added to the note, with the proof given above.
+\item ES4 Remark~22 says that completeness must be asked relative to the entropy and all quantities whose means must
+  be finite. In the continuous classical case this is the right notion for a quantity $N$, with $\mu$ without atoms,
+  exactly when $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$, for the energy when a canonical ensemble
+  exists at some temperature. The note has not been changed on this point.
 \item ES4-op1 Proposition~2(c), that every compact ensemble space is mixture complete, was found
   during the formalization and then added to the note, which had proved mixture completeness for
   Example~4 only. The proof in Lean is that of the note, with cluster points of the sequence of

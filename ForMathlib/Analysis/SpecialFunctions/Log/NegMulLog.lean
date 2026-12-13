@@ -18,6 +18,7 @@ import TauCeti.Analysis.SpecialFunctions.Log.MulLog
   strict for `x, y > 0`, so equality holds exactly when `x = 0` or `y = 0`.
 * `Real.abs_negMulLog_le`: `|negMulLog x| ≤ 1 + x ^ 2` for `x ≥ 0`.
 * `Real.negMulLog_le_exp_neg_one`: `negMulLog x ≤ e⁻¹` for `x ≥ 0`.
+* `Real.negMulLog_le_exp_sub`: `negMulLog x ≤ eᵃ - x - a x` for `x ≥ 0` and all `a`.
 * `Real.negMulLog_le_add_negMulLog`: `negMulLog x ≤ y + negMulLog y` for `0 ≤ x ≤ y ≤ 1`.
   So sub-probability weights dominated by weights of finite Shannon entropy have finite Shannon
   entropy.
@@ -69,6 +70,15 @@ lemma negMulLog_le_exp_neg_one {x : ℝ} (hx : 0 ≤ x) : negMulLog x ≤ exp (-
     rw [neg_neg, exp_log hx] at h
     rw [negMulLog]
     linarith
+
+/-- The Fenchel–Young inequality for `x log x - x` and its conjugate `exp`. -/
+lemma negMulLog_le_exp_sub {x : ℝ} (hx : 0 ≤ x) (a : ℝ) : negMulLog x ≤ exp a - x - a * x := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simpa using (exp_pos a).le
+  have h := log_le_sub_one_of_pos (div_pos (exp_pos a) hx)
+  rw [log_div (exp_pos a).ne' hx.ne', log_exp, le_sub_iff_add_le, le_div_iff₀ hx] at h
+  rw [negMulLog]
+  linarith
 
 lemma negMulLog_le_add_negMulLog {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
     negMulLog x ≤ y + negMulLog y := by
