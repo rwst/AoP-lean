@@ -96,6 +96,18 @@ for _ in range(50):
         assert np.all(p <= c*(trN/i)**(l/2)*(1 + TOL) + 1e-12)
 print('ok   p_i <= ||N^l rho|| (tr N^-p / i)^(l/p)')
 
+# ------------------------------------------------------------------ count condition passes to Delta
+# ||S v|| <= C ||R v|| for all v (S, R positive) gives the eigenvalues s_i <= C r_i
+# and tr R^-1 <= C tr S^-1
+for _ in range(200):
+    dim = int(rng.integers(2, 8))
+    S, R = (g @ g.conj().T + 0.05*np.eye(dim) for g in (cplx(dim, dim), cplx(dim, dim)))
+    C = np.linalg.norm(S @ np.linalg.inv(R), 2)
+    s_, r_ = np.linalg.eigvalsh(S), np.linalg.eigvalsh(R)
+    assert np.all(s_ <= C*r_*(1 + 1e-7))
+    assert (1/r_).sum() <= C*(1/s_).sum()*(1 + 1e-7)
+print('ok   ||Sv|| <= C||Rv|| gives tr R^-1 <= C tr S^-1')
+
 # ------------------------------------------------------------------ momentum alone
 # 2^-n m_n with m_n = ceil(2^n/n^2) lies between 1/n^2 and 1/n^2 + 2^-n
 K = 4000

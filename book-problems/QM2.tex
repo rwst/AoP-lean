@@ -429,12 +429,19 @@ meaning of the count condition and its value for position and momentum
 \item \emph{Why the count condition should hold.} It is not part of the book's
   definition of a quantum vector space: momentum alone satisfies the definition. The
   count condition says that the defining observables enclose finitely many states in
-  every bounded range, which is the book's principle that states can be counted. Whether
-  it follows from the book's assumptions, or has to be added to the definition, is open.
+  every bounded range, which is the book's principle that states can be counted. Part of it
+  follows from the book's requirement that every ensemble has a finite entropy. By
+  \cite[Thm.~9]{QM3op1} this holds if and only if $\tr e^{-A^\dagger A}<\infty$ for some $A\in\Alg$
+  without units. Then $A^\dagger A$ has finitely many independent states in every bounded
+  range, and momentum alone is excluded. The growth like a power does not follow: for a single
+  defining observable with the values $\log(j+1)$, $j\ge1$, all ensembles have finite entropy and the
+  count condition fails \cite[Ex.~12]{QM3op1}. Whether the power law follows from other
+  assumptions of the book, or has to be added to the definition, is open.
 \item \emph{Which element $N$.} For a Lie algebra of defining observables the natural
   candidate is one plus the sum of their squares, each divided by a constant with its
-  units. We have not shown that the count condition, if it holds for some $N$, holds for
-  this one.
+  units. If the defining observables generate a group of transformations that maps $V$ to
+  itself, this choice is always sufficient: the count condition holds for it if it holds
+  for some $N$ \cite[Prop.~14 and Rem.~15]{QM3op1}. Without such a group this is open.
 \item \emph{Generators.} The definition should say which symmetric elements of $\Alg$
   are observables. Section~\ref{sec:hyp} shows that not all are generators.
 \end{enumerate}
@@ -443,7 +450,8 @@ meaning of the count condition and its value for position and momentum
 theorem for quantum vector spaces, and Theorem~\ref{thm:eigen} as the theorem on
 eigenstates, with ``separable Fréchet'' replaced by the count condition. Add the count
 condition to the definition of a quantum vector space, or to the list of open questions
-about it. The same condition is used in the note on the companion problem
+about it. The weaker requirement that all ensembles have finite entropy is already in the
+book, and it excludes momentum alone. The same condition is used in the note on the companion problem
 \lbl{rp-qm-ensemblesSchwartz}.
 
 \begin{thebibliography}{9}
@@ -462,6 +470,9 @@ Representations of Topological Groups}, Monografie Matematyczne \textbf{48}, PWN
 Clarendon Press, Oxford (1997).
 \bibitem{Nelson1959} E.~Nelson, \emph{Analytic vectors}, Ann. of Math. \textbf{70}
 (1959) 572--615.
+\bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first
+open item of the note on \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3-op1.tex} in this
+repository (2026).
 \bibitem{Simon1971} B.~Simon, \emph{Distributions and their Hermite expansions}, J. Math.
 Phys. \textbf{12} (1971) 140--148.
 \end{thebibliography}

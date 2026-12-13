@@ -440,13 +440,24 @@ it is exact, and all proofs are given here except \eqref{eq:F1}.
 
 \paragraph{Not settled.}
 \begin{enumerate}
-\item \emph{Other quantum vector spaces.} Theorem~\ref{thm:main}
-  (a)$\Leftrightarrow$(b), Corollary~\ref{cor:eigen}, Theorem~\ref{thm:completion} and
-  Proposition~\ref{prop:entropy} use only an operator $N$ with $\tr N^{-p}<\infty$ whose
-  powers generate the topology. They hold for every quantum vector space of that kind,
-  with $\tr e^{-\beta N}$ in place of $Z(\beta)$. Without the count condition, as for
-  momentum alone, the step (b)$\Rightarrow$(a) fails as it stands, and we do not know
-  what the ensembles are.
+\item \emph{Other quantum vector spaces.} The note \cite{QM3op1} finds the ensembles for
+  every quantum vector space $V$: they are the density operators with
+  $E[A^\dagger A|\rho]<\infty$ for every polynomial $A$ of the defining observables. The two
+  definitions agree, and no count of states is needed \cite[Thms.~3 and~5]{QM3op1}. For momentum
+  alone these are the ensembles whose momentum distribution has finite moments of all
+  orders. There (b)$\Rightarrow$(a) of Theorem~\ref{thm:main} is false
+  \cite[Ex.~7]{QM3op1}.
+
+  Theorem~\ref{thm:main} (a)$\Leftrightarrow$(b), Corollary~\ref{cor:eigen},
+  Theorem~\ref{thm:completion} and Proposition~\ref{prop:entropy} hold as they are stated
+  here, with $\tr e^{-\beta N}$ in place of $Z(\beta)$, for a quantum vector space with a positive
+  generator $N$ that satisfies three conditions: $\tr N^{-p}<\infty$ for some $p$, the powers
+  of $N$ generate the topology, and $V$ contains every state on which all powers of $N$ are
+  finite. An earlier version of this note omitted the third condition. It is needed
+  \cite[Prop.~13]{QM3op1}. It holds, with $N$ one plus the sum of the squares of the defining
+  observables, if they generate a group of transformations that maps $V$ to itself
+  \cite[Prop.~14]{QM3op1}. What remains open is whether the count condition $\tr N^{-p}<\infty$
+  follows from assumptions of the book.
 \item \emph{Statistical variables that are not operators.} On $\Dens(\Sch)$ there are
   continuous affine functionals that are not of the form $\tr(A\rho)$ with $A$ an
   observable on $\Sch$, for example the density of positions $\rho(x,x)$ at a point,
@@ -457,7 +468,12 @@ it is exact, and all proofs are given here except \eqref{eq:F1}.
   and whether its conjecture that expectations are traces holds in that form, is open.
 \item \emph{Mixing and topology.} We used the trace norm together with bounded moments.
   The natural topology of $\Dens(\Sch)$ is given by the semi-norms $\|N^k\rho\|_1$. The
-  relation to the book's requirements on mixing and entropy has not been examined.
+  entropy is finite and continuous for it: the trace norm converges and the moments stay
+  bounded along convergent sequences, and $\tr e^{-\beta N}<\infty$ for every $\beta>0$
+  \cite[Cor.~10]{QM3op1}. For a general quantum vector space the entropy is finite on all
+  ensembles if and only if $\tr e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining
+  observables \cite[Thm.~9]{QM3op1}. The relation to the book's other requirements on
+  mixing and topology has not been examined.
 \end{enumerate}
 
 \paragraph{Suggestion for the book.} Define the ensembles over $\Sch$ as the density
@@ -472,6 +488,8 @@ ensembles and not on all of $D(\Hil)$.
 Phys. \textbf{28} (2016) 1630001, arXiv:1503.04086. Numbering as in arXiv v1.
 \bibitem{MeiseVogt} R.~Meise and D.~Vogt, \emph{Introduction to Functional Analysis},
 Clarendon Press, Oxford (1997).
+\bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first
+open item of this note, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
 \bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics
 I: Functional Analysis}, revised ed., Academic Press, New York (1980).
 \bibitem{Simon1971} B.~Simon, \emph{Distributions and their Hermite expansions}, J. Math.
