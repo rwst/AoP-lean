@@ -102,8 +102,12 @@ ensembles are.
   observables do not lead out of $V$ (Proposition~\ref{prop:group}).
 \end{enumerate}
 Formulas marked \chk{} were verified with the script \texttt{QM3-op1-check.py} that accompanies
-this note. The proofs are complete, except where a known theorem is cited. None of this note is
-formalized in Lean.
+this note. The proofs are complete, except where a known theorem is cited.
+Sections~\ref{sec:setting}--\ref{sec:entropy}, that is Lemma~\ref{lem:directed} to Example~\ref{ex:log},
+are also checked in Lean~4 (\texttt{SchwartzEnsembles/\allowbreak QuantumVectorSpace} in this
+repository). Some proofs there are different and need no spectral theorem for unbounded operators. The file
+\texttt{formalization-log.tex} next to this note records the correspondence, and the few steps that are not
+formalized. Section~\ref{sec:gap} is not formalized.
 
 \section{Setting, notation and units}\label{sec:setting}
 

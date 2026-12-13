@@ -27,6 +27,8 @@ physlib the index type is a set of vectors.
 - `QuantumMechanics.trace_eq_tsum_inner`: `tr T = ∑ᵢ ⟨bᵢ, T bᵢ⟩` for every Hilbert basis.
 - `QuantumMechanics.exists_hasSum_rankOne`: an absolutely convergent sum of rank-one operators is
   trace class.
+- `QuantumMechanics.exists_isDensityOperator_hasSum`: a mixture of pure states with weights of sum
+  one is a density operator.
 - `QuantumMechanics.IsDensityOperator.exists_spectral_decomposition`: countably many orthonormal
   eigenvectors with positive weights.
 - `QuantumMechanics.IsDensityOperator.exists_seq_finite_mixture`: the truncated spectral
@@ -122,6 +124,41 @@ lemma hasSum_ofOperator_smul_proj {κ : Type*} {ψ : κ → E} (hψ : ∀ i, ‖
     continuous_traceClass_val
   convert hs.hasSum
   exact Subtype.ext (h.unique h1)
+
+/-- **Mixtures of pure states.** For unit vectors `φᵢ` and weights `pᵢ ≥ 0` with sum one there is a
+density operator `ρ = ∑ᵢ pᵢ |φᵢ⟩⟨φᵢ|`. The `φᵢ` need not be orthogonal. -/
+theorem exists_isDensityOperator_hasSum {κ : Type*} {φ : κ → E} (hφ : ∀ i, ‖φ i‖ = 1) {p : κ → ℝ}
+    (hp0 : ∀ i, 0 ≤ p i) (hp : HasSum p 1) :
+    ∃ ρ : E →L[ℂ] E, IsDensityOperator ρ ∧
+      ∀ x, HasSum (fun i => (p i : ℂ) • proj (φ i) x) (ρ x) := by
+  have hs : Summable fun i => ‖(p i : ℂ) • φ i‖ * ‖φ i‖ := by
+    refine hp.summable.congr fun i => ?_
+    rw [norm_smul, hφ, mul_one, mul_one, Complex.norm_of_nonneg (hp0 i)]
+  obtain ⟨ρ, hρ, hdec, -, htr⟩ := exists_hasSum_rankOne hs
+  have hdec' : ∀ x, HasSum (fun i => (p i : ℂ) • proj (φ i) x) (ρ x) := fun x =>
+    (hdec x).congr_fun fun i => by rw [proj_apply, smul_comm]
+  have htr1 : trace ρ hρ = 1 := by
+    refine htr.unique ?_
+    have h1 := Complex.hasSum_ofReal.2 hp
+    rw [Complex.ofReal_one] at h1
+    refine h1.congr_fun fun i => ?_
+    rw [inner_smul_right, inner_self_eq_norm_sq_to_K, hφ]
+    simp
+  refine ⟨ρ, ⟨?_, hρ, htr1⟩, hdec'⟩
+  rw [ContinuousLinearMap.nonneg_iff_isPositive, ContinuousLinearMap.isPositive_iff_complex]
+  intro x
+  have h1 : HasSum (fun i => ((p i * ‖⟪x, φ i⟫_ℂ‖ ^ 2 : ℝ) : ℂ)) ⟪x, ρ x⟫_ℂ := by
+    refine ((hdec' x).mapL (innerSL ℂ x)).congr_fun fun i => ?_
+    rw [innerSL_apply_apply, inner_smul_right, inner_proj_apply, norm_inner_symm]
+    push_cast
+    rfl
+  have h2 := Complex.hasSum_re h1
+  simp only [Complex.ofReal_re] at h2
+  have h3 := h1.unique (Complex.hasSum_ofReal.2 h2)
+  have h4 : ⟪ρ x, x⟫_ℂ = ((⟪x, ρ x⟫_ℂ).re : ℂ) := by
+    rw [← inner_conj_symm, h3, Complex.conj_ofReal, Complex.ofReal_re]
+  rw [h4]
+  exact ⟨by simp, by simpa using h2.nonneg fun i => mul_nonneg (hp0 i) (sq_nonneg _)⟩
 
 /-- **The spectral decomposition.** Every density operator `ρ` is a mixture `∑ᵢ pᵢ |ψᵢ⟩⟨ψᵢ|` of
 countably many orthonormal eigenvectors `ψᵢ`, with weights `pᵢ > 0`. -/

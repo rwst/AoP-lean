@@ -38,9 +38,10 @@ Theorem~4 with all of (a)--(f), Corollary~5, Theorem~6 and Proposition~7. So it 
 definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
 
 Section~\ref{sec:op1} is on the follow-up note on every quantum vector space
-(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Theorem~5 of that note: the two definitions
-of the book coincide for every quantum vector space. Statement numbers in the other sections are those
-of QM3.
+(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Example~12 of that note: the two definitions
+of the book coincide for every quantum vector space, and all ensembles have finite entropy if and only if
+$\operatorname{tr}e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables. Statement
+numbers in the other sections are those of QM3.
 
 \section*{Setup}
 
@@ -394,14 +395,121 @@ remarks:
   (\lean{LinearPMap.IsClosed.norm_map_sub_regularization_le}).
 \end{itemize}
 
+\subsection*{The count condition and momentum alone: Proposition 6 to Remark 8}
+
+The count condition is stated with eigenvalues (\lean{IsCountOperator}, \lean{CountCondition}):
+$N\in\mathcal A$ is symmetric, and $\bar N$ has a Hilbert basis of eigenvectors with eigenvalues $\nu_i>0$ and
+$\sum_i\nu_i^{-p}<\infty$. This is $\operatorname{tr}\bar N^{-p}<\infty$ for a positive generator $N$.
+
+The space of Example~7 is constructed for any closed symmetric operator $T$ in place of the momentum
+(\lean{PowerSpace.lean}). An element $v$ of $V$ is the sequence $v,Tv,T^2v,\dots$, so that $V$ is a closed subspace
+of a countable product of copies of $\Hil$. Then $V$ is complete and second-countable for a visible reason.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+Proposition~6, item 1 & \lean{IsCountOperator.isEnsemble_iff} \\
+Proposition~6, item 2 & \lean{IsCountOperator.exists_weight_le},
+  \lean{IsCountOperator.exists_antitone_weight_le} \\
+the space $V$ of one observable & \lean{powerSpace}, \lean{range_powerInclusion},
+  \lean{isStateSpace_powerSpace} \\
+Example~7, $P$ and $V$ & \lean{momentumOp}, \lean{momentumOp_schwartz}, \lean{isStateSpace_momentum} \\
+Example~7, the momentum distribution & \lean{momentumDistribution}; it depends only on $\rho$,
+  \lean{momentumDistribution_apply} \\
+Example~7, the ensembles & \lean{isEnsemble_momentum_iff} \\
+Example~7, infinitely many states in every interval & \lean{packet}, \lean{orthonormal_packet} \\
+Example~7 (i) & \lean{exists_forall_exists_eq_and_not_isEnsemble_momentum} \\
+Example~7 (ii) & \lean{exists_isEnsemble_momentum_of_weights} \\
+Example~7 (iii) & \lean{exists_isEnsemble_momentum_entropy_eq_top} \\
+the count condition fails for the momentum & \lean{not_countCondition_momentum} \\
+Remark~8, bounded observables & \lean{isEnsemble_of_forall_bounded} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Entropy: Theorem 9 to Example 12}
+
+The number $\operatorname{tr}e^{-\beta T_A}$ is defined without the operator $T_A$, as
+\[
+Z_A(\beta)=\sup\sum_se^{-\beta\|Av_s\|^2}\in[0,\infty]
+\]
+over the finite orthonormal families $v_s\in V$ (\lean{gibbsSum}). It is proved that this is the trace. If $T_A$ has an
+eigenbasis with eigenvalues $\omega_k$, then $Z_A(\beta)=\sum_ke^{-\beta\omega_k}$, and both sides may be infinite. If
+$Z_A(\beta)<\infty$ for some $\beta\ge0$, then $T_A$ has an eigenbasis. ``$T_A=\sum_k\omega_k|b_k\rangle\langle b_k|$'' is stated as
+$\|\bar A\psi\|^2=\sum_k\omega_k|\bk{b_k}\psi|^2$ for all $\psi\in\Hil$, with the value $\infty$ for $\psi$ not in the domain of $\bar A$
+(\lean{LinearPMap.IsGramEigenbasis}).
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+$\operatorname{tr}e^{-\beta T_A}$ & \lean{gibbsSum}, \lean{gibbsSum_eq_partitionFn},
+  \lean{exists_isGramEigenbasis_of_gibbsSum_ne_top} \\
+Theorem~9, (a) $\Leftrightarrow$ (b) & \lean{forall_entropy_ne_top_tfae} \\
+Theorem~9, $S(\rho)\le M_A(\rho)+\log Z$ & \lean{IsEnsemble.toReal_entropy_le} \\
+Theorem~9, $n_A(E)\le e^EZ$ & \lean{ncard_eigenvalue_le} \\
+Corollary~10, item 1 & \lean{exists_not_bounded_of_forall_entropy_ne_top},
+  \lean{not_surjective_of_forall_entropy_ne_top} \\
+Corollary~10, item 2 & \lean{exists_subseq_tendsto_of_forall_entropy_ne_top} \\
+Corollary~10, item 3 & \lean{tendsto_entropy_of_forall_entropy_ne_top} \\
+Corollary~11 & \lean{forall_entropy_ne_top_iff_log_ncard_le},
+  \lean{log_ncard_le_of_forall_entropy_ne_top}, \lean{forall_entropy_ne_top_of_log_ncard_le} \\
+Example~12, $V$ & \lean{isStateSpace_log} \\
+Example~12, finite entropy & \lean{entropy_ne_top_log} \\
+Example~12, the count condition fails & \lean{not_countCondition_log} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{No spectral theorem for unbounded operators, and no min-max principle.} If $Z_A<\infty$, then for every $L$
+  a maximal orthonormal family in $V$ with $\|Av_s\|^2\le L$ is finite. So $\|\bar A\psi\|^2\ge L\|\psi\|^2$ on the orthogonal
+  complement of a finite-dimensional space, and $(1+T_A)^{-1}$ is compact. Its eigenvectors are the basis
+  (\lean{ForMathlib/Analysis/InnerProductSpace/LinearPMapEigenbasis.lean}). Comparisons of eigenvalues in the note
+  become comparisons of the suprema $Z_A$, which are immediate.
+\item \emph{Theorem~9, step~1.} The states $v_s$ need not be eigenstates of the form $\|Av\|^2$ on their span.
+\item \emph{Theorem~9, step~2.} Lean takes $S_k\ge4^k(M_{B_k}(\rho_k)+1)$ and weights $q_k$ proportional to $2^k/S_k$. Then
+  one part gives $S(\rho)\ge q_kS_k\propto2^k$ for every $k$, and the concavity of the entropy is needed for two parts only.
+\item \emph{Corollary~10, item~1} does not need Theorem~9. If all defining observables are bounded, every density
+  operator is an ensemble over $V$, and in infinite dimension some density operators have infinite entropy. ``Infinite
+  dimension'' refers to $\Hil$.
+\item \emph{Corollary~10, item~3.} $\operatorname{tr}e^{-\beta T_B}\le e^{1/(4\beta)}Z$ for $B=A^\dagger A$ follows from
+  $\|Av\|^2\le\|Bv\|$ for unit vectors $v\in V$. The last step, Wehrl's theorem, is
+  \lean{QuantumMechanics.tendsto_vonNeumannEntropy}.
+\item \emph{Corollary~11.} $n(E)$ is the number of eigenvalues $\le E$ in a Hilbert basis of eigenvectors of $\bar N$, and the
+  existence of the basis is a part of the condition. If the entropies are finite, the basis exists and the bound holds in
+  every such basis. The note gets the basis from the spectral theorem for $\bar N$. Lean uses $R=(1+\bar N^2)^{-1}$: it commutes
+  with $\bar N$, maps $V$ to $V$, and $R^m$ is compact for some $m$ because $\|AR^mv\|\le C\|v\|$.
+\item \emph{Corollary~11, the growth condition is sufficient}: this direction needs neither that the powers of $N$ generate
+  the topology nor that $V$ contains the vectors in the domain of all $\bar N^k$.
+\item \emph{Proposition~6, item~2} is proved without an ordering of the eigenvalues, as Corollary~5 of QM3. The common
+  argument is now \lean{QuantumMechanics.exists_weight_le_of_summable}.
+\item \emph{Example~7.} $P$ is defined on its maximal domain with the Fourier transform. On Schwartz functions it is
+  $-\imath\hbar\,d/dx$. In (i) Lean also proves that the mean of $|P|$ is infinite. In (iii) the weights are not
+  $p_i\propto1/(i\log^2i)$, but weights in blocks of equal size with infinite Shannon entropy
+  (\lean{Real.exists_hasSum_one_tsum_negMulLog_eq_top}).
+\item \emph{Example~12.} The count condition is refuted for every $N'\in\mathcal A$: if it held, then
+  $\sum_i(1+\nu_i)^{-q}<\infty$ for some $q$ (\lean{exists_summable_of_countCondition}).
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found in Proposition~6 to Example~12. The
+spectral theorem for unbounded operators and the min-max principle can be avoided throughout, and Corollary~11 is
+slightly stronger than stated, as described above.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op1 after Theorem~5: the count condition (Proposition~6), momentum alone (Example~7), entropy
-  (Theorem~9 to Example~12), and the correction (Propositions~13 and~14); in the proof of Theorem~5, item~2,
-  the convergence $\|B(\rho_j-\rho)\|_1\to0$.
+\item QM3-op1, Section~6: the space $V_0$ (Proposition~13), the spaces of smooth vectors (Proposition~14) and
+  Remark~15. The general case of Proposition~14 needs a theorem of Nelson that is in none of the libraries.
+\item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
+  Example~7, that a factor $e^{2\pi\imath sp/p_0}$ in momentum space is a translation in space; the numerical values
+  ($1.690$ in Example~7, $1.24$ in Example~12).
 \item Theorem~6: the convergence $\|N^k(\rho_j-\rho)\|_1\to0$, which the note shows in the proof of item~2.
 \item The examples of Section~4.1. Of the thermal ensemble, the finite moments
   (\lean{isSchwartzDensity_thermalEnsemble}) and $M_1$ are proved; its Wigner function is not.

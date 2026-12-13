@@ -339,7 +339,8 @@ omit hB in
 /-- If `‖B v‖ ≤ C ‖D v‖` on `V`, then `D(D̄) ⊆ D(B̄)`, and `‖B v - B̄ ψ‖ ≤ C ‖D v - D̄ ψ‖`. -/
 lemma norm_sub_closureOp_le [CompleteSpace H] (hB : ∀ v w, ⟪B v, j w⟫_ℂ = ⟪j v, B' w⟫_ℂ)
     {D D' : V →ₗ[ℂ] H} (hD : ∀ v w, ⟪D v, j w⟫_ℂ = ⟪j v, D' w⟫_ℂ) {C : ℝ}
-    (hBD : ∀ v, ‖B v‖ ≤ C * ‖D v‖) {ψ : H} (hψ : ψ ∈ (closureOp j D).domain) : ∃ h : ψ ∈ (closureOp j B).domain,
+    (hBD : ∀ v, ‖B v‖ ≤ C * ‖D v‖) {ψ : H} (hψ : ψ ∈ (closureOp j D).domain) :
+    ∃ h : ψ ∈ (closureOp j B).domain,
       ∀ v, ‖B v - closureOp j B ⟨ψ, h⟩‖ ≤ C * ‖D v - closureOp j D ⟨ψ, hψ⟩‖ := by
   obtain ⟨u, hu, hu'⟩ := (closureOp_eq_iff hj hD).1 ⟨hψ, rfl⟩
   have hle : ∀ v w, ‖B v - B w‖ ≤ C * ‖D v - D w‖ := fun v w => by

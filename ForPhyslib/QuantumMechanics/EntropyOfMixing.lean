@@ -35,6 +35,7 @@ entropy, the lower bound is attained only for `ρ = σ` and the upper bound only
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul`: `S(τ)` through relative entropies.
 - `QuantumMechanics.le_vonNeumannEntropy_smul_add_smul`: concavity.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_eq_iff`: equality iff `ρ = σ`.
+- `QuantumMechanics.IsDensityOperator.mul_vonNeumannEntropy_le`: `p S(ρ) ≤ S(σ)` if `p ρ ≤ σ`.
 - `QuantumMechanics.IsPureDecomposition.vonNeumannEntropy_le`: `S(∑ₖ wₖ |vₖ⟩⟨vₖ|) ≤ ∑ₖ η(wₖ)`.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_le`: the upper bound.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_eq_add_binEntropy_iff`: equality iff `ρ σ = 0`.
@@ -119,6 +120,41 @@ theorem le_vonNeumannEntropy_smul_add_smul (hρ : IsDensityOperator ρ) (hσ : I
       vonNeumannEntropy ((p : ℂ) • ρ + ((1 - p : ℝ) : ℂ) • σ) := by
   rw [vonNeumannEntropy_smul_add_smul hρ hσ h0 h1 rfl]
   gcongr <;> exact le_add_self
+
+/-- **The entropy of a part**: if `p ρ ≤ σ` for density operators `ρ`, `σ` and `p < 1`, then
+`p S(ρ) ≤ S(σ)`. Here `σ = p ρ + (1 - p) τ` with a density operator `τ`. -/
+theorem IsDensityOperator.mul_vonNeumannEntropy_le (hρ : IsDensityOperator ρ)
+    (hσ : IsDensityOperator σ) (h0 : 0 ≤ p) (h1 : p < 1)
+    (h : ∀ x, p * (⟪x, ρ x⟫_ℂ).re ≤ (⟪x, σ x⟫_ℂ).re) :
+    ENNReal.ofReal p * vonNeumannEntropy ρ ≤ vonNeumannEntropy σ := by
+  set D := σ - (p : ℂ) • ρ with hD
+  have hσD : σ = (p : ℂ) • ρ + D := by rw [hD, add_sub_cancel]
+  have hpρ : 0 ≤ (p : ℂ) • ρ := smul_nonneg (by exact_mod_cast h0) hρ.nonneg
+  have hD0 : 0 ≤ D := by
+    rw [ContinuousLinearMap.nonneg_iff_isPositive]
+    refine ContinuousLinearMap.isPositive_def'.2
+      ⟨hσ.isSelfAdjoint.sub (IsSelfAdjoint.of_nonneg hpρ), fun x => ?_⟩
+    rw [ContinuousLinearMap.reApplyInnerSelf_apply, ← inner_conj_symm, hD, sub_apply, smul_apply,
+      inner_sub_right, inner_smul_right, RCLike.conj_re]
+    change 0 ≤ (_ - _ : ℂ).re
+    rw [Complex.sub_re, Complex.re_ofReal_mul, sub_nonneg]
+    exact h x
+  have hq : 0 < 1 - p := by linarith
+  have hDt : posTrace D = ENNReal.ofReal (1 - p) := by
+    have h2 := hσ.posTrace_eq_one
+    rw [hσD, posTrace_add hpρ hD0, posTrace_smul h0, hρ.posTrace_eq_one, mul_one] at h2
+    rw [ENNReal.ofReal_sub _ h0, ENNReal.ofReal_one, ← h2, ENNReal.add_sub_cancel_left
+      ENNReal.ofReal_ne_top]
+  set τ := (((1 - p)⁻¹ : ℝ) : ℂ) • D with hτ
+  have hτd : IsDensityOperator τ := isDensityOperator_iff.2
+    ⟨smul_nonneg (by exact_mod_cast (inv_pos.2 hq).le) hD0, by
+      rw [hτ, posTrace_smul (inv_pos.2 hq).le, hDt, ← ENNReal.ofReal_mul (inv_pos.2 hq).le,
+        inv_mul_cancel₀ hq.ne', ENNReal.ofReal_one]⟩
+  have hσ' : σ = (p : ℂ) • ρ + ((1 - p : ℝ) : ℂ) • τ := by
+    rw [hτ, smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hq.ne', Complex.ofReal_one, one_smul]
+    exact hσD
+  rw [hσ']
+  exact le_self_add.trans (le_vonNeumannEntropy_smul_add_smul hρ hτd h0 h1.le)
 
 /-- **Strict concavity**: for `0 < p < 1` and finite entropy, `S(p ρ + (1 - p) σ)` equals
 `p S(ρ) + (1 - p) S(σ)` only for `ρ = σ`. -/
