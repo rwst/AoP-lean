@@ -1,0 +1,499 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\Kil}{\mathcal{K}}
+\newcommand{\Dens}{\mathcal{D}}
+\newcommand{\Alg}{\mathcal{A}}
+\newcommand{\bk}[2]{\langle #1|#2\rangle}
+\newcommand{\chk}{\emph{(checked)}}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Statistical quantities and observables}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the book \emph{Assumptions of Physics} a statistical quantity is a number that depends
+continuously on the ensemble and respects mixing, and it is conjectured that every such number is
+the trace of the ensemble with a self-adjoint operator. The note on ensembles for Schwartz spaces
+\cite{QM3} observes that the density of positions at one point is a statistical quantity without
+such an operator, and leaves open which quantities should count. We answer this for every quantum
+vector space. First, we find all statistical quantities: each is the expectation of a bounded
+observable after a filter that is a polynomial of the defining observables. Second, each is the mean of
+a random variable, that is, of the outcomes of some measurement. Third, the quantities that come
+from an operator are exactly those that are the mean of a random variable with a finite mean
+square on all ensembles. So an operator expresses a finite spread of the outcomes. The density of
+positions at a point is $1/g$ times the increase of the mean energy when a point interaction of strength $g$ is
+switched on there. It is a mean of outcomes, but their spread is infinite for every measurement that has this
+mean. The conjecture of the book is true on the density operators of a Hilbert space, where the
+operator is bounded, and needs the finite spread on the ensembles over a quantum vector space.
+\end{abstract}
+
+\section{The question and the answer}
+
+The book defines a \emph{statistical quantity} as a continuous affine map from the ensembles to the
+real numbers. Affine means that it respects mixing, and continuity means that its value can be verified
+to a finite precision. It announces a second notion: a \emph{random variable} is a continuous affine map from the
+ensembles to the probability distributions. For quantum mechanics it conjectures that the
+expectation of a statistical variable is $\tr(X\rho)$ with a self-adjoint operator $X$, and its condition
+QM-OBS takes as observables the continuous self-adjoint operators defined on all states.
+
+The note \cite{QM3} finds the ensembles $\Dens(\Sch)$ over the Schwartz space, and
+\cite{QM3op1} the ensembles $\Dens(V)$ over every quantum vector space $V$. The second open
+item of \cite{QM3} is:
+\begin{quote}
+\emph{Statistical variables that are not operators.} On $\Dens(\Sch)$ there are continuous affine
+functionals that are not of the form $\tr(A\rho)$ with $A$ an observable on $\Sch$, for example the
+density of positions $\rho(x,x)$ at a point. [\dots] Which of them the book should count as statistical
+variables, and whether its conjecture that expectations are traces holds in that form, is open.
+\end{quote}
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{All statistical quantities} on $\Dens(V)$ have the form
+  $F(\rho)=\tr(G\,C\rho C^\dagger)$ with a polynomial $C$ of the defining observables and a bounded
+  self-adjoint operator $G$ (Theorem~\ref{thm:quantities}).
+\item \emph{All of them are means of outcomes.} $F$ is a statistical quantity if and only if it is the mean of
+  a random variable that has a finite mean on every ensemble over $V$ (Theorem~\ref{thm:means}).
+\item \emph{Operators are finite spread.} $F(\rho)=\tr(A\rho)$ with an observable $A$ on $V$ if and only if $F$ is
+  the mean of a random variable that has a finite mean square on every ensemble over $V$. The smallest
+  possible mean square is that of $A$ (Theorem~\ref{thm:spread}).
+\item \emph{Densities at a point.} The density of a continuous variable at one value is a statistical
+  quantity and not an observable (Proposition~\ref{prop:density}, Example~\ref{ex:position}). The
+  Wigner function at one point of phase space is an observable with two outcomes
+  (Example~\ref{ex:wigner}).
+\item \emph{The conjecture.} It is true for $D(\Hil)$, with a bounded operator
+  (Corollary~\ref{cor:hilbert}). For $\Dens(V)$ it is true exactly for the quantities of finite spread, if the
+  operator is only required to be symmetric on $V$. A self-adjoint operator may not exist
+  (Example~\ref{ex:symmetric}).
+\end{enumerate}
+Formulas marked \chk{} were verified with the script \texttt{QM3-op2-check.py} that accompanies this
+note. None of this note is formalized in Lean.
+
+\section{Setting, notation and units}\label{sec:setting}
+
+We use the setting and the notation of \cite{QM3op1}. $V$ is a quantum vector space, $\Hil$ its Hilbert
+completion, $\Alg$ the algebra of the polynomials of the defining observables, and $\bar A$ the closure of
+$A\in\Alg$. The ensembles over $V$ are the density operators
+$\rho=\sum_ip_i\rho_{\psi_i}$ with $M_A(\rho)=\sum_ip_i\|\bar A\psi_i\|^2<\infty$ for every $A\in\Alg$. Then the
+$\psi_i$ with $p_i>0$ are in $V$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}l@{}}
+symbol & physical meaning & units\\\hline
+$D(\Hil)$, $\Dens(V)$ & density operators; ensembles over $V$ & \\
+$M_A(\rho)$ & mean of $A^\dagger A$ in $\rho$ & of $A^2$\\
+$C\rho C^\dagger$ & the ensemble $\rho$ after a filter that changes $\psi$ to $C\psi$:
+  $\sum_ip_i\,|C\psi_i\rangle\langle C\psi_i|$, positive, with trace $M_C(\rho)$ & of $C^2$\\
+$F$ & a statistical quantity & of $F$\\
+$b(\varphi,\psi)$ & the form of $F$: $F(\rho_\psi)=b(\psi,\psi)$; linear in $\psi$ and
+  $b(\psi,\varphi)=\overline{b(\varphi,\psi)}$ & of $F$\\
+$G$ & a bounded self-adjoint operator on $\Hil$ & $F/C^2$\\
+$\mu_\rho(B)$ & probability that the outcome of a measurement on $\rho$ is in the set $B\subseteq\R$ & 1\\
+$E(B)$ & the operator with $\mu_\rho(B)=\tr(E(B)\rho)$, $0\le E(B)\le1$ & 1\\
+$\int\lambda\,d\mu_\rho$, $\int\lambda^2d\mu_\rho$ & mean and mean square of the outcomes & of $F$, $F^2$\\
+$m$ & mass of a particle & kg\\
+$g$ & strength of a point interaction $g\,\delta(x-x_0)$ & J\,m\\
+$H_0$, $H_g$ & energy of the free particle, and with the point interaction & J
+\end{tabular}
+\end{center}
+
+An \emph{observable on $V$} is a linear map $A:V\to\Hil$, defined on all of $V$, with
+$\bk\varphi{A\psi}=\bk{A\varphi}\psi$. From \cite{QM3op1} we use three facts. (i) For $A_1,\dots,A_n\in\Alg$ the
+polynomial $C=I+\sum_iA_i^\dagger A_i$ satisfies $\|v\|\le\|Cv\|$ and $\|A_iv\|\le\|Cv\|$ on $V$, and there is a sequence
+$B_1,B_2,\dots\in\Alg$ with $\|v\|\le\|B_1v\|\le\|B_2v\|\le\cdots$ such that each $\|Av\|$ is bounded by a multiple of some
+$\|B_kv\|$ \cite[Lem.~1]{QM3op1}. (ii) For every observable $A$ on $V$ there is $B\in\Alg$ with $\|Av\|\le\|Bv\|$, and
+$E[A|\rho]=\sum_ip_i\bk{\psi_i}{A\psi_i}=\tr(A\rho)$ converges absolutely \cite[Sect.~3]{QM3op1}. (iii) $M_A$
+respects mixing, also of countably many ensembles, and does not depend on the decomposition.
+
+\paragraph{The topology.} Continuity needs a topology. The outcome probabilities of all
+measurements depend continuously on $\rho$ when the trace distance $\frac12\|\rho-\sigma\|_1$ does. The defining
+observables are meant to have expectations that can be verified, and so are their polynomials. We
+therefore use the coarsest topology $\tau_V$ on $\Dens(V)$ for which the trace distance and all $M_A$, $A\in\Alg$,
+are continuous.
+
+\begin{lemma}\label{lem:topology}
+$\tau_V$ is the topology of the distances $\|C\rho C^\dagger-C\sigma C^\dagger\|_1$ with $C\in\Alg$. A sequence
+$\rho_j$ converges to $\rho$ in $\tau_V$ if and only if it converges in trace norm and $M_A(\rho_j)$ is bounded for every
+$A\in\Alg$.
+\end{lemma}
+
+\begin{proof}
+With $C=I$ these distances contain the trace distance, and
+$|M_A(\rho)-M_A(\sigma)|=|\tr(A\rho A^\dagger-A\sigma A^\dagger)|\le\|A\rho A^\dagger-A\sigma A^\dagger\|_1$. So their topology
+contains $\tau_V$. Conversely, let $E_L$ be the projector on $C^*\bar C\le L$. Splitting $C=CE_L+C(1-E_L)$ on both sides
+gives
+\[
+\|C\rho C^\dagger-CE_L\rho E_LC^\dagger\|_1\le2\,\|\bar C(1-E_L)\rho^{1/2}\|_2\,\|\bar C\rho^{1/2}\|_2
+\le2\Big(\frac{M_{C^\dagger C}(\rho)\,M_C(\rho)}L\Big)^{1/2}\quad\chk
+\]
+by \cite[Eq.~(2)]{QM3op1}, and $\|CE_L(\rho-\sigma)E_LC^\dagger\|_1\le L\,\|\rho-\sigma\|_1$. In a neighbourhood of $\sigma$ in
+$\tau_V$ the means $M_C$ and $M_{C^\dagger C}$ are bounded. Choose first $L$ large and then $\|\rho-\sigma\|_1$ small. The same
+estimate proves the statement on sequences.
+\end{proof}
+
+So $\tau_V$ is also the topology in which the two definitions of the book agree
+\cite[Thm.~5]{QM3op1}. For the Schwartz space it is the natural topology of \cite{QM3}, that of the semi-norms
+$\|N^k\rho\|_1$. If finitely many of the distances in the lemma matter, one suffices, because by (i)
+$\|A_i\sigma A_i^\dagger\|_1\le\|C\sigma C^\dagger\|_1$ for differences $\sigma$ of ensembles.
+
+\section{All statistical quantities}
+
+\begin{theorem}\label{thm:quantities}
+Let $V$ be a quantum vector space. For an affine map $F:\Dens(V)\to\R$ the following are equivalent.
+\begin{enumerate}
+\item[(a)] $F$ is continuous for $\tau_V$: it is a statistical quantity.
+\item[(b)] There are $C\in\Alg$ and a number $K$ with $|F(\rho)|\le K\,M_C(\rho)$ for all $\rho\in\Dens(V)$.
+\item[(c)] There are $C\in\Alg$ and a bounded self-adjoint operator $G$ on $\Hil$ with
+  $F(\rho)=\tr(G\,C\rho C^\dagger)$ for all $\rho\in\Dens(V)$.
+\end{enumerate}
+In this case $F(\rho)=\sum_ip_i\,b(\psi_i,\psi_i)$ with the continuous form $b(\varphi,\psi)=\bk{C\varphi}{G\,C\psi}$ on $V$,
+and $F$ determines $b$.
+\end{theorem}
+
+\begin{proof}
+(a)$\Rightarrow$(b). Fix $\rho_0\in\Dens(V)$. By the remark after Lemma~\ref{lem:topology} there are $C\in\Alg$ with
+$\|v\|\le\|Cv\|$ and $\delta>0$ such that $\|C(\rho-\rho_0)C^\dagger\|_1<\delta$ implies $|F(\rho)-F(\rho_0)|\le1$. For any
+$\rho\in\Dens(V)$ mix a little of it into $\rho_0$: $\rho_t=(1-t)\rho_0+t\rho$ with
+$t=\min\big(1,\frac\delta{2(M_C(\rho)+M_C(\rho_0))}\big)$. Then $\|C(\rho_t-\rho_0)C^\dagger\|_1<\delta$, so
+$t\,|F(\rho)-F(\rho_0)|\le1$ and
+\[
+|F(\rho)|\le|F(\rho_0)|+1+\tfrac2\delta\big(M_C(\rho)+M_C(\rho_0)\big).
+\]
+Since $M_C(\rho)\ge1$, this is at most $K\,M_C(\rho)$ with a suitable $K$.
+
+(b)$\Rightarrow$(c). We may assume $\|v\|\le\|Cv\|$, by (i). The finite mixtures of states in $V$ span the
+operators of finite rank that are sums of $|\psi\rangle\langle\varphi|$ with $\varphi,\psi\in V$. $F$ respects mixing,
+so it extends to a linear functional on them. Let $b(\varphi,\psi)$ be its value on
+$|\psi\rangle\langle\varphi|$. Then $b(\psi,\psi)$ is real and $|b(\psi,\psi)|\le K\|C\psi\|^2$. Since $C$ is
+injective, $b(\varphi,\psi)$ is a form of the vectors $C\varphi$ and $C\psi$, with the bound $K$. So there is a bounded self-adjoint
+$G$ with $\|G\|\le K$ and $b(\varphi,\psi)=\bk{C\varphi}{G\,C\psi}$. This proves (c) for finite mixtures. For
+$\rho=\sum_ip_i\rho_{\psi_i}$ let $P_n=\sum_{i\le n}p_i$, and let $\rho_n$ and $\sigma_n$ be the normalized mixtures of the
+first $n$ terms and of the rest. Then
+\[
+|F(\rho)-P_nF(\rho_n)|=(1-P_n)|F(\sigma_n)|\le K\,(1-P_n)\,M_C(\sigma_n)=K\sum_{i>n}p_i\|C\psi_i\|^2\to0 .
+\]
+The right side of (c) is the limit of the same sequence.
+
+(c)$\Rightarrow$(a). $|F(\rho)-F(\sigma)|\le\|G\|\,\|C\rho C^\dagger-C\sigma C^\dagger\|_1$.
+\end{proof}
+
+The theorem is the description of the dual of a space of trace class operators
+\cite[Prop.~5.4.1]{Schmuedgen}. For the Schwartz space it is the regularity theorem of Keyl, Kiukas and Werner
+\cite[Props.~5.12 and~5.15]{KKW}.
+
+\paragraph{Meaning.} To determine a statistical quantity, pass the preparation through a filter $C$ and measure a bounded
+observable $G$ on what comes out. The filter is built from the defining observables. It gives more weight to the states on
+which they are large. (b) says that a statistical quantity can grow with the state only as fast as a
+polynomial of the defining observables. $G$ contains no new unbounded information.
+
+\begin{corollary}[The conjecture on a Hilbert space]\label{cor:hilbert}
+Let $F:D(\Hil)\to\R$ be affine and continuous in trace norm, $\Hil$ separable. Then there is a bounded self-adjoint
+operator $X$ with $F(\rho)=\tr(X\rho)$ for all $\rho\in D(\Hil)$.
+\end{corollary}
+
+\begin{proof}
+$\Hil$ is the quantum vector space with $I$ as the only defining observable. Then $\Alg$ consists of the numbers,
+$\Dens(\Hil)=D(\Hil)$, and $\tau_\Hil$ is the topology of the trace norm. Take $X=|C|^2G$.
+\end{proof}
+
+The book proves this for bounded $F$. The corollary adds that on all of $D(\Hil)$ a statistical quantity is
+bounded. This is the conjecture as the book states it. But by \cite{QM3op1} neither position nor energy has a finite
+expectation on all of $D(\Hil)$. They are statistical quantities on $\Dens(V)$, and there the conjecture is a
+different statement.
+
+\begin{remark}[The topology decides]\label{rem:topology}
+If $\Dens(V)$ has only the topology of the trace norm, the same argument with $C=I$ shows that every statistical quantity is
+$\tr(X\rho)$ with $X$ bounded. The unbounded ones appear because $\tau_V$ makes the means of the polynomials
+of the defining observables continuous. That these are statistical quantities is the content of the choice of $V$.
+\end{remark}
+
+\section{Every statistical quantity is a mean of outcomes}
+
+\begin{definition}
+A \emph{random variable on $V$} is an affine map $\rho\mapsto\mu_\rho$ from $\Dens(V)$ to the probability distributions on
+$\R$. Its \emph{mean} on $\rho$ is $\int\lambda\,d\mu_\rho$, if $\int|\lambda|\,d\mu_\rho<\infty$, and its \emph{mean square}
+is $\int\lambda^2d\mu_\rho$.
+\end{definition}
+
+The book also asks for continuity. It is automatic.
+
+\begin{lemma}\label{lem:povm}
+For every random variable on $V$ there are operators $0\le E(B)\le1$ on $\Hil$, one for each measurable
+$B\subseteq\R$, with $\mu_\rho(B)=\tr(E(B)\rho)$, $E(\R)=1$, and $E(\bigcup_nB_n)=\sum_nE(B_n)$ for disjoint $B_n$. So
+$|\mu_\rho(B)-\mu_\sigma(B)|\le\frac12\|\rho-\sigma\|_1$ for all $B$. Moreover, for
+$A_n=\int_{|\lambda|\le n}\lambda\,E(d\lambda)$ and $n\ge m$,
+\begin{equation}\label{eq:cs}
+\|(A_n-A_m)\psi\|^2\le\int_{m<|\lambda|\le n}\lambda^2\,d\mu_{\rho_\psi}\qquad\chk .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For fixed $B$ the map $\rho\mapsto\mu_\rho(B)$ is affine with values in $[0,1]$. So Theorem~\ref{thm:quantities}(b)
+holds with $C=I$, and (c) gives $E(B)$. The sum holds because it holds for $\bk\psi{\,\cdot\,\psi}$ with $\psi\in V$, and $V$ is
+dense. The bound on the probabilities is the usual one for $0\le E(B)\le1$. For \eqref{eq:cs} let $f=\sum_if_i1_{B_i}$ with
+disjoint $B_i$. The Cauchy--Schwarz inequality for the positive forms $\bk\varphi{E(B_i)\psi}$ gives
+\[
+\Big|\sum_if_i\bk\varphi{E(B_i)\psi}\Big|\le\sum_i\bk\varphi{E(B_i)\varphi}^{1/2}|f_i|\bk\psi{E(B_i)\psi}^{1/2}
+\le\|\varphi\|\Big(\int f^2d\mu_{\rho_\psi}\Big)^{1/2}.
+\]
+Approximate $\lambda\,1_{m<|\lambda|\le n}$ uniformly by such $f$.
+\end{proof}
+
+The $E(B)$ are the effects of the measurement. If they are projectors, the random variable is
+the distribution of the values of a self-adjoint operator.
+
+\begin{theorem}[Means]\label{thm:means}
+A map $F:\Dens(V)\to\R$ is a statistical quantity if and only if it is the mean of a random variable on $V$ with
+$\int|\lambda|\,d\mu_\rho<\infty$ for every $\rho\in\Dens(V)$.
+\end{theorem}
+
+\begin{proof}
+Let a random variable have finite means, and let $a(\rho)=\int|\lambda|\,d\mu_\rho$. We show that
+$a(\rho)\le K\,M_C(\rho)$ for some $K$ and $C\in\Alg$. Then the mean $F$ is affine with $|F|\le a$, and
+Theorem~\ref{thm:quantities}(b) applies. Suppose that there are no such $K$ and $C$. With the $B_k$ of (i) there are
+$\rho_k\in\Dens(V)$ with $a(\rho_k)>4^kM_{B_k}(\rho_k)\ge4^k$. Let $\rho=\sum_kq_k\rho_k$ with $q_k=c/a(\rho_k)$ and
+$c^{-1}=\sum_k1/a(\rho_k)$. For each $j$,
+\[
+M_{B_j}(\rho)\le\sum_{k<j}q_kM_{B_j}(\rho_k)+c\sum_{k\ge j}\frac{M_{B_k}(\rho_k)}{a(\rho_k)}
+\le\sum_{k<j}q_kM_{B_j}(\rho_k)+c\sum_{k\ge j}4^{-k}<\infty,
+\]
+so $\rho\in\Dens(V)$. But $a(\rho)=\sum_kq_ka(\rho_k)=\sum_kc=\infty$, a contradiction.
+
+Conversely, let $F(\rho)=\tr(G\,C\rho C^\dagger)$ with $\|v\|\le\|Cv\|$, and let $K>\|G\|$. The two quantities
+\[
+Q_+(\rho)=\tr\big((K+G)\,C\rho C^\dagger\big),\qquad Q_-(\rho)=K\,M_C(\rho)
+\]
+have the difference $F$. They are mean values of positive self-adjoint operators. With
+$R=(K+G)^{1/2}$, which has a bounded inverse, $R\bar C$ is a closed operator, and $H_+=(R\bar C)^*(R\bar C)$ is
+self-adjoint. The mean of its values in the state $\psi\in V$ is
+$\|R\,C\psi\|^2=Q_+(\rho_\psi)$. In the same way $H_-=K\,C^*\bar C$ has the mean $Q_-$. Now toss a fair coin. For heads
+measure $H_+$ and report twice its value. For tails measure $H_-$ and report minus twice its value. The mean
+of the reported number is $\frac12\cdot2Q_+-\frac12\cdot2Q_-=F$ \chk, and the mean of its modulus is
+$Q_++Q_-<\infty$ on every $\rho\in\Dens(V)$.
+\end{proof}
+
+\paragraph{Meaning.} The definition of a statistical quantity does not mention outcomes. The theorem says that they are always
+there: each statistical quantity is the average of the numbers that some measurement reports. The measurement in the
+proof is the simplest one that works for all cases. It compares two positive quantities and is in general not the best one.
+
+\section{Operators are finite spread}
+
+\begin{theorem}[Spread]\label{thm:spread}
+Let $F$ be a statistical quantity on $\Dens(V)$ with the form $b$. The following are equivalent.
+\begin{enumerate}
+\item[(a)] There is an observable $A$ on $V$ with $F(\rho)=\tr(A\rho)$ for all $\rho\in\Dens(V)$.
+\item[(b)] $F$ is the mean of a random variable with a finite mean square on every ensemble over $V$.
+\item[(c)] For every $\psi\in V$ there is a number $c_\psi$ with $|b(\varphi,\psi)|\le c_\psi\|\varphi\|$ for all $\varphi\in V$.
+\end{enumerate}
+In this case every random variable with the mean $F$ has a mean square of at least $M_A(\rho)=\sum_ip_i\|A\psi_i\|^2$, and there
+is one for which it is equal to $M_A(\rho)$ on every $\rho$.
+\end{theorem}
+
+\begin{proof}
+(b)$\Rightarrow$(c). Let $A_n$ be as in Lemma~\ref{lem:povm}. For $\psi\in V$ the mean square of $\rho_\psi$ is finite, so by
+\eqref{eq:cs} the vectors $A_n\psi$ converge to a vector $A\psi\in\Hil$ with
+\begin{equation}\label{eq:min}
+\|A\psi\|^2\le\int\lambda^2\,d\mu_{\rho_\psi}\qquad\chk .
+\end{equation}
+Since $\bk\psi{A_n\psi}\to F(\rho_\psi)=b(\psi,\psi)$ for all $\psi\in V$, also $\bk\varphi{A_n\psi}\to b(\varphi,\psi)$. So
+$b(\varphi,\psi)=\bk\varphi{A\psi}$, and (c) holds with $c_\psi=\|A\psi\|$.
+
+(c)$\Rightarrow$(a). By the Riesz theorem there is a unique $A\psi\in\Hil$ with $b(\varphi,\psi)=\bk\varphi{A\psi}$. $A$ is linear and
+defined on all of $V$, and $b(\psi,\varphi)=\overline{b(\varphi,\psi)}$ makes it an observable on $V$. By
+Theorem~\ref{thm:quantities}, $F(\rho)=\sum_ip_i\bk{\psi_i}{A\psi_i}=\tr(A\rho)$.
+
+(a)$\Rightarrow$(b). $A$ is symmetric with the dense domain $V$. So there are a Hilbert space $\Kil\supseteq\Hil$ and a
+self-adjoint operator $\hat A$ on $\Kil$ that extends $A$ \cite[Prop.~3.17]{Schmuedgen2012}. Let $\mu_\rho$ be the distribution of the
+values of $\hat A$ in $\rho$, taken as an ensemble over $\Kil$. The mean on $\psi\in V$ is $\bk\psi{\hat A\psi}=\bk\psi{A\psi}$,
+and the mean square is $\|\hat A\psi\|^2=\|A\psi\|^2$. On $\rho$ the mean square is $\sum_ip_i\|A\psi_i\|^2$, which is finite
+because $\|A\psi\|\le\|B\psi\|$ for some $B\in\Alg$. By \eqref{eq:min} no random variable with the same mean has a
+smaller one.
+\end{proof}
+
+\paragraph{Meaning.} The mean of outcomes with finite spread can be estimated in the usual way: the error of the average of $n$
+outcomes decreases like $n^{-1/2}$, for every ensemble over $V$. The theorem says that such a measurement exists exactly when the
+quantity comes from an operator. An operator is therefore not an extra assumption on what can be measured. It expresses that the
+quantity has a finite mean square in some measurement. $\|A\psi\|^2$ is the least mean square that the outcomes can have. Any
+additional spread comes from the measurement, not from the state. The larger space $\Kil$ can be taken as
+$\Hil\oplus\Hil$, the system together with an auxiliary two-state system that is prepared in a fixed state.
+
+\begin{corollary}\label{cor:generators}
+Let $X\in\Alg$ be a generator, that is, symmetric with self-adjoint closure $\bar X$. The distribution of the values of
+$\bar X$ is a random variable all of whose moments are statistical quantities.
+\end{corollary}
+
+\begin{proof}
+For $\psi\in V$ we have $X^k\psi\in V$ and $\int\lambda^{2k}d\mu_{\rho_\psi}=\|X^k\psi\|^2$. So the mean of $|\lambda|^k$ on
+$\rho\in\Dens(V)$ is at most $\frac12(1+M_{X^k}(\rho))$ (without units). $\lambda^k$ is the outcome of a random variable with finite means, and
+Theorem~\ref{thm:means} applies.
+\end{proof}
+
+The book calls this a moment-continuous random variable. So the generators among the polynomials of the defining observables,
+in particular position, momentum and the oscillator energy on the Schwartz space, satisfy the strongest of the three notions that
+the book announces.
+
+\section{Densities at a point}
+
+In \cite{QM2} a wave function over the joint values $y$ of commuting observables is given by continuous linear
+functionals: $(U\psi)(y)=e_y(\psi)$, where $e_y\in V'$ is the eigenstate with the value $y$. Then $|e_y(\psi)|^2$ is the
+probability density at the value $y$.
+
+\begin{proposition}\label{prop:density}
+Let $e\neq0$ be a continuous linear functional on $V$. Then $F(\rho)=\sum_ip_i|e(\psi_i)|^2$ is a statistical quantity
+on $\Dens(V)$. It is given by an observable on $V$ if and only if $e=\bk w{\cdot}$ with a vector $w\in\Hil$. If
+it is not, every random variable with the mean $F$ has an infinite mean square on every ensemble with
+$F(\rho)\neq0$.
+\end{proposition}
+
+\begin{proof}
+$e$ is bounded by one of the semi-norms of $V$, so $|e(\psi)|^2\le K\|C\psi\|^2$, and $F$ is affine. This is (b) of
+Theorem~\ref{thm:quantities}. The form is $b(\varphi,\psi)=\overline{e(\varphi)}\,e(\psi)$. Choose $\psi$ with $e(\psi)\neq0$. Then
+Theorem~\ref{thm:spread}(c) says that $|e(\varphi)|\le c\|\varphi\|$, that is, $e=\bk w\cdot$ with $w\in\Hil$. The
+step (b)$\Rightarrow$(c) of that theorem uses the mean square only on the one state $\psi$. So if $e$ is not of this form, the
+mean square is infinite on every $\rho_\psi$ with $e(\psi)\ne0$, and on every $\rho$ that contains such a state.
+\end{proof}
+
+So the density at $y$ is an observable exactly when the eigenstate with the value $y$ can be normalized. Then
+it is the probability of the state $w$, up to a factor. For a continuous variable no eigenstate can be normalized, and its density at
+a single value has an infinite spread in every measurement, on every ensemble in which it is not zero.
+
+\begin{example}[The density of positions at a point]\label{ex:position}
+Let $V=\Sch(\R)$ with position and momentum, and $F(\rho)=\rho(x_0,x_0)$, in m$^{-1}$. From
+$|\psi(x_0)|^2\le\|\psi\|\,\|\psi'\|$ we get
+\[
+\rho(x_0,x_0)\le\frac1\hbar\,E[P^2|\rho]^{1/2}\qquad\chk .
+\]
+So the density at every point is finite and continuous on $\Dens(V)$. It is not an observable on $V$, by
+Proposition~\ref{prop:density}.
+
+\emph{As a mean of outcomes.} Take a free particle of mass $m$ and switch on a repulsive point interaction of
+strength $g>0$ at $x_0$:
+\[
+H_0=\frac{P^2}{2m},\qquad H_g=\frac{P^2}{2m}+g\,\delta(x-x_0),\qquad
+\rho(x_0,x_0)=\frac{E[H_g|\rho]-E[H_0|\rho]}g\qquad\chk .
+\]
+$H_g$ is the self-adjoint operator of the form $\frac1{2m}\|P\psi\|^2+g|\psi(x_0)|^2$
+\cite[Ex.~10.11]{Schmuedgen2012}. The density at $x_0$ is the increase of the mean energy per
+strength of the interaction. With the coin of Theorem~\ref{thm:means} one reports $\frac2gH_g$ or $-\frac2gH_0$.
+
+\emph{The spread.} The states in the domain of $H_g$ have at $x_0$ a kink
+$\psi'(x_0^+)-\psi'(x_0^-)=\frac{2mg}{\hbar^2}\psi(x_0)$. A state in $\Sch(\R)$ has no kink. So if $\psi(x_0)\neq0$, then $\psi$ is not in the
+domain, and the mean square of the energy $H_g$ is infinite. For $\psi\propto e^{-x^2/(2\ell^2)}$, $x_0=0$ and
+$\ell=\hbar=m=g=1$, with the states resolved up to $K$ modes in a box of length $20$, the difference of the mean energies is
+$0.5642=|\psi(0)|^2$, while the mean square of $H_g$ is $3.6$, $12.0$ and $45.9$ for $K=50$, $200$ and $800$ \chk. By
+Proposition~\ref{prop:density} no other measurement with the same mean avoids this.
+
+\emph{What can be done in practice.} Count the particles in a window $|x-x_0|<\epsilon$ and divide by $2\epsilon$. For every
+$\epsilon$ this is an observable with the outcomes $0$ and $\frac1{2\epsilon}$. Its mean differs from the density at $x_0$ by
+about $\frac{\epsilon^2}6\,\partial_x^2\rho(x,x)$, and its mean square is about $\rho(x_0,x_0)/(2\epsilon)$ \chk. For a precision
+$\delta$ take $\epsilon$ proportional to $\delta^{1/2}$. Then the number of preparations grows like
+$1/(\epsilon\,\delta^2)=\delta^{-5/2}$, and not like $\delta^{-2}$. So the value can be verified to every finite precision, as
+continuity promises. It needs a different apparatus for every precision.
+\end{example}
+
+\begin{example}[The Wigner function at a point]\label{ex:wigner}
+Let $V=\Sch(\R^d)$ and $(x_0,p_0)$ a point of phase space. With the normalization of \cite{QM3},
+\[
+W_\rho(x_0,p_0)=\frac1{(\pi\hbar)^d}\,E[\Pi|\rho],\qquad
+(\Pi\psi)(x)=e^{-\frac{2\,p_0\cdot(x-x_0)}{\imath\hbar}}\,\psi(2x_0-x)\qquad\chk,
+\]
+where $\Pi$ is the reflection about the point $(x_0,p_0)$. It has the two values $\pm1$. So the Wigner function at a point is a bounded
+observable, although the density of positions, which is its integral over the momenta, is not.
+\end{example}
+
+\begin{example}[An operator that is not self-adjoint]\label{ex:symmetric}
+On $\Sch(\R)$ let $T=X^3P+PX^3$. It is an observable on $V$, and $\tr(T\rho)$ is a statistical quantity. But $T$ has no
+self-adjoint extension in $L^2(\R)$ \cite[Sect.~6]{QM2}. By Theorem~\ref{thm:spread} there is a random variable with
+the mean $\tr(T\rho)$ and the mean square $M_T(\rho)$. It is a measurement on the particle and an
+auxiliary system, not the distribution of the values of a self-adjoint operator of the particle alone. $T$ generates no unitary
+group.
+\end{example}
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Settled.} For every quantum vector space: the form of all statistical quantities
+(Theorem~\ref{thm:quantities}); that all of them are means of outcomes (Theorem~\ref{thm:means}); that those given by
+operators are the ones with finite spread (Theorem~\ref{thm:spread}). The status of densities at a point
+(Proposition~\ref{prop:density}).
+
+\paragraph{The conjecture of the book.}
+\begin{enumerate}
+\item For $D(\Hil)$ with the trace norm it is true, and $X$ is bounded (Corollary~\ref{cor:hilbert}).
+\item For the ensembles over a quantum vector space it is false as stated. The density at a point has no operator. $T$ has an
+  operator, but not a self-adjoint one.
+\item It becomes true in two forms. Every statistical quantity is $\tr(G\,C\rho C^\dagger)$. And every statistical quantity that is the mean
+  of outcomes with a finite mean square is $\tr(A\rho)$ with $A$ symmetric on all of $V$.
+\end{enumerate}
+
+\paragraph{Consequences for the companion notes, not yet carried out there.} The second open item of \cite{QM3} can refer to this
+note. Its statement about the density at a point is correct.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{The topology.} The results are for $\tau_V$. A finer topology has more statistical quantities and a coarser one has
+  fewer (Remark~\ref{rem:topology}). Whether the topology of verifiable statements about the ensembles over $V$ is $\tau_V$ belongs
+  to the third open item of \cite{QM3}.
+\item \emph{Generators.} QM-OBS and the spectral theorem \cite{QM2} need observables that generate transformations.
+  Is there a condition on the random variable, in terms of outcomes, that singles out the
+  self-adjoint operators on $\Hil$ among the symmetric ones? That the effects $E(B)$ are projectors is one. A reason for it from the
+  assumptions of the book is missing.
+\item \emph{Classical ensembles.} The book proves the analogue of Corollary~\ref{cor:hilbert} for classical ensemble
+  spaces. The analogue of Theorem~\ref{thm:spread} for classical ensembles with finite moments has not been worked out.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} Keep the definition of a statistical quantity. It includes the densities at a point, which can be
+verified to every finite precision. Call a statistical quantity an \emph{observable} if it is the mean of a random variable with a finite mean
+square on every ensemble. Then QM-OBS needs no operators as an assumption: an observable is a symmetric operator defined on
+the whole state space, by Theorem~\ref{thm:spread}, and its continuity is automatic \cite[Lem.~3]{QM3}. Replace the
+conjecture by Corollary~\ref{cor:hilbert} for $D(\Hil)$ and by Theorems~\ref{thm:quantities} and~\ref{thm:spread} for the
+ensembles over a quantum vector space.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\small
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev. Math.
+  Phys. \textbf{28} (2016) 1630001, arXiv:1503.04086. Numbering as in arXiv v1.
+\bibitem{QM2} R.~Stephan, \emph{The spectral theorem on Fréchet spaces}, note on the open problem
+  \lbl{rp-qm-spectralTheoremFrechet}, \texttt{book-problems/QM2.tex} in this repository (2026).
+\bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem
+  \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3.tex} in this repository (2026).
+\bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of
+  \cite{QM3}, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
+\bibitem{Schmuedgen} K.~Schmüdgen, \emph{Unbounded Operator Algebras and Representation Theory}, Operator
+  Theory: Advances and Applications \textbf{37}, Birkhäuser, Basel (1990).
+\bibitem{Schmuedgen2012} K.~Schmüdgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space}, Graduate Texts
+  in Mathematics \textbf{265}, Springer, Dordrecht (2012).
+\end{thebibliography}
+
+\end{document}
