@@ -112,6 +112,8 @@ File & Content \\
   mixture complete; which infinite mixtures converge \\
 \lean{DiscreteClassical/EntropyDiscontinuity} & ES4 Theorem~18(c), discrete classical case: the entropy is
   not continuous for $D$ \\
+\lean{DiscreteClassical/BoundedEnergy} & ES4 Section~7, after Theorem~18, discrete classical case:
+  $\tau_S$ and $\tau_D$ agree at bounded energy, exactly if the partition function is finite at every temperature \\
 \lean{DiscreteClassical/InfiniteEntropy} & ES4 Example~10: the space is not complete for $D$; which
   mixtures of point masses converge \\
 \lean{DiscreteClassical/FiniteMean} & ES4 Remark~22, discrete classical case: the distributions for which
@@ -132,6 +134,8 @@ File & Content \\
   case \\
 \lean{ContinuousClassical/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, continuous classical case \\
 \lean{ContinuousClassical/EntropyDiscontinuity} & ES4 Theorem~18(c), continuous classical case \\
+\lean{ContinuousClassical/BoundedEnergy} & ES4 Section~7, after Theorem~18, continuous classical case: a
+  bounded energy does not make the entropy continuous \\
 \lean{ContinuousClassical/InfiniteMixture} & ES4 Proposition~21; which infinite mixtures converge; a
   finite volume makes the space mixture complete \\
 \lean{ContinuousClassical/NotMixtureComplete} & ES4 Example~20: in a phase space the continuous classical
@@ -162,6 +166,14 @@ File & Content \\
   satisfies the axioms too \\
 \lean{FiniteQuantum/MixtureComplete} & ES4 Theorem~19, quantum case in finite dimension: the space is
   compact, and every infinite mixture converges \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
 \lean{Quantum/Basic} & the density operators of finite entropy on a Hilbert space of any dimension, as
   a convex space \\
 \lean{Quantum/MixingDistance} & ES4 Proposition~16, quantum case in any dimension \\
@@ -171,6 +183,8 @@ File & Content \\
   of the quantum space \\
 \lean{Quantum/EntropyDiscontinuity} & ES4 Theorem~18(c), quantum case: $\tau_S = \tau_D$ only in finite
   dimension; at bounded energy \\
+\lean{Quantum/BoundedEnergy} & ES4 Section~7, after Theorem~18, quantum case: at bounded energy the partition
+  function has to be finite at every temperature \\
 \lean{Quantum/FiniteCutoff} & density operators as limits of density matrices: an embedding and a cutoff that
   preserve mixtures \\
 \lean{Quantum/BrietHarremoes} & ES4 Proposition~17, equations~(3) and~(4), quantum case in any dimension \\
@@ -773,6 +787,57 @@ Section~9, $p^{(n)}$ converges for $D$ and $MS$, but not for $\tau_S$ &
 \end{tabularx}
 \end{center}
 
+\emph{Bounded energy, discrete classical case.} Let the outcome $i$ have the energy $N_i \ge 0$, and let
+$Z(\beta) = \sum_ie^{-\beta N_i}$. In nats, $\eta(x) \le \beta N_ix + e^{-1-\beta N_i}$ for $0 \le x \le 1$, so
+\[
+\beta\langle N\rangle_a + e^{-1}Z(\beta) - S(a)
+= \sum_i\bigl(\beta N_ia_i + e^{-1-\beta N_i} - w_i\,\eta(a_i)\bigr)
+\]
+is a series of non-negative terms, for all weights $0 < w_i \le 1$. Its terms are continuous for $D$, and so are the
+non-negative terms of $S$. By Fatou's lemma $S$ and $\beta\langle N\rangle - S$ are lower semicontinuous. If
+$D(u_n,a) \to 0$, the first gives $\liminf S(u_n) \ge S(a)$, and the second
+$\limsup S(u_n) \le S(a) + \beta(\limsup\langle N\rangle_{u_n} - \langle N\rangle_a)$. With
+$\langle N\rangle_{u_n} \le h$ and $Z(\beta) < \infty$ for all $\beta > 0$ this is the statement of the note. With
+$\langle N\rangle_{u_n} \to \langle N\rangle_a$ a single $\beta$ is enough. The proof does not need the cutoff of the surprisal,
+because here the outcomes are the same for all $n$. In the quantum case the eigenvectors change.
+
+The condition on $Z$ is also necessary, if the weights are bounded below by $c > 0$. If for large $n$ at most
+$e^{\beta n/2}$ outcomes had $N_i \le n$, $Z(\beta)$ would be finite
+(\lean{DiscreteClassical.FiniteMean.summable_exp_of_card_le}). So if $Z(\beta) = \infty$, there are infinitely many $n$
+with more than $e^{\beta n/2}$ such outcomes. Replace a fixed outcome with the probability $\frac1{n+1}$ by one of them.
+This raises the mean energy by at most one, $D \le \frac1{n+1}$, and the entropy is at least
+$\frac{c}{n+1}\cdot\frac{\beta n}2 \ge c\frac\beta4$.
+
+The example of the note is the type \lean{DiscreteClassical.DoublingLevels} of the pairs of $j \in \mathbb N$ and a number below
+$2^j$, with the energy $j\epsilon$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note, after Theorem~18 & Lean \\
+\midrule
+At bounded energy $D \to 0$ implies convergence in $\tau_S$ &
+  \lean{DiscreteClassical.FiniteMean.tendsto_of_mean_le} \\
+$S \le \beta\langle N\rangle + e^{-1}Z(\beta)$ in nats & \lean{DiscreteClassical.FiniteMean.weightedEntropy_le} \\
+Every temperature is needed & \lean{DiscreteClassical.FiniteMean.forall_summable_exp_iff},
+  \lean{DiscreteClassical.FiniteMean.exists_mean_le_le_weightedEntropy} \\
+$2^j$ states of energy $j\epsilon$: $Z(\beta)$ is finite only for $\beta\epsilon > \ln2$ &
+  \lean{DiscreteClassical.DoublingLevels.summable_exp_iff} \\
+the mean energy of $p^{(n)}$ is $\epsilon$ & \lean{DiscreteClassical.DoublingLevels.mean_heat} \\
+$D(p^{(n)},\delta_0) = \frac1n$, and the entropy tends to one bit &
+  \lean{DiscreteClassical.DoublingLevels.mixingDistance_heat},
+  \lean{DiscreteClassical.DoublingLevels.tendsto_weightedEntropy_heat},
+  \lean{DiscreteClassical.DoublingLevels.not_tendsto_heat} \\
+The series for $\beta\langle H\rangle + Z(\beta)/e - S$ & \lean{DiscreteClassical.FiniteMean.hasSum_defect},
+  \lean{DiscreteClassical.FiniteMean.entropyTerm_le} \\
+The free energy is lower semicontinuous &
+  \lean{DiscreteClassical.FiniteMean.eventually_lt_mean_sub_weightedEntropy} \\
+If the mean energy converges, one temperature is enough &
+  \lean{DiscreteClassical.FiniteMean.tendsto_of_tendsto_mean} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{Example~10.} An infinite mixture converges to an ensemble $m$ of the space for $D$ exactly when it does
 in $\tau_S$, because in both cases $m$ has the probabilities $\sum_jp_je_j(i)$. The mixture
 $\sum_jp_j\delta_j$ converges exactly when $H(p) < \infty$. For the weights
@@ -894,6 +959,16 @@ Theorem~18(c), continuous classical case & \lean{ContinuousClassical.lt_mixingTo
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\emph{Bounded energy, continuous classical case.} Here a bound on the energy does not help. Let $\mu$ have no atoms and
+let $N \ge 0$ be any measurable function. There is a set $s$ of finite non-zero volume on which $N$ is bounded, and it
+has parts $t_n$ of volume $2^{-n}\mu(s)$. Replace a density $a$ of finite mean with the probability $\frac1n$ by the uniform
+distribution on $t_n$. This gives $u_n$ with $D(u_n,a) \le \frac1n$ and $\langle N\rangle_{u_n} \to \langle N\rangle_a$. The two entropy inequalities enclose
+$S(u_n)$ between $(1-\frac1n)S(a) + \frac1n\log\mu(s) - 1$ bit and the same plus $I(\frac1n)$, so
+$S(u_n) \to S(a) - 1$ bit (\lean{ContinuousClassical.FiniteMean.exists_tendsto_diffEntropy_sub_log_two}). The partition
+function plays no role. For harmonic oscillators it is finite at every temperature
+(\lean{ContinuousClassical.integrable_exp_neg_oscillatorEnergy}), and the statement still fails
+(\lean{ContinuousClassical.exists_tendsto_oscillatorEnergy}).
 
 \emph{Infinite mixtures of densities, Proposition~21.} The only candidate for the limit of $\sum_jp_je_j$ is
 the density $\rho = \sum_jp_j\rho_j$ (\lean{ContinuousClassical.mixL1}). The series converges in $L^1(\mu)$
@@ -1386,6 +1461,11 @@ Proof of (c), the entropy is unbounded & \lean{Quantum.exists_le_vnEntropy}; eve
   \lean{Quantum.exists_tendsto_mixingDistance_not_tendsto} \\
 After Theorem~18, at bounded energy $D \to 0$ implies convergence in $\tau_S$ &
   \lean{Quantum.tendsto_of_energy_le} \\
+Every temperature is needed & \lean{Quantum.forall_summable_exp_iff}; the energy of $\rho_a$ is the mean energy
+  of $a$, \lean{Quantum.energy_mixOrthonormal} \\
+$2^j$ states of energy $j\epsilon$: the energy is $\epsilon$, $D \to 0$, and the entropy tends to one bit &
+  \lean{Quantum.energy_heat}, \lean{Quantum.tendsto_mixingDistance_heat}, \lean{Quantum.tendsto_vnEntropy_heat},
+  \lean{Quantum.not_tendsto_heat} \\
 Equation~(6), $S_K$ is continuous for $D$ & \lean{QuantumMechanics.tendsto_eigenSum} \\
 The tail, $R_K(\rho) \le \beta\langle H\rangle_\rho + e^{-K-1}Z(\beta)$ in nats &
   \lean{QuantumMechanics.tailSum_le} \\
@@ -1753,9 +1833,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \begin{itemize}
 \item ES4 Remark~3, and the value $H(p) \approx 2.362$ bits in Remark~22, which is checked by
   \lean{ES4-check.py}.
-\item ES4 Section~7, after Theorem~18: at bounded energy only the quantum case is formalized, not the discrete
-  classical one. The two examples in the paragraph ``Meaning'' (levels whose number grows exponentially
-  with the energy, and the continuous classical case) are not formalized either.
+\item ES4 Section~7, after Theorem~18: that $S_{\max}(U)/U \to 0$ follows from the inequality
+  $S \le \beta\langle N\rangle + e^{-1}Z(\beta)$, which is formalized, but is not stated in Lean.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
@@ -1794,6 +1873,9 @@ The formalization supplies the following points that the notes leave implicit:
 \item ES4 Theorem~19 had cited Wehrl for the lower semicontinuity of the quantum entropy. The splitting into head and
   tail, which Lean uses at bounded energy, proves it directly. The note now has both, in the paragraph after
   Theorem~18 and in the proof of Theorem~19.
+\item ES4 Section~7, after Theorem~18: the note had shown only by an example that the partition function has to be finite at every
+  temperature. It is necessary in every case. If the mean energies converge, one temperature is enough in the
+  discrete classical case. Both were found during the formalization and then added to the note.
 \item ES4 Remark~22 says that completeness must be asked relative to the entropy and all quantities whose means must
   be finite. In the continuous classical case this is the right notion for a quantity $N$, with $\mu$ without atoms,
   exactly when $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$, for the energy when a canonical ensemble

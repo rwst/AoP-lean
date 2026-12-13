@@ -476,6 +476,38 @@ for n in range(1, 8):
 print(f'ok   bounded energy: power traces (margin {mp.nstr(m_pow, 3)}), scalar tail bound (margin {mp.nstr(m_scal, 3)}, equality at lam = b), '
       f'R_K <= (beta <H> + 2^-K Z/e) log e (margin {mp.nstr(m_tail, 3)}); p^(n) on 2^n states of energy n eps has mean energy eps')
 
+# the conditions for bounded energy
+Es, E0s, bs = sp.symbols('E E_0 beta', positive=True)
+# fraction E_0/E of the uniform distribution on e^(beta E/2) states has entropy beta E_0/2 log e
+assert sp.simplify(E0s/Es*sp.log(sp.exp(bs*Es/2))/sp.log(2) - bs*E0s/2/sp.log(2)) == 0
+# 2^j states of energy j eps: terms 2^j e^(-beta j eps) = q^j with q = 2 e^(-beta eps) < 1 iff beta eps > ln 2
+xs = sp.symbols('x', real=True)
+assert sp.solveset(2*sp.exp(-xs) < 1, xs, sp.S.Reals) == sp.Interval.open(sp.log(2), sp.oo)
+# the component on a volume 2^-n V takes one bit: exact entropy of the mixture with a disjoint component
+ns, Vs, Ss = sp.symbols('n V S', positive=True)
+Smix = (1 - 1/ns)*Ss + (-(1/ns)*sp.log(1/ns) - (1 - 1/ns)*sp.log(1 - 1/ns))/sp.log(2) + (sp.log(Vs)/sp.log(2) - ns)/ns
+assert sp.simplify(sp.limit(Smix, ns, sp.oo) - (Ss - 1)) == 0
+# numerically: the component lies inside the support of rho = uniform on volume 1
+for n in (10, 100, 1000):
+    f_, v_ = mp.mpf(1)/n, mp.mpf(2)**-n
+    h_, g_ = (1 - f_) + f_/v_, 1 - f_
+    S_ = -v_*h_*mp.log(h_, 2) - (1 - v_)*g_*mp.log(g_, 2)
+    assert abs(S_ + 1) < 3*mp.log(n, 2)/n
+# beta <H> + Z/e - S/log e as a series of non-negative terms
+m_free = mp.inf
+for trial in range(300):
+    nd = random.randint(2, 8)
+    pk, En = [mp.mpf(x) for x in rnd_dist(nd)], [mp.mpf(random.randint(0, 50))/10 for _ in range(nd)]
+    be = mp.mpf(random.randint(1, 30))/10
+    terms = [be*e*x + mp.exp(-1 - be*e) - (x*mp.log(1/x) if x > 0 else 0) for e, x in zip(En, pk)]
+    m_free = min(m_free, min(terms))
+    S_bits = sum(x*mp.log(1/x, 2) for x in pk if x > 0)
+    assert abs(sum(terms) - (be*sum(e*x for e, x in zip(En, pk)) + sum(mp.exp(-be*e) for e in En)/mp.e
+                             - S_bits/loge)) < mp.mpf(10)**-30
+assert m_free >= 0
+print(f'ok   conditions for bounded energy: dilution by E_0/E keeps beta E_0/2 log e; 2^j levels need beta eps > ln 2; '
+      f'a component on volume 2^-n V takes one bit; free-energy series non-negative (margin {mp.nstr(m_free, 3)})')
+
 # weighted entropy S_w = -sum w_i p_i log p_i: axioms hold, MS(delta_i, delta_j) = (w_i + w_j)/2, D = 1
 wi, wj = sp.symbols('w_i w_j', positive=True)
 half = R(1, 2)

@@ -34,6 +34,7 @@ A bound on the energy excludes this. Let the Hamiltonian `H ≥ 0` have the eige
 eigenvalues `ω` and a finite partition function `tr e^{-βH}` for all `β > 0`. Then `D → 0` implies
 convergence in `τ_S` on the density operators of energy at most `h` (Wehrl's theorem,
 `QuantumMechanics.tendsto_vonNeumannEntropy`). The finite-dimensional case is the one with `H = 0`.
+The condition on the partition function is also necessary (`EnsembleSpace.Quantum.BoundedEnergy`).
 
 ## Main definitions
 
@@ -65,6 +66,34 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
 
 /-! ### A vanishing probability that carries one bit of entropy -/
 
+section Dilute
+
+variable {α : Type*} [DecidableEq α] {ψ : α → E} (hψ : Orthonormal ℂ ψ)
+
+lemma mixOrthonormal_pointMass (i : α) :
+    mixOrthonormal hψ (DiscreteClassical.pointMass i) = pureState (ψ i) (hψ.1 i) := by
+  refine DensityOperator.ext ?_
+  simp only [mixOrthonormal, pureState]
+  rw [tsum_eq_single i fun j hj ↦ by simp [DiscreteClassical.pointMass_apply, hj]]
+  simp [DiscreteClassical.pointMass_apply]
+
+/-- The state `ψᵢ`, replaced with the probability `1/(n+1)` by one of finitely many other
+orthonormal states, has the mixing distance `1/(n+1)` from `ψᵢ`. -/
+lemma mixingDistance_mixOrthonormal_dilute {i : α} {s : Finset α} (hs : s.Nonempty) (n : ℕ)
+    (hi : i ∉ s) : mixingDistance (mixOrthonormal hψ (DiscreteClassical.dilute i s hs n))
+      (pureState (ψ i) (hψ.1 i)) = ((n : ℝ) + 1)⁻¹ := by
+  rw [← mixOrthonormal_pointMass hψ]
+  refine le_antisymm ((mixingDistance_mixOrthonormal_le hψ _ _).trans
+    (DiscreteClassical.mixingDistance_dilute_le hs n)) ?_
+  -- the test for `ψᵢ`
+  rw [mixingDistance_comm]
+  refine le_trans (le_of_eq ?_) (sub_le_mixingDistance_mixOrthonormal hψ _ _ i)
+  rw [DiscreteClassical.dilute, DiscreteClassical.mix_apply,
+    DiscreteClassical.uniform_apply_of_notMem hs hi]
+  simp [DiscreteClassical.pointMass_apply]
+
+end Dilute
+
 section Spread
 
 variable {ψ : ℕ → E} (hψ : Orthonormal ℂ ψ)
@@ -74,29 +103,10 @@ other states `ψᵢ` share the rest equally. -/
 def spread (n : ℕ) : DensityOperator E :=
   mixOrthonormal hψ (DiscreteClassical.spread (.refl ℕ) n)
 
-lemma mixOrthonormal_pointMass (i : ℕ) :
-    mixOrthonormal hψ (DiscreteClassical.pointMass i) = pureState (ψ i) (hψ.1 i) := by
-  refine DensityOperator.ext ?_
-  simp only [mixOrthonormal, pureState]
-  rw [tsum_eq_single i fun j hj ↦ by simp [DiscreteClassical.pointMass_apply, hj]]
-  simp [DiscreteClassical.pointMass_apply]
-
 /-- `D(ρ⁽ⁿ⁾, |ψ₀⟩⟨ψ₀|) = 1/n`. -/
 lemma mixingDistance_spread (n : ℕ) :
-    mixingDistance (spread hψ n) (pureState (ψ 0) (hψ.1 0)) = ((n : ℝ) + 1)⁻¹ := by
-  have h := DiscreteClassical.mixingDistance_spread (w := 1) (.refl ℕ) n
-  simp only [Function.Embedding.refl_apply] at h
-  rw [← mixOrthonormal_pointMass hψ, spread]
-  refine le_antisymm ((mixingDistance_mixOrthonormal_le hψ _ _).trans_eq h) ?_
-  -- the test for `ψ₀`
-  rw [mixingDistance_comm]
-  refine le_trans (le_of_eq ?_) (sub_le_mixingDistance_mixOrthonormal hψ _ _ 0)
-  have h₀ := DiscreteClassical.uniform_apply_of_notMem (w := 1)
-    (DiscreteClassical.others_nonempty (.refl ℕ) n)
-    (DiscreteClassical.zero_notMem_others (.refl ℕ) n)
-  simp only [Function.Embedding.refl_apply] at h₀
-  rw [DiscreteClassical.spread, DiscreteClassical.mix_apply, h₀]
-  simp [DiscreteClassical.pointMass_apply]
+    mixingDistance (spread hψ n) (pureState (ψ 0) (hψ.1 0)) = ((n : ℝ) + 1)⁻¹ :=
+  mixingDistance_mixOrthonormal_dilute hψ _ _ (DiscreteClassical.zero_notMem_others (.refl ℕ) n)
 
 /-- `S(ρ⁽ⁿ⁾) = I(1/n) + log 2`: `I(1/n)` and one bit. -/
 lemma vnEntropy_spread (n : ℕ) :

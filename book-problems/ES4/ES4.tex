@@ -783,15 +783,47 @@ component of weight $\frac1n$ has a mean energy of at most $nh$. It contributes 
 $\frac1nS_{\max}(nh)\to0$ to the entropy. So the entropy is an independent condition on limits only if the
 energy is not bounded. The statement needs two things:
 \begin{itemize}
-\item \emph{Every temperature.} Let there be $2^j$ states of energy $j\epsilon$ for every $j\ge0$. Then $Z(\beta)$ is
-  finite only for $\beta\epsilon>\ln2$, so there is a highest temperature, and a further bit of entropy never
-  costs more than $\epsilon$. In the example of (c) take the $2^n$ states of energy $n\epsilon$. The mean energy of
-  $p^{(n)}$ is $\frac1n\,n\epsilon=\epsilon$ for every $n$ \chk, and the entropy still tends to one bit instead of
-  zero.
-\item \emph{Entropy bounded below.} In the continuous classical case the statement fails. Mix a fraction $\frac1n$ of the uniform
-  distribution on a region of volume $2^{-n}$ into a fixed ensemble. This lowers the
-  entropy by one bit in the limit, and the region can be chosen at low energy.
+\item \emph{Every temperature.} If $Z(\beta)=\infty$ for some $\beta>0$, the statement is false. For then there are
+  arbitrarily high energies $E$ with more than $e^{\beta E/2}$ states $|k\rangle$ of energy at most $E$. If there were
+  at most $e^{\beta E/2}$ of them from some energy on, $Z(\beta)$ would be finite. Fix an energy $E_0$, and replace one
+  state $|k_0\rangle$ with the probability $E_0/E$ by one of these states, each equally likely. The mean energy
+  increases by at most $E_0$, and $D\le E_0/E\to0$. But the entropy stays above
+  $\frac{E_0}E\log e^{\beta E/2}=\frac12\beta E_0\log e$ \chk, while $|k_0\rangle$ has entropy zero.
+
+  For example, let there be $2^j$ states of energy $j\epsilon$ for every $j\ge0$. Then
+  $Z(\beta)=\sum_j2^je^{-\beta j\epsilon}$ is finite only for $\beta\epsilon>\ln2$ \chk, so there is a highest temperature,
+  and a further bit of entropy never costs more than $\epsilon$. In the example of (c) take the $2^n$ states of energy
+  $n\epsilon$. The mean energy of $p^{(n)}$ is $\frac1n\,n\epsilon=\epsilon$ for every $n$ \chk, and the entropy still
+  tends to one bit instead of zero.
+\item \emph{Entropy bounded below.} In the continuous classical case the statement is false, even if $Z(\beta)$ is finite at
+  every temperature, as for harmonic oscillators. Take a region of finite volume $V$ in which the energy is bounded. Replace a fixed ensemble
+  $\rho$ with the probability $\frac1n$ by the uniform distribution on a part of this region of volume $2^{-n}V$.
+  Then $D\le\frac1n\to0$, and the mean energy converges to the one of $\rho$. But the new component contributes
+  $\frac1n(\log V-n)$ to the entropy, so the entropy tends to $S(\rho)-1$ bit \chk. Classically a sharper preparation
+  costs no energy. In quantum mechanics the sharpest preparations are the pure states, with entropy zero.
 \end{itemize}
+
+\paragraph{If the mean energy converges, one temperature is enough.} Take the discrete classical case, and let $p_k$ be the
+probability of the state $k$. By the inequality above with $K=0$ and $\lambda=p_k$, all terms of the series
+\[
+\beta\langle H\rangle_p+\frac1eZ(\beta)-\frac{S(p)}{\log e}
+=\sum_k\Big(\beta E_kp_k+e^{-1-\beta E_k}-p_k\ln\frac1{p_k}\Big)\qquad\chk
+\]
+are non-negative. If $D(p_n,p)\to0$, each term converges. By Fatou's lemma the sum for $p$ is at most the lower
+limit of the sums for the $p_n$. If $Z(\beta)$ is finite, it cancels, and
+\[
+\limsup_nS(p_n)\le S(p)+\beta\Big(\limsup_n\langle H\rangle_{p_n}-\langle H\rangle_p\Big)\log e .
+\]
+The entropy itself is a sum of non-negative continuous terms, so $\liminf_nS(p_n)\ge S(p)$. Hence, if the mean energies
+converge to the one of the limit, $S(p_n)\to S(p)$ follows from $Z(\beta)<\infty$ at a single temperature. If they are
+only bounded by $h$, the excess is at most $\beta h\log e$ for every $\beta$, which gives the statement above a second
+time.
+
+\paragraph{Meaning.} The left side is $\beta$ times the free energy $F=\langle H\rangle-TS$, up to a constant, with $T=1/(k_B\beta)$
+and $S$ in units of $k_B$ per nat. In a limit for $D$ the free energy can decrease suddenly, but it cannot
+increase. A component whose probability vanishes can add entropy to the $p_n$ only if it also adds energy, at least $k_BT\ln2$ per
+bit. In the example with $2^j$ states of energy $j\epsilon$ the additional bit comes with the additional mean
+energy $\epsilon$, which the limit does not have.
 
 \paragraph{A finer topology for a qubit.} Let $|0\rangle$ be a pure state and $|1\rangle$ the state
 orthogonal to it. For a density operator $\rho$ let $h(\rho)=1-\langle0|\rho|0\rangle$, the
@@ -1062,7 +1094,8 @@ distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harre
 (Proposition~\ref{prop:BH}, with a direct proof); the coarsest admissible topology $\tauS$
 (Theorem~\ref{thm:tauS}), which is not the only
 admissible one in the quantum spaces; the agreement of
-$\tauS$ and $\tau_D$ at bounded energy (after Theorem~\ref{thm:tauS}); mixture completeness of
+$\tauS$ and $\tau_D$ at bounded energy in the discrete classical and quantum spaces, exactly if the partition function is finite at every
+temperature (after Theorem~\ref{thm:tauS}); mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}); the failure for the continuous classical space of infinite volume and a sufficient
 condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}); when bounded entropies and bounded means of
 a quantity suffice for convergence in the classical spaces (Remark~\ref{rem:N}). No step is approximate.

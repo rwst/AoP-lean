@@ -17,13 +17,13 @@ Theorem 18 (c) of the note on ensemble space completeness (`book-problems/ES4/ES
 discrete classical spaces (`EnsembleSpace.DiscreteClassical.Basic`): with infinitely many outcomes
 the topology `τ_S` of `D + |ΔS|` is strictly finer than the topology `τ_D` of the mixing distance.
 
-The example is the one of the book. With probability `1 - 1/n` the outcome is a fixed one, `δ₀`; with
-probability `1/n` it is one of `2ⁿ` other outcomes, all equally likely:
+The example is the one of the book. With probability `1 - 1/n` the outcome is a fixed one, `δ₀`;
+with probability `1/n` it is one of `2ⁿ` other outcomes, all equally likely:
 
 `p⁽ⁿ⁾ = (1 - 1/n) δ₀ + (1/n) (uniform on 2ⁿ other outcomes)`.
 
-The mixing distance from `δ₀` is `1/n`. The entropy is `I(1/n) + 1` bits, because the `n` bits of the
-uniform distribution occur with probability `1/n`. So `p⁽ⁿ⁾` tends to `δ₀` for `D`, and by
+The mixing distance from `δ₀` is `1/n`. The entropy is `I(1/n) + 1` bits, because the `n` bits of
+the uniform distribution occur with probability `1/n`. So `p⁽ⁿ⁾` tends to `δ₀` for `D`, and by
 Proposition 17 also for the mixing entropy, but its entropy tends to one bit, not to `S(δ₀) = 0`.
 
 With finitely many outcomes the entropy is a finite sum of continuous functions of the
@@ -35,6 +35,8 @@ weights are bounded below by a positive number. In Lean `n` starts at `0`, so th
 
 * `EnsembleSpace.DiscreteClassical.mixingTopology`: the topology `τ_D` of the mixing distance.
 * `EnsembleSpace.DiscreteClassical.uniform`: the uniform distribution on a finite set of outcomes.
+* `EnsembleSpace.DiscreteClassical.dilute`: an outcome, replaced with the probability `1/n` by one
+  of finitely many others.
 * `EnsembleSpace.DiscreteClassical.spread`: the distributions `p⁽ⁿ⁾`.
 
 ## Main results
@@ -135,45 +137,76 @@ lemma zero_notMem_others (f : ℕ ↪ α) (n : ℕ) : f 0 ∉ others f n := by s
 
 variable [DecidableEq α]
 
-/-- The distribution `p⁽ⁿ⁺¹⁾`: the outcome `f 0` has the probability `1 - 1/(n+1)`, and `2^(n+1)` other
-outcomes share the rest equally. -/
-def spread (f : ℕ ↪ α) (n : ℕ) : Distribution w :=
-  mix (σ (natInv n)) (pointMass (f 0)) (uniform (others f n) (others_nonempty f n))
+/-- The outcome `i` has the probability `1 - 1/(n+1)`, and the outcomes in `s` share the rest
+equally. -/
+def dilute (i : α) (s : Finset α) (hs : s.Nonempty) (n : ℕ) : Distribution w :=
+  mix (σ (natInv n)) (pointMass i) (uniform s hs)
+
+section Dilute
+
+variable {i : α} {s : Finset α} (hs : s.Nonempty) (n : ℕ)
+
+/-- The mixing distance from `δᵢ` is at most `1/(n+1)`. -/
+lemma mixingDistance_dilute_le :
+    mixingDistance (dilute (w := w) i s hs n) (pointMass i) ≤ ((n : ℝ) + 1)⁻¹ := by
+  rw [mixingDistance_comm, dilute]
+  exact (mixingDistance_mix_self_le _ _ _).trans_eq (by simp)
+
+/-- The mixing distance from `δᵢ` is `1/(n+1)` if `i` is not in `s`. -/
+lemma mixingDistance_dilute (hi : i ∉ s) :
+    mixingDistance (dilute (w := w) i s hs n) (pointMass i) = ((n : ℝ) + 1)⁻¹ := by
+  refine le_antisymm (mixingDistance_dilute_le hs n) ?_
+  have := sub_le_tvDist (pointMass (w := w) i) (dilute i s hs n) i
+  rw [← mixingDistance_eq_tvDist, dilute, mix_apply, pointMass_apply,
+    uniform_apply_of_notMem _ hi] at this
+  rw [mixingDistance_comm, dilute]
+  simpa using this
+
+/-- The Shannon entropy is `I(1/(n+1)) + log |s| / (n+1)` if `i` is not in `s`. -/
+lemma weightedEntropy_dilute (hi : i ∉ s) :
+    weightedEntropy (dilute (w := 1) i s hs n) =
+      binEntropy ((n : ℝ) + 1)⁻¹ + ((n : ℝ) + 1)⁻¹ * log s.card := by
+  have horth : IsOrthogonalFor weightedEntropy (pointMass (w := 1) i) (uniform s hs) := by
+    refine isOrthogonalFor_of_disjoint fun j ↦ ⟨?_, fun _ ↦ rfl⟩
+    by_cases hj : j = i
+    · exact Or.inr (hj ▸ uniform_apply_of_notMem _ hi)
+    · exact Or.inl (by simp [pointMass_apply, hj])
+  rw [dilute, horth, weightedEntropy_pointMass, weightedEntropy_uniform_one]
+  simp
+
+/-- If the weights are at least `c`, the entropy is at least `c log |s| / (n+1)`. -/
+lemma le_weightedEntropy_dilute {c : ℝ} (hw : ∀ i, c ≤ w i) :
+    ((n : ℝ) + 1)⁻¹ * (c * log s.card) ≤ weightedEntropy (dilute (w := w) i s hs n) := by
+  have h := weightedEntropy_mix_ge (σ (natInv n)) (pointMass (w := w) i) (uniform s hs)
+  rw [weightedEntropy_pointMass, mul_zero, zero_add, symm_symm, coe_natInv] at h
+  exact (mul_le_mul_of_nonneg_left (le_weightedEntropy_uniform hw hs) (by positivity)).trans h
+
+end Dilute
+
+/-- The distribution `p⁽ⁿ⁺¹⁾`: the outcome `f 0` has the probability `1 - 1/(n+1)`, and `2^(n+1)`
+other outcomes share the rest equally. -/
+def spread (f : ℕ ↪ α) (n : ℕ) : Distribution w := dilute (f 0) (others f n) (others_nonempty f n) n
 
 /-- `D(p⁽ⁿ⁾, δ₀) = 1/n`. -/
 lemma mixingDistance_spread (f : ℕ ↪ α) (n : ℕ) :
-    mixingDistance (spread (w := w) f n) (pointMass (f 0)) = ((n : ℝ) + 1)⁻¹ := by
-  rw [mixingDistance_comm, spread]
-  refine le_antisymm ((mixingDistance_mix_self_le _ _ _).trans_eq (by simp)) ?_
-  have := sub_le_tvDist (pointMass (w := w) (f 0)) (spread f n) (f 0)
-  rw [spread, ← mixingDistance_eq_tvDist, mix_apply, pointMass_apply,
-    uniform_apply_of_notMem _ (zero_notMem_others f n)] at this
-  simpa using this
+    mixingDistance (spread (w := w) f n) (pointMass (f 0)) = ((n : ℝ) + 1)⁻¹ :=
+  mixingDistance_dilute _ _ (zero_notMem_others f n)
+
+/-- `n log 2 / n = log 2`. -/
+lemma inv_mul_log_two_pow (n : ℕ) : ((n : ℝ) + 1)⁻¹ * log (2 ^ (n + 1) : ℕ) = log 2 := by
+  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+  simp [inv_mul_cancel_left₀ hn]
 
 /-- `S(p⁽ⁿ⁾) = I(1/n) + log 2` for the Shannon entropy: `I(1/n)` and one bit. -/
 lemma weightedEntropy_spread (f : ℕ ↪ α) (n : ℕ) :
     weightedEntropy (spread (w := 1) f n) = binEntropy ((n : ℝ) + 1)⁻¹ + log 2 := by
-  have horth : IsOrthogonalFor weightedEntropy (pointMass (w := 1) (f 0))
-      (uniform (others f n) (others_nonempty f n)) := by
-    refine isOrthogonalFor_of_disjoint fun i ↦ ⟨?_, fun _ ↦ rfl⟩
-    by_cases hi : i = f 0
-    · exact Or.inr (hi ▸ uniform_apply_of_notMem _ (zero_notMem_others f n))
-    · exact Or.inl (by simp [pointMass_apply, hi])
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  rw [spread, horth, weightedEntropy_pointMass, weightedEntropy_uniform_one, card_others]
-  simp [inv_mul_cancel_left₀ hn]
+  rw [spread, weightedEntropy_dilute _ _ (zero_notMem_others f n), card_others, inv_mul_log_two_pow]
 
 /-- If the weights are at least `c`, all `p⁽ⁿ⁾` have at least `c` bits of entropy. -/
 lemma le_weightedEntropy_spread {c : ℝ} (hw : ∀ i, c ≤ w i) (f : ℕ ↪ α) (n : ℕ) :
     c * log 2 ≤ weightedEntropy (spread (w := w) f n) := by
-  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-  have h₁ := le_weightedEntropy_uniform hw (others_nonempty f n)
-  have h₂ := weightedEntropy_mix_ge (σ (natInv n)) (pointMass (w := w) (f 0))
-    (uniform (others f n) (others_nonempty f n))
-  rw [weightedEntropy_pointMass, mul_zero, zero_add, symm_symm, coe_natInv] at h₂
-  refine le_trans ?_ h₂
-  rw [card_others, Nat.cast_pow, Nat.cast_ofNat, log_pow, Nat.cast_succ] at h₁
-  rwa [← div_eq_inv_mul, le_div_iff₀ (by positivity), mul_assoc, mul_comm (log 2)]
+  have h := le_weightedEntropy_dilute (i := f 0) (others_nonempty f n) n hw
+  rwa [card_others, mul_left_comm, inv_mul_log_two_pow] at h
 
 /-- `p⁽ⁿ⁾` tends to `δ₀` for the mixing distance. -/
 lemma tendsto_mixingDistance_spread (f : ℕ ↪ α) :
@@ -226,8 +259,8 @@ lemma le_mixingTopology :
   continuous_iff_le_induced.1 <| continuous_iff_continuousAt.2 fun _ ↦
     tendsto_iff_dist_tendsto_zero.2 (tendsto_iff.1 tendsto_id).1
 
-/-- With infinitely many outcomes, and weights bounded below by a positive number, the entropy is not
-continuous for the mixing distance. -/
+/-- With infinitely many outcomes, and weights bounded below by a positive number, the entropy is
+not continuous for the mixing distance. -/
 theorem not_continuous_weightedEntropy [Infinite α] {c : ℝ} (hc : 0 < c) (hw : ∀ i, c ≤ w i) :
     ¬ Continuous[mixingTopology w, _] weightedEntropy := by
   classical
@@ -238,8 +271,8 @@ theorem not_continuous_weightedEntropy [Infinite α] {c : ℝ} (hc : 0 < c) (hw 
     (tendsto_mixingTopology_iff.2 (tendsto_mixingDistance_spread f))
 
 omit [Countable α] [Nonempty α] in
-/-- With finitely many outcomes `D → 0` implies convergence in `τ_S`, for every weight: the entropy is
-a finite sum of continuous functions of the probabilities. -/
+/-- With finitely many outcomes `D → 0` implies convergence in `τ_S`, for every weight: the entropy
+is a finite sum of continuous functions of the probabilities. -/
 lemma tendsto_of_tendsto_mixingDistance [Finite α] {ι : Type*} {l : Filter ι}
     {u : ι → Distribution w} {a : Distribution w}
     (h : Tendsto (fun n ↦ mixingDistance (u n) a) l (𝓝 0)) : Tendsto u l (𝓝 a) := by
