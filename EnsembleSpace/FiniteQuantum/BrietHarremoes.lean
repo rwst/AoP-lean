@@ -114,7 +114,7 @@ private lemma tendsto_mix_zero {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace
 /-! ### The probability of "yes" -/
 
 /-- The probability `Tr (E ρ)` of "yes" in the test with the effect `E`. -/
-def yesProb (E : Matrix n n 𝕜) (ρ : DensityMatrix n 𝕜) : ℝ := RCLike.re (E * ρ.1).trace
+@[expose] def yesProb (E : Matrix n n 𝕜) (ρ : DensityMatrix n 𝕜) : ℝ := RCLike.re (E * ρ.1).trace
 
 lemma continuous_yesProb (E : Matrix n n 𝕜) : Continuous (yesProb E) := by
   unfold yesProb

@@ -438,6 +438,44 @@ for n in range(2, 7):
     assert frac == R(n, 2*(n + 1))
 print('ok   book example: D(p^(n), delta_1) = 1/n, S = I(1/n) + 1, fraction of p^(n) in p^(n+1) = n/(2(n+1)) < 1/2')
 
+# bounded energy: S = S_K + R_K; head: |tr rho^m - tr sigma^m| <= 2 m D; tail:
+# lam (log 1/lam - K) <= (beta E lam + 2^-K e^(-1-beta E)) log e, and averaged
+# R_K(rho) <= (beta <H> + 2^-K/e Z(beta)) log e for H that does not commute with rho
+loge = 1/mp.log(2)
+m_pow, m_scal, m_tail = mp.inf, mp.inf, mp.inf
+for trial in range(60):
+    nd = random.randint(2, 4)
+    A, B = rnd_rho(nd), rnd_rho(nd)
+    Dq = sum(abs(x) for x in eigh(A - B)[0])/2
+    for m in range(1, 7):
+        m_pow = min(m_pow, 2*m*Dq - abs(tr(A**m) - tr(B**m)) if m > 1 else mp.inf)
+    En = [mp.mpf(random.randint(0, 30))/10 for _ in range(nd)]     # H = diag(En)
+    lam = [x for x in eigh(A)[0]]
+    U_ = sum(mp.re(A[k, k])*En[k] for k in range(nd))
+    for K in range(0, 5):
+        be = mp.mpf(random.randint(1, 30))/10
+        Z = sum(mp.exp(-be*x) for x in En)
+        head = sum(x*min(mp.log(1/x, 2), K) for x in lam)
+        tail = sum(x*max(mp.log(1/x, 2) - K, 0) for x in lam)
+        assert abs(head + tail - S_q(A)) < mp.mpf(10)**-40
+        m_tail = min(m_tail, (be*U_ + mp.mpf(2)**-K/mp.e*Z)*loge - tail)
+for trial in range(2000):
+    x, K = mp.mpf(random.random()), mp.mpf(random.randint(0, 8))
+    x = x**random.randint(1, 12)
+    be = mp.mpf(random.random())*3
+    m_scal = min(m_scal, (be*x + mp.mpf(2)**-K*mp.exp(-1 - be))*loge - x*(mp.log(1/x, 2) - K))
+assert m_pow > 0 and m_tail > 0 and m_scal > 0
+# equality of the scalar inequality at lam = b, symbolically
+bE, Ks = sp.symbols('b_E K', nonnegative=True)
+bb = 2**(-Ks)*sp.exp(-1 - bE)
+assert sp.simplify(sp.expand_log(bb*(-sp.log(bb)/sp.log(2) - Ks) - (bE*bb + bb)/sp.log(2), force=True)) == 0
+# 2^j states of energy j eps: p^(n) has mean energy eps for every n
+eps = sp.symbols('epsilon', positive=True)
+for n in range(1, 8):
+    assert sum(R(1, n*2**n)*n*eps for _ in range(2**n)) == eps
+print(f'ok   bounded energy: power traces (margin {mp.nstr(m_pow, 3)}), scalar tail bound (margin {mp.nstr(m_scal, 3)}, equality at lam = b), '
+      f'R_K <= (beta <H> + 2^-K Z/e) log e (margin {mp.nstr(m_tail, 3)}); p^(n) on 2^n states of energy n eps has mean energy eps')
+
 # weighted entropy S_w = -sum w_i p_i log p_i: axioms hold, MS(delta_i, delta_j) = (w_i + w_j)/2, D = 1
 wi, wj = sp.symbols('w_i w_j', positive=True)
 half = R(1, 2)

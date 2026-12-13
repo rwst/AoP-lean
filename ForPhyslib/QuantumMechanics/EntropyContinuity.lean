@@ -44,6 +44,8 @@ On a set of energy at most `h`, choosing `β` and then `K` makes the tail small 
 - `QuantumMechanics.energy_le_of_tendsto`: the energy is lower semicontinuous.
 - `QuantumMechanics.tendsto_vonNeumannEntropy`: **Wehrl's theorem.** If `‖ρₘ - ρ‖₁ → 0` and
   `tr ρₘH ≤ h`, then `S(ρₘ) → S(ρ) < ∞`.
+- `QuantumMechanics.vonNeumannEntropy_le_liminf`: without a bound on the energy the entropy is still
+  lower semicontinuous, because it is the supremum of the heads.
 
 ## iii. Table of contents
 
@@ -51,6 +53,7 @@ On a set of energy at most `h`, choosing `β` and then `K` makes the tail small 
 - B. Eigenvalue sums
 - C. The tail
 - D. Continuity
+- E. Lower semicontinuity
 
 ## iv. References
 
@@ -473,7 +476,8 @@ theorem vonNeumannEntropy_ne_top {ρ : E →L[ℂ] E} (hρ : IsDensityOperator �
     {β : ℝ} (hβ : 0 ≤ β) (hZ : Summable fun k => exp (-(β * ω k))) (hE : energy b ω ρ ≠ ⊤) :
     vonNeumannEntropy ρ ≠ ⊤ := by
   rw [vonNeumannEntropy_eq_add hρ 0]
-  refine ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, ne_top_of_le_ne_top ?_ (tailSum_le (b := b) hρ hω 0 hβ)⟩
+  refine ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, ne_top_of_le_ne_top ?_
+    (tailSum_le (b := b) hρ hω 0 hβ)⟩
   exact ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hE,
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (partitionFn_ne_top hZ)⟩
 
@@ -553,5 +557,49 @@ theorem tendsto_vonNeumannEntropy (hω : ∀ k, 0 ≤ ω k)
   constructor <;> linarith
 
 end Energy
+
+/-! ## E. Lower semicontinuity -/
+
+/-- `x g_K(x) → η(x)` for `K → ∞`. -/
+lemma tendsto_mul_negLogTrunc {x : ℝ} (hx : 0 ≤ x) :
+    Tendsto (fun K : ℕ => x * negLogTrunc K x) atTop (𝓝 (negMulLog x)) := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simp
+  have h : Tendsto (fun K : ℕ => exp (-(K : ℝ))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp tendsto_natCast_atTop_atTop
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [h.eventually_le_const hx] with K hK
+  rw [negLogTrunc, max_eq_left hK, negMulLog]
+  ring
+
+/-- The entropy is the supremum of the heads: `S(ρ) ≤ h` if `∑ᵢ λᵢ g_K(λᵢ) ≤ h` for every `K`. -/
+lemma vonNeumannEntropy_le_of_forall_eigenSum_le {ρ : E →L[ℂ] E} (hρ : IsDensityOperator ρ)
+    {h : ℝ≥0∞} (hh : ∀ K : ℕ, ENNReal.ofReal (eigenSum (negLogTrunc K) ρ) ≤ h) :
+    vonNeumannEntropy ρ ≤ h := by
+  have he := hρ.isEigenbasis
+  have hev := fun i => he.eigenvalue_mem_Icc hρ i
+  rw [he.vonNeumannEntropy_eq hρ, tsum_eq_iSup_sum]
+  refine iSup_le fun s => le_of_tendsto' (tendsto_finsetSum s fun i _ =>
+    ENNReal.tendsto_ofReal (tendsto_mul_negLogTrunc (hev i).1)) fun K => le_trans ?_ (hh K)
+  have hg : ∀ x ∈ Set.Icc (0 : ℝ) 1, |negLogTrunc K x| ≤ K := fun x hx => by
+    rw [abs_of_nonneg (negLogTrunc_nonneg K hx.2)]; exact negLogTrunc_le K x
+  rw [eigenSum_eq _ hρ, ENNReal.ofReal_tsum_of_nonneg
+    (fun i => mul_nonneg (hev i).1 (negLogTrunc_nonneg K (hev i).2)) (he.summable_mul hρ hg)]
+  exact sum_le_tsum s
+
+/-- **The entropy is lower semicontinuous** in the trace norm (Wehrl 1978, Sec. II.D.1): if
+`‖ρₘ - σ‖₁ → 0`, then `S(σ) ≤ lim inf S(ρₘ)`. Both sides can be infinite. -/
+theorem vonNeumannEntropy_le_liminf {α : Type*} {l : Filter α} {ρ : α → E →L[ℂ] E}
+    {σ : E →L[ℂ] E} (hρ : ∀ a, IsDensityOperator (ρ a)) (hσ : IsDensityOperator σ)
+    (h : Tendsto (fun a => traceENorm (ρ a - σ)) l (𝓝 0)) :
+    vonNeumannEntropy σ ≤ liminf (fun a => vonNeumannEntropy (ρ a)) l := by
+  rcases l.eq_or_neBot with rfl | _
+  · simp
+  refine vonNeumannEntropy_le_of_forall_eigenSum_le hσ fun K => ?_
+  rw [← (ENNReal.tendsto_ofReal (tendsto_eigenSum (continuous_negLogTrunc K).continuousOn
+    hρ hσ h)).liminf_eq]
+  exact liminf_le_liminf (.of_forall fun a => by
+    rw [vonNeumannEntropy_eq_add (hρ a) K]
+    exact le_self_add)
 
 end QuantumMechanics

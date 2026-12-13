@@ -644,6 +644,7 @@ rank $N$ that increase to $1$. The operators $P_N\rho P_N/\operatorname{tr}P_N\r
 $\rho$ for $D$, and likewise for $\sigma$. The mixing entropy, and
 $S(\rho_p)-pS(\rho)-\bar pS(\sigma)$ for every $p$, are continuous for $D$
 by~\eqref{eq:gapD} in the proof of Theorem~\ref{thm:tauS}(a), which does not use this proposition.
+The triangle inequality for $\sqrt{MS}$ passes from density matrices to infinite dimension in the same way.
 \end{proof}
 
 \paragraph{Meaning.} The book's upper variability bound says that a random selection between two
@@ -736,6 +737,62 @@ decides exactly these and nothing more. Whether the physical topology is $\tauS$
 for example because some quantities must have finite and continuous expectations, is a
 separate question (Remark~\ref{rem:N}). The axioms do not answer it, not even for a qubit.
 
+\paragraph{At bounded energy the two topologies agree.} The example in (c) puts an entropy of order $n$
+into a component of weight $\frac1n$. Physically this needs energy. Take the quantum case, with a
+Hamiltonian $H=\sum_kE_k|k\rangle\langle k|$, $E_k\ge0$, and write
+$\langle H\rangle_\rho=\operatorname{tr}\rho H$. Let the partition function
+$Z(\beta)=\sum_ke^{-\beta E_k}$ be finite for every $\beta>0$, that is, at every temperature. If
+$D(\rho_n,\rho)\to0$ and $\langle H\rangle_{\rho_n}\le h$ for all $n$, then
+$S(\rho_n)\to S(\rho)$, so $\rho_n\to\rho$ in $\tauS$ (compare \cite[Sec.~II.D]{Wehrl1978}). The discrete
+classical case is the one in which all $\rho_n$ are diagonal in the basis $|k\rangle$.
+
+To see this, let $\lambda_i$ be the eigenvalues of $\rho$ and cut the surprisal $\log\frac1\lambda$ off at
+$K$ bits:
+\begin{equation}\label{eq:head}
+S(\rho)=S_K(\rho)+R_K(\rho),\qquad
+S_K(\rho)=\sum_i\lambda_i\min\Big(\log\frac1{\lambda_i},K\Big),\qquad
+R_K(\rho)=\sum_i\lambda_i\Big(\log\frac1{\lambda_i}-K\Big)^+.
+\end{equation}
+
+\emph{The head $S_K$ is continuous for $D$}, at any energy. The function $\min(\log\frac1\lambda,K)$ is continuous
+on $[0,1]$, so it is a uniform limit of polynomials $q(\lambda)$, and $\sum_i\lambda_i=1$. So it suffices that
+$\operatorname{tr}\rho^m$ is continuous for $D$ for $m\ge1$. This holds because
+$\rho^m-\sigma^m=\sum_{j<m}\rho^j(\rho-\sigma)\sigma^{m-1-j}$ gives
+$|\operatorname{tr}\rho^m-\operatorname{tr}\sigma^m|\le m\operatorname{tr}|\rho-\sigma|=2m\,D(\rho,\sigma)$ \chk.
+
+\emph{The tail $R_K$ is small at bounded energy.} Let $E\ge0$ and $b=2^{-K}e^{-1-\beta E}$. The inequality
+$\ln z\le z-1$ with $z=b/\lambda$ gives
+\[
+\lambda\Big(\log\frac1\lambda-K\Big)\le(\beta E\lambda+b)\log e\qquad\chk,
+\]
+and the right side is not negative, so the same bound holds for the positive part. Let $|i\rangle$ be the eigenvectors of
+$\rho$. Take the inequality with $\lambda=\lambda_i$ and $E=E_k$, multiply it by $|\langle k|i\rangle|^2$ and sum
+over $i$ and $k$. These weights have the sum one over $k$ and over $i$, and
+$\sum_{ik}|\langle k|i\rangle|^2\lambda_iE_k=\langle H\rangle_\rho$. Hence, for every $\beta>0$ and $K\ge0$,
+\[
+R_K(\rho)\le\Big(\beta\langle H\rangle_\rho+\frac{2^{-K}}eZ(\beta)\Big)\log e\qquad\chk.
+\]
+Choose first $\beta$ small and then $K$ large. This makes $R_K(\rho_n)$ small for all $n$ together, and also
+$R_K(\rho)$, because $\langle H\rangle_\rho\le h$ by Fatou's lemma. With the continuity of $S_K$ this gives
+$S(\rho_n)\to S(\rho)$.
+
+\paragraph{Meaning.} By the last inequality with $K=0$ the largest entropy $S_{\max}(U)$ at the mean energy $U$ is at most
+$(\beta U+\frac1eZ(\beta))\log e$ for every $\beta>0$. So $S_{\max}(U)/U\to0$ for $U\to\infty$: the hotter the system, the
+more energy a further bit of entropy costs, and the cost $k_BT\ln2$ has no upper limit. If the mean energy of $\rho_n$ is at most $h$, a
+component of weight $\frac1n$ has a mean energy of at most $nh$. It contributes at most
+$\frac1nS_{\max}(nh)\to0$ to the entropy. So the entropy is an independent condition on limits only if the
+energy is not bounded. The statement needs two things:
+\begin{itemize}
+\item \emph{Every temperature.} Let there be $2^j$ states of energy $j\epsilon$ for every $j\ge0$. Then $Z(\beta)$ is
+  finite only for $\beta\epsilon>\ln2$, so there is a highest temperature, and a further bit of entropy never
+  costs more than $\epsilon$. In the example of (c) take the $2^n$ states of energy $n\epsilon$. The mean energy of
+  $p^{(n)}$ is $\frac1n\,n\epsilon=\epsilon$ for every $n$ \chk, and the entropy still tends to one bit instead of
+  zero.
+\item \emph{Entropy bounded below.} In the continuous classical case the statement fails. Mix a fraction $\frac1n$ of the uniform
+  distribution on a region of volume $2^{-n}$ into a fixed ensemble. This lowers the
+  entropy by one bit in the limit, and the region can be chosen at low energy.
+\end{itemize}
+
 \paragraph{A finer topology for a qubit.} Let $|0\rangle$ be a pure state and $|1\rangle$ the state
 orthogonal to it. For a density operator $\rho$ let $h(\rho)=1-\langle0|\rho|0\rangle$, the
 probability of ``no'' in the test for $|0\rangle$, and
@@ -792,8 +849,9 @@ Here $S\ge0$. Let $\sup_nS(m_n)<\infty$. (1) The partial mixtures are $D$-Cauchy
 converge in total variation (trace norm) to a distribution (density operator) $m$, because
 those form a closed set. (2) Concavity and $S\ge0$ give $S(m_{n'})\ge\frac{P_n}{P_{n'}}S(m_n)$,
 so $\liminf_{n'}S(m_{n'})\ge P_nS(m_n)$ for every $n$, and the bounded sequence $S(m_n)$
-converges to some $s$. (3) The entropy is lower semicontinuous on all distributions (Fatou's
-lemma) and on all density operators \cite[Sec.~II.D.1]{Wehrl1978}, so $S(m)\le s$. (4) $m$
+converges to some $s$. (3) The entropy is lower semicontinuous for $D$ on all distributions and on
+all density operators, with values in $[0,\infty]$, because by~\eqref{eq:head} it is the supremum over $K$ of
+the functions $S_K$, which are continuous for $D$. So $S(m)\le s$. (4) $m$
 has $m_n$ as a component with weight $P_n$, and concavity, which holds on the whole space with
 values in $[0,\infty]$, gives $S(m)\ge P_nS(m_n)$, hence $S(m)\ge s$. So $S(m)=s$ is finite,
 $m\in\Ens$, and $m_n\to m$ in $\tauS$. Theorem~\ref{thm:sub} applies with $s_0=0$, since $D$
@@ -1003,9 +1061,9 @@ $\tau$ is shown in \cite{ES4op1}.
 distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
 (Proposition~\ref{prop:BH}, with a direct proof); the coarsest admissible topology $\tauS$
 (Theorem~\ref{thm:tauS}), which is not the only
-admissible one in the quantum spaces; mixture completeness of
-the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
-semicontinuity from Wehrl); the failure for the continuous classical space of infinite volume and a sufficient
+admissible one in the quantum spaces; the agreement of
+$\tauS$ and $\tau_D$ at bounded energy (after Theorem~\ref{thm:tauS}); mixture completeness of
+the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}); the failure for the continuous classical space of infinite volume and a sufficient
 condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}); when bounded entropies and bounded means of
 a quantity suffice for convergence in the classical spaces (Remark~\ref{rem:N}). No step is approximate.
 

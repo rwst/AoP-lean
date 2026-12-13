@@ -34,9 +34,9 @@ This log records which statements of the note on ensemble space completeness
 the notes, and any problems found in them. It covers the general part of the notes: everything
 that holds in every ensemble space. The discrete and the continuous classical space and the
 quantum space of a system of any dimension are models in Lean, together with the
-weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). For
-the quantum space of an infinite-dimensional system the axioms, the mixing distance and Theorem~18(a)
-and~(c) are formalized, but not the remaining results of Sections 7 and 8 (Section~\ref{sec:not}).
+weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). All
+numbered results of ES4, Section~7, on the three standard cases are formalized, for quantum systems also in
+infinite dimension. What is left is listed in Section~\ref{sec:not}.
 
 \section*{Setup}
 
@@ -171,6 +171,12 @@ File & Content \\
   of the quantum space \\
 \lean{Quantum/EntropyDiscontinuity} & ES4 Theorem~18(c), quantum case: $\tau_S = \tau_D$ only in finite
   dimension; at bounded energy \\
+\lean{Quantum/FiniteCutoff} & density operators as limits of density matrices: an embedding and a cutoff that
+  preserve mixtures \\
+\lean{Quantum/BrietHarremoes} & ES4 Proposition~17, equations~(3) and~(4), quantum case in any dimension \\
+\lean{Quantum/CoarsestTopology} & ES4 Theorem~18(b), quantum case in any dimension \\
+\lean{Quantum/MixtureComplete} & ES4 Theorem~19, quantum case in any dimension \\
+\lean{Quantum/SqrtMixingEntropy} & $\sqrt{MS}$ is a metric, quantum case in any dimension \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
   that rarely succeed \\
 \lean{UnreliableChannels/MixingDistance} & ES4-op1 Example~4: the mixing distance, which is not
@@ -1126,7 +1132,7 @@ to a test. Lean follows it, in nats and with these differences.
   to real ones by the embedding of $\mathbb R$ in $\mathbb C$.
 \item That the derivative of $S(\rho_p) - I(x_p)$ does not increase is proved from its upper right
   derivatives, with Mathlib's fencing theorem in place of the division into small intervals.
-\item The passage to infinite dimension, by projectors of finite rank, is not formalized.
+\item The passage to infinite dimension is described below, after Theorem~18(c).
 \end{itemize}
 The positive definite density matrices are dense (\lean{FiniteQuantum.dense_posDef}), and $D$ is
 continuous (\lean{FiniteQuantum.continuous_mixingDistance}). Neither the monotonicity of the relative
@@ -1378,8 +1384,84 @@ Proof of (c), $S = I(\frac1n) + 1 \to 1$ bit & \lean{Quantum.vnEntropy_spread},
   \lean{Quantum.tendsto_vnEntropy_spread}, \lean{Quantum.not_tendsto_spread} \\
 Proof of (c), the entropy is unbounded & \lean{Quantum.exists_le_vnEntropy}; every $\rho$ is such a limit,
   \lean{Quantum.exists_tendsto_mixingDistance_not_tendsto} \\
-At bounded energy $D \to 0$ implies convergence in $\tau_S$ (not in the note) &
+After Theorem~18, at bounded energy $D \to 0$ implies convergence in $\tau_S$ &
   \lean{Quantum.tendsto_of_energy_le} \\
+Equation~(6), $S_K$ is continuous for $D$ & \lean{QuantumMechanics.tendsto_eigenSum} \\
+The tail, $R_K(\rho) \le \beta\langle H\rangle_\rho + e^{-K-1}Z(\beta)$ in nats &
+  \lean{QuantumMechanics.tailSum_le} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Proposition~17, quantum case in any dimension.} The inequalities are carried over from density matrices. Let
+$b_i$ be a Hilbert basis of $\mathcal H$, $F$ a finite set of indices with $0 \in F$, and $P$ the projector onto the span
+of the $b_i$ with $i \in F$.
+\begin{itemize}
+\item \emph{Embedding.} A density matrix $M$ over $F$ gives the density operator
+  $\sum_{ij}M_{ij}|b_i\rangle\langle b_j|$ (\lean{Quantum.ofDensityMatrix}, \lean{ForPhyslib.QuantumMechanics.DensityMatrixEmbedding}). This map preserves mixtures and the
+  entropy, so it preserves the gaps in the entropy inequalities and does not increase $D$.
+\item \emph{Cutoff.} The note divides $P\rho P$ by its trace. This does not respect mixtures. Lean uses
+  \[
+    \rho_F = P\rho P + (1 - \operatorname{tr}P\rho P)\,|b_0\rangle\langle b_0|
+  \]
+  (\lean{Quantum.toDensityMatrix}): if $\rho$ is not found in the span of $F$, the state $b_0$ is prepared. This is
+  a possible operation on preparations. It preserves mixtures, so $D(\rho_F,\tau_F) \le D(\rho,\tau)$ by
+  Proposition~2(f).
+\item \emph{Limit.} The matrix elements of $\rho_F$ converge to those of $\rho$ when $F$ exhausts the basis, so
+  $D(\rho_F,\rho) \to 0$ by the non-commutative Scheff\'e lemma. With the triangle inequality
+  $D(\rho_F,\tau_F) \to D(\rho,\tau)$. The gap $G_p$ is continuous for $D$ by the general part of Theorem~18(a), so
+  $G_p(\rho_F,\tau_F) \to G_p(\rho,\tau)$ and $MS(\rho_F,\tau_F) \to MS(\rho,\tau)$. The entropies
+  $S(\rho_F)$ themselves are not used.
+\end{itemize}
+Equation~(3), equation~(4) for every effect $0 \le A \le 1$, the bounds of Proposition~17 and the triangle inequality
+for $\sqrt{MS}$ pass to this limit. Theorem~18(b) follows as in the note.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Proof of Proposition~17, ``All density operators'' & \lean{Quantum.tendsto_mixingDistance_cutoff},
+  \lean{Quantum.tendsto_mixingGap_cutoff}, \lean{Quantum.tendsto_mixingEntropy_cutoffMatrix} \\
+Equation~(3), $S(p\rho + \bar p\sigma) \le pS(\rho) + \bar pS(\sigma) + D\,I(p)$ &
+  \lean{Quantum.vnEntropy_mix_le_mixingDistance} \\
+Equation~(4), a test does not increase the gap, for every $p$ and every effect & \lean{Quantum.binEntropy_sub_le} \\
+Proposition~17, $MS \le D$ & \lean{Quantum.mixingEntropy_le} \\
+Proposition~17, $MS \ge 1 - I(\frac{1+D}2)$ and $MS \ge \frac{D^2}{2\ln2}$ & \lean{Quantum.le_mixingEntropy},
+  \lean{Quantum.sq_div_two_le_mixingEntropy} \\
+Section~7, $MS \to 0$ if and only if $D \to 0$ & \lean{Quantum.tendsto_mixingEntropy_iff} \\
+Theorem~18(b), quantum case & \lean{Quantum.le_of_ensembleSpace}, from
+  \lean{Quantum.continuous_of_entropy_eq} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Theorem~19, quantum case in any dimension.} The series $m = \sum_jp_j\rho_j$ converges absolutely in the trace
+norm, and $m$ is a density operator. For every infinite mixture $S(m_n) \to S(m)$ in $[0,\infty]$:
+\begin{itemize}
+\item $S(m) \le \liminf S(m_n)$, because the entropy is lower semicontinuous for $D$. The proof is the one in the note
+  now: by equation~(6) the entropy is the supremum of the continuous functions $S_K$.
+\item $P_nm_n \le m$, so $m_n$ is a component of $m$ with the weight $P_n$, and concavity gives
+  $P_nS(m_n) \le S(m)$.
+\end{itemize}
+So the mixture converges in $\tau_S$ exactly when $S(m) < \infty$, and this holds exactly when the $S(m_n)$ are
+bounded. The note first shows that a bounded sequence $S(m_n)$ converges; Lean does not need this step.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~19, the quantum space is mixture complete & \lean{Quantum.mixtureComplete} \\
+Theorem~19, a mixture converges if and only if the $S(m_n)$ are bounded &
+  \lean{Quantum.exists_hasMixture_iff} \\
+The limit is the sum of the series in the trace norm & \lean{Quantum.hasMixture_iff} \\
+A mixture converges if and only if $S(\sum_jp_j\rho_j) < \infty$ &
+  \lean{Quantum.exists_hasMixture_iff_ne_top} \\
+Proof, step (3), the entropy is lower semicontinuous & \lean{QuantumMechanics.vonNeumannEntropy_le_liminf} \\
+Proof, step (4), $P_nS(m_n) \le S(m)$ & \lean{QuantumMechanics.ofReal_mul_vonNeumannEntropy_le} \\
+Theorem~15(a), (b), the bound $D(m_n,m) \le 1 - P_n$ & \lean{Quantum.exists_hasMixture_comp},
+  \lean{Quantum.hasMixture_comp_equiv}, \lean{Quantum.mixingDistance_partialMix_le_of_hasMixture} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -1425,6 +1507,8 @@ continuous classical case & \lean{ContinuousClassical.sqrt_mixingEntropy_le_add}
   \lean{ContinuousClassical.sqrtMixingEntropyMetricSpace} \\
 quantum case in finite dimension & \lean{FiniteQuantum.sqrt_mixingEntropy_le_add},
   \lean{FiniteQuantum.sqrtMixingEntropyMetricSpace} \\
+quantum case in any dimension & \lean{Quantum.sqrt_mixingEntropy_le_add},
+  \lean{Quantum.sqrtMixingEntropyMetricSpace} \\
 Section~7, $\sqrt{MS}$ and $D$ have the same Cauchy sequences and the same topology &
   \lean{sqrtMixingEntropyMetric_toUniformSpace}; in the models
   \lean{sqrtMixingEntropyMetricSpace_toUniformSpace}, in the discrete case for weights $w_i \ge c > 0$ \\
@@ -1598,8 +1682,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \paragraph{Differences from the note.}
 \begin{itemize}
 \item The quantum space has two versions. The finite-dimensional one consists of matrices, with real or complex
-  entries. The other one is for operators on a complex Hilbert space of any dimension. It has the axioms,
-  Proposition~16 and Theorem~18(a) and~(c) so far.
+  entries. The other one is for operators on a complex Hilbert space of any dimension. Its results include the
+  finite-dimensional ones for complex matrices, and use some of them.
 \item Theorem~18(a), quantum case in any dimension: for the countable base the note uses that the trace class
   is separable. Lean uses countably many matrix elements.
 \item Proposition~16, quantum case in any dimension: the note obtains the finite entropy of
@@ -1633,8 +1717,10 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   the value of $c$.
 \item Remark~22: $N$ is the mean of a quantity with values $N_i \ge 0$. The note speaks of ``any non-negative
   quantity''. Its argument, with Fatou's lemma, is replaced by the exchange of two sums.
-\item Theorem~19 for the quantum space in finite dimension is proved from compactness. The proof of the
-  note, with the lower semicontinuity of the entropy, is the one needed in infinite dimension.
+\item Theorem~19 for the quantum space in finite dimension is proved from compactness. In infinite dimension the
+  proof is the one of the note, with the lower semicontinuity of the entropy.
+\item Proposition~17, quantum case in infinite dimension: Lean uses a cutoff that respects mixtures instead of the
+  normalized $P\rho P$ of the note.
 \item ES4-op1, after Proposition~2: the note says that the discrete classical space with infinitely
   many outcomes is not compact because its entropy is unbounded. Lean proves it for every weight, where
   the entropy can be bounded: a cluster point of the point masses would give every outcome the
@@ -1665,10 +1751,11 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item ES4 Remark~3 and the parts of Sections 7 and 8 not listed in Section~\ref{sec:models}:
-  Proposition~17, Theorem~18(b), Theorem~19 and the metric $\sqrt{MS}$ for the
-  infinite-dimensional quantum space. Their calculations are checked by
-  \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
+\item ES4 Remark~3, and the value $H(p) \approx 2.362$ bits in Remark~22, which is checked by
+  \lean{ES4-check.py}.
+\item ES4 Section~7, after Theorem~18: at bounded energy only the quantum case is formalized, not the discrete
+  classical one. The two examples in the paragraph ``Meaning'' (levels whose number grows exponentially
+  with the energy, and the continuous classical case) are not formalized either.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
@@ -1704,6 +1791,9 @@ The formalization supplies the following points that the notes leave implicit:
   are enough, in every convex space. This was found during the formalization, and the note now gives this proof. It
   also says now that the Hilbert space has to be separable, which the countable base needs, and how the
   example for (c) looks in the quantum and in the continuous classical case.
+\item ES4 Theorem~19 had cited Wehrl for the lower semicontinuity of the quantum entropy. The splitting into head and
+  tail, which Lean uses at bounded energy, proves it directly. The note now has both, in the paragraph after
+  Theorem~18 and in the proof of Theorem~19.
 \item ES4 Remark~22 says that completeness must be asked relative to the entropy and all quantities whose means must
   be finite. In the continuous classical case this is the right notion for a quantity $N$, with $\mu$ without atoms,
   exactly when $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$, for the energy when a canonical ensemble

@@ -35,6 +35,7 @@ dimension is the trace of the positive part `(ρ - σ)⁺`, and of the negative 
 - `QuantumMechanics.re_trace_proj_mul`: the state `x` is found with the probability `⟨x, ρ x⟩`.
 - `QuantumMechanics.isGreatest_re_trace_mul_sub`: `T(ρ, σ)` is the largest difference over
   projectors.
+- `QuantumMechanics.ofReal_mul_vonNeumannEntropy_le`: `s d ≤ τ` gives `s S(d) ≤ S(τ)`.
 - `QuantumMechanics.vonNeumannEntropy_ne_top_of_smul_le`: `s d ≤ τ` with `s > 0` and `S(τ) < ∞`
   give `S(d) < ∞`.
 - `QuantumMechanics.vonNeumannEntropy_inv_smul_posPart_ne_top`: the positive part has finite
@@ -199,11 +200,11 @@ lemma posProj_mul_mul_posProj (hρ : IsDensityOperator ρ) (hσ : IsDensityOpera
 
 /-! ## D. The parts have finite entropy -/
 
-/-- If `s d ≤ τ` for density operators and `s > 0`, then `d` has finite entropy when `τ` has: `d`
-is a component of the mixture `τ`. -/
-theorem vonNeumannEntropy_ne_top_of_smul_le (hd : IsDensityOperator d) (hτ : IsDensityOperator τ)
-    {s : ℝ} (hs : 0 < s) (hle : (s : ℂ) • d ≤ τ) (hS : vonNeumannEntropy τ ≠ ⊤) :
-    vonNeumannEntropy d ≠ ⊤ := by
+/-- If `s d ≤ τ` for density operators, then `s S(d) ≤ S(τ)`: `d` is a component of weight `s` of
+the mixture `τ`. -/
+theorem ofReal_mul_vonNeumannEntropy_le (hd : IsDensityOperator d) (hτ : IsDensityOperator τ)
+    {s : ℝ} (hs : 0 < s) (hle : (s : ℂ) • d ≤ τ) :
+    ENNReal.ofReal s * vonNeumannEntropy d ≤ vonNeumannEntropy τ := by
   have hsd : 0 ≤ (s : ℂ) • d := smul_nonneg (by exact_mod_cast hs.le) hd.nonneg
   have hR0 : 0 ≤ τ - (s : ℂ) • d := sub_nonneg.mpr hle
   have htr : ENNReal.ofReal s + posTrace (τ - (s : ℂ) • d) = 1 := by
@@ -219,15 +220,22 @@ theorem vonNeumannEntropy_ne_top_of_smul_le (hd : IsDensityOperator d) (hτ : Is
   rcases hs1.eq_or_lt with rfl | hs1
   · rw [sub_self, ENNReal.ofReal_zero, posTrace_eq_zero_iff hR0, Complex.ofReal_one, one_smul,
       sub_eq_zero] at hRtr
-    rwa [← hRtr]
+    rw [← hRtr, ENNReal.ofReal_one, one_mul]
   · have hq : 0 < 1 - s := sub_pos.mpr hs1
-    have hd' := isDensityOperator_inv_smul hR0 hq hRtr
     have hmix : τ = (s : ℂ) • d + ((1 - s : ℝ) : ℂ) •
         ((((1 - s)⁻¹ : ℝ) : ℂ) • (τ - (s : ℂ) • d)) := by
       rw [smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hq.ne', Complex.ofReal_one, one_smul,
         add_sub_cancel]
-    rw [hmix] at hS
-    exact ((vonNeumannEntropy_smul_add_smul_ne_top_iff hd hd' hs hs1).mp hS).1
+    conv_rhs => rw [hmix]
+    exact le_self_add.trans (le_vonNeumannEntropy_smul_add_smul hd
+      (isDensityOperator_inv_smul hR0 hq hRtr) hs.le hs1.le)
+
+/-- If `s d ≤ τ` for density operators and `s > 0`, then `d` has finite entropy when `τ` has. -/
+theorem vonNeumannEntropy_ne_top_of_smul_le (hd : IsDensityOperator d) (hτ : IsDensityOperator τ)
+    {s : ℝ} (hs : 0 < s) (hle : (s : ℂ) • d ≤ τ) (hS : vonNeumannEntropy τ ≠ ⊤) :
+    vonNeumannEntropy d ≠ ⊤ := fun h =>
+  hS (top_le_iff.1 (by simpa [h, ENNReal.mul_top, hs] using
+    ofReal_mul_vonNeumannEntropy_le hd hτ hs hle))
 
 /-- For a projector `P`, `P ρ P + (1 - P) ρ (1 - P)` is the equal mixture of `ρ` and `U ρ U†` with
 `U = 2P - 1`. -/

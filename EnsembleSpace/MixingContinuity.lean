@@ -37,6 +37,7 @@ If `D(a, a')` is small, then `l a + l̄ c = l a' + l̄ d` with `l` near `1`, and
 ## Main results
 
 * `EnsembleSpace.exists_forall_abs_mixingGap_sub_lt`: the gap is uniformly continuous for `D`;
+* `EnsembleSpace.tendsto_mixingGap`: the gap converges if the parts converge for `D`;
 * `EnsembleSpace.continuous_entropy_mix`: the entropy of a mixture is continuous;
 * `EnsembleSpace.eq_of_mixingDistance_eq_zero_of_entropy`: `D(a, b) = 0` only for `a = b`.
 -/
@@ -189,6 +190,26 @@ lemma continuous_mixingGap_left (a b : X) : Continuous fun p : I ↦ mixingGap S
   unfold mixingGap
   exact Continuous.sub (by fun_prop) (continuous_entropy_mix_left hge hle a b)
 
+/-- The gap converges if the coefficients converge and the parts converge for the mixing distance.
+Their entropies need not converge. -/
+theorem tendsto_mixingGap {ι : Type*} {f : Filter ι} {p : ι → I} {a b : ι → X} {p₀ : I}
+    {a₀ b₀ : X} (hp : Tendsto p f (𝓝 p₀))
+    (ha : Tendsto (fun i ↦ mixingDistance (a i) a₀) f (𝓝 0))
+    (hb : Tendsto (fun i ↦ mixingDistance (b i) b₀) f (𝓝 0)) :
+    Tendsto (fun i ↦ mixingGap S (p i) (a i) (b i)) f (𝓝 (mixingGap S p₀ a₀ b₀)) := by
+  refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+  obtain ⟨δ, hδ, H⟩ := exists_forall_abs_mixingGap_sub_lt hge hle (by positivity : 0 < ε / 3)
+  filter_upwards [ha.eventually_lt_const hδ, hb.eventually_lt_const hδ,
+    Metric.tendsto_nhds.1 (((continuous_mixingGap_left hge hle a₀ b₀).tendsto p₀).comp hp)
+      (ε / 3) (by positivity)] with i h₁ h₂ h₃
+  have h₁' := abs_lt.1 (H _ _ h₁ (p i) (b i))
+  have h₂' := abs_lt.1 (H _ _ h₂ (σ (p i)) a₀)
+  rw [← mixingGap_symm, ← mixingGap_symm] at h₂'
+  have h₃' := abs_lt.1 h₃
+  simp only [Function.comp_apply] at h₃'
+  rw [Real.dist_eq]
+  exact abs_lt.2 ⟨by linarith [h₁'.1, h₂'.1, h₃'.1], by linarith [h₁'.2, h₂'.2, h₃'.2]⟩
+
 /-- The entropy of a mixture converges if the coefficients converge, the parts converge for the
 mixing distance, and their entropies converge. -/
 theorem tendsto_entropy_mix {ι : Type*} {f : Filter ι} {p : ι → I} {a b : ι → X} {p₀ : I}
@@ -197,20 +218,7 @@ theorem tendsto_entropy_mix {ι : Type*} {f : Filter ι} {p : ι → I} {a b : �
     (hb : Tendsto (fun i ↦ mixingDistance (b i) b₀) f (𝓝 0))
     (hSa : Tendsto (fun i ↦ S (a i)) f (𝓝 (S a₀))) (hSb : Tendsto (fun i ↦ S (b i)) f (𝓝 (S b₀))) :
     Tendsto (fun i ↦ S (mix (p i) (a i) (b i))) f (𝓝 (S (mix p₀ a₀ b₀))) := by
-  -- the gap converges
-  have hG : Tendsto (fun i ↦ mixingGap S (p i) (a i) (b i)) f (𝓝 (mixingGap S p₀ a₀ b₀)) := by
-    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
-    obtain ⟨δ, hδ, H⟩ := exists_forall_abs_mixingGap_sub_lt hge hle (by positivity : 0 < ε / 3)
-    filter_upwards [ha.eventually_lt_const hδ, hb.eventually_lt_const hδ,
-      Metric.tendsto_nhds.1 (((continuous_mixingGap_left hge hle a₀ b₀).tendsto p₀).comp hp)
-        (ε / 3) (by positivity)] with i h₁ h₂ h₃
-    have h₁' := abs_lt.1 (H _ _ h₁ (p i) (b i))
-    have h₂' := abs_lt.1 (H _ _ h₂ (σ (p i)) a₀)
-    rw [← mixingGap_symm, ← mixingGap_symm] at h₂'
-    have h₃' := abs_lt.1 h₃
-    simp only [Function.comp_apply] at h₃'
-    rw [Real.dist_eq]
-    exact abs_lt.2 ⟨by linarith [h₁'.1, h₂'.1, h₃'.1], by linarith [h₁'.2, h₂'.2, h₃'.2]⟩
+  have hG := tendsto_mixingGap hge hle hp ha hb
   have hp' : Tendsto (fun i ↦ (p i : ℝ)) f (𝓝 p₀) := (continuous_subtypeVal.tendsto p₀).comp hp
   have hq' : Tendsto (fun i ↦ (σ (p i) : ℝ)) f (𝓝 (σ p₀)) :=
     ((continuous_subtypeVal.comp continuous_symm).tendsto p₀).comp hp
