@@ -747,7 +747,7 @@ Remark~22, Theorem~19 for $N$ as for $S$: a mixture converges if and only if $S(
 Theorem~15(a), (b), (e) for this space & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_comp},
   \lean{DiscreteClassical.FiniteMean.hasMixture_comp_equiv},
   \lean{DiscreteClassical.FiniteMean.mixingDistance_partialMix_le_of_hasMixture} \\
-The space is mixture complete if and only if $N$ is bounded (not stated in the note) &
+Remark~22, the space is mixture complete if and only if $N$ is bounded &
   \lean{DiscreteClassical.FiniteMean.mixtureComplete_iff} \\
 \bottomrule
 \end{tabularx}
@@ -756,7 +756,8 @@ The last row concerns Definition~14, which asks only for bounded \emph{entropies
 is unbounded, choose outcomes $i_k$ with $N \ge 2^k$. The partial mixtures of $\sum_k2^{-k}\delta_{i_k}$ have
 entropies of at most two bits, but the means of $N$ are unbounded, so the mixture does not converge. An ensemble
 space in which an unbounded quantity must have a finite mean is therefore not mixture complete as defined. To
-include such spaces the definition would have to bound the means of these quantities too.
+include such spaces the definition has to bound the means of these quantities too. This was found during the
+formalization and then added to the note.
 
 \emph{The finite quantum space.} For a system with Hilbert space $\mathbb C^n$, $n \ge 1$, the
 density matrices, positive semidefinite $n\times n$ matrices of trace one

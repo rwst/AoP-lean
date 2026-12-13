@@ -451,7 +451,8 @@ have bounded entropy converges.
 the preparations stays bounded as more and more procedures are added to the selection. The
 definition asks that such a process of adding procedures always defines a preparation.
 Unbounded entropy excludes convergence (the entropy is continuous), so the definition asks for
-as much as the entropy allows.
+as much as the entropy allows. If other quantities, such as the number of particles, must have a finite
+mean too, their means have to be bounded as well (Remark~\ref{rem:N}).
 
 \begin{theorem}\label{thm:sub}
 Let $\Ens$ be mixture complete, with entropy bounded below by $s_0$. Then an infinite mixture
@@ -811,6 +812,26 @@ Theorem~\ref{thm:mcstd} works for any non-negative quantity $N$ in place of $S$,
 $N(m_{n'})\ge\frac{P_n}{P_{n'}}N(m_n)$ and $N$ is lower semicontinuous by Fatou's lemma. This is
 where a Schwartz-type restriction, as discussed for the quantum case in the note on open
 problem QM3, would enter.
+
+Such a requirement changes what Definition~\ref{def:mc} must ask. In the discrete classical case let $N$
+have the value $N_i\ge0$ for the outcome $i$, and write $\langle N\rangle_{\ens}=\sum_iN_i\,\ens(i)$ for its mean.
+The ensembles with finite entropy and finite $\langle N\rangle$, with the coarsest topology that
+contains $\tauS$ and makes $\langle N\rangle$ continuous, satisfy the axioms, because $\langle N\rangle$
+respects mixing. An infinite mixture converges there if and only if \emph{both} $S(m_n)$ and
+$\langle N\rangle_{m_n}$ are bounded. Definition~\ref{def:mc} bounds only the first. So this space is
+mixture complete if and only if $N$ is bounded. If $N_i\le C$ for all $i$, the means are at most $C$. If $N$ is
+unbounded, choose outcomes $i_k$ with $N_{i_k}\ge2^k$ and mix them with the probabilities $2^{-k}$, $k\ge1$.
+The partial mixtures have at most two bits of entropy, but
+$\langle N\rangle_{m_n}\ge\sum_{k\le n}2^{-k}2^k=n$ \chk. For particles: prepare $2^k$ particles with
+probability $2^{-k}$. The choice of $k$ has an entropy of two bits, and the mean number of particles is infinite.
+
+Physically, a preparation may need only a bounded amount of information and still an unbounded number of
+particles, or an unbounded energy. If the theory excludes such preparations, the entropy is not the only
+quantity that limits which mixtures exist, and completeness must be asked relative to all of them: a mixture
+converges whenever the entropies \emph{and} the means of the required quantities are bounded along its
+partial mixtures. The conclusions of Theorem~\ref{thm:sub} then hold as before. The
+step for submixtures applies to $\langle N\rangle$ as well:
+$\langle N\rangle_{m^I_n}\le\frac{P_n}{P^I_n}\langle N\rangle_{m_n}$, because $N\ge0$.
 \end{remark}
 
 \section{The mixing entropy as a uniformity}\label{sec:MS}
@@ -908,7 +929,9 @@ condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is a
 \item \emph{The physical topology.} Is it $\tauS$, or finer because of quantities that must
   have finite expectation (Remark~\ref{rem:N})? The axioms and mixture completeness do not decide it, not
   even for a qubit (after Theorem~\ref{thm:tauS}). The finer topology given there
-  is excluded if small changes of the apparatus, such as rotations, must have small effects. This links to the Schwartz spaces of the
+  is excluded if small changes of the apparatus, such as rotations, must have small effects. If an
+  unbounded quantity must have a finite mean, the space is not mixture complete as defined, and
+  Definition~\ref{def:mc} has to bound this mean too (Remark~\ref{rem:N}). This links to the Schwartz spaces of the
   quantum chapter.
 \item \emph{Convex integrals} (\lbl{pm-es-ConvexIntegralProblem}). Joint convexity,
   Proposition~\ref{prop:D}(d), gives by induction and continuity

@@ -199,6 +199,16 @@ assert sp.summation(6/(sp.pi**2*i**2)*i, (i, 1, sp.oo)) == sp.oo
 Hp = mp.nsum(lambda t: -6/(mp.pi**2*t**2)*mp.log(6/(mp.pi**2*t**2), 2), [1, mp.inf])
 print(f'ok   p_i = 6/(pi^2 i^2): sum = 1, mean = oo, H(p) = {mp.nstr(Hp, 6)} bits (finite)')
 
+# 2^k particles with probability 2^-k: partial mixtures have S <= 2 bits and mean >= n
+assert sp.summation(i*R(1, 2)**i, (i, 1, sp.oo)) == 2            # H = sum_k k 2^-k bits
+for n in range(1, 60):
+    q = [R(1, 2**k) for k in range(1, n + 1)]
+    P = sum(q)
+    assert sum(x/P*2**k for k, x in enumerate(q, 1)) == n/P and n/P >= n
+    assert P < 1 and sum(k*x for k, x in enumerate(q, 1)) <= 2*P    # S(m_n) = sum_k k q_k/P + log P
+    assert abs(H2([x/P for x in q]) - (mp.mpf(sum(k*x for k, x in enumerate(q, 1))/P) + mp.log(P, 2))) < mp.mpf(10)**-45
+print('ok   2^k particles with probability 2^-k: S(m_n) <= 2 bits, mean n/P_n >= n')
+
 # ------------------------------------------------------------------ section 7: standard cases
 # classical: D = TV, with c = (a-b)^-/k, d = (a-b)^+/k at k = TV; no k < TV works (mass)
 for trial in range(50):
