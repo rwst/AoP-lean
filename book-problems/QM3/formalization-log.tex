@@ -38,9 +38,10 @@ Theorem~4 with all of (a)--(f), Corollary~5, Theorem~6 and Proposition~7. So it 
 definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
 
 Section~\ref{sec:op1} is on the follow-up note on every quantum vector space
-(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Example~12 of that note: the two definitions
-of the book coincide for every quantum vector space, and all ensembles have finite entropy if and only if
-$\operatorname{tr}e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables. Statement
+(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Proposition~13 of that note: the two definitions
+of the book coincide for every quantum vector space, all ensembles have finite entropy if and only if
+$\operatorname{tr}e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables, and finite moments of a
+positive generator $N$ do not characterize the ensembles, even if its powers generate the topology. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -500,13 +501,65 @@ Example~12, the count condition fails & \lean{not_countCondition_log} \\
 spectral theorem for unbounded operators and the min-max principle can be avoided throughout, and Corollary~11 is
 slightly stronger than stated, as described above.
 
+\subsection*{States that the observables do not see: Proposition 13}
+
+$V_0$ is the space of the Schwartz functions $f$ on $\R^d$ with $D^mf(0)=0$ for all $m$ (\lean{SchwartzMap.flatAt},
+\lean{flatSpace}). The defining observables are the restrictions of $X_j$, $P_j$ and $I$, and $N$ is the restriction of the
+count operator. Units are $\ell=1$ in $N$, and any $\hbar\ne0$ in $P_j$. A generator is an element of $\mathcal A$ whose
+closure from $V_0$ is self-adjoint. The dimension is $n$ in Lean, $d$ here.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+Item 1, $V_0$ is a quantum vector space & \lean{isStateSpace_flat} ($d\ge1$) \\
+Item 1, $X_j$, $P_j$ are generators & \lean{isSelfAdjoint_position_flat} ($d\ge1$),
+  \lean{isSelfAdjoint_momentum_flat} ($d\ge3$) \\
+Item 2, $N$ is a positive generator, $\operatorname{tr}\bar N^{-p}<\infty$ for $p>d$ &
+  \lean{isSelfAdjoint_oscillator_flat}, \lean{isCountOperator_flat} ($d\ge5$) \\
+Item 2, the powers of $N$ generate the topology & \lean{powersGenerate_flat} ($d\ge1$) \\
+Item 3, $\bk{h_0}{\bar N^kh_0}=(d/2)^k$ & \lean{stateMoment_groundState}, \lean{countMoment_groundState} \\
+Item 3, $h_0\notin V_0$ & \lean{forall_flatInclusion_ne_groundState} \\
+Item 3, $\rho_{h_0}$ is not an ensemble over $V_0$ & \lean{not_isEnsemble_groundState} ($d\ge1$) \\
+Proof of item 3, $M_{N^k}(\rho_{h_0})=\infty$ for $2k>d$ & \lean{groundState_notMem_domain},
+  \lean{meanSq_groundState_eq_top} ($d\ge1$) \\
+``Meaning'', $N^k$ is not a generator for $2k>d$ & \lean{not_isSelfAdjoint_oscillator_pow_flat} ($d\ge1$) \\
+``Meaning'', translations lead out of $V_0$ & \lean{exists_translation_notMem_flat} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{One approximation for all operators.} The note uses functions that vanish near $0$ for the density and for $X_j$,
+  functions that vanish near a line for $P_j$, and the cut-off $\chi_\epsilon f$ only for $N$. Lean uses the cut-off for all
+  of them (\lean{exists_seq_flat}): an operator $B$ of order $m$ satisfies $B(\chi_\epsilon f)\to Bf$ if $2m<d$. So $X_j$, $P_j$
+  and $N$ have the same closures from $V_0$ as from $\Sch(\R^d)$, and it is enough that they are generators there.
+\item \emph{Generators on $\Sch(\R^d)$} (\lean{isSelfAdjoint_position}, \lean{isSelfAdjoint_momentum},
+  \lean{isSelfAdjoint_oscillator}). Lean uses the criterion that $B\pm\imath$ have dense range
+  (\lean{isSelfAdjoint_closureOp}), for $P_j$ after a Fourier transform, and not the invariance under the unitary group.
+\item \emph{Closed invariant subspaces.} That $V_0$ is a quantum vector space follows from a general statement: a closed
+  subspace of a quantum vector space $V$ that is dense in $\Hil$ and invariant under the defining observables is a quantum
+  vector space with the same completion (\lean{IsStateSpace.restrict}).
+\item \emph{The count.} $\sum_\alpha\nu_\alpha^{-p}<\infty$ for $p>d$ follows from $\nu_\alpha\ge\alpha_i+\frac12$ for every
+  $i$, so that $\nu_\alpha^{-p}\le\prod_i(\alpha_i+\frac12)^{-p/d}$
+  (\lean{SchwartzMap.summable_inv_oscillatorEigenvalue_pow}).
+\item \emph{Item 3.} That $\rho_{h_0}$ is not an ensemble follows from $h_0\notin V_0$ and Corollary~4, item~2. The estimate
+  $|f(0)|\le G\|N^kf\|$ (\lean{SchwartzMap.exists_norm_apply_zero_le}) is needed only for the explicit powers with
+  $M_{N^k}=\infty$. It needs a bound of the Hermite functions at $0$ only, $h_\alpha(0)^2\le1$, which follows from the
+  recursion for $x h_\alpha$.
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found. The assumption $d\ge5$ is used only for the
+closure of $N$: the rest of Proposition~13 holds for $d\ge3$, and all of item~3 for $d\ge1$.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op1, Section~6: the space $V_0$ (Proposition~13), the spaces of smooth vectors (Proposition~14) and
-  Remark~15. The general case of Proposition~14 needs a theorem of Nelson that is in none of the libraries.
+\item QM3-op1, Section~6: the spaces of smooth vectors (Proposition~14) and Remark~15. The general case of Proposition~14 needs a theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
   Example~7, that a factor $e^{2\pi\imath sp/p_0}$ in momentum space is a translation in space; the numerical values
   ($1.690$ in Example~7, $1.24$ in Example~12).
