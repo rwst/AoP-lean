@@ -843,6 +843,60 @@ converges whenever the entropies \emph{and} the means of the required quantities
 partial mixtures. The conclusions of Theorem~\ref{thm:sub} then hold as before. The
 step for submixtures applies to $\langle N\rangle$ as well:
 $\langle N\rangle_{m^I_n}\le\frac{P_n}{P^I_n}\langle N\rangle_{m_n}$, because $N\ge0$.
+
+In the continuous classical case let $N\ge0$ be a function on phase space, such as the energy, and
+$\langle N\rangle_{\ens}=\int N\rho_{\ens}\,d\mu$. The ensembles with finite entropy and finite
+$\langle N\rangle$, with the topology defined as before, satisfy the axioms. But bounded entropies and bounded
+means need not suffice for convergence: for $N=0$ they do not, by Example~\ref{ex:cont}. The Liouville
+measure has no atoms, that is, every region of non-zero volume has parts of smaller non-zero volume. Then
+bounded $S(m_n)$ and $\langle N\rangle_{m_n}$ imply convergence, for all infinite mixtures, if and only if
+\[
+\int e^{-\beta N}\,d\mu<\infty\quad\text{for some }\beta>0.
+\]
+For the energy this integral is the partition function, and the condition says that there is a canonical
+ensemble at some temperature.
+
+\emph{The condition is sufficient.} $\ln z\le z-1$ with $z=e^{-\beta N}/\rho$ gives
+$-\rho\ln\rho\le\beta N\rho+e^{-\beta N}-\rho$ at every point, hence
+\[
+S(\ens)\le\Big(\beta\langle N\rangle_{\ens}+\int e^{-\beta N}\,d\mu-1\Big)\log e.
+\]
+So a very broad preparation must have a large mean of $N$, and bounded means exclude the broad parts of
+Example~\ref{ex:cont}. In detail, let $m$ be the $D$-limit. $\langle N\rangle_m$ is finite by Fatou's lemma.
+The functions $\beta Nm_n+e^{-\beta N}+m_n\ln m_n$ are non-negative, and their integrals are bounded, because
+$\langle N\rangle_{m_n}$ is bounded above and $S(m_n)$ below. By Fatou's lemma again $m$ has finite
+entropy. Finally $m_n\le m/p_1$ gives $|m_n\ln m_n|\le\frac m{p_1}+\big|\frac m{p_1}\ln\frac m{p_1}\big|$, and
+dominated convergence gives $S(m_n)\to S(m)$ and $\langle N\rangle_{m_n}\to\langle N\rangle_m$.
+
+\emph{The condition is necessary.} Let all the integrals be infinite. Then for every $\beta>0$ there is an $n$
+for which the region $N\le n$ has a volume above $e^{\beta(n+1)}$; otherwise $\int e^{-2\beta N}d\mu$ would be
+finite. Take the uniform distribution on a part of it of volume $e^{\beta(n+1)}$. Its entropy is
+$\beta(n+1)\log e$. Mix a fraction $\frac1{n+1}$ of it into a fixed ensemble. This adds $\beta\log e$ to the entropy,
+up to bounded terms, and at most $1$ to the mean. So there are ensembles $\ens[b]_k$ with $S(\ens[b]_k)\ge2^k$ and
+bounded means. On small parts of a fixed region there are narrow uniform distributions $\ens[a]_k$ with
+$S(\ens[a]_k)=-S(\ens[b]_k)$ and bounded means. The equal mixtures $\ens_k$ of $\ens[a]_k$ and $\ens[b]_k$ have entropies
+between $0$ and $1$ bit. If $\sum_k2^{-k}\ens_k$ converged, $\sum_k2^{-k}\ens[b]_k$ would converge too, because its
+density is at most twice as large. But its partial mixtures have entropies of at least
+$\sum_{k\le n}2^{-k}2^k=n$.
+
+Definition~\ref{def:mc}, which bounds only the entropies, is satisfied if and only if the volume of phase space is finite
+and $\int e^{cN}d\mu<\infty$ for some $c>0$. It is then satisfied because the inequality above with
+$\beta=-c$ is $c\,\langle N\rangle_{\ens}\le\int e^{cN}d\mu-1-S(\ens)/\log e$: a large mean needs a narrow
+preparation, hence a low entropy, and bounded entropies imply bounded means. Conversely, let the volume be finite
+and no $e^{cN}$ be integrable. Then the volumes of the regions $N\ge n$ do not decrease exponentially with $n$, and
+small fractions of uniform distributions on them, mixed into a fixed ensemble, give ensembles $\ens_k$ with bounded
+entropies and means of at least $2^k$. If the volume is infinite and some $\int e^{-\beta N}d\mu$ is finite, every
+region $N\ge2^k$ has infinite volume, and uniform distributions of volume one in it are such $\ens_k$ with entropy
+zero. In both cases $\sum_k2^{-k}\ens_k$ has an infinite mean and does not converge. If no
+$\int e^{-\beta N}d\mu$ is finite, even bounded means do not help. So ``$N$ is bounded'' is the criterion for discrete
+outcomes only. With infinite volume the definition fails for bounded $N$ too, and with finite volume it can hold for
+unbounded $N$.
+
+\emph{Meaning.} Let $N$ be the energy. For a gas in a box, or for harmonic oscillators, the partition
+function is finite. A process of adding procedures defines a preparation whenever the entropy and the mean energy
+stay bounded. For a free particle in infinite space the partition function is infinite at every
+temperature, because the energy does not limit the position, and preparations can be arbitrarily broad at bounded
+energy. Then one must also bound a quantity that confines the particle, such as the mean of $|q|^2$.
 \end{remark}
 
 \section{The mixing entropy as a uniformity}\label{sec:MS}
@@ -923,7 +977,8 @@ uses Winter's bound); the coarsest admissible topology $\tauS$
 admissible one in the quantum spaces; mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
 semicontinuity from Wehrl); the failure for the continuous classical space of infinite volume and a sufficient
-condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is approximate.
+condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}); when bounded entropies and bounded means of
+a quantity suffice for convergence in the classical spaces (Remark~\ref{rem:N}). No step is approximate.
 
 \paragraph{Open.}
 \begin{enumerate}
@@ -932,7 +987,9 @@ condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is a
   be continuous for $\tau$ \cite[Ex.~4]{ES4op1}. Is it continuous in every reducible
   ensemble space? In a reducible space, ensembles that converge to $\ens[a]$ eventually have a
   component in common with $\ens[a]$ \cite[Prop.~10]{ES4op1}.
-\item \emph{Continuous classical completeness.} In infinite volume, bounded entropy does not suffice. A candidate
+\item \emph{Continuous classical completeness.} In infinite volume, bounded entropy does not suffice. It
+  suffices together with a bounded mean of a quantity $N$ with a finite partition function
+  $\int e^{-\beta N}d\mu$ (Remark~\ref{rem:N}). A candidate that needs no such quantity
   is to bound the \emph{absolute entropy}
   $|S|(\ens)=\sup\sum_jq_j|S(\ens[f]_j)|$ over orthogonal decompositions
   $\ens=\sum_jq_j\ens[f]_j$, which is expressible in the book's terms and should equal
@@ -941,7 +998,7 @@ condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is a
   have finite expectation (Remark~\ref{rem:N})? The axioms and mixture completeness do not decide it, not
   even for a qubit (after Theorem~\ref{thm:tauS}). The finer topology given there
   is excluded if small changes of the apparatus, such as rotations, must have small effects. If an
-  unbounded quantity must have a finite mean, the space is not mixture complete as defined, and
+  unbounded quantity must have a finite mean, the space is in general not mixture complete as defined, and
   Definition~\ref{def:mc} has to bound this mean too (Remark~\ref{rem:N}). This links to the Schwartz spaces of the
   quantum chapter.
 \item \emph{Convex integrals} (\lbl{pm-es-ConvexIntegralProblem}). Joint convexity,

@@ -950,7 +950,8 @@ the mixture has no limit, neither in $\tau_S$ nor for $D$ &
 \end{tabularx}
 \end{center}
 
-\emph{Remark~22, continuous classical case.} The note states the remark for discrete outcomes. Let $N \ge 0$ be a
+\emph{Remark~22, continuous classical case.} The note first stated the remark for discrete outcomes. The continuous case was
+found during the formalization and then added. Let $N \ge 0$ be a
 measurable function on $\Omega$, such as the energy. \lean{ContinuousClassical.FiniteMean}~$\mu\ N$ is the set of
 densities $\rho$ of finite entropy and finite mean $\langle N\rangle = \int N\rho\,d\mu$, with the coarsest
 topology that contains $\tau_S$ and makes $\langle N\rangle$ continuous. It is an ensemble space. An infinite
@@ -993,7 +994,7 @@ for example $N = -\log x$ on the interval $(0,1)$.
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
 \toprule
-Statement (continuous case, not in the note) & Lean \\
+Remark~22, continuous case & Lean \\
 \midrule
 The axioms hold & \lean{ContinuousClassical.FiniteMean.instEnsembleSpace} \\
 A mixture converges if and only if it does in $\tau_S$ and the $\langle N\rangle(m_n)$ are bounded &
@@ -1540,7 +1541,8 @@ The formalization supplies the following points that the notes leave implicit:
 \item ES4 Remark~22 says that completeness must be asked relative to the entropy and all quantities whose means must
   be finite. In the continuous classical case this is the right notion for a quantity $N$, with $\mu$ without atoms,
   exactly when $\int e^{-\beta N}d\mu < \infty$ for some $\beta > 0$, for the energy when a canonical ensemble
-  exists at some temperature. The note has not been changed on this point.
+  exists at some temperature. This was found during the formalization and then added to the note, with the criterion
+  for Definition~14.
 \item ES4-op1 Proposition~2(c), that every compact ensemble space is mixture complete, was found
   during the formalization and then added to the note, which had proved mixture completeness for
   Example~4 only. The proof in Lean is that of the note, with cluster points of the sequence of
