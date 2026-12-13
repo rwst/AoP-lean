@@ -32,11 +32,11 @@ This log records which statements of the note on ensemble space completeness
 (\lean{book-problems/ES4/ES4.tex}) and of its follow-up on the continuity of the mixing distance
 (\lean{book-problems/ES4/ES4-op1.tex}) were checked in Lean, where the formal version differs from
 the notes, and any problems found in them. It covers the general part of the notes: everything
-that holds in every ensemble space. Of the standard cases, the discrete and the continuous classical
-space and the quantum space of a finite-dimensional system are models in Lean, together with the
+that holds in every ensemble space. The discrete and the continuous classical space and the
+quantum space of a system of any dimension are models in Lean, together with the
 weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). For
-the quantum space of an infinite-dimensional system only the convex structure and the mixing distance
-are formalized (Section~\ref{sec:not}).
+the quantum space of an infinite-dimensional system the axioms and the mixing distance are formalized,
+but not the results after Theorem~18(a) (Section~\ref{sec:not}).
 
 \section*{Setup}
 
@@ -79,6 +79,8 @@ File & Content \\
   Cauchy sequences and the topology of $D$ \\
 \lean{MixingDistanceContinuity} & ES4-op1 Proposition~7 (a)$\Leftrightarrow$(b), (i), (ii);
   Propositions~9 and~10 \\
+\lean{MixingContinuity} & ES4 Theorem~18(a), general part: the topology of $D + |\Delta S|$ makes mixing
+  continuous \\
 \lean{Tests} & ES4-op1 Proposition~6; Proposition~7 (c), (d) \\
 \lean{Submodel} & convex subsets of an ensemble space are ensemble spaces \\
 \lean{Refinement} & refining the topology by a real function $F$ keeps the axioms, if $F(pa + \bar pb)$ is
@@ -163,6 +165,8 @@ File & Content \\
 \lean{Quantum/Basic} & the density operators of finite entropy on a Hilbert space of any dimension, as
   a convex space \\
 \lean{Quantum/MixingDistance} & ES4 Proposition~16, quantum case in any dimension \\
+\lean{Quantum/EntropicTopology} & ES4 Theorem~18(a), quantum case in any dimension: the topology $\tau_S$ and
+  the ensemble space \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
   that rarely succeed \\
 \lean{UnreliableChannels/MixingDistance} & ES4-op1 Example~4: the mixing distance, which is not
@@ -534,10 +538,10 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 
 %======================================================================
 
-\section{Models: the classical and the finite quantum space, and counterexamples}\label{sec:models}
+\section{Models: the classical and the quantum spaces, and counterexamples}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Nine pieces are formalized so far; the last three are the counterexamples of
+\lean{EnsembleSpace}. Ten pieces are formalized so far; the last three are the counterexamples of
 ES4-op1.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
@@ -1277,6 +1281,68 @@ Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in
 \end{tabularx}
 \end{center}
 
+\emph{Theorem~18(a), quantum case in any dimension.} Let $\mathcal H \ne 0$ be a separable Hilbert space. The
+density operators of finite entropy, with $S(\rho) = -\operatorname{tr}\rho\log\rho$ and the topology
+$\tau_S$ of the trace norm and the entropy, form an ensemble space
+(instance \lean{Quantum.instEnsembleSpace}). $\mathcal H$ may be finite-dimensional, or for example the $L^2$ space of
+the wave functions of finitely many particles.
+\begin{itemize}
+\item \emph{The entropy axioms.} For $\rho_p = p\rho + \bar p\tau$,
+  \[
+    pS(\rho) + \bar pS(\tau) \;\le\; S(\rho_p) \;\le\; pS(\rho) + \bar pS(\tau) + I(p) .
+  \]
+  For $0 < p < 1$ the lower bound is attained only for $\rho = \tau$, and the upper bound exactly for
+  $\rho\tau = 0$ (\lean{ForPhyslib.QuantumMechanics.EntropyOfMixing}). The lower bound is Klein's
+  inequality. For the upper bound, $\rho_p = \sum_k w_k|v_k\rangle\langle v_k|$ with the
+  eigenvectors of $\rho$ and $\tau$, which need not be orthogonal to each other, and
+  $S(\rho_p) \le -\sum_k w_k\log w_k$ is proved in an eigenbasis of $\rho_p$. The condition $\rho\tau = 0$ does
+  not depend on $p$. Mixtures preserve it: if $\rho(p\tau + \bar p\upsilon) = 0$, then
+  $p\,\rho\tau\rho + \bar p\,\rho\upsilon\rho = 0$ with both terms positive, so $\rho\tau\rho = 0$ and
+  $\rho\tau = 0$.
+\item \emph{Mixing is continuous.} This needs neither operators nor densities. Let $X$ be any convex space
+  with a function $S$ that satisfies the two entropy inequalities, and let
+  \[
+    G_p(a,b) = I(p) + pS(a) + \bar pS(b) - S(pa + \bar pb) \in [0, \log 2]
+  \]
+  be the gap in the upper variability bound. Since
+  $p(la + \bar lc) + \bar pb = l(pa + \bar pb) + \bar l(pc + \bar pb)$, and $S$ is affine up to $I(l)$, so is the gap:
+  \[
+    |G_p(la + \bar lc, b) - G_p(a,b)| \le I(l) + \bar l\log 2 .
+  \]
+  If $a \pk k c = a' \pk k d$, then with $l = 1/(1+k)$ the gaps of $(a,b)$ and $(a',b)$ differ by at most twice this
+  bound, which tends to $0$ with $k$. So the gap is uniformly continuous for $D$. It is also continuous in $p$.
+  Hence $S(p_na_n + \bar p_nb_n) \to S(pa + \bar pb)$ if $p_n \to p$, $D(a_n,a) \to 0$, $D(b_n,b) \to 0$,
+  $S(a_n) \to S(a)$ and $S(b_n) \to S(b)$. With Proposition~2(d) mixing is continuous for the metric
+  $D + |\Delta S|$.
+\item \emph{Countable base.} Let $(d_i)$ be dense in $\mathcal H$. If the numbers
+  $\langle d_i|\rho_n|d_j\rangle$ converge to $\langle d_i|\rho|d_j\rangle$ for all $i$ and $j$, and $\rho$ and all
+  $\rho_n$ are density operators, then $\rho_n \to \rho$ in the trace norm (non-commutative Scheff\'e lemma,
+  \lean{ForPhyslib.QuantumMechanics.NoncommutativeScheffe}). So $\tau_S$ is the coarsest topology in which the
+  entropy and these countably many matrix elements are continuous.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~18(a), quantum case & \lean{Quantum.instEnsembleSpace}, \lean{Quantum.vnEntropy} \\
+Theorem~18, $\tau_S$ is the topology of $D + |\Delta S|$ &
+  \lean{Quantum.entropicMetricSpace_toTopologicalSpace} \\
+Proof of Theorem~18(a), $\tau_S$ is second countable & from \lean{Quantum.isInducing_inner}: $\tau_S$ is the
+  topology of the entropy and the matrix elements \\
+Proof of Theorem~18(a), the gap is continuous for $D$ &
+  \lean{exists_forall_abs_mixingGap_sub_lt}, in any convex space with an entropy \\
+Theorem~18(a), mixing is continuous & \lean{tendsto_entropy_mix}, \lean{continuous_entropy_mix} \\
+Theorem~18(a) for any convex space with an entropy: if the topology of $D + |\Delta S|$ has a countable base,
+  it satisfies the axioms & \lean{ofNhdsEqComap} \\
+Corollary~5, $D$ separates points, without a topology & \lean{eq_of_mixingDistance_eq_zero_of_entropy} \\
+Section~7, $\rho$ and $\tau$ are orthogonal exactly when $\rho\tau = 0$ & \lean{Quantum.orthogonal_iff} \\
+Theorem~18, $D$ is continuous for $\tau_S$ & \lean{Quantum.continuous_mixingDistance} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{$\sqrt{MS}$ is a metric.} After Proposition~17 the note says that $\sqrt{MS}$ is itself a metric, and cites
 Endres and Schindelin for the classical and Virosztek for the quantum case. Symmetry and
 $MS = 0 \Leftrightarrow a = b$ follow from the axioms. The triangle inequality does not follow from them in any
@@ -1490,8 +1556,15 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 
 \paragraph{Differences from the note.}
 \begin{itemize}
-\item Apart from Proposition~16, the quantum space is finite-dimensional. On an infinite-dimensional Hilbert
-  space the axioms are not yet verified in Lean (Section~\ref{sec:not}).
+\item The quantum space has two versions. The finite-dimensional one consists of matrices, with real or complex
+  entries. The other one is for operators on a complex Hilbert space of any dimension. It has the axioms,
+  Proposition~16 and Theorem~18(a) so far.
+\item Theorem~18(a), quantum case in any dimension: the note proves the continuity of mixing with Winter's
+  continuity bound for the conditional entropy. Lean uses the general argument above, which needs only the
+  entropy inequalities and the mixing distance. It covers the classical cases as well. For the countable base the note uses
+  that the trace class is separable; Lean uses countably many matrix elements.
+\item The Hilbert space has to be separable for the countable base. The note uses this, with
+  ``the separable space trace class $\times\,\mathbb R$'', but does not state the assumption on $\mathcal H$.
 \item Proposition~16, quantum case in any dimension: the note obtains the finite entropy of
   $(\rho - \tau)^\pm/D$ from Weyl's monotonicity of the eigenvalues. Lean uses the entropy of mixtures
   instead.
@@ -1556,24 +1629,9 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 
 \begin{itemize}
 \item ES4 Remark~3 and the parts of Sections 7 and 8 not listed in Section~\ref{sec:models}:
-  Proposition~17, Theorem~18, Theorem~19 and the metric $\sqrt{MS}$ for the infinite-dimensional
-  quantum space. The library has its convex structure and Proposition~16, but not yet its topology and
-  the proof of the axioms. Their calculations are checked by
+  Proposition~17, Theorem~18(b) and~(c), Theorem~19 and the metric $\sqrt{MS}$ for the
+  infinite-dimensional quantum space. Their calculations are checked by
   \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
-
-  The entropy of mixtures, which the axioms need, is proved for density operators on a Hilbert space of
-  any dimension (\lean{ForPhyslib.QuantumMechanics.EntropyOfMixing}, in nats, with entropies in
-  $[0, \infty]$). For $\rho_p = p\rho + \bar p\sigma$,
-  \[
-    pS(\rho) + \bar pS(\sigma) \;\le\; S(\rho_p) \;\le\; pS(\rho) + \bar pS(\sigma) + I(p) .
-  \]
-  Hence $\rho_p$ has finite entropy when $\rho$ and $\sigma$ have. For $0 < p < 1$ and finite entropy, the
-  lower bound is attained only for $\rho = \sigma$
-  (\lean{vonNeumannEntropy_smul_add_smul_eq_iff}), the upper bound exactly for $\rho\sigma = 0$
-  (\lean{vonNeumannEntropy_smul_add_smul_eq_add_binEntropy_iff}). The lower bound is
-  Klein's inequality. For the upper bound, $\rho_p = \sum_k w_k|v_k\rangle\langle v_k|$ with the
-  eigenvectors of $\rho$ and $\sigma$, which need not be orthogonal to each other, and
-  $S(\rho_p) \le -\sum_k w_k\log w_k$ is proved in an eigenbasis of $\rho_p$.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 

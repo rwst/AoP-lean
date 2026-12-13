@@ -18,8 +18,8 @@ operators of trace one) whose von Neumann entropy is finite form a convex space 
 space completeness (`book-problems/ES4/ES4.tex`, Section 7). Mixtures stay in the space because
 `S(p ρ + (1 - p) τ) ≤ p S(ρ) + (1 - p) S(τ) + I(p)`.
 
-The topology and the entropy are not part of this file. The mixing distance uses the convex
-structure only.
+The topology and the entropy are in `EnsembleSpace.Quantum.EntropicTopology`. The mixing distance
+uses the convex structure only.
 
 ## Main definitions
 
@@ -41,8 +41,9 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteS
 /-- The density operators on `E` of finite von Neumann entropy. -/
 def densityOperators : Set (E →L[ℂ] E) := {ρ | IsDensityOperator ρ ∧ vonNeumannEntropy ρ ≠ ⊤}
 
-/-- The density operators on `E` of finite von Neumann entropy, as a type. -/
-abbrev DensityOperator : Type _ := densityOperators E
+/-- The density operators on `E` of finite von Neumann entropy, as a type. It is not reducible to a
+subtype of the bounded operators, whose norm topology is coarser. -/
+def DensityOperator : Type _ := densityOperators E
 
 lemma isConvexSet_densityOperators :
     letI := ConvexSpace.ofModule (R := ℝ) (M := E →L[ℂ] E)
@@ -61,6 +62,9 @@ instance : ConvexSpace ℝ (DensityOperator E) :=
 
 variable {E}
 
+/-- Density operators that agree as operators are equal. -/
+lemma DensityOperator.ext {ρ τ : DensityOperator E} (h : ρ.1 = τ.1) : ρ = τ := Subtype.ext h
+
 lemma DensityOperator.isDensityOperator (ρ : DensityOperator E) : IsDensityOperator ρ.1 := ρ.2.1
 
 lemma DensityOperator.vonNeumannEntropy_ne_top (ρ : DensityOperator E) :
@@ -70,6 +74,8 @@ lemma DensityOperator.vonNeumannEntropy_ne_top (ρ : DensityOperator E) :
 lemma val_mix (p : I) (ρ τ : DensityOperator E) :
     (mix p ρ τ).1 = (p : ℝ) • ρ.1 + (σ p : ℝ) • τ.1 := by
   let := ConvexSpace.ofModule (R := ℝ) (M := E →L[ℂ] E)
-  rw [mix, subtypeVal_convexCombPair _ (isConvexSet_densityOperators E), convexCombPair_eq_sum]
+  rw [mix]
+  erw [subtypeVal_convexCombPair _ (isConvexSet_densityOperators E)]
+  rw [convexCombPair_eq_sum]
 
 end EnsembleSpace.Quantum

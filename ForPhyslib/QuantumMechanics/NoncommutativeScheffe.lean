@@ -7,6 +7,7 @@ module
 
 public import ForPhyslib.QuantumMechanics.TraceNorm
 public import ForPhyslib.QuantumMechanics.DiscreteObservable
+import Mathlib.Topology.MetricSpace.UniformConvergence
 
 /-!
 # The non-commutative Scheffé lemma
@@ -36,6 +37,8 @@ The gentle measurement bound follows from the pure-state bound
 - `QuantumMechanics.traceENorm_sub_finiteProj_le`: the gentle measurement bound.
 - `QuantumMechanics.tendsto_traceENorm_of_tendsto_inner`: the non-commutative Scheffé lemma for
   weak convergence.
+- `QuantumMechanics.tendsto_traceENorm_of_tendsto_inner_of_dense`: it is enough to test matrix
+  entries on a dense set.
 - `QuantumMechanics.tendsto_traceENorm_of_tendsto_hilbertSchmidtNorm`: the same for
   Hilbert–Schmidt convergence.
 
@@ -342,6 +345,35 @@ theorem tendsto_traceENorm_of_tendsto_inner {α : Type*} {l : Filter α} {ρ' : 
   rw [hsplit]
   exact ((traceENorm_sub_le_add _ _).trans
     (add_le_add ((traceENorm_add_le _ _).trans (add_le_add t1 t2)) t3)).trans hsum
+
+/-- **The non-commutative Scheffé lemma for matrix entries.** It is enough that the matrix entries
+`⟪u, ρₐ v⟫` converge for `u, v` in a dense set. On a separable Hilbert space, countably many matrix
+entries decide the trace-norm convergence of density operators to a density operator. -/
+theorem tendsto_traceENorm_of_tendsto_inner_of_dense {α : Type*} {l : Filter α}
+    {ρ' : α → E →L[ℂ] E} {ρ : E →L[ℂ] E} (hρ' : ∀ a, IsDensityOperator (ρ' a))
+    (hρ : IsDensityOperator ρ) {s : Set E} (hs : Dense s)
+    (h : ∀ u ∈ s, ∀ v ∈ s, Tendsto (fun a => ⟪u, ρ' a v⟫_ℂ) l (𝓝 ⟪u, ρ v⟫_ℂ)) :
+    Tendsto (fun a => traceENorm (ρ' a - ρ)) l (𝓝 0) := by
+  -- `v ↦ ⟪u, T v⟫` and `u ↦ ⟪u, T v⟫` have Lipschitz constants that do not depend on `T`
+  have hr : ∀ {T : E →L[ℂ] E}, IsDensityOperator T → ∀ u : E,
+      LipschitzWith ‖u‖₊ fun v => ⟪u, T v⟫_ℂ := fun {T} hT u =>
+    .of_dist_le_mul fun x y => by
+      rw [dist_eq_norm, dist_eq_norm, ← inner_sub_right, ← map_sub, coe_nnNorm]
+      refine (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg u))
+      simpa using T.le_of_opNorm_le hT.norm_le_one (x - y)
+  have hl : ∀ {T : E →L[ℂ] E}, IsDensityOperator T → ∀ v : E,
+      LipschitzWith ‖v‖₊ fun u => ⟪u, T v⟫_ℂ := fun {T} hT v =>
+    .of_dist_le_mul fun x y => by
+      rw [dist_eq_norm, dist_eq_norm, ← inner_sub_left, mul_comm, coe_nnNorm]
+      refine (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+      simpa using T.le_of_opNorm_le hT.norm_le_one v
+  refine tendsto_traceENorm_of_tendsto_inner hρ' hρ fun u v => ?_
+  refine ((LipschitzWith.uniformEquicontinuous (fun a u => ⟪u, ρ' a v⟫_ℂ) _ fun a =>
+    hl (hρ' a) v).equicontinuous u).tendsto_of_mem_closure
+    ((hl hρ v).continuous.continuousAt.mono_left nhdsWithin_le_nhds) (fun w hw => ?_) (hs u)
+  exact ((LipschitzWith.uniformEquicontinuous (fun a v => ⟪w, ρ' a v⟫_ℂ) _ fun a =>
+    hr (hρ' a) w).equicontinuous v).tendsto_of_mem_closure
+    ((hr hρ w).continuous.continuousAt.mono_left nhdsWithin_le_nhds) (h w hw) (hs v)
 
 /-- **The non-commutative Scheffé lemma** in the form of the brief: Hilbert–Schmidt convergence of
 density operators to a density operator implies trace-norm convergence. -/

@@ -80,7 +80,7 @@ lemma traceDistance_le_of_hides {k : ℝ} (hk : 0 ≤ k) {ρ τ : DensityOperato
 `ρ ⊕_T (A⁻ / T) = τ ⊕_T (A⁺ / T)`. -/
 lemma hides_traceDistance (ρ τ : DensityOperator E) : Hides (traceDistance ρ.1 τ.1) ρ τ := by
   rcases (traceDistance_nonneg ρ.1 τ.1).eq_or_lt with hT | hT
-  · have : ρ = τ := Subtype.ext
+  · have : ρ = τ := DensityOperator.ext
       ((traceDistance_eq_zero_iff ρ.isDensityOperator τ.isDensityOperator).1 hT.symm)
     rw [← hT, this]
     exact hides_zero_self τ
@@ -93,7 +93,7 @@ lemma hides_traceDistance (ρ τ : DensityOperator E) : Hides (traceDistance ρ.
     isDensityOperator_inv_smul_posPart ρ.isDensityOperator τ.isDensityOperator hT,
     vonNeumannEntropy_inv_smul_posPart_ne_top ρ.isDensityOperator τ.isDensityOperator
       ρ.vonNeumannEntropy_ne_top hT⟩
-  refine ⟨c, d, Subtype.ext ?_⟩
+  refine ⟨c, d, DensityOperator.ext ?_⟩
   rw [val_dilute hT.le, val_dilute hT.le]
   congr 1
   have hc : traceDistance ρ.1 τ.1 • c.1 = (ρ.1 - τ.1)⁻ := by

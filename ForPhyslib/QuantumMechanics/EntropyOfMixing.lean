@@ -38,6 +38,8 @@ entropy, the lower bound is attained only for `ρ = σ` and the upper bound only
 - `QuantumMechanics.IsPureDecomposition.vonNeumannEntropy_le`: `S(∑ₖ wₖ |vₖ⟩⟨vₖ|) ≤ ∑ₖ η(wₖ)`.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_le`: the upper bound.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_eq_add_binEntropy_iff`: equality iff `ρ σ = 0`.
+- `QuantumMechanics.mul_smul_add_smul_eq_zero_iff`: `ρ (p σ + (1 - p) τ) = 0` iff `ρ σ = 0` and
+  `ρ τ = 0`.
 - `QuantumMechanics.vonNeumannEntropy_smul_add_smul_ne_top_iff`: the mixture has finite entropy
   iff both components have.
 - `QuantumMechanics.relativeEntropy_mixture_le`: `p D(ρ‖τ) + (1 - p) D(σ‖τ) ≤ h(p)`.
@@ -513,6 +515,38 @@ lemma mul_eq_zero_comm_of_isSelfAdjoint (hρ : IsSelfAdjoint ρ) (hσ : IsSelfAd
     (h : ρ * σ = 0) : σ * ρ = 0 := by
   have := congrArg star h
   rwa [star_mul, hρ.star_eq, hσ.star_eq, star_zero] at this
+
+/-- A positive operator `A` with `A (B + C) = 0` for `B, C ≥ 0` has `A B = 0`:
+`A B A ≤ A (B + C) A = 0`, and `A B A = |√B A|²`. -/
+lemma mul_eq_zero_of_mul_add_eq_zero {A B C : E →L[ℂ] E} (hA : 0 ≤ A) (hB : 0 ≤ B) (hC : 0 ≤ C)
+    (h : A * (B + C) = 0) : A * B = 0 := by
+  have hAs := hA.isSelfAdjoint
+  have hs := (CFC.sqrt_nonneg B).isSelfAdjoint
+  have h1 : A * B * A + A * C * A = 0 := by rw [← add_mul, ← mul_add, h, zero_mul]
+  have h2 : A * B * A = 0 :=
+    ((add_eq_zero_iff_of_nonneg (hAs.conjugate_nonneg hB) (hAs.conjugate_nonneg hC)).mp h1).1
+  have h3 : star (CFC.sqrt B * A) * (CFC.sqrt B * A) = 0 := by
+    rw [star_mul, hAs.star_eq, hs.star_eq, mul_assoc, ← mul_assoc (CFC.sqrt B),
+      CFC.sqrt_mul_sqrt_self B hB, ← mul_assoc, h2]
+  have h4 : CFC.sqrt B * A = 0 := star_mul_self_eq_zero.mp h3
+  refine mul_eq_zero_comm_of_isSelfAdjoint hB.isSelfAdjoint hAs ?_
+  rw [← CFC.sqrt_mul_sqrt_self B hB, mul_assoc, h4, mul_zero]
+
+/-- A density operator is orthogonal to both components iff it is orthogonal to their mixture. -/
+lemma mul_smul_add_smul_eq_zero_iff (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hτ : 0 ≤ τ) (h0 : 0 < p)
+    (h1 : p < 1) :
+    ρ * ((p : ℂ) • σ + ((1 - p : ℝ) : ℂ) • τ) = 0 ↔ ρ * σ = 0 ∧ ρ * τ = 0 := by
+  have h1' : 0 < 1 - p := sub_pos.mpr h1
+  have hσ' : 0 ≤ (p : ℂ) • σ := smul_nonneg (by exact_mod_cast h0.le) hσ
+  have hτ' : 0 ≤ ((1 - p : ℝ) : ℂ) • τ := smul_nonneg (by exact_mod_cast h1'.le) hτ
+  constructor
+  · intro h
+    have hb := mul_eq_zero_of_mul_add_eq_zero hρ hσ' hτ' h
+    have hc := mul_eq_zero_of_mul_add_eq_zero hρ hτ' hσ' (by rwa [add_comm])
+    rw [mul_smul_comm, smul_eq_zero] at hb hc
+    exact ⟨hb.resolve_left (by exact_mod_cast h0.ne'), hc.resolve_left (by exact_mod_cast h1'.ne')⟩
+  · rintro ⟨hb, hc⟩
+    rw [mul_add, mul_smul_comm, mul_smul_comm, hb, hc, smul_zero, smul_zero, add_zero]
 
 /-- For `ρ σ = 0` the entropy of the mixture is the average entropy plus the entropy of mixing,
 in `[0, ∞]`. -/
