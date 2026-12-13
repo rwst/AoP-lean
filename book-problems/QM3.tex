@@ -463,9 +463,19 @@ it is exact, and all proofs are given here except \eqref{eq:F1}.
   observable on $\Sch$, for example the density of positions $\rho(x,x)$ at a point,
   which is bounded by a moment through the eigenstates of the companion note. The
   continuous linear functionals on Schwartz operators are given by the continuous
-  sesquilinear forms on $\Sch$, which need not be operators \cite[§5.4]{KKW}. Which of
-  them the book should count as statistical variables,
-  and whether its conjecture that expectations are traces holds in that form, is open.
+  sesquilinear forms on $\Sch$, which need not be operators \cite[§5.4]{KKW}. The note
+  \cite{QM3op2} answers which of them are operators, for every quantum vector space. Every
+  continuous affine functional is the mean of the outcomes of some measurement
+  \cite[Thm.~7]{QM3op2}. It has the form $\tr(A\rho)$ with an observable $A$ on $\Sch$ if and only
+  if there is such a measurement whose outcomes have a finite mean square on every ensemble
+  \cite[Thm.~8]{QM3op2}. For the density of positions at a point the mean square is infinite
+  in every measurement \cite[Prop.~10]{QM3op2}.
+
+  The book's conjecture that expectations are traces with a self-adjoint operator is true
+  on $D(\Hil)$ with the trace norm, where the operator is bounded \cite[Cor.~3]{QM3op2}. On
+  $\Dens(\Sch)$ it is true for the functionals with finite mean square, if the operator is only
+  required to be symmetric on $\Sch$. What remains open is a physical reason that singles out the
+  self-adjoint operators among the symmetric ones.
 \item \emph{Mixing and topology.} We used the trace norm together with bounded moments.
   The natural topology of $\Dens(\Sch)$ is given by the semi-norms $\|N^k\rho\|_1$. The
   entropy is finite and continuous for it: the trace norm converges and the moments stay
@@ -480,7 +490,8 @@ it is exact, and all proofs are given here except \eqref{eq:F1}.
 operators with $E[N^k|\rho]<\infty$ for all $k$, and state Theorem~\ref{thm:main} for
 the equivalent forms. In definition~(2) say that the expectations of the observables on
 $\Sch$ remain bounded along the sequence. In QM-OBS note that continuity is automatic
-(Lemma~\ref{lem:observables}), and in BR-ENT that the entropy is finite on these
+(Lemma~\ref{lem:observables}) and that the operators are the statistical quantities with a
+finite spread of the outcomes \cite[Thm.~8]{QM3op2}, and in BR-ENT that the entropy is finite on these
 ensembles and not on all of $D(\Hil)$.
 
 \begin{thebibliography}{9}
@@ -490,6 +501,8 @@ Phys. \textbf{28} (2016) 1630001, arXiv:1503.04086. Numbering as in arXiv v1.
 Clarendon Press, Oxford (1997).
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first
 open item of this note, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op2} R.~Stephan, \emph{Statistical quantities and observables}, note on the second
+open item of this note, \texttt{book-problems/QM3-op2.tex} in this repository (2026).
 \bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics
 I: Functional Analysis}, revised ed., Academic Press, New York (1980).
 \bibitem{Simon1971} B.~Simon, \emph{Distributions and their Hermite expansions}, J. Math.
