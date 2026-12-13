@@ -1,0 +1,189 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sch}{\mathcal S}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\bk}[2]{\langle #1|#2\rangle}
+
+\title{Lean formalization of the note on ensembles for Schwartz spaces (QM3):\\ log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the note on ensembles for Schwartz spaces
+(\lean{book-problems/QM3/QM3.tex}) were checked in Lean, where the formal version differs from the
+note, and what the formalization says about the note. It covers Lemmas~1--3, the equivalence of
+(a), (b) and (c) in Theorem~4, and Corollary~5. Section~\ref{sec:not} lists what is not formalized.
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
+  \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) for trace-class operators; TauCeti (commit
+  \texttt{c1cbf6a}) for the Hermite functions.
+\item Build: \texttt{lake build SchwartzEnsembles} in the project root.
+\item The main results are checked with \texttt{\#print axioms}. A result is recorded here only if it
+  depends on no axioms beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so
+  has no \lean{sorry}.
+\item Material that belongs in Mathlib is kept in \lean{ForMathlib/}, in Mathlib's directory layout.
+\end{itemize}
+
+\paragraph{Files.} Library \lean{SchwartzEnsembles}, directory and namespace of the same name:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{Basic} & the moments $M_k$, the ensembles, Lemma~1, pure states \\
+\lean{Observables} & Lemma~3 \\
+\lean{Characterization} & Theorem~4, (a) $\Leftrightarrow$ (b) $\Leftrightarrow$ (c) \\
+\lean{Eigenstates} & Corollary~5 \\
+\lean{Entropy} & finite entropy (part of Proposition~7) and its continuity \\
+\lean{OscillatorDomain} & $N$ in the algebra of the defining observables; $\Sch=\bigcap_kD(N^k)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The last two files were moved here from the further results on the brief \emph{Physical vector spaces
+for quantum mechanics}, the one on entropy extended from $d=1$ to every dimension. New
+\lean{ForMathlib} files, in \lean{ForMathlib/Analysis/Distribution/SchwartzSpace/}, namespace
+\lean{SchwartzMap}:
+\begin{itemize}
+\item \lean{Barrelled.lean}: the Schwartz space is a Baire space and barrelled; symmetric operators
+  on it are continuous;
+\item \lean{OscillatorSeminorm.lean}: the semi-norms $\|N^kf\|$ generate the topology;
+\item \lean{Monomial.lean}: the monomials $X^n$, $P^m$, their commutation relations, the bound of
+  Lemma~2, and the powers of $N$ as combinations of monomials.
+\end{itemize}
+
+\paragraph{Conventions throughout.}
+\begin{itemize}
+\item \emph{Units}: $\hbar=1$ and $\ell=1$. The dependence of Lemma~2 on $\hbar$ and $\ell$ is not
+  formalized.
+\item \emph{Dimension}: $\R^d$ is \lean{EuclideanSpace}~$\R\ \iota$ for a finite non-empty type $\iota$, with
+  $d=|\iota|$. $\Hil$ is \lean{L2}~$\iota$.
+\item \emph{Count operator}: $h_\alpha$ is \lean{hermitePi}~$\alpha$, as a vector of $\Hil$
+  \lean{hermitePiBasis}~$\alpha$; $\nu_\alpha$ is \lean{oscillatorEigenvalue}~$\iota\ \alpha$; $N$ on $\Sch$ is
+  \lean{oscillatorCLM}.
+\item \emph{Moments} take values in $[0,\infty]$: $M_k(\rho)$ is \lean{countMoment}~$k\ \rho$ and
+  $\bk{\varphi}{N^k\varphi}=\sum_\alpha\nu_\alpha^k|\bk{h_\alpha}{\varphi}|^2$ is
+  \lean{stateMoment}~$k\ \varphi$. ``Finite'' means $\ne\infty$.
+\item ``$\psi$ is a Schwartz function'' for $\psi\in\Hil$ means that some $f\in\Sch$ has $\psi$ as its
+  class: $\exists f$, \lean{f.toLp 2}~$=\psi$.
+\end{itemize}
+
+%======================================================================
+
+\section{What is formalized}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+fact (1) & \lean{exists_toLp_eq_iff_pow_mul_le}; as $\bigcap_kD(N^k)$, \lean{forall_mem_powDomain_iff} \\
+$\mathcal D(\Sch)$ & \lean{IsSchwartzDensity} \\
+Lemma~1 & \lean{countMoment_eq_tsum} \\
+Lemma~2, bound & \lean{enorm_toLp_monomial_sq_le} \\
+Lemma~2, topology & \lean{withSeminorms_oscillatorSeminorm} \\
+Lemma~3, continuity & \lean{continuous_of_inner_map_eq} \\
+Lemma~3, bounds & \lean{exists_observable_bounds}; for mixtures, \lean{enorm_expectation_le} \\
+Theorem~4, (a)--(c) & \lean{isSchwartzDensity_tfae}; (a) $\Leftrightarrow$ (b) alone,
+  \lean{isSchwartzDensity_iff_forall_exists_toLp} \\
+Corollary~5, item 1 & \lean{IsSchwartzDensity.exists_toLp_eq_of_apply_eq_smul} \\
+Corollary~5, item 2 & \lean{IsSchwartzDensity.exists_weight_le},
+  \lean{IsSchwartzDensity.exists_antitone_weight_le} \\
+Corollary~5, item 3 & \lean{exists_proj_apply_eq_zero_and_forall_toLp_ne} \\
+Corollary~5, item 4 & \lean{isSchwartzDensity_iff_tsum_stateMoment_ne_top} \\
+Proposition~7, finite entropy & \lean{IsSchwartzDensity.vonNeumannEntropy_ne_top} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Differences from the note}
+
+\begin{itemize}
+\item \emph{Lemma~1.} The sum $\rho=\sum_iq_i\rho_{\varphi_i}$ is only required to converge strongly,
+  over any index set. The $\varphi_i$ need not be unit vectors, and $\sum_iq_i=1$ is not used.
+\item \emph{Lemma~2.} The bound is stated as
+  $\|X^nP^m\varphi\|^2\le2^r\sum_\alpha(\nu_\alpha+r)^r|\bk{h_\alpha}{\varphi}|^2$. The proof does not
+  count words in $a_j$, $a_j^\dagger$. One factor $X_i$ or $P_i$ satisfies
+  $\sum_\alpha(|\alpha|+t)^j|\bk{h_\alpha}{X_i\varphi}|^2
+  \le2\sum_\alpha(|\alpha|+t+1)^{j+1}|\bk{h_\alpha}{\varphi}|^2$, and this is iterated $r$ times. The
+  constant is the same.
+\item \emph{Lemma~3.} The closed graph theorem for Fréchet spaces is not used. The semi-norm
+  $\psi\mapsto\|A\psi\|$ is the supremum of the continuous semi-norms
+  $\psi\mapsto|\bk{A\varphi}{\psi}|$ over $\varphi\in\Sch$ with $\|\varphi\|\le1$, so it is lower
+  semicontinuous, and on a barrelled space such a semi-norm is continuous.
+\item \emph{Theorem~4, (a) $\Rightarrow$ (b).} Lean uses the Cauchy--Schwarz inequality of the
+  positive operator $\rho$,
+  $|\bk{h_\alpha}{\rho\psi}|^2\le\bk{h_\alpha}{\rho h_\alpha}\bk{\psi}{\rho\psi}$, instead of the
+  Hilbert--Schmidt operator $\rho^{1/2}N^k$.
+\item \emph{Theorem~4, (b) $\Rightarrow$ (a).} The functionals
+  $\psi\mapsto\nu_\alpha^k\bk{h_\alpha}{\rho\psi}$ are bounded in $\alpha$ for every $\psi$, hence
+  uniformly. With $\sum_\alpha\nu_\alpha^{-2d}<\infty$ this gives $M_k(\rho)<\infty$. That $N^k\rho$
+  is trace class is not needed.
+\item \emph{Theorem~4, (b) $\Rightarrow$ (c).} $X^nP^m\rho$ is the sum
+  $\sum_\alpha|X^nP^mh_\alpha\rangle\langle\rho h_\alpha|$, which converges in trace norm.
+\item \emph{Corollary~5, item 2.} The note compares singular values. Lean uses an elementary argument,
+  given at the top of the file \lean{Eigenstates}, which yields the explicit bound
+  $p\le2M_{2dk}(\rho)\,(2Z)^k\,n^{-k}$ for the smallest of $n$ weights with orthonormal eigenvectors,
+  where $Z=1+\sum_\alpha\nu_\alpha^{-2d}$. The constant depends on $\rho$ only through one moment.
+\item \emph{Corollary~5, item 3} is proved for every pure state: each has a unit vector of weight zero
+  that is not a Schwartz function.
+\item \emph{Corollary~5, item 4.} The $\varphi_i$ are not assumed to be in $\Sch$. The condition implies
+  that those with $q_i>0$ are; this remark is not stated in Lean.
+\end{itemize}
+
+\section{What the formalization says about the note}
+
+No error was found in the statements that were formalized. One of them had to be made precise.
+
+\paragraph{The domain in (c).} Condition~(c) says that $X^nP^m\rho$ is defined on all of $\Hil$, but the
+note does not say on which domain $X^nP^m$ acts. Lean proves the equivalence for the two extreme
+readings, so it holds for every reading in between.
+\begin{itemize}
+\item \emph{Strong} (\lean{IsStrongMonomialMul}): $\rho\psi\in\Sch$, and $X^nP^m$ acts on it as on
+  Schwartz functions.
+\item \emph{Weak} (\lean{IsWeakMonomialMul}): $X^nP^m$ is the adjoint of $P^mX^n$ on $\Sch$. This is its
+  largest domain.
+\end{itemize}
+In the weak reading it is enough that every $\rho\psi$ is in the domain of every $X^nP^m$. Trace class
+follows, so (c) could be shortened by that part.
+
+\paragraph{The step (c) $\Rightarrow$ (b)} uses that $N^k$ is a linear combination of ordered monomials,
+which the note takes from the commutation relations without proof. It is
+\lean{oscillatorCLM_pow_mem_span}, for the order $P^mX^n$ that the weak reading needs.
+
+\section{Not formalized}\label{sec:not}
+
+\begin{itemize}
+\item Theorem~4, (d), (e) and (f): the reading for expectations, the density matrix and the Wigner
+  function.
+\item Theorem~6, the completion.
+\item Proposition~7: the bound $S(\rho)\le\beta M_1(\rho)+\log Z(\beta)$, the case of equality and the
+  formula for $d=1$. Only the finiteness of the entropy is proved.
+\item The examples of Section~4.1.
+\end{itemize}
+
+\end{document}

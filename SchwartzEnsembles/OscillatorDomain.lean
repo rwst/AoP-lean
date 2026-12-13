@@ -6,51 +6,60 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import QuantumVectorSpaces
-public import ForMathlib.Analysis.Distribution.SchwartzSpace.HermiteOscillator
+public import ForMathlib.Analysis.Distribution.SchwartzSpace.Monomial
 
 /-!
-# Further results: Example 3 as the joint domain of the powers of the oscillator
+# The count operator and the defining observables of `𝓢(ℝⁿ)`
 
-Not part of the brief. Example 3 in `n` dimensions defines `V = 𝓢(ℝⁿ)` by the Cartesian
-seminorms, or equivalently by the defining observables `Xⁱ`, `Pᵢ`. The space can also be given
-by a single operator of `L²(ℝⁿ)`: with `N` the closure of the harmonic oscillator
-`H = ½ ∑ᵢ (Xᵢ² + Pᵢ²)` (at `ħ = 1`), `𝓢(ℝⁿ) = ⋂_k D(Nᵏ)` (B. Simon 1971; the general result is
-`SchwartzMap.forall_mem_powDomain_iff`). Here `H` is the restriction of `N` to `V`, and it lies in
-the algebra of the defining observables.
+The brief "Physical vector spaces for quantum mechanics" (`briefs/QuantumVectorSpaces`) defines the
+quantum vector space `V = 𝓢(ℝⁿ)`, its Example 3, by the defining observables `Xⁱ`, `Pᵢ`, `I`. This
+file connects them with the operators that describe the ensembles of `V` in this directory.
+
+At `ħ = 1` the brief's `Xⁱ`, `Pᵢ` are the `SchwartzMap.coordMulCLM i`, `SchwartzMap.coordMomentumCLM
+i` of the monomials `Xⁿ Pᵐ`. The count operator `N = ½ ∑ᵢ (Xᵢ² + Pᵢ²)` lies in the algebra of the
+defining observables, and `V` is given by it alone: with `N` also the closure of this operator in
+`L²(ℝⁿ)`, `𝓢(ℝⁿ) = ⋂_k D(Nᵏ)` (B. Simon 1971; the general result is
+`SchwartzMap.forall_mem_powDomain_iff`). The results on `N` are Theorem 6.1 (1), (4) of
+`briefs/QuantumVectorSpaces/further-results.tex`.
 
 ## Main results
 
+* `coordMulCLM_eq_posOpN`, `coordMomentumCLM_eq_momOpN`: the two definitions of `Xⁱ`, `Pᵢ` agree;
 * `oscillatorCLM_eq`: on `𝓢(ℝⁿ)` the oscillator is `½ ∑ᵢ (Xᵢ² + Pᵢ²)` with `ħ = 1`;
 * `oscillatorCLM_mem_algebra`: it lies in the algebra of the defining observables, for `ħ ≠ 0`;
 * `forall_mem_powDomain_iff_schwartzN`: for `n ≥ 1`, `g ∈ L²(ℝⁿ)` lies in every `D(Nᵏ)` iff it
   is in `V`.
 -/
 
-open SchwartzMap MeasureTheory Complex
+open SchwartzMap MeasureTheory Complex QuantumVectorSpaces
 
 @[expose] public noncomputable section
 
-namespace QuantumVectorSpaces.FurtherResults
+namespace SchwartzEnsembles
 
 variable (n : ℕ)
 
 set_option hygiene false in
 local notation "𝓢ₙ" => 𝓢(EuclideanSpace ℝ (Fin n), ℂ)
 
+/-- The position `Xⁱ` of the brief is multiplication by `xᵢ`. -/
+lemma coordMulCLM_eq_posOpN (i : Fin n) :
+    ((coordMulCLM i : 𝓢ₙ →L[ℂ] 𝓢ₙ) : Module.End ℂ 𝓢ₙ) = posOpN n i :=
+  rfl
+
+/-- The momentum `Pᵢ` of the brief at `ħ = 1` is `-i ∂ᵢ`. -/
+lemma coordMomentumCLM_eq_momOpN (i : Fin n) :
+    ((coordMomentumCLM i : 𝓢ₙ →L[ℂ] 𝓢ₙ) : Module.End ℂ 𝓢ₙ) = momOpN n 1 i := by
+  rw [momOpN_eq, ofReal_one, mul_one]
+  rfl
+
 /-- On `𝓢(ℝⁿ)` the oscillator is `½ ∑ᵢ (Xᵢ² + Pᵢ²)`, with the momenta of Example 3 at `ħ = 1`. -/
 theorem oscillatorCLM_eq :
     ((oscillatorCLM : 𝓢ₙ →L[ℂ] 𝓢ₙ) : Module.End ℂ 𝓢ₙ) =
       (2⁻¹ : ℂ) • ∑ i, (posOpN n i * posOpN n i + momOpN n 1 i * momOpN n 1 i) := by
-  have hm : ∀ i, momOpN n 1 i * momOpN n 1 i = -(derivN n i * derivN n i) := by
-    intro i
-    rw [momOpN_eq, smul_mul_smul_comm, ofReal_one, mul_one, ← sq, neg_sq, I_sq,
-      neg_one_smul]
-  simp only [hm, ← sub_eq_add_neg]
+  simp only [← coordMulCLM_eq_posOpN, ← coordMomentumCLM_eq_momOpN, oscillatorCLM_eq_sum]
   ext f : 1
-  simp only [oscillatorCLM, ContinuousLinearMap.coe_coe, _root_.smul_apply, _root_.sum_apply,
-    _root_.sub_apply, ContinuousLinearMap.comp_apply, LinearMap.smul_apply, LinearMap.sum_apply,
-    LinearMap.sub_apply, mul_apply_eq_comp]
-  rfl
+  simp
 
 /-- The oscillator lies in the algebra of the defining observables of Example 3. -/
 theorem oscillatorCLM_mem_algebra {ħ : ℝ} (hħ : ħ ≠ 0) :
@@ -74,4 +83,4 @@ theorem forall_mem_powDomain_iff_schwartzN (hn : n ≠ 0)
   have : NeZero n := ⟨hn⟩
   exact forall_mem_powDomain_iff g
 
-end QuantumVectorSpaces.FurtherResults
+end SchwartzEnsembles

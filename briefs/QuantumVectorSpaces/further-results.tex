@@ -863,12 +863,15 @@ the comparison was not carried out.
 \subsection{Lean}
 
 The general theorem is in\\ \lean{ForPhyslib.QuantumMechanics.EntropyContinuity}, namespace
-\lean{QuantumMechanics}; the application in\\
-\lean{QuantumVectorSpaces.FurtherResults.Ensembles}, namespace
-\lean{QuantumVectorSpaces.FurtherResults}.
+\lean{QuantumMechanics}; the application in the library \lean{SchwartzEnsembles}, modules
+\lean{SchwartzEnsembles.Basic} and \lean{SchwartzEnsembles.Entropy}, namespace
+\lean{SchwartzEnsembles}. There the dimension is any $d \ge 1$, the space is
+$L^2(\mathbb R^\iota)$ with $d = |\iota|$, and $N$ has the eigenvalues $|\alpha| + \frac d2$, so it
+is $N + \frac12$ in the notation of this section for $d = 1$. Finite moments of all orders are the
+same condition for both.
 \begin{itemize}
-  \item \lean{numberMoment}, \lean{IsSchwartzDensity}: Definition~\ref{def:ensembles}, without the
-    topology; the Hermite basis is TauCeti's \lean{hermiteHilbertBasis}.
+  \item \lean{countMoment}, \lean{IsSchwartzDensity}: Definition~\ref{def:ensembles}, without the
+    topology; the Hermite basis is \lean{SchwartzMap.hermitePiBasis}.
   \item \lean{isSchwartzDensity_proj}: Theorem~\ref{thm:ensembles}(1).
   \item \lean{IsSchwartzDensity.vonNeumannEntropy_ne_top}, from \lean{vonNeumannEntropy_ne_top}:
     Theorem~\ref{thm:ensembles}(2).
@@ -876,7 +879,9 @@ The general theorem is in\\ \lean{ForPhyslib.QuantumMechanics.EntropyContinuity}
     required only eventually; \lean{traceENorm_pow_sub_pow_le}, \lean{tendsto_eigenSum} (the
     head), \lean{tailSum_le} (the tail), \lean{energy_le_of_tendsto} (lower semicontinuity of
     the energy).
-  \item \lean{tendsto_vonNeumannEntropy_of_tendsto_numberMoment}: Theorem~\ref{thm:ensembles}(4).
+  \item \lean{tendsto_vonNeumannEntropy_of_tendsto_countMoment}: Theorem~\ref{thm:ensembles}(4).
+  \item \lean{isSchwartzDensity_iff_forall_exists_toLp}: a density operator $\rho$ has finite
+    moments of all orders if and only if $\rho L^2 \subset \mathcal S$.
 \end{itemize}
 Not formalized: the topology of Schwartz operators and the comparison with Keyl, Kiukas and
 Werner's definition; the continuity of the expectations of polynomials in $X$ and $P$.
@@ -1331,7 +1336,7 @@ So $V$ is the joint domain of the powers of a single observable, the energy of t
 and the Cartesian coordinates enter only through the choice of the oscillator. A change of frame
 $U$ in the group of Theorem~\ref{thm:linearframes} replaces $N$ by $UNU^{-1}$, in general a
 different operator, but with the same joint domain $U(V) = V$. The topology of Corollary~2 is
-that of the norms $\|N^k f\|$~\cite{simon}; this is not formalized here.
+that of the norms $\|N^k f\|$~\cite{simon}.
 
 \subsection{Lean}
 
@@ -1344,8 +1349,12 @@ Module:\\ \lean{ForMathlib.Analysis.Distribution.SchwartzSpace.HermiteOscillator
   \item \lean{LinearPMap.powDomain}, \lean{forall_mem_powDomain_iff}:
     Theorem~\ref{thm:oscillator}(4).
 \end{itemize}
-Module:\\ \lean{QuantumVectorSpaces.FurtherResults.OscillatorDomain}, namespace
-\lean{QuantumVectorSpaces.FurtherResults}.
+Module:\\ \lean{ForMathlib.Analysis.Distribution.SchwartzSpace.OscillatorSeminorm}, namespace
+\lean{SchwartzMap}.
+\begin{itemize}
+  \item \lean{withSeminorms_oscillatorSeminorm}: the norms $\|N^k f\|$ generate the topology.
+\end{itemize}
+Module:\\ \lean{SchwartzEnsembles.OscillatorDomain}, namespace \lean{SchwartzEnsembles}.
 \begin{itemize}
   \item \lean{oscillatorCLM_eq}, \lean{oscillatorCLM_mem_algebra}:
     Theorem~\ref{thm:oscillator}(1).
