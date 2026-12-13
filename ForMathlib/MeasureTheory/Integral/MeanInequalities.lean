@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
@@ -20,7 +21,7 @@ that no `rpow` appears:
 
 ## Main results
 
-* `ENNReal.sq_lintegral_mul_le`;
+* `ENNReal.sq_lintegral_mul_le`, and for weighted sums `ENNReal.sq_tsum_mul_le`;
 * `ENNReal.sq_lintegral_mul_le_weighted`;
 * `ENNReal.measure_univ_sq_le_lintegral_inv_mul_lintegral`.
 -/
@@ -46,6 +47,14 @@ theorem sq_lintegral_mul_le {f g : α → ℝ≥0∞} (hf : AEMeasurable f ν) (
         rw [mul_pow, ← ENNReal.rpow_natCast, ← ENNReal.rpow_natCast (_ ^ _), ← ENNReal.rpow_mul,
           ← ENNReal.rpow_mul]
         norm_num
+
+/-- **Cauchy–Schwarz** for weighted sums: `(∑ w a b)² ≤ (∑ w a²) (∑ w b²)`. -/
+theorem sq_tsum_mul_le {κ : Type*} (w a b : κ → ℝ≥0∞) :
+    (∑' i, w i * (a i * b i)) ^ 2 ≤ (∑' i, w i * a i ^ 2) * ∑' i, w i * b i ^ 2 := by
+  let _ : MeasurableSpace κ := ⊤
+  have h := sq_lintegral_mul_le (ν := Measure.sum fun i => w i • Measure.dirac i) (f := a) (g := b)
+    (Measurable.of_discrete).aemeasurable (Measurable.of_discrete).aemeasurable
+  simpa only [lintegral_sum_measure, lintegral_smul_measure, lintegral_dirac, smul_eq_mul] using h
 
 /-- **Cauchy–Schwarz** with a weight: `(∫ f w)² ≤ (∫ f² w) (∫ w)`. -/
 theorem sq_lintegral_mul_le_weighted {f w : α → ℝ≥0∞} (hf : AEMeasurable f ν)

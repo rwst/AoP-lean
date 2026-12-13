@@ -33,8 +33,8 @@
 \noindent
 This log records which statements of the note on ensembles for Schwartz spaces
 (\lean{book-problems/QM3/QM3.tex}) were checked in Lean, where the formal version differs from the
-note, and what the formalization says about the note. It covers Lemmas~1--3, the equivalence of
-(a), (b) and (c) in Theorem~4, Corollary~5, Theorem~6 and Proposition~7. So it is checked that the two
+note, and what the formalization says about the note. It covers all numbered statements: Lemmas~1--3,
+Theorem~4 with all of (a)--(f), Corollary~5, Theorem~6 and Proposition~7. So it is checked that the two
 definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
 
 \section*{Setup}
@@ -59,6 +59,9 @@ File & Content \\
 \lean{Basic} & the moments $M_k$, the ensembles, Lemma~1, pure states \\
 \lean{Observables} & Lemma~3 \\
 \lean{Characterization} & Theorem~4, (a) $\Leftrightarrow$ (b) $\Leftrightarrow$ (c) \\
+\lean{Decomposition} & Theorem~4, (a) $\Leftrightarrow$ (d); the spectral decomposition \\
+\lean{DensityMatrix} & Theorem~4, (a) $\Leftrightarrow$ (e) \\
+\lean{WignerFunction} & Theorem~4, (a) $\Leftrightarrow$ (f); all of Theorem~4 in one statement \\
 \lean{Eigenstates} & Corollary~5 \\
 \lean{Expectation} & the expectation $E[A|\rho]$ of an observable; it is $\operatorname{tr}(A\rho)$ \\
 \lean{Completion} & Theorem~6; the two definitions coincide \\
@@ -81,7 +84,12 @@ finite mixtures. New
   on it are continuous;
 \item \lean{OscillatorSeminorm.lean}: the semi-norms $\|N^kf\|$ generate the topology;
 \item \lean{Monomial.lean}: the monomials $X^n$, $P^m$, their commutation relations, the bound of
-  Lemma~2, and the powers of $N$ as combinations of monomials.
+  Lemma~2, and the powers of $N$ as combinations of monomials;
+\item \lean{HermiteProd.lean}: the Hermite functions on $\R^d\times\R^{d'}$ are products; a square
+  integrable function is a Schwartz function iff its Hermite coefficients decrease rapidly;
+\item \lean{WignerTransform.lean}: the Wigner transform is a
+  bijection of $\Sch(V\times V)$ for every Euclidean space $V$. It uses the partial Fourier transform of
+  TauCeti.
 \end{itemize}
 
 \paragraph{Conventions throughout.}
@@ -98,6 +106,9 @@ finite mixtures. New
   \lean{stateMoment}~$k\ \varphi$. ``Finite'' means $\ne\infty$.
 \item ``$\psi$ is a Schwartz function'' for $\psi\in\Hil$ means that some $f\in\Sch$ has $\psi$ as its
   class: $\exists f$, \lean{f.toLp 2}~$=\psi$.
+\item \emph{Phase space}: $\R^{2d}$ is the product \lean{EuclideanSpace}~$\R\ \iota\times$
+  \lean{EuclideanSpace}~$\R\ \iota$. ``The density matrix (the Wigner function) is a Schwartz function''
+  means that it is equal to one almost everywhere.
 \end{itemize}
 
 %======================================================================
@@ -118,6 +129,25 @@ Lemma~3, continuity & \lean{continuous_of_inner_map_eq} \\
 Lemma~3, bounds & \lean{exists_observable_bounds}; for mixtures, \lean{enorm_expectation_le} \\
 Theorem~4, (a)--(c) & \lean{isSchwartzDensity_tfae}; (a) $\Leftrightarrow$ (b) alone,
   \lean{isSchwartzDensity_iff_forall_exists_toLp} \\
+Theorem~4, all of (a)--(f) & \lean{schwartz_ensembles_tfae} \\
+$\rho=\sum_ip_i\rho_{\psi_i}$, $p_i>0$, $\psi_i$ orthonormal & \lean{exists_spectral_decomposition} \\
+Theorem~4, (a) $\Leftrightarrow$ (d) & \lean{isSchwartzDensity_iff_summable_inner} \\
+$\sum_ip_i\bk{\psi_i}{A\psi_i}=E[A|\rho]$ & \lean{IsObservable.hasSum_expectation} \\
+$\rho(x,y)$ & \lean{densityMatrix}; it is the integral kernel of $\rho$, \lean{integral_densityMatrix};
+  independent of the decomposition, \lean{densityMatrix_ae_eq} \\
+Theorem~4, (a) $\Leftrightarrow$ (e) & \lean{isSchwartzDensity_iff_densityMatrix} \\
+$W_\rho(x,p)$ & \lean{wignerFunction}, written out in \lean{wignerFunction_apply}; independent of the
+  decomposition, \lean{wignerFunction_ae_eq} \\
+Theorem~4, (a) $\Leftrightarrow$ (f) & \lean{isSchwartzDensity_iff_wignerFunction} \\
+``Both map Schwartz functions onto Schwartz functions'' & \lean{wignerTransformCLM_bijective} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
 Corollary~5, item 1 & \lean{IsSchwartzDensity.exists_toLp_eq_of_apply_eq_smul} \\
 Corollary~5, item 2 & \lean{IsSchwartzDensity.exists_weight_le},
   \lean{IsSchwartzDensity.exists_antitone_weight_le} \\
@@ -171,6 +201,15 @@ $D(\Hil)$ contains ensembles with infinite entropy & \lean{exists_vonNeumannEntr
   is trace class is not needed.
 \item \emph{Theorem~4, (b) $\Rightarrow$ (c).} $X^nP^m\rho$ is the sum
   $\sum_\alpha|X^nP^mh_\alpha\rangle\langle\rho h_\alpha|$, which converges in trace norm.
+\item \emph{Theorem~4, (d), (e) and (f)} are proved for every countable decomposition
+  $\rho=\sum_ip_i\rho_{\psi_i}$, with $p_i>0$ in (d) and $p_i\ge0$ in (e) and (f). The $\psi_i$ need not be
+  orthogonal or normalized. The spectral decomposition is a special case.
+\item \emph{Theorem~4, (d) $\Rightarrow$ (a).} The sums are extended from the $X^nP^m$ to the span of the
+  $P^mX^n$, whose expectations are the complex conjugates. This contains $N^{2k}$.
+\item \emph{Theorem~4, (e).} The density matrix is defined point by point as the sum
+  $\sum_ip_i\psi_i(x)\overline{\psi_i(y)}$, and as $0$ where this does not converge absolutely, which happens
+  only on a null set. Square integrability follows from $|\rho(x,y)|^2\le\rho(x,x)\,\rho(y,y)$. In
+  (a) $\Rightarrow$ (e) Lean bounds the coefficients instead of their sum of squares.
 \item \emph{Corollary~5, item 2.} The note compares singular values. Lean uses an elementary argument,
   given at the top of the file \lean{Eigenstates}, which yields the explicit bound
   $p\le2M_{2dk}(\rho)\,(2Z)^k\,n^{-k}$ for the smallest of $n$ weights with orthonormal eigenvectors,
@@ -225,6 +264,19 @@ follows, so (c) could be shortened by that part.
 which the note takes from the commutation relations without proof. It is
 \lean{oscillatorCLM_pow_mem_span}, for the order $P^mX^n$ that the weak reading needs.
 
+\paragraph{The step (f) $\Rightarrow$ (e).} The note says that the change of variables and the Fourier
+transform map Schwartz functions onto Schwartz functions. This gives a Schwartz function with the
+Wigner function $W_\rho$. One also needs that it is the density matrix of $\rho$, that is, that the Wigner
+function determines the density matrix also when this is not known to be a Schwartz function. The note
+leaves this implicit. Lean proves it (\lean{ae_eq_of_wignerTransform_ae_eq}) from
+$|\rho(x,y)|\le\rho(x,x)+\rho(y,y)$. By this bound $s\mapsto\rho(x+\frac s2,x-\frac s2)$ is integrable for
+every $x$ (\lean{integrable_densityMatrix_shear}), and an integrable function is determined by its
+Fourier transform. The bound also shows that the integral in the definition of $W_\rho(x,p)$ converges for
+all $x$ and $p$ and every density operator, which the note does not say.
+
+\paragraph{``Is a Schwartz function'' in (e) and (f)} has to be read up to null sets, since the sum
+$\sum_ip_i\psi_i(x)\overline{\psi_i(y)}$ is defined only almost everywhere.
+
 \paragraph{Simplifications in Theorem~6 and Proposition~7.}
 \begin{itemize}
 \item In item~2 of Theorem~6 the estimate of $\|N^k(\rho_j-\rho)\|_1$ is not needed for the limit of the
@@ -236,8 +288,6 @@ which the note takes from the commutation relations without proof. It is
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item Theorem~4, (d), (e) and (f): the reading for expectations, the density matrix and the Wigner
-  function.
 \item Theorem~6: the convergence $\|N^k(\rho_j-\rho)\|_1\to0$, which the note shows in the proof of item~2.
 \item The examples of Section~4.1. Of the thermal ensemble, the finite moments
   (\lean{isSchwartzDensity_thermalEnsemble}) and $M_1$ are proved; its Wigner function is not.

@@ -13,7 +13,8 @@ public import SchwartzEnsembles.Basic
 # Characterizations of the Schwartz ensembles
 
 Theorem 4 of the note "Ensembles for Schwartz spaces" (`book-problems/QM3/QM3.tex`), the equivalence
-of (a), (b) and (c). For a density operator `ρ` on `L²(ℝᵈ)` the following are equivalent:
+of (a), (b) and (c); (d), (e) and (f) are in `Decomposition`, `DensityMatrix` and `WignerFunction`.
+For a density operator `ρ` on `L²(ℝᵈ)` the following are equivalent:
 
 * (a) all moments `M_k(ρ)` of the count operator are finite;
 * (b) `ρ` maps `L²(ℝᵈ)` into the Schwartz space;
