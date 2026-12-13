@@ -55,7 +55,8 @@ an infinite mixture converges whenever the entropies of its partial mixtures are
 identify the coarsest topology that the axioms allow on the standard classical and quantum
 spaces. In it the discrete classical and the quantum spaces are mixture complete, and every
 convergent mixture converges in every order together with all its submixtures. The
-continuous classical space is not mixture complete, because its entropy is not bounded below.
+continuous classical space is not mixture complete if the volume of phase space is infinite,
+because its entropy is then bounded neither below nor above; for finite volume it is.
 The mixing entropy defines the same Cauchy sequences as $D$ in the standard cases, but not
 under the axioms alone.
 \end{abstract}
@@ -104,7 +105,7 @@ construction.
   submixture; the partial mixtures $m_n$ converge to the mixture also for $D$, with
   $D(m_n,\sum_ip_i\ens_i)\le1-P_n$ (Theorem~\ref{thm:sub}). No continuity of $D$ is assumed.
   The continuous classical space is not mixture
-  complete (Example~\ref{ex:cont}); a sufficient condition is
+  complete if the volume of phase space is infinite (Example~\ref{ex:cont}); a sufficient condition is
   Proposition~\ref{prop:contsuff}.
 \item \emph{Embeddings.} $D$ is the restriction of a norm on the space of differences,
   so the ensemble space is a convex set of diameter at most one in a normed, hence locally
@@ -782,10 +783,20 @@ defined, and the $D$-limit $m$ is not in $\Ens$.
 
 \paragraph{Meaning.} Each $\ens_i$ is half a very broad and half a very narrow preparation, with
 entropies that cancel. In the limit the broad parts carry unbounded entropy and the narrow
-parts unbounded negative entropy. A classical continuous entropy, unbounded below, cannot
-control this; the discrete and quantum entropies, bounded below by the entropy of a single
-state, can. The following condition, stronger than that of Proposition~\ref{prop:Sconv},
-suffices.
+parts unbounded negative entropy. The example needs both. The discrete and quantum entropies,
+bounded below by the entropy of a single state, exclude the narrow parts. A finite volume excludes
+the broad ones: if the system is confined to a region of phase space of finite Liouville volume $A$, as a
+gas in a box with bounded energy is, no preparation has an entropy above $\log A$. The entropy is
+still unbounded below there, because the uniform distribution on a volume $a$ has the entropy
+$\log a$, but the space is mixture complete. To see this, write $f(x)=-x\log x$, which is at most
+$c=\frac1e\log e$. Let $S(m_n)\ge s$ for all $n$, and let $m$ be the $D$-limit. The densities of the
+$m_n$ converge to that of $m$ almost everywhere, and $c-f(m_n)\ge0$ has the integral
+$cA-S(m_n)\le cA-s$. By Fatou's lemma $\int(c-f(m))\,d\mu\le cA-s$, so $m$ has finite entropy and is in
+$\Ens$. Since $m_n\le m/p_1$, $|f(m_n)|\le c+|f(m/p_1)|$, which is integrable because $A$ is finite.
+Dominated convergence gives $S(m_n)\to S(m)$, so $m_n\to m$ in $\tauS$. The continuous classical space
+thus fails to be mixture complete only when preparations can be arbitrarily broad as well as
+arbitrarily narrow. The following condition, stronger than that of Proposition~\ref{prop:Sconv},
+suffices for every volume.
 
 \begin{proposition}\label{prop:contsuff}
 In the continuous classical space, if $H(p)<\infty$ and
@@ -911,7 +922,7 @@ uses Winter's bound); the coarsest admissible topology $\tauS$
 (Theorem~\ref{thm:tauS}, quantum mixing continuity from Winter's bound), which is not the only
 admissible one in the quantum spaces; mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
-semicontinuity from Wehrl); the failure for the continuous classical space and a sufficient
+semicontinuity from Wehrl); the failure for the continuous classical space of infinite volume and a sufficient
 condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is approximate.
 
 \paragraph{Open.}
@@ -921,7 +932,7 @@ condition (Example~\ref{ex:cont}, Proposition~\ref{prop:contsuff}). No step is a
   be continuous for $\tau$ \cite[Ex.~4]{ES4op1}. Is it continuous in every reducible
   ensemble space? In a reducible space, ensembles that converge to $\ens[a]$ eventually have a
   component in common with $\ens[a]$ \cite[Prop.~10]{ES4op1}.
-\item \emph{Continuous classical completeness.} Bounded entropy does not suffice. A candidate
+\item \emph{Continuous classical completeness.} In infinite volume, bounded entropy does not suffice. A candidate
   is to bound the \emph{absolute entropy}
   $|S|(\ens)=\sup\sum_jq_j|S(\ens[f]_j)|$ over orthogonal decompositions
   $\ens=\sum_jq_j\ens[f]_j$, which is expressible in the book's terms and should equal

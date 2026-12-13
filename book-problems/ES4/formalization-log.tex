@@ -881,7 +881,7 @@ A mixture converges if and only if $\int|\rho\log\rho|\,d\mu < \infty$ (not stat
   \lean{ContinuousClassical.hasMixture_iff} \\
 $D(m_n,m) \le 1 - P_n$ for every convergent mixture (not stated in the note) &
   \lean{ContinuousClassical.mixingDistance_partialMix_le_of_hasMixture} \\
-For finite volume the space is mixture complete (not stated in the note) &
+Meaning after Example~20, for finite volume the space is mixture complete &
   \lean{ContinuousClassical.mixtureComplete_of_isFiniteMeasure} \\
 \bottomrule
 \end{tabularx}
@@ -1388,10 +1388,11 @@ The formalization supplies the following points that the notes leave implicit:
   mixtures to a linear functional on $V$; this needs $F$ to respect all finite mixtures, which
   follows by induction on the number of components.
 \item ES4 Theorem~15(c) holds without mixture completeness whenever the two submixtures converge.
-\item ES4 Example~20 and the paragraph after it attribute the failure of mixture completeness to the missing
-  lower bound of the continuous entropy. The infinite volume is needed as well: in a region of finite
+\item The paragraph after ES4 Example~20 had attributed the failure of mixture completeness to the missing
+  lower bound of the continuous entropy alone. The infinite volume is needed as well: in a region of finite
   volume the entropy is unbounded below too, but the space is mixture complete. The example mixes ever broader with ever narrower
-  preparations, and a finite volume excludes the broad ones. The note has not been changed on this point.
+  preparations, and a finite volume excludes the broad ones. This was found during
+  the formalization and then added to the note, with the proof given above.
 \item ES4-op1 Proposition~2(c), that every compact ensemble space is mixture complete, was found
   during the formalization and then added to the note, which had proved mixture completeness for
   Example~4 only. The proof in Lean is that of the note, with cluster points of the sequence of
