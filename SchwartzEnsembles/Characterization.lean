@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.Monomial
+public import ForPhyslib.QuantumMechanics.FiniteMixtures
 public import SchwartzEnsembles.Basic
 
 /-!
@@ -41,7 +42,8 @@ in trace norm, since `‖Xⁿ Pᵐ h_α‖` grows polynomially and `‖ρ h_α�
 
 * `isSchwartzDensity_tfae`: the equivalence;
 * `isSchwartzDensity_iff_forall_exists_toLp`: (a) ⇔ (b);
-* `exists_isTraceClass_isStrongMonomialMul`: `Xⁿ Pᵐ ρ` is trace class.
+* `exists_isTraceClass_isStrongMonomialMul`: `Xⁿ Pᵐ ρ` is trace class; for any operator that is
+  continuous on the Schwartz space and has a formal adjoint, `exists_isTraceClass_isSchwartzMul`.
 -/
 
 open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace ProbabilisticTheory
@@ -174,40 +176,40 @@ lemma IsStrongMonomialMul.isWeakMonomialMul {n m : ι → ℕ} {ρ T : L2 ι →
   obtain ⟨g, hg, hT⟩ := h ψ
   rw [← hT, ← hg, inner_posMonomial_mul_momMonomial]
 
-/-- The coercion from trace-class to bounded operators is continuous. -/
-lemma continuous_traceClass_val {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [CompleteSpace E] : Continuous fun T : TraceClass E => (T.1 : E →L[ℂ] E) :=
-  AddMonoidHomClass.continuous_of_bound
-    (AddMonoidHom.mk' (fun T : TraceClass E => (T.1 : E →L[ℂ] E)) fun _ _ => rfl) 1 fun T => by
-      rw [one_mul]
-      exact opNorm_le_traceNorm (TraceClass.isTraceClass_coe T)
+/-- `T = A ρ` for an operator `A` defined on the Schwartz functions: every `ρ ψ` is a Schwartz
+function, and `T ψ` is `A` applied to it. -/
+def IsSchwartzMul (A : 𝓢(EuclideanSpace ℝ ι, ℂ) →ₗ[ℂ] L2 ι) (ρ T : L2 ι →L[ℂ] L2 ι) : Prop :=
+  ∀ ψ, ∃ f : 𝓢(EuclideanSpace ℝ ι, ℂ), f.toLp 2 = ρ ψ ∧ A f = T ψ
 
-/-- **(b) ⇒ (c).** If a self-adjoint operator `ρ` maps `L²(ℝᵈ)` into the Schwartz space, then
-`Xⁿ Pᵐ ρ` is defined on all of `L²(ℝᵈ)` and trace class. It is the sum
-`∑_α |Xⁿ Pᵐ h_α⟩⟨ρ h_α|` in trace norm. -/
-theorem exists_isTraceClass_isStrongMonomialMul {ρ : L2 ι →L[ℂ] L2 ι} (hρ : IsSelfAdjoint ρ)
-    (h : ∀ ψ, ∃ f : 𝓢(EuclideanSpace ℝ ι, ℂ), f.toLp 2 = ρ ψ) (n m : ι → ℕ) :
-    ∃ T : L2 ι →L[ℂ] L2 ι, IsTraceClass T ∧ IsStrongMonomialMul n m ρ T := by
-  set M := (posMonomial n * momMonomial m :
-    𝓢(EuclideanSpace ℝ ι, ℂ) →L[ℂ] 𝓢(EuclideanSpace ℝ ι, ℂ))
-  set v : (ι → ℕ) → L2 ι := fun α => (M (hermitePi α)).toLp 2
-  -- `‖Xⁿ Pᵐ h_α‖ ≤ C₁ ν_α^k`
+/-- Let `A` be a continuous operator from the Schwartz space to `L²(ℝᵈ)` with a formal adjoint `B`
+on the Schwartz space. If a self-adjoint operator `ρ` maps `L²(ℝᵈ)` into the Schwartz space, then
+`A ρ` is defined on all of `L²(ℝᵈ)` and trace class. It is the trace-norm convergent sum
+`∑_α |A h_α⟩⟨ρ h_α|`. -/
+theorem exists_isTraceClass_isSchwartzMul {A B : 𝓢(EuclideanSpace ℝ ι, ℂ) →ₗ[ℂ] L2 ι}
+    (hA : Continuous A)
+    (hAB : ∀ f g : 𝓢(EuclideanSpace ℝ ι, ℂ), ⟪f.toLp 2, A g⟫_ℂ = ⟪B f, g.toLp 2⟫_ℂ)
+    {ρ : L2 ι →L[ℂ] L2 ι} (hρ : IsSelfAdjoint ρ)
+    (h : ∀ ψ, ∃ f : 𝓢(EuclideanSpace ℝ ι, ℂ), f.toLp 2 = ρ ψ) :
+    ∃ T : L2 ι →L[ℂ] L2 ι, IsTraceClass T ∧ IsSchwartzMul A ρ T := by
+  -- `‖A h_α‖ ≤ C₁ ν_α^k`
   obtain ⟨k, C₁, hC₁, h₁⟩ := exists_le_oscillatorSeminorm
-    ((normSeminorm ℂ (L2 ι)).comp ((toLpCLM ℂ ℂ 2 volume).comp M).toLinearMap)
-    ((toLpCLM ℂ ℂ 2 volume).comp M).continuous.norm
-  have hv : ∀ α, ‖v α‖ ≤ C₁ * oscillatorEigenvalue ι α ^ k := fun α =>
+    ((normSeminorm ℂ (L2 ι)).comp A) hA.norm
+  have hv : ∀ α, ‖A (hermitePi α)‖ ≤ C₁ * oscillatorEigenvalue ι α ^ k := fun α =>
     (h₁ (hermitePi α)).trans_eq (by rw [oscillatorSeminorm_hermitePi])
   obtain ⟨C₂, hC₂⟩ := exists_pow_mul_norm_apply_hermitePiBasis_le hρ h (2 * Fintype.card ι + k)
   have hν := fun α => oscillatorEigenvalue_nonneg (ι := ι) α
   -- the sum converges in trace norm
   set t : (ι → ℕ) → TraceClass (L2 ι) := fun α =>
-    TraceClass.ofOperator (rankOne ℂ (v α) (ρ (hermitePiBasis α))) (isTraceClass_rankOne _ _)
+    TraceClass.ofOperator (rankOne ℂ (A (hermitePi α)) (ρ (hermitePiBasis α)))
+      (isTraceClass_rankOne _ _)
   have ht : Summable t := by
-    refine Summable.of_norm_bounded (g := fun α => ‖v α‖ * ‖ρ (hermitePiBasis α)‖) ?_ fun α =>
-      traceNorm_rankOne_le _ _
+    refine Summable.of_norm_bounded
+      (g := fun α => ‖A (hermitePi α)‖ * ‖ρ (hermitePiBasis α)‖) ?_ fun α =>
+        traceNorm_rankOne_le _ _
     refine summable_of_eigenvalue_pow_mul_le (fun α => by positivity) (C := C₁ * C₂) fun α => ?_
     have := hν α
-    calc oscillatorEigenvalue ι α ^ (2 * Fintype.card ι) * (‖v α‖ * ‖ρ (hermitePiBasis α)‖)
+    calc oscillatorEigenvalue ι α ^ (2 * Fintype.card ι) *
+          (‖A (hermitePi α)‖ * ‖ρ (hermitePiBasis α)‖)
         ≤ oscillatorEigenvalue ι α ^ (2 * Fintype.card ι) *
             (C₁ * oscillatorEigenvalue ι α ^ k * ‖ρ (hermitePiBasis α)‖) := by
           gcongr
@@ -219,23 +221,33 @@ theorem exists_isTraceClass_isStrongMonomialMul {ρ : L2 ι →L[ℂ] L2 ι} (h�
   obtain ⟨f, hf⟩ := h ψ
   refine ⟨f, hf, eq_of_inner_hermitePiBasis_eq fun β => ?_⟩
   -- compare the coefficients
-  have hT : HasSum (fun α => ⟪ρ (hermitePiBasis α), ψ⟫_ℂ * ⟪hermitePiBasis β, v α⟫_ℂ)
+  have hT : HasSum (fun α => ⟪ρ (hermitePiBasis α), ψ⟫_ℂ * ⟪hermitePiBasis β, A (hermitePi α)⟫_ℂ)
       ⟪hermitePiBasis β, (∑' α, t α).1 ψ⟫_ℂ := by
     have h1 := ht.hasSum.map (AddMonoidHom.mk' (fun T : TraceClass (L2 ι) => T.1) fun _ _ => rfl)
       continuous_traceClass_val
     have h2 := (h1.mapL (ContinuousLinearMap.apply ℂ (L2 ι) ψ)).mapL (innerSL ℂ (hermitePiBasis β))
     refine h2.congr_fun fun α => ?_
-    change _ = ⟪hermitePiBasis β, rankOne ℂ (v α) (ρ (hermitePiBasis α)) ψ⟫_ℂ
+    change _ = ⟪hermitePiBasis β,
+      rankOne ℂ (A (hermitePi α)) (ρ (hermitePiBasis α)) ψ⟫_ℂ
     rw [rankOne_apply, inner_smul_right]
   refine HasSum.unique ?_ hT
-  have hP := hermitePiBasis.hasSum_inner_mul_inner
-    (((momMonomial m * posMonomial n) (hermitePi β)).toLp 2) (ρ ψ)
-  rw [← hf, inner_posMonomial_mul_momMonomial, toLp_hermitePi, hf] at hP
+  have hP := hermitePiBasis.hasSum_inner_mul_inner (B (hermitePi β)) (ρ ψ)
+  rw [← hf, ← hAB, toLp_hermitePi, hf] at hP
   refine hP.congr_fun fun α => ?_
-  rw [mul_comm, ← toLp_hermitePi α, inner_posMonomial_mul_momMonomial, toLp_hermitePi β,
-    toLp_hermitePi α]
+  rw [mul_comm, ← toLp_hermitePi α, ← hAB, toLp_hermitePi β, toLp_hermitePi α]
   congr 1
   exact hρ.isSymmetric (hermitePiBasis α) ψ
+
+/-- **(b) ⇒ (c).** If a self-adjoint operator `ρ` maps `L²(ℝᵈ)` into the Schwartz space, then
+`Xⁿ Pᵐ ρ` is defined on all of `L²(ℝᵈ)` and trace class. -/
+theorem exists_isTraceClass_isStrongMonomialMul {ρ : L2 ι →L[ℂ] L2 ι} (hρ : IsSelfAdjoint ρ)
+    (h : ∀ ψ, ∃ f : 𝓢(EuclideanSpace ℝ ι, ℂ), f.toLp 2 = ρ ψ) (n m : ι → ℕ) :
+    ∃ T : L2 ι →L[ℂ] L2 ι, IsTraceClass T ∧ IsStrongMonomialMul n m ρ T :=
+  exists_isTraceClass_isSchwartzMul
+    (A := ((toLpCLM ℂ ℂ 2 volume).comp (posMonomial n * momMonomial m)).toLinearMap)
+    (B := ((toLpCLM ℂ ℂ 2 volume).comp (momMonomial m * posMonomial n)).toLinearMap)
+    ((toLpCLM ℂ ℂ 2 volume).comp (posMonomial n * momMonomial m)).continuous
+    (fun f g => (inner_posMonomial_mul_momMonomial n m f g).symm) hρ h
 
 /-- **(c) ⇒ (b).** If `ρ ψ` is in the weak domain of every `Xⁿ Pᵐ`, it is a Schwartz function. -/
 theorem exists_toLp_eq_of_isWeakMonomialApply {g : L2 ι}

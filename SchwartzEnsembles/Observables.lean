@@ -78,9 +78,9 @@ lemma enorm_inner_le_stateMoment {f : 𝓢(EuclideanSpace ℝ ι, ℂ)} {w : L2 
 
 /-- **Lemma 3 (observables).** An operator `A` defined on the whole Schwartz space with
 `⟨φ, A ψ⟩ = ⟨A φ, ψ⟩` is continuous, and there are `C` and `k` such that, for every Schwartz
-function `ψ`, `‖A ψ‖ ≤ C ‖N^k ψ‖` and `|⟨ψ, A ψ⟩| ≤ C (2/d)^k ⟨ψ, N^{2k} ψ⟩`. By `enorm_expectation_le` the
-last bound extends to finite mixtures `ρ = ∑ᵢ pᵢ |ψᵢ⟩⟨ψᵢ|`: the expectation
-`E[A | ρ] = ∑ᵢ pᵢ ⟨ψᵢ, A ψᵢ⟩` satisfies `|E[A | ρ]| ≤ C (2/d)^k M_{2k}(ρ)`. -/
+function `ψ`, `‖A ψ‖ ≤ C ‖N^k ψ‖` and `|⟨ψ, A ψ⟩| ≤ C (2/d)^k ⟨ψ, N^{2k} ψ⟩`. By
+`enorm_expectation_le` the last bound extends to finite mixtures `ρ = ∑ᵢ pᵢ |ψᵢ⟩⟨ψᵢ|`: the
+expectation `E[A | ρ] = ∑ᵢ pᵢ ⟨ψᵢ, A ψᵢ⟩` satisfies `|E[A | ρ]| ≤ C (2/d)^k M_{2k}(ρ)`. -/
 theorem exists_observable_bounds (A : 𝓢(EuclideanSpace ℝ ι, ℂ) →ₗ[ℂ] L2 ι)
     (hA : ∀ f g : 𝓢(EuclideanSpace ℝ ι, ℂ), ⟪f.toLp 2, A g⟫_ℂ = ⟪A f, g.toLp 2⟫_ℂ) :
     Continuous A ∧ ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧

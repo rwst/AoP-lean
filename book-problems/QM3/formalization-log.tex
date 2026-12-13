@@ -34,7 +34,8 @@
 This log records which statements of the note on ensembles for Schwartz spaces
 (\lean{book-problems/QM3/QM3.tex}) were checked in Lean, where the formal version differs from the
 note, and what the formalization says about the note. It covers Lemmas~1--3, the equivalence of
-(a), (b) and (c) in Theorem~4, and Corollary~5. Section~\ref{sec:not} lists what is not formalized.
+(a), (b) and (c) in Theorem~4, Corollary~5, Theorem~6 and Proposition~7. So it is checked that the two
+definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
 
 \section*{Setup}
 
@@ -59,13 +60,20 @@ File & Content \\
 \lean{Observables} & Lemma~3 \\
 \lean{Characterization} & Theorem~4, (a) $\Leftrightarrow$ (b) $\Leftrightarrow$ (c) \\
 \lean{Eigenstates} & Corollary~5 \\
-\lean{Entropy} & finite entropy (part of Proposition~7) and its continuity \\
+\lean{Expectation} & the expectation $E[A|\rho]$ of an observable; it is $\operatorname{tr}(A\rho)$ \\
+\lean{Completion} & Theorem~6; the two definitions coincide \\
+\lean{Thermal} & Proposition~7 and the thermal ensemble \\
+\lean{Entropy} & finite entropy and its continuity \\
 \lean{OscillatorDomain} & $N$ in the algebra of the defining observables; $\Sch=\bigcap_kD(N^k)$ \\
 \bottomrule
 \end{tabularx}
 \end{center}
 The last two files were moved here from the further results on the brief \emph{Physical vector spaces
-for quantum mechanics}, the one on entropy extended from $d=1$ to every dimension. New
+for quantum mechanics}, the one on entropy extended from $d=1$ to every dimension. Two general results
+on density operators in any Hilbert space are in \lean{ForPhyslib/QuantumMechanics/}:
+\lean{ThermalEntropy.lean}, the inequality $S(\rho)\le\beta\operatorname{tr}\rho H+\log\operatorname{tr}e^{-\beta H}$
+for every $H\ge0$ with discrete spectrum, and \lean{FiniteMixtures.lean}, density operators as limits of
+finite mixtures. New
 \lean{ForMathlib} files, in \lean{ForMathlib/Analysis/Distribution/SchwartzSpace/}, namespace
 \lean{SchwartzMap}:
 \begin{itemize}
@@ -115,7 +123,25 @@ Corollary~5, item 2 & \lean{IsSchwartzDensity.exists_weight_le},
   \lean{IsSchwartzDensity.exists_antitone_weight_le} \\
 Corollary~5, item 3 & \lean{exists_proj_apply_eq_zero_and_forall_toLp_ne} \\
 Corollary~5, item 4 & \lean{isSchwartzDensity_iff_tsum_stateMoment_ne_top} \\
-Proposition~7, finite entropy & \lean{IsSchwartzDensity.vonNeumannEntropy_ne_top} \\
+$D(\Sch)$ & \lean{schwartzMixtures}; as finite sums, \lean{mem_schwartzMixtures_iff} \\
+$E[A|\rho]$ & \lean{expectation}; for mixtures, \lean{IsObservable.expectation_sum}; as a trace,
+  \lean{IsObservable.exists_isSchwartzMul_trace_eq}; $E[N^k|\rho]=M_k(\rho)$,
+  \lean{expectation_countPow} \\
+Theorem~6, item 1 & \lean{forall_expectation_bounded_iff} \\
+Theorem~6, item 2 & \lean{isSchwartzDensity_and_tendsto_expectation} \\
+Theorem~6, item 3 & \lean{IsSchwartzDensity.exists_seq_tendsto} \\
+Theorem~6, item 4 & \lean{exists_seq_schwartzMixtures_tendsto} \\
+$\mathcal D_1(\Sch)=\mathcal D_2(\Sch)=\mathcal D(\Sch)$ & \lean{schwartz_definitions_tfae};
+  definition~(2) alone, \lean{isSchwartzDensity_iff_isSchwartzLimit} \\
+Proposition~7, bound & \lean{toReal_vonNeumannEntropy_le_mul_add_log}; in $[0,\infty]$, for every
+  $\rho$, \lean{vonNeumannEntropy_add_le_mul_add} \\
+$Z(\beta)=(2\sinh\frac\beta2)^{-d}$ & \lean{tsum_exp_neg_mul_oscillatorEigenvalue} \\
+Proposition~7, equality & \lean{toReal_vonNeumannEntropy_thermalEnsemble} \\
+Proposition~7, finite entropy & \lean{vonNeumannEntropy_ne_top_of_countMoment_one} \\
+Proposition~7, formula for $d=1$ & \lean{toReal_vonNeumannEntropy_le_of_card_eq_one}; for every $d$,
+  \lean{toReal_vonNeumannEntropy_le_modeEntropy} \\
+``the thermal one has the largest entropy'' & \lean{isGreatest_vonNeumannEntropy} \\
+$D(\Hil)$ contains ensembles with infinite entropy & \lean{exists_vonNeumannEntropy_eq_top} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -153,6 +179,30 @@ Proposition~7, finite entropy & \lean{IsSchwartzDensity.vonNeumannEntropy_ne_top
   that is not a Schwartz function.
 \item \emph{Corollary~5, item 4.} The $\varphi_i$ are not assumed to be in $\Sch$. The condition implies
   that those with $q_i>0$ are; this remark is not stated in Lean.
+\item \emph{The expectation} is defined as $E[A|\rho]=\sum_\alpha\bk{Ah_\alpha}{\rho h_\alpha}$. This does
+  not refer to a decomposition of $\rho$. It is proved to be $\sum_ip_i\bk{\psi_i}{A\psi_i}$ for every
+  finite mixture of Schwartz states and $\operatorname{tr}(A\rho)$ for every Schwartz ensemble.
+\item \emph{Theorem~6, item 1} is proved for any family of Schwartz ensembles, not only for sequences in
+  $D(\Sch)$. Convergence is not used.
+\item \emph{Theorem~6, item 2.} The note proves $\|N^k(\rho_j-\rho)\|_1\to0$. Lean exchanges the limit with
+  the sum over $\alpha$. Each term converges, and
+  $|\bk{Ah_\alpha}{\rho_jh_\alpha}|\le C\,\nu_\alpha^{-2d}\,M_{2k+4d}(\rho_j)^{1/2}$ if
+  $\|A\psi\|\le C\|N^k\psi\|$, because $\|\rho h_\alpha\|^2\le\bk{h_\alpha}{\rho h_\alpha}$ for a density
+  operator. Trace class and $E[A|\rho]=\operatorname{tr}(A\rho)$ come from the sum
+  $A\rho=\sum_\alpha|Ah_\alpha\rangle\langle\rho h_\alpha|$.
+\item \emph{Theorem~6, item 3.} The bound along the sequence is $M_k(\rho_j)\le2M_k(\rho)$.
+\item \emph{Theorem~6, item 4.} Instead of choosing each $\chi_i$: the closure of $D(\Sch)$ is convex and
+  contains every pure state, so it contains every finite mixture and every limit of these.
+\item \emph{Proposition~7, the bound.} The note uses $\sum_ir_i\le1$ and the concavity of the logarithm.
+  Lean uses only the number inequality $-a\log a\le-a\log b+b-a$ with $b=e^{-\beta\nu_\alpha}/Z$ and averages it
+  over the weights $|\bk{h_\alpha}{\psi_i}|^2$.
+\item \emph{Proposition~7, the minimum over $\beta$} is proved for every $d$: with $m=M_1(\rho)/d$,
+  $S(\rho)\le d\,\big[(m+\frac12)\log(m+\frac12)-(m-\frac12)\log(m-\frac12)\big]$. For $m=\frac12$ the minimum is
+  not attained, and the bound $S(\rho)\le0$ is the limit $\beta\to\infty$.
+\item \emph{The thermal ensemble} has $M_1=\frac d2\coth\frac\beta2$
+  (\lean{toReal_countMoment_thermalEnsemble}). This is obtained from the bound itself:
+  $\beta'\mapsto\beta'M_1+\log Z(\beta')$ is at least $S$, with equality at $\beta'=\beta$, so its derivative is
+  zero there. Every value $M_1>\frac d2$ occurs.
 \end{itemize}
 
 \section{What the formalization says about the note}
@@ -175,15 +225,22 @@ follows, so (c) could be shortened by that part.
 which the note takes from the commutation relations without proof. It is
 \lean{oscillatorCLM_pow_mem_span}, for the order $P^mX^n$ that the weak reading needs.
 
+\paragraph{Simplifications in Theorem~6 and Proposition~7.}
+\begin{itemize}
+\item In item~2 of Theorem~6 the estimate of $\|N^k(\rho_j-\rho)\|_1$ is not needed for the limit of the
+  expectations. Convergence of the numbers $\bk{Ah_\alpha}{\rho_jh_\alpha}$ and one bounded moment are enough.
+\item The formula of Proposition~7 could be stated for every $d$, with $M_1/d$ in place of $M_1$ and a
+  factor $d$. The bound is the best possible for every $M_1>\frac d2$.
+\end{itemize}
+
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
 \item Theorem~4, (d), (e) and (f): the reading for expectations, the density matrix and the Wigner
   function.
-\item Theorem~6, the completion.
-\item Proposition~7: the bound $S(\rho)\le\beta M_1(\rho)+\log Z(\beta)$, the case of equality and the
-  formula for $d=1$. Only the finiteness of the entropy is proved.
-\item The examples of Section~4.1.
+\item Theorem~6: the convergence $\|N^k(\rho_j-\rho)\|_1\to0$, which the note shows in the proof of item~2.
+\item The examples of Section~4.1. Of the thermal ensemble, the finite moments
+  (\lean{isSchwartzDensity_thermalEnsemble}) and $M_1$ are proved; its Wigner function is not.
 \end{itemize}
 
 \end{document}

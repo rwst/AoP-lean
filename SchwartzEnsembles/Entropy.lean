@@ -18,7 +18,8 @@ entropy converges by Wehrl's theorem (`QuantumMechanics.tendsto_vonNeumannEntrop
 
 These results are Theorem 4.2 (2), (4) of `briefs/QuantumVectorSpaces/further-results.tex`, there
 for one dimension. They give the finiteness in Proposition 7 of the note "Ensembles for Schwartz
-spaces" (`book-problems/QM3/QM3.tex`), without its bound by the entropy of the thermal ensemble.
+spaces" (`book-problems/QM3/QM3.tex`). Its bound by the entropy of the thermal ensemble is in
+`SchwartzEnsembles.Thermal`.
 
 ## Main results
 

@@ -127,7 +127,7 @@ lemma hasSum_norm_inner_hermitePiBasis_sq (x : L2 ι) :
   rw [← inner_conj_symm x (hermitePiBasis α), Complex.conj_mul']
 
 /-- The elementary estimate behind the decay of the weights. -/
-private lemma mul_pow_le_of_forall {n Z M p : ℝ} {k : ℕ} (hn : 1 ≤ n) (hZ : 0 < Z) 
+private lemma mul_pow_le_of_forall {n Z M p : ℝ} {k : ℕ} (hn : 1 ≤ n) (hZ : 0 < Z)
     (hp : 0 < p) (h : ∀ t : ℝ, 0 < t → n ≤ t * Z + (t ^ k)⁻¹ * (M / p)) :
     p * n ^ k ≤ 2 * (2 * Z) ^ k * M := by
   have hn0 : 0 < n := by linarith
@@ -209,8 +209,8 @@ theorem IsSchwartzDensity.exists_weight_le {ρ : L2 ι →L[ℂ] L2 ι} (hρ : I
   linarith
 
 /-- **Corollary 5, item 2**, for a sequence: if `e₀, e₁, …` are orthonormal eigenvectors of a
-Schwartz ensemble with weights `p₀ ≥ p₁ ≥ …`, then `pᵢ ≤ C (i+1)^{-k}`, with a `C` that depends only on the
-ensemble and on `k`. -/
+Schwartz ensemble with weights `p₀ ≥ p₁ ≥ …`, then `pᵢ ≤ C (i+1)^{-k}`, with a `C` that depends only
+on the ensemble and on `k`. -/
 theorem IsSchwartzDensity.exists_antitone_weight_le {ρ : L2 ι →L[ℂ] L2 ι}
     (hρ : IsSchwartzDensity ρ) (k : ℕ) : ∃ C : ℝ, ∀ (e : ℕ → L2 ι) (p : ℕ → ℝ),
       Orthonormal ℂ e → (∀ i, ρ (e i) = (p i : ℂ) • e i) → Antitone p →
