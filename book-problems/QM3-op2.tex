@@ -164,7 +164,8 @@ estimate proves the statement on sequences.
 \end{proof}
 
 So $\tau_V$ is also the topology in which the two definitions of the book agree
-\cite[Thm.~5]{QM3op1}. For the Schwartz space it is the natural topology of \cite{QM3}, that of the semi-norms
+\cite[Thm.~5]{QM3op1}. It is the coarsest topology in which the averages of all observables on $V$ are continuous
+\cite[Thm.~1]{QM3op3}. For the Schwartz space it is the natural topology of \cite{QM3}, that of the semi-norms
 $\|N^k\rho\|_1$. If finitely many of the distances in the lemma matter, one suffices, because by (i)
 $\|A_i\sigma A_i^\dagger\|_1\le\|C\sigma C^\dagger\|_1$ for differences $\sigma$ of ensembles.
 
@@ -462,9 +463,10 @@ note. Its statement about the density at a point was correct.
 
 \paragraph{Open.}
 \begin{enumerate}
-\item \emph{The topology.} The results are for $\tau_V$. A finer topology has more statistical quantities and a coarser one has
-  fewer (Remark~\ref{rem:topology}). Whether the topology of verifiable statements about the ensembles over $V$ is $\tau_V$ belongs
-  to the third open item of \cite{QM3}.
+\item \emph{The topology.} The results are for $\tau_V$. A finer topology can have more statistical quantities and a coarser one
+  fewer (Remark~\ref{rem:topology}). If the verifiable statements are those about the averages of the observables on $V$, the
+  topology is $\tau_V$ \cite[Thm.~1]{QM3op3}. With it the ensembles over $V$ satisfy the axioms of an ensemble space, if their entropy is
+  always finite \cite[Thm.~6]{QM3op3}. The axioms do not exclude finer topologies. Whether another argument does is open.
 \item \emph{Generators.} QM-OBS and the spectral theorem \cite{QM2} need observables that generate transformations.
   Is there a condition on the random variable, in terms of outcomes, that singles out the
   self-adjoint operators on $\Hil$ among the symmetric ones? That the effects $E(B)$ are projectors is one. A reason for it from the
@@ -490,6 +492,8 @@ ensembles over a quantum vector space.
   \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3.tex} in this repository (2026).
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of
   \cite{QM3}, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third open item of
+  \cite{QM3}, \texttt{book-problems/QM3-op3.tex} in this repository (2026).
 \bibitem{Schmuedgen} K.~Schmüdgen, \emph{Unbounded Operator Algebras and Representation Theory}, Operator
   Theory: Advances and Applications \textbf{37}, Birkhäuser, Basel (1990).
 \bibitem{Schmuedgen2012} K.~Schmüdgen, \emph{Unbounded Self-adjoint Operators on Hilbert Space}, Graduate Texts

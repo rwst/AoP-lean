@@ -477,13 +477,23 @@ it is exact, and all proofs are given here except \eqref{eq:F1}.
   required to be symmetric on $\Sch$. What remains open is a physical reason that singles out the
   self-adjoint operators among the symmetric ones.
 \item \emph{Mixing and topology.} We used the trace norm together with bounded moments.
-  The natural topology of $\Dens(\Sch)$ is given by the semi-norms $\|N^k\rho\|_1$. The
-  entropy is finite and continuous for it: the trace norm converges and the moments stay
-  bounded along convergent sequences, and $\tr e^{-\beta N}<\infty$ for every $\beta>0$
-  \cite[Cor.~10]{QM3op1}. For a general quantum vector space the entropy is finite on all
-  ensembles if and only if $\tr e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining
-  observables \cite[Thm.~9]{QM3op1}. The relation to the book's other requirements on
-  mixing and topology has not been examined.
+  The natural topology of $\Dens(\Sch)$ is given by the semi-norms $\|N^k\rho\|_1$. The note
+  \cite{QM3op3} shows that it is the coarsest topology in which the expectation of every observable
+  on $\Sch$ is continuous \cite[Thm.~1]{QM3op3}, and that $\Dens(\Sch)$ with this topology satisfies the
+  book's axioms of ensemble, mixture and entropy \cite[Thm.~6]{QM3op3}. It is a closed convex set in a
+  complete locally convex space \cite[Prop.~5]{QM3op3}. An infinite mixture $\sum_iq_i\rho_i$ converges in
+  it if and only if $\sum_iq_iM_k(\rho_i)<\infty$ for all $k$, and then every submixture converges
+  \cite[Thm.~11]{QM3op3}.
+
+  For a general quantum vector space the axioms hold on all ensembles if and only if
+  $\tr e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables. This is the condition for
+  finite entropy \cite[Thm.~9]{QM3op1}. Otherwise they hold on the ensembles of finite entropy, with the
+  entropy added to the topology.
+
+  One property of $D(\Hil)$ is lost. The orthogonal subspaces of $\Dens(\Sch)$ do not form an orthomodular
+  lattice, because a sharp test such as ``is $x>0$?'' leads out of $\Sch$ \cite[Prop.~17]{QM3op3}. What
+  remains open is which tests and which time evolutions act on $\Dens(\Sch)$, and whether there is a
+  reason to exclude finer topologies.
 \end{enumerate}
 
 \paragraph{Suggestion for the book.} Define the ensembles over $\Sch$ as the density
@@ -492,7 +502,9 @@ the equivalent forms. In definition~(2) say that the expectations of the observa
 $\Sch$ remain bounded along the sequence. In QM-OBS note that continuity is automatic
 (Lemma~\ref{lem:observables}) and that the operators are the statistical quantities with a
 finite spread of the outcomes \cite[Thm.~8]{QM3op2}, and in BR-ENT that the entropy is finite on these
-ensembles and not on all of $D(\Hil)$.
+ensembles and not on all of $D(\Hil)$. Take $\Dens(\Sch)$ with the topology of the expectations, and not
+$D(\Hil)$, as the standard example of a quantum ensemble space in infinite dimension: there the entropy is a
+real and continuous function, as the axiom of entropy asks \cite[Thm.~6]{QM3op3}.
 
 \begin{thebibliography}{9}
 \bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev. Math.
@@ -503,6 +515,8 @@ Clarendon Press, Oxford (1997).
 open item of this note, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
 \bibitem{QM3op2} R.~Stephan, \emph{Statistical quantities and observables}, note on the second
 open item of this note, \texttt{book-problems/QM3-op2.tex} in this repository (2026).
+\bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third
+open item of this note, \texttt{book-problems/QM3-op3.tex} in this repository (2026).
 \bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics
 I: Functional Analysis}, revised ed., Academic Press, New York (1980).
 \bibitem{Simon1971} B.~Simon, \emph{Distributions and their Hermite expansions}, J. Math.
