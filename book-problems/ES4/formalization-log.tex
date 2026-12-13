@@ -1508,6 +1508,20 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   Propositions~16 and~17, Theorem~18, Theorem~19 and the metric $\sqrt{MS}$ for the infinite-dimensional
   quantum space, which the library does not yet provide as a model. Their calculations are checked by
   \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
+
+  The entropy of mixtures, which this model needs, is proved for density operators on a Hilbert space of
+  any dimension (\lean{ForPhyslib.QuantumMechanics.EntropyOfMixing}, in nats, with entropies in
+  $[0, \infty]$). For $\rho_p = p\rho + \bar p\sigma$,
+  \[
+    pS(\rho) + \bar pS(\sigma) \;\le\; S(\rho_p) \;\le\; pS(\rho) + \bar pS(\sigma) + I(p) .
+  \]
+  Hence $\rho_p$ has finite entropy when $\rho$ and $\sigma$ have. For $0 < p < 1$ and finite entropy, the
+  lower bound is attained only for $\rho = \sigma$
+  (\lean{vonNeumannEntropy_smul_add_smul_eq_iff}), the upper bound exactly for $\rho\sigma = 0$
+  (\lean{vonNeumannEntropy_smul_add_smul_eq_add_binEntropy_iff}). The lower bound is
+  Klein's inequality. For the upper bound, $\rho_p = \sum_k w_k|v_k\rangle\langle v_k|$ with the
+  eigenvectors of $\rho$ and $\sigma$, which need not be orthogonal to each other, and
+  $S(\rho_p) \le -\sum_k w_k\log w_k$ is proved in an eigenbasis of $\rho_p$.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
