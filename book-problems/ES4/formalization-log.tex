@@ -35,7 +35,7 @@ the notes, and any problems found in them. It covers the general part of the not
 that holds in every ensemble space. Of the standard cases, the discrete classical space and the
 quantum space of a finite-dimensional system are models in Lean, together with the weighted entropy
 of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). The other standard
-cases and Examples~10 and~20 of ES4 are not formalized (Section~\ref{sec:not}).
+cases and Example~20 of ES4 are not formalized (Section~\ref{sec:not}).
 
 \section*{Setup}
 
@@ -81,7 +81,7 @@ File & Content \\
 \bottomrule
 \end{tabularx}
 \end{center}
-The models:
+The classical models, and then the quantum model and the counterexamples of ES4-op1:
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
@@ -101,6 +101,20 @@ File & Content \\
   case; the cases of equality; when condition (P) holds \\
 \lean{DiscreteClassical/MixtureComplete} & ES4 Theorem~19, discrete classical case: the space is
   mixture complete; which infinite mixtures converge \\
+\lean{DiscreteClassical/EntropyDiscontinuity} & ES4 Theorem~18(c), discrete classical case: the entropy is
+  not continuous for $D$ \\
+\lean{DiscreteClassical/InfiniteEntropy} & ES4 Example~10: the space is not complete for $D$; which
+  mixtures of point masses converge \\
+\lean{DiscreteClassical/FiniteMean} & ES4 Remark~22, discrete classical case: the distributions for which
+  a quantity has a finite mean \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+File & Content \\
+\midrule
 \lean{FiniteQuantum/Entropy} & equality cases of the entropy inequalities for matrices: Klein's
   inequality, strict concavity, $S(A+B) = S(A) + S(B) \Leftrightarrow AB = 0$ \\
 \lean{FiniteQuantum/Basic} & the quantum ensemble space of a finite-dimensional system \\
@@ -143,6 +157,8 @@ New \lean{ForMathlib} material:
   $\eta(x+y) = \eta(x) + \eta(y)$ for $x, y \ge 0$ only if $x = 0$ or $y = 0$;
   \lean{Real.negMulLog_le_add_negMulLog}: $\eta(x) \le y + \eta(y)$ for $0 \le x \le y \le 1$;
   \lean{Real.negMulLog_le_exp_neg_one}: $\eta(x) \le \frac1e$ for $x \ge 0$.
+\item \lean{ForMathlib/Analysis/PSeriesLog.lean}: \lean{Real.summable_nat_mul_log_rpow_inv}: the series
+  $\sum_n\frac1{n\log^sn}$ converges if and only if $s > 1$ (Bertrand).
 \item \lean{ForMathlib/Analysis/Normed/Group/FunctionSeries.lean}:
   \lean{continuous_tsum_smul_of_tendsto_zero}: if the $f_i$ are continuous,
   $\sum_i|f_i(x)| \le C$ for all $x$ and $b_i \to 0$, then $\sum_i f_i(x)b_i$ is continuous in $x$.
@@ -652,6 +668,96 @@ ES4-op1 Section~4, with infinitely many outcomes the space is not compact &
 \end{tabularx}
 \end{center}
 
+\emph{Theorem~18(c), discrete classical case.} The example is the one of the note and the book:
+$p^{(n)} = (1-\frac1n)\delta_0 + \frac1n(\text{uniform on }2^n\text{ other outcomes})$
+(\lean{DiscreteClassical.spread}, where $n$ starts at $0$ and stands for the note's $n-1$). $\delta_0$ and the
+uniform distribution are orthogonal, so the upper variability bound is attained and gives the entropy
+$I(\frac1n) + \frac1n\cdot n\log2$. With finitely many outcomes the entropy is a finite sum of continuous
+functions of the probabilities, and $\tau_S = \tau_D$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~18(c), $\tau_S$ is strictly finer than $\tau_D$ with infinitely many outcomes &
+  \lean{DiscreteClassical.lt_mixingTopology}; $\tau_D$ is \lean{DiscreteClassical.mixingTopology} \\
+The same holds exactly with infinitely many outcomes (not stated in the note), for weights $w_i \ge c > 0$ &
+  \lean{DiscreteClassical.lt_mixingTopology_iff} \\
+The entropy is not continuous for $\tau_D$ & \lean{DiscreteClassical.not_continuous_weightedEntropy} \\
+Proof of (c), $D(p^{(n)},\delta_1) = \frac1n$ & \lean{DiscreteClassical.mixingDistance_spread} \\
+Proof of (c), $S(p^{(n)}) = I(\frac1n) + 1 \to 1$ bit & \lean{DiscreteClassical.weightedEntropy_spread},
+  \lean{DiscreteClassical.tendsto_weightedEntropy_spread} \\
+Section~9, $p^{(n)}$ converges for $D$ and $MS$, but not for $\tau_S$ &
+  \lean{DiscreteClassical.tendsto_mixingDistance_spread},
+  \lean{DiscreteClassical.tendsto_mixingEntropy_spread}, \lean{DiscreteClassical.not_tendsto_spread} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Example~10.} An infinite mixture converges to an ensemble $m$ of the space for $D$ exactly when it does
+in $\tau_S$, because in both cases $m$ has the probabilities $\sum_jp_je_j(i)$. The mixture
+$\sum_jp_j\delta_j$ converges exactly when $H(p) < \infty$. For the weights
+$p_i = c/(i\ln^2i)$, $i \ge 2$ (\lean{Weights.logSq}), eventually $\ln^2i \ge c$, so $p_i \le \frac1i$ and
+$-p_i\ln p_i \ge p_i\ln i = c/(i\ln i)$, the terms of a divergent series.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Example~10, $H(p) = \infty$ & \lean{Weights.not_summable_negMulLog_logSq} \\
+Example~10, the partial mixtures are a $D$-Cauchy sequence & \lean{Weights.cauchySeq_partialMix}, for every
+  infinite mixture \\
+Example~10, they have no $D$-limit in the space &
+  \lean{DiscreteClassical.not_exists_tendsto_mixingDistance_logSq}; the limit in the completion is not in the
+  space, \lean{DiscreteClassical.hatMixture_logSq_notMem_range} \\
+Section~6, completeness for $D$ is too strong: with infinitely many outcomes the space is mixture
+  complete, but not complete for $D$ & \lean{DiscreteClassical.not_completeSpace} \\
+A mixture converges for $D$ if and only if it does in $\tau_S$ (not stated in the note) &
+  \lean{DiscreteClassical.tendsto_mixingDistance_partialMix_iff} \\
+$\sum_jp_j\delta_j$ converges if and only if $H(p) < \infty$ &
+  \lean{DiscreteClassical.exists_hasMixture_pointMass_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\emph{Remark~22.} Let a quantity have the value $N_i \ge 0$ for the outcome $i$.
+\lean{DiscreteClassical.FiniteMean}~$w\ N$ is the set of distributions of finite entropy and finite mean
+$\langle N\rangle = \sum_iN_ia_i$, with the coarsest topology that contains $\tau_S$ and makes
+$\langle N\rangle$ continuous. It is an ensemble space by the construction of \lean{Refinement}, since
+$\langle N\rangle$ respects mixing. Exchanging the two sums gives
+$\langle N\rangle(\sum_jp_je_j) = \sum_jp_j\langle N\rangle(e_j)$, finite or not. So a mixture converges
+exactly when it does in $\tau_S$ and this series converges. The second condition says that the means
+$\langle N\rangle(m_n)$ are bounded.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Remark~22, $p_i = 6/(\pi^2i^2)$ has finite entropy & \lean{Weights.summable_negMulLog_invSq} \\
+Remark~22, the mixture converges in $\tau_S$, and its mean particle number is infinite &
+  \lean{DiscreteClassical.exists_hasMixture_not_summable_mean} \\
+Remark~22, a further requirement on a quantity excludes it &
+  \lean{DiscreteClassical.FiniteMean.not_exists_hasMixture_invSq}; the ensemble space
+  \lean{DiscreteClassical.FiniteMean.instEnsembleSpace} \\
+Remark~22, Theorem~19 for $N$ as for $S$: a mixture converges if and only if $S(m_n)$ and
+  $\langle N\rangle(m_n)$ are bounded & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_iff} \\
+Theorem~15(a), (b), (e) for this space & \lean{DiscreteClassical.FiniteMean.exists_hasMixture_comp},
+  \lean{DiscreteClassical.FiniteMean.hasMixture_comp_equiv},
+  \lean{DiscreteClassical.FiniteMean.mixingDistance_partialMix_le_of_hasMixture} \\
+The space is mixture complete if and only if $N$ is bounded (not stated in the note) &
+  \lean{DiscreteClassical.FiniteMean.mixtureComplete_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The last row concerns Definition~14, which asks only for bounded \emph{entropies} of the partial mixtures. If $N$
+is unbounded, choose outcomes $i_k$ with $N \ge 2^k$. The partial mixtures of $\sum_k2^{-k}\delta_{i_k}$ have
+entropies of at most two bits, but the means of $N$ are unbounded, so the mixture does not converge. An ensemble
+space in which an unbounded quantity must have a finite mean is therefore not mixture complete as defined. To
+include such spaces the definition would have to bound the means of these quantities too.
+
 \emph{The finite quantum space.} For a system with Hilbert space $\mathbb C^n$, $n \ge 1$, the
 density matrices, positive semidefinite $n\times n$ matrices of trace one
 (\lean{FiniteQuantum.DensityMatrix}), form a convex set of matrices. Mixing is
@@ -1049,6 +1155,11 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \item Theorem~19 is proved for weighted entropies too, for every weight. The proof in the note ends
   with the remark that Theorem~15 applies ``since $D$ is $\tau_S$-continuous''. Theorem~15 no longer
   needs this continuity, and Lean does not use it.
+\item Example~10 is proved for any sequence of distinct outcomes in a space with infinitely many outcomes. The
+  note's lower bound for $H(p)$ holds for every $i \ge 2$; Lean needs it only for large $i$ and does not need
+  the value of $c$.
+\item Remark~22: $N$ is the mean of a quantity with values $N_i \ge 0$. The note speaks of ``any non-negative
+  quantity''. Its argument, with Fatou's lemma, is replaced by the exchange of two sums.
 \item Theorem~19 for the quantum space in finite dimension is proved from compactness. The proof of the
   note, with the lower semicontinuity of the entropy, is the one needed in infinite dimension.
 \item ES4-op1, after Proposition~2: the note says that the discrete classical space with infinitely
@@ -1081,16 +1192,16 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item ES4 Remark~3, Example~10 and the parts of Sections 7 and 8 not listed in
+\item ES4 Remark~3 and the parts of Sections 7 and 8 not listed in
   Section~\ref{sec:models}: Proposition~16 and Theorem~18(a),~(b) for the continuous classical and
   the infinite-dimensional quantum space, Proposition~17 for the infinite-dimensional quantum space and, as a
   statement about $MS$ and $D$, for the continuous classical space, the statement that
-  $\sqrt{MS}$ is a metric, Theorem~18(c), Theorem~19 for the infinite-dimensional
-  quantum space, Example~20, Proposition~21 and Remark~22. The discrete classical cases of
-  Theorem~18(c), Remark~22 and the metric $\sqrt{MS}$ can now be stated in
+  $\sqrt{MS}$ is a metric, Theorem~18(c) and Theorem~19 for the infinite-dimensional
+  quantum space, Theorem~18(c) and Remark~22 for the continuous classical space, Example~20 and
+  Proposition~21. The discrete classical case of the metric $\sqrt{MS}$ can be stated in
   Lean. The others need the continuous classical space and the infinite-dimensional quantum space as models of
   \lean{EnsembleSpace}, which the library does not yet provide. Their calculations are checked by
-  \lean{ES4-check.py}.
+  \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
 \item The section ``Checks against the book'' of both notes.
 \end{itemize}
 
