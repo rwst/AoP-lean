@@ -1,0 +1,554 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\Dens}{\mathcal{D}}
+\newcommand{\DS}{\mathcal{D}_S}
+\newcommand{\Alg}{\mathcal{A}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\ortho}{\perp}
+\newcommand{\Dmix}{D_{\mathrm{mix}}}
+\newcommand{\tauVS}{\tau_{V,S}}
+\newcommand{\tauS}{\tau_S}
+\newcommand{\bk}[2]{\langle #1|#2\rangle}
+\newcommand{\kb}[2]{|#1\rangle\langle#2|}
+\newcommand{\chk}{\emph{(checked)}}
+\DeclareMathOperator{\tr}{tr}
+
+\title{The ensemble space of a quantum vector space}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The book \emph{Assumptions of Physics} describes a system by an ensemble space: a set of ensembles with a
+topology, a mixing operation and an entropy that satisfy three axioms. We examine whether the ensembles
+over a quantum vector space $V$, such as the Schwartz space, form an ensemble space. The topology is that of the averages: it is
+the coarsest one in which the average of every observable on $V$ is continuous. With it the axioms of ensemble and
+mixture always hold, and the axiom of entropy holds if and only if the entropy is finite on all ensembles over $V$.
+This is the case for the Schwartz space. The same condition decides whether
+the ensemble space can be embedded in a locally convex vector space. Infinite mixtures
+converge exactly when the means of all polynomials of the defining observables stay finite. This suggests a definition of
+completeness in the book's own terms: a mixture converges whenever its partial mixtures form a bounded set. One feature of
+quantum mechanics on a Hilbert space is lost. The orthogonal subspaces no longer form an orthomodular lattice, because
+a sharp test such as ``is $x>0$?'' leads out of the Schwartz space.
+\end{abstract}
+
+\section{The question and the answer}
+
+The note \cite{QM3} finds the ensembles over the Schwartz space $\Sch$, and \cite{QM3op1} the ensembles $\Dens(V)$ over every
+quantum vector space $V$. The third open item of \cite{QM3} concerns the role of these sets in the book's general theory:
+\begin{quote}
+\emph{Mixing and topology.} [\dots] The entropy is finite and continuous for it [\dots] The relation to the book's other requirements on
+mixing and topology has not been examined.
+\end{quote}
+The requirements are the axioms of ensemble, mixture and entropy, and the questions that the book attaches to them: which
+infinite mixtures exist, whether the space embeds in a vector space, and what its orthogonal subspaces are. The first two are
+open problems of the book, treated in general in \cite{ES4} and \cite{ES1}.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{The topology of averages.} Let $\tau_V$ be the topology of \cite{QM3op2}, in which the trace distance and all means
+  $E[A^\dagger A|\rho]$ are continuous. It is the coarsest topology for which the average of every observable on $V$ is continuous
+  (Theorem~\ref{thm:averages}). The averages of the polynomials of position and momentum alone do not even
+  distinguish all states (Example~\ref{ex:phase}).
+\item \emph{The axioms.} $\Dens(V)$ with $\tau_V$ is an ensemble space if and only if $\tr e^{-A^\dagger A}<\infty$ for some polynomial $A$
+  of the defining observables. Otherwise the ensembles of finite entropy form an ensemble space, if the entropy is added to the topology
+  (Theorem~\ref{thm:axioms}).
+\item \emph{Embedding.} Under the same condition the ensemble space is a closed convex set in a complete locally convex space,
+  with a continuous entropy. Without it there is no such embedding (Theorem~\ref{thm:convex}).
+\item \emph{Infinite mixtures.} $\sum_ip_i\rho_i$ converges if and only if $\sum_ip_iM_A(\rho_i)<\infty$ for every polynomial $A$. The
+  definition of mixture completeness in \cite{ES4}, which bounds only the entropy, has to be changed. The
+  new one uses the book's notion of a bounded set (Definition~\ref{def:mc}, Theorem~\ref{thm:mixtures}).
+\item \emph{Compactness and frames.} If the entropy is finite, closed bounded sets of ensembles are compact
+  (Proposition~\ref{prop:compact}). Changes of frame act continuously (Proposition~\ref{prop:frames}).
+\item \emph{Subspaces.} The orthogonal subspaces of $\Dens(V)$ form an orthomodular lattice only if $V$ is a Hilbert space. For $\Sch$ the
+  failure is explicit (Proposition~\ref{prop:subspaces}).
+\end{enumerate}
+Formulas marked \chk{} were verified with the script \texttt{QM3-op3-check.py} that accompanies this note. The proofs are
+complete, except where a known theorem is cited. None of this note is formalized in Lean.
+
+\section{Setting, notation and units}\label{sec:setting}
+
+We use the setting of \cite{QM3op1,QM3op2}. $V$ is a quantum vector space, $\Hil$ its Hilbert completion, $\Alg$ the algebra of the
+polynomials of the defining observables. The ensembles over $V$ are the density operators $\rho=\sum_ip_i\rho_{\psi_i}$ with
+$M_A(\rho)=\sum_ip_i\|A\psi_i\|^2<\infty$ for every $A\in\Alg$. The $\psi_i$ with $p_i>0$ are then in $V$, and $\rho$ maps $\Hil$ into $V$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.4cm}l@{}}
+symbol & physical meaning & units\\\hline
+$D(\Hil)$, $\Dens(V)$ & density operators; ensembles over $V$ & \\
+$\DS(V)$ & ensembles over $V$ with finite entropy & \\
+$M_A(\rho)$ & $E[A^\dagger A|\rho]$: mean of the polynomial $A^\dagger A$ & of $A^2$\\
+$C\rho C^\dagger$ & the ensemble after the filter $\psi\mapsto C\psi$; its trace is $M_C(\rho)$ & of $C^2$\\
+$\tau_V$ & topology in which the trace distance and all $M_A$ are continuous & \\
+$\tauVS$, $\tauS$ & the same with the entropy added; the topology of the trace distance and the entropy & \\
+$S(\rho)$ & entropy $-\tr(\rho\log\rho)$ & 1\\
+$I(p)$ & $-p\log p-\bar p\log\bar p$ with $\bar p=1-p$: entropy of a random selection & 1\\
+$MS(\rho,\sigma)$ & mixing entropy: increase of the entropy in the equal mixture & 1\\
+$\Dmix(\rho,\sigma)$ & mixing distance: least relative amount of other preparations that makes $\rho$ and
+  $\sigma$ the same ensemble & 1\\
+$W(V)$ & differences of weighted ensembles, $r\rho-s\sigma$ with $r,s\ge0$ & \\
+$T_+$, $T_-$ & positive and negative part of a self-adjoint operator $T=T_+-T_-$ & \\
+$m_n$, $P_n$ & partial mixture $\frac1{P_n}\sum_{i\le n}p_i\rho_i$ and its weight $P_n=\sum_{i\le n}p_i$ & \\
+$N$, $h_n$, $\nu_n$ & oscillator energy in units of its quantum; its eigenstates and values $\nu_n=n+\frac12$ & 1\\
+$\|R\|_1$ & trace norm & of $R$
+\end{tabular}
+\end{center}
+Logarithms are natural; one bit is $\log2$. For ensembles of a general ensemble space $\Ens$ we write $\ens,\ens[a],\ens[b]$, as the book does.
+
+An \emph{observable on $V$} is a linear map $A:V\to\Hil$, defined on all of $V$, with $\bk\varphi{A\psi}=\bk{A\varphi}\psi$. From the
+companion notes we use:
+\begin{enumerate}
+\item[(i)] For $A_1,\dots,A_n\in\Alg$ the polynomial $C=I+\sum_iA_i^\dagger A_i$ satisfies $\|v\|\le\|Cv\|$ and $\|A_iv\|\le\|Cv\|$ on $V$.
+  There are $B_0=I,B_1,B_2,\dots$ in $\Alg$ with $\|v\|\le\|B_1v\|\le\|B_2v\|\le\cdots$ such that each $\|Av\|$ is bounded
+  by a multiple of some $\|B_kv\|$ \cite[Lem.~1]{QM3op1}.
+\item[(ii)] For $\rho\in\Dens(V)$ and $A\in\Alg$ the operator $A\rho$ is trace class \cite[Thm.~3]{QM3op1}.
+\item[(iii)] $\tau_V$ is the topology of the distances $\|C\rho C^\dagger-C\sigma C^\dagger\|_1$, $C\in\Alg$. A sequence $\rho_j$ converges to
+  $\rho\in\Dens(V)$ in $\tau_V$ if and only if it converges in trace norm and every $M_A(\rho_j)$ is bounded \cite[Lem.~1]{QM3op2}. If
+  $\rho_j\in\Dens(V)$ converges in trace norm to $\rho\in D(\Hil)$ and every $M_A(\rho_j)$ is bounded, then $\rho\in\Dens(V)$, because
+  $M_A(\rho)\le\liminf_jM_A(\rho_j)$ \cite[Sect.~2]{QM3op1}.
+\item[(iv)] All ensembles over $V$ have finite entropy if and only if $\tr e^{-A^\dagger A}<\infty$ for some $A\in\Alg$
+  \cite[Thm.~9]{QM3op1}. Then $\rho_j\to\rho$ in $\tau_V$ implies $S(\rho_j)\to S(\rho)$ \cite[Cor.~10(3)]{QM3op1}.
+\end{enumerate}
+We call the condition in (iv) the \emph{entropy condition}. Here $\tr e^{-A^\dagger A}$ is formed with the self-adjoint operator
+$A^*\bar A$, as in \cite{QM3op1}.
+
+\section{The topology of averages}\label{sec:topology}
+
+The book takes the topology of an ensemble space from the verifiable statements. Its first examples are statements about averages, such as
+``the average energy of the particle is $3\pm0.5$ eV'', and about probabilities. An observable on $V$ has a finite average on every ensemble
+over $V$. Probabilities are averages of observables with the values $0$ and $1$.
+
+\begin{theorem}\label{thm:averages}
+$\tau_V$ is the coarsest topology on $\Dens(V)$ for which $\rho\mapsto E[A|\rho]$ is continuous for every observable $A$ on $V$.
+\end{theorem}
+
+\begin{proof}
+Each $E[A|\rho]$ is continuous for $\tau_V$. It is affine, and $|E[A|\rho]|\le M_B(\rho)^{1/2}\le1+M_B(\rho)\le M_C(\rho)$ with suitable
+$B$ and $C=I+B^\dagger B$ in $\Alg$ \cite[Eq.~(1)]{QM3op1}, so \cite[Thm.~2]{QM3op2} applies.
+
+Conversely, let $\tau$ be a topology for which all averages are continuous. The polynomials $A^\dagger A$ are observables on $V$, so the $M_A$ are
+continuous for $\tau$. It remains to show this for the trace distance. The projectors $\kb\varphi\varphi$, $\varphi\in\Hil$, are
+observables on $V$, so $\bk\varphi{\rho\,\varphi}$ is continuous, and with it every matrix element $\bk\chi{\rho\,\varphi}$. Let
+$\rho\in\Dens(V)$ and $0<\epsilon<1$. Choose a projector $E$ of finite rank with $\tr(E\rho)>1-\epsilon$. In a $\tau$-neighbourhood of $\rho$,
+$\|E(\sigma-\rho)E\|_1<\epsilon$, because only finitely many matrix elements enter. There $\tr(E\sigma)>1-2\epsilon$. For every density operator
+\begin{equation}\label{eq:gentle}
+\|\sigma-E\sigma E\|_1\le\|(1-E)\sigma\|_1+\|E\sigma(1-E)\|_1\le2\,\big(\tr(1-E)\sigma\big)^{1/2}\qquad\chk,
+\end{equation}
+since $\|(1-E)\sigma\|_1\le\|(1-E)\sigma^{1/2}\|_2\,\|\sigma^{1/2}\|_2$. Hence
+$\|\sigma-\rho\|_1\le2(2\epsilon)^{1/2}+\epsilon+2\epsilon^{1/2}$.
+\end{proof}
+
+\paragraph{Meaning.} To know an ensemble to a finite precision is to know finitely many averages to a finite precision. The choice of $V$ says
+which quantities have averages at all, and this fixes the topology. Nothing else is put in. For $V=\Hil$ the observables are the bounded
+operators, and $\tau_V$ is the topology of the trace distance.
+
+The bounded observables cannot be left out.
+
+\begin{example}[A phase that the polynomials do not see]\label{ex:phase}
+Let $\varphi_1,\varphi_2\in\Sch(\R)$ be wave packets with norm one that vanish outside two disjoint intervals, and
+$\psi_\theta=(\varphi_1+e^{\imath\theta}\varphi_2)/\sqrt2$. A polynomial $A$ of $X$ and $P$ maps $\varphi_2$ to a function that vanishes outside the
+second interval. So $\bk{\varphi_1}{A\varphi_2}=0$, and
+$\bk{\psi_\theta}{A\psi_\theta}=\frac12\bk{\varphi_1}{A\varphi_1}+\frac12\bk{\varphi_2}{A\varphi_2}$ does not depend on $\theta$ \chk. The
+bounded observable $\kb{\varphi_1}{\varphi_2}+\kb{\varphi_2}{\varphi_1}$ has the average $\cos\theta$ \chk. In the topology of the averages of
+polynomials all $\psi_\theta$ are in the same open sets. It is not even $\mathsf T_0$, as the axiom of ensemble requires.
+\end{example}
+
+This makes precise the remark in the book's notes that the expectations of the polynomials of $x$ and $p$ do not determine a Schwartz
+function. By Theorem~\ref{thm:axioms}(c) below, it is enough to add the axioms: they force the
+trace distance to be continuous.
+
+\section{Differences of ensembles}\label{sec:differences}
+
+Let $W(V)$ be the set of the operators $r\rho-s\sigma$ with $r,s\ge0$ and $\rho,\sigma\in\Dens(V)$. It is a real vector space, because $\Dens(V)$ is closed
+under mixing. It is the linear extension of $\Dens(V)$ in the sense of \cite{ES1}: the mass is the trace. For $T\in W(V)$ and $A\in\Alg$ the operators
+$AT$ and $ATA^\dagger$ are defined on $V$ and extend to trace class operators.
+
+\begin{lemma}\label{lem:parts}
+Let $T\in W(V)$. Then $T_+$ and $T_-$ are multiples of ensembles over $V$, and
+\begin{equation}\label{eq:parts}
+M_A(T_\pm)\le\|A^\dagger A\,T\|_1\qquad\text{for }A\in\Alg\quad\chk .
+\end{equation}
+If the two ensembles in $T=r\rho-s\sigma$ have finite entropy, so have the two multiples of $T_\pm$.
+\end{lemma}
+
+\begin{proof}
+Let $T\psi_i=t_i\psi_i$ with orthonormal $\psi_i$ and $t_i\ne0$. Since $\rho$ and $\sigma$ map $\Hil$ into $V$, so does $T$, and $\psi_i=t_i^{-1}T\psi_i\in V$. Hence
+\[
+M_A(T_+)=\sum_{t_i>0}t_i\|A\psi_i\|^2=\sum_{t_i>0}\bk{\psi_i}{A^\dagger A\,T\psi_i}\le\|A^\dagger A\,T\|_1 ,
+\]
+which is finite by (ii). $T_-$ is the positive part of $-T$. For the entropy, $T\le r\rho$, so by the min-max principle the $i$-th largest
+eigenvalue of $T_+$ is at most that of $r\rho$. The function $-x\log x$ increases for $x\le\frac1e$, and only finitely many eigenvalues are
+larger.
+\end{proof}
+
+The lemma is not obvious, because $T_+$ is in general \emph{not} a component of $\rho$ or of $\rho+\sigma$. The bound cannot be replaced by the means of $\rho$ and
+$\sigma$. For the oscillator take the two pure ensembles of $\cos\alpha\,h_0\pm\sin\alpha\,h_n$ with $\tan^2\alpha=\nu_0/\nu_n$. Then
+$T_+=\sin2\alpha\,\rho_\chi$ with $\chi=(h_0+h_n)/\sqrt2$, and
+\[
+\frac{E[N|T_+]}{E[N|\rho]+E[N|\sigma]}=\frac{\nu_0+\nu_n}{4\sqrt{\nu_0\nu_n}}\qquad\chk,
+\]
+where $E[N|T_+]=\tr(NT_+)$. This ratio grows without limit with $n$. It is the mean of a higher polynomial, $N^2$, that controls the mean of $N$ in the difference.
+
+\begin{corollary}[Mixing distance]\label{cor:Dmix}
+In $\Dens(V)$ and in $\DS(V)$ the mixing distance is the trace distance, $\Dmix(\rho,\sigma)=\frac12\|\rho-\sigma\|_1$, and the least dilution is attained.
+\end{corollary}
+
+\begin{proof}
+If $\rho+k\gamma=\sigma+k\delta$, then $\|\rho-\sigma\|_1=k\|\delta-\gamma\|_1\le2k$. Conversely, with $T=\rho-\sigma$ and $k=\tr T_+=\tr T_-=\frac12\|T\|_1>0$,
+$\rho+k\,\frac{T_-}k=\sigma+k\,\frac{T_+}k$ \chk, and by Lemma~\ref{lem:parts} the two diluting ensembles are in the space.
+\end{proof}
+
+So the preparations that hide the difference between two ensembles over $V$ can themselves be chosen over $V$. The results of \cite{ES4} on the mixing distance
+hold unchanged.
+
+\begin{proposition}\label{prop:W}
+With the semi-norms $\|CTC^\dagger\|_1$, $C\in\Alg$, $W(V)$ is a complete, metrizable, locally convex space. $\Dens(V)$ is the closed convex set of the
+$T\in W(V)$ with $T\ge0$ and $\tr T=1$, and its topology as a subset is $\tau_V$. In particular $\Dens(V)$ with $\tau_V$ is complete and has a countable base.
+\end{proposition}
+
+\begin{proof}
+\emph{One semi-norm bounds others.} Let $A_1,A_2\in\Alg$ and $\|A_iv\|\le c\,\|B_kv\|$ on $V$. Then $A_i=K_iB_k$ on $V$ with bounded operators
+$\|K_i\|\le c$, and
+\begin{equation}\label{eq:dominate}
+\|A_1TA_2^\dagger\|_1=\|K_1(B_kTB_k^\dagger)K_2^*\|_1\le c^2\,\|B_kTB_k^\dagger\|_1\qquad\chk .
+\end{equation}
+With $A_2=I$ this covers the norms $\|AT\|_1$. So the countably many semi-norms of the $B_k$ generate the topology, and it is metrizable.
+
+\emph{Completeness.} Let $T_j$ be a Cauchy sequence. After passing to a subsequence, the differences $\Delta_j=T_{j+1}-T_j$ satisfy
+$\|B_k\Delta_jB_k^\dagger\|_1\le2^{-j}$ for $k\le j$. By~\eqref{eq:parts} and~\eqref{eq:dominate}, $\sum_jM_A((\Delta_j)_\pm)<\infty$ for every $A\in\Alg$. Hence
+$R_\pm=\sum_j(\Delta_j)_\pm$ converge in trace norm, $M_A(R_\pm)<\infty$, and $R_\pm$ are multiples of ensembles over $V$. So $T=T_1+R_+-R_-$ is in $W(V)$, and
+$\|A(T-T_n)A^\dagger\|_1\le\sum_{j\ge n}\big(M_A((\Delta_j)_+)+M_A((\Delta_j)_-)\big)\to0$.
+
+\emph{The ensembles.} If $T\in W(V)$, $T\ge0$ and $\tr T=1$, then $T=T_+\in\Dens(V)$ by Lemma~\ref{lem:parts}. Both conditions are closed. The topology is $\tau_V$ by
+(iii). Finally $\rho\mapsto(B_k\rho B_k^\dagger)_{k\ge0}$ embeds $\Dens(V)$ in a countable product of spaces of trace class operators. They are separable, because $\Hil$ is.
+So the product has a countable base, and so has each of its subsets.
+\end{proof}
+
+For the Schwartz space, $W(\Sch)$ consists of the self-adjoint Schwartz operators of \cite{KKW}.
+
+\section{The axioms}\label{sec:axioms}
+
+Let $\DS(V)$ be the set of the ensembles over $V$ with finite entropy, and $\tauVS$ the coarsest topology on it that contains $\tau_V$ and makes $S$ continuous.
+
+\begin{theorem}\label{thm:axioms}
+Let $V$ be a quantum vector space.
+\begin{enumerate}
+\item[(a)] $\DS(V)$ with $\tauVS$ satisfies the axioms of ensemble, mixture and entropy.
+\item[(b)] If $V$ satisfies the entropy condition, then $\DS(V)=\Dens(V)$ and $\tauVS=\tau_V$. If not, $\Dens(V)$ contains ensembles of infinite entropy and is not an ensemble
+  space for any topology.
+\item[(c)] Every topology on $\DS(V)$ that satisfies the axioms and in which $M_A$ is continuous for every $A\in\Alg$ contains $\tauVS$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) \emph{Ensemble.} $\DS(V)$ is not empty, since it contains the pure ensembles of $V$. $\tauVS$ is the topology of a subset of $W(V)\times\R$ under $\rho\mapsto(\rho,S(\rho))$. So it is
+metrizable, and it has a countable base by Proposition~\ref{prop:W}.
+
+\emph{Mixture.} $\DS(V)$ is convex, because $S(p\rho+\bar p\sigma)\le I(p)+pS(\rho)+\bar pS(\sigma)$. For $\tau_V$ mixing is continuous,
+because it is a restriction of the continuous operations of $W(V)$. It remains to show that $S(p\rho+\bar p\sigma)$ is continuous in $p,\rho,\sigma$. The proof of \cite[Thm.~18(a)]{ES4}
+shows this for the topology of $\Dmix+|\Delta S|$ on every convex set of ensembles with an entropy. By Corollary~\ref{cor:Dmix}, $\tauVS$ contains this topology.
+The algebraic properties are those of operators.
+
+\emph{Entropy.} $S$ is continuous by construction. Strict concavity, the upper variability bound with its case of equality, and the
+preservation of orthogonality are inequalities and equations between finitely many ensembles of finite entropy. They hold in $\DS(V)$ because they hold for all density
+operators of finite entropy. Orthogonal means, as there, that the eigenstates of $\rho$ and of $\sigma$ with non-zero weights are orthogonal.
+
+(b) is (iv), since $\tau_V$ is metrizable. Without the entropy condition the entropy is not a real function on $\Dens(V)$.
+
+(c) By the axioms $MS$ is continuous. Let $\rho_j\to\rho$ in the given topology. Then $MS(\rho_j,\rho)\to0$, and
+$\frac12\Dmix(\rho_j,\rho)^2\le MS(\rho_j,\rho)$ \cite[Prop.~17]{ES4} gives $\Dmix(\rho_j,\rho)\to0$. The topology has a countable base, so sequences decide
+continuity, and the trace distance is continuous. So are the $M_A$ and $S$, by assumption and by the axiom of entropy.
+\end{proof}
+
+\begin{example}[Three cases]\label{ex:cases}
+\emph{Position and momentum.} For $V=\Sch(\R^d)$ the entropy condition holds, $\tr e^{-\beta N}<\infty$. The Schwartz ensembles with the topology of averages are an
+ensemble space.
+
+\emph{A Hilbert space.} For $V=\Hil$, $\DS(\Hil)$ with $\tauVS=\tauS$ is the standard quantum ensemble space of \cite{ES4}, the density operators of finite entropy with the topology of
+$\Dmix+|\Delta S|$. In infinite dimension the entropy condition fails, and the averages do not determine the entropy continuously.
+
+\emph{Momentum alone.} The ensembles are those whose momentum distribution has finite moments \cite[Ex.~7]{QM3op1}. The entropy condition fails, because nothing limits the position. The
+ensembles of finite entropy are an ensemble space, but only with the entropy as an additional verifiable quantity.
+\end{example}
+
+\paragraph{Meaning.} The axiom of entropy asks that the variability of a preparation can be verified. Under the entropy condition this is
+not an additional demand: who knows the averages to a sufficient precision knows the entropy. The reason is that an admixture of small probability can carry much entropy only if it is spread over many
+independent states, and then it changes the mean of some polynomial.
+
+$\tau_V$ is strictly finer than the topology $\tauS$ of $\Dmix$ and $S$, as soon as some $A\in\Alg$ is unbounded. Take $\psi_j\in V$ with
+$\|\psi_j\|=1$ and $q_j=\|A\psi_j\|^{-2}\to0$, and $\rho_j=(1-q_j)\rho+q_j\rho_{\psi_j}$. Then $\Dmix(\rho_j,\rho)\le q_j\to0$ and
+$|S(\rho_j)-S(\rho)|\le q_jS(\rho)+I(q_j)\to0$, but $M_A(\rho_j)\to M_A(\rho)+1$ \chk. This answers, for the ensembles over $V$, a question left open in
+\cite[Sect.~10]{ES4}: the physical topology is finer than $\tauS$, because the defining observables must have continuous averages. The axioms alone do not say
+this. The choice of $V$ does.
+
+\section{Embedding in a vector space}\label{sec:convex}
+
+The book expects that ensemble spaces embed in locally convex vector spaces. In \cite[Thm.~18]{ES1} this fails for the density operators of finite entropy on an
+infinite-dimensional Hilbert space with $\tauS$. The next theorem says when it holds.
+
+\begin{theorem}\label{thm:convex}
+For a quantum vector space $V$ the following are equivalent.
+\begin{enumerate}
+\item[(a)] $V$ satisfies the entropy condition.
+\item[(b)] $\DS(V)$ with $\tauVS$ has a mixture-preserving embedding in a locally convex vector space.
+\item[(c)] Some ensemble in $\DS(V)$ has, for $\tauVS$, arbitrarily small convex neighbourhoods.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a)$\Rightarrow$(b) is Proposition~\ref{prop:W} with $\tauVS=\tau_V$. (b)$\Rightarrow$(c) is clear: the intersections of convex neighbourhoods with the convex image are convex.
+
+(c)$\Rightarrow$(a). Let the entropy condition fail, and let $K\subseteq\DS(V)$ be convex and contain a $\tauVS$-neighbourhood of $\rho_0$. We show that the entropy is unbounded on $K$. Then $K$
+is not contained in the neighbourhood $S<S(\rho_0)+1$, which contradicts (c). By (i) and (iii) there are $C\in\Alg$ with $\|v\|\le\|Cv\|$ and $\delta>0$ such that $K$ contains all $\rho$ with
+$\|C(\rho-\rho_0)C^\dagger\|_1<\delta$ and $|S(\rho)-S(\rho_0)|<\delta$.
+
+\emph{Many states at low cost.} Let $\kappa>0$ and $E_0>0$ be given. We claim that there are $E\ge E_0$ and at least $e^{\kappa E}$ orthonormal states $\varphi_s\in V$ with
+$\|C\varphi_s\|^2\le E$. The condition fails for $A=\sqrt{2\kappa}\,C$. So for every $L$ there is a finite-dimensional space $F\subseteq V$ on which the form $\|Cv\|^2$ has eigenvalues $\mu_s$ with
+$\sum_se^{-2\kappa\mu_s}>e^L$ \cite[Proof of Thm.~9, step~1]{QM3op1}. If for every integer $E\ge E_0$ fewer than $e^{\kappa E}$ of the $\mu_s$ were at most $E$, then, with $E_0$ an integer,
+\[
+\sum_se^{-2\kappa\mu_s}\le e^{\kappa E_0}+\sum_{E>E_0}e^{\kappa E}e^{-2\kappa(E-1)}\qquad\chk,
+\]
+which does not depend on $F$. For large $L$ this is a contradiction. The $\varphi_s$ are eigenstates of the form on $F$.
+
+\emph{Mixing them in.} Let $n\ge e^{\kappa E}$ be the number of these states, $t=\frac{\delta}{2(E+M_C(\rho_0))}$ and $\rho_s=(1-t)\rho_0+t\rho_{\varphi_s}$. Then
+$\|C(\rho_s-\rho_0)C^\dagger\|_1\le t(E+M_C(\rho_0))<\delta$ and $|S(\rho_s)-S(\rho_0)|\le tS(\rho_0)+I(t)$, which is less than $\delta$ if $E_0$ is large. So all $\rho_s$ are in $K$,
+and so is their equal mixture $(1-t)\rho_0+t\,\frac1n\sum_s\rho_{\varphi_s}$. Its entropy is at least
+\[
+(1-t)S(\rho_0)+t\log n\ge(1-t)S(\rho_0)+\frac{\delta\,\kappa E}{2(E+M_C(\rho_0))}\ge(1-t)S(\rho_0)+\tfrac14\delta\kappa\qquad\chk
+\]
+for $E\ge M_C(\rho_0)$. $\delta$ depends only on $K$, and $\kappa$ is arbitrary.
+\end{proof}
+
+\paragraph{Meaning.} In a locally convex space, closeness is stable under mixing: if each of many preparations is close to $\rho_0$, so is any selection among them. For the
+entropy this fails when a preparation can choose among very many independent states at a small cost in all means. It holds when the cost of entropy has no upper limit. So the entropy condition is what makes the entropy compatible
+with the linear structure. This also answers the third open item of \cite{ES1}, if the ensembles are restricted to those over $V$. That item
+asks for an admissible topology that is finer than $\tauS$ and locally convex, and names finite means of unbounded quantities as the candidate. For the set of all density
+operators of finite entropy the question stays open.
+
+\section{Infinite mixtures}\label{sec:mixtures}
+
+The book defines an infinite mixture as the limit of its partial mixtures. It shows on the real line that boundedness does not ensure that submixtures converge, and asks for a notion of completeness. It calls a
+set $U\subseteq\Ens$ \emph{bounded around $\ens$} if for every neighbourhood $O$ of $\ens$ there is $p<1$ with $p\ens+\bar pU\subseteq O$, and shows that this means
+$p_i\ens+\bar p_i\ens[a]_i\to\ens$ for all $p_i\to1$ and $\ens[a]_i\in U$ (\lbl{pm-es-convergenceToOneIsBoundedness}).
+
+\begin{proposition}\label{prop:bounded}
+\begin{enumerate}
+\item[(a)] In every ensemble space the members of a convergent sequence form a set that is bounded around every ensemble.
+\item[(b)] $U\subseteq\DS(V)$ is bounded for $\tauVS$ around some, and then around every, ensemble if and only if $S$ and every $M_A$, $A\in\Alg$, are bounded on $U$. Under the entropy
+  condition it is enough that every $M_A$ is bounded.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $\ens[a]_n\to\ens[a]$, $p_i\to1$ and $\ens[a]_{n_i}$ be given. Every subsequence of the indices $i$ has a further one along which $\ens[a]_{n_i}$ converges, either because one $n$ occurs infinitely
+often or because $n_i\to\infty$. Along it $p_i\ens+\bar p_i\ens[a]_{n_i}\to1\,\ens+0\,\ens[b]=\ens$ by continuity of mixing, with $\ens[b]$ the limit. So the whole sequence converges to $\ens$.
+
+(b) Let $S\le s$ and $M_A\le c_A$ on $U$ and $\sigma_i\in U$. Then $p_i\rho+\bar p_i\sigma_i\to\rho$ in trace norm, $M_A(p_i\rho+\bar p_i\sigma_i)\le M_A(\rho)+c_A$, and
+$|S(p_i\rho+\bar p_i\sigma_i)-S(\rho)|\le I(p_i)+\bar p_i(S(\rho)+s)\to0$. By (iii) this is convergence in $\tauVS$. Conversely, if $M_A(\sigma_i)\ge i^2$ with $\sigma_i\in U$, take $\bar p_i=\frac1i$. Then
+$M_A(p_i\rho+\bar p_i\sigma_i)\ge i$, and the sequence does not converge. The same argument works for $S$, because $S(p\rho+\bar p\sigma)\ge\bar pS(\sigma)$. The last statement holds because
+$S\le M_A+\log\tr e^{-A^\dagger A}$ \cite[Thm.~9]{QM3op1}.
+\end{proof}
+
+By (a), an infinite mixture can converge only if its partial mixtures form a bounded set. Completeness should say that this is enough.
+
+\begin{definition}\label{def:mc}
+An ensemble space is \emph{mixture complete} if every infinite mixture whose partial mixtures form a bounded set converges.
+\end{definition}
+
+\paragraph{Meaning.} Procedures are added to the selection one after the other, with the prescribed probabilities. If the preparations obtained in this way stay within a finite range in every
+verifiable respect, they define a preparation. The definition uses only the topology and mixing. It needs no list of the quantities that have to stay finite, because the topology knows them.
+
+\begin{theorem}\label{thm:mixtures}
+For every quantum vector space $V$ the ensemble space $\DS(V)$ with $\tauVS$ is mixture complete. A mixture $\sum_ip_i\rho_i$ converges in it if and only if
+\[
+\sum_ip_iM_A(\rho_i)<\infty\ \text{ for every }A\in\Alg,\qquad\text{and}\qquad S(m_n)\text{ is bounded}.
+\]
+Under the entropy condition the second requirement follows from the first. If the mixture converges, so does every submixture, every reordering converges to the same ensemble, and the entropies and all averages of observables
+of the $m_n$ converge to those of the limit.
+\end{theorem}
+
+\begin{proof}
+$M_A(m_n)=\frac1{P_n}\sum_{i\le n}p_iM_A(\rho_i)$ is bounded if and only if the sum is finite. So the two requirements say that the $m_n$ form a bounded set, by Proposition~\ref{prop:bounded}(b), and they are
+necessary by~(a). Let them hold. The $m_n$ converge in trace norm to the density operator $m=\sum_ip_i\rho_i$. By (iii), $m\in\Dens(V)$ and $m_n\to m$ in $\tau_V$. The
+entropies of the $m_n$ are bounded, so they converge to $S(m)<\infty$ \cite[Thm.~19]{ES4}. Hence $m_n\to m$ in $\tauVS$. For a submixture the sums of the $M_A$ are smaller. Its partial mixtures are components of
+the $m_n$ with weights bounded below, so their entropies are bounded, since $S$ is concave and $S\ge0$. The same holds for a reordering, and the trace norm limit does not depend on the order. The averages converge
+by Theorem~\ref{thm:averages}. The last requirement follows from the first by Proposition~\ref{prop:bounded}(b).
+\end{proof}
+
+\paragraph{Comparison with the definition in \cite{ES4}.} There a space is called mixture complete if every mixture converges whose partial mixtures have bounded \emph{entropy} \cite[Def.~14]{ES4}. For $V=\Hil$ the two definitions say the same, because
+the bounded sets are those of bounded entropy. If $V$ satisfies the entropy condition and has infinite dimension, the old definition fails:
+
+\begin{example}[High levels with small probabilities]\label{ex:levels}
+Prepare the oscillator level $h_{2^k}$ with the probability $2^{-k}$, $k\ge1$. The partial mixtures have entropies of at most $2\log2$, that is, two bits. But
+$E[N|m_n]=\frac1{P_n}\big(n+\frac12P_n\big)\ge n$ \chk. The preparation needs two random bits on average and an infinite mean energy. It is not an ensemble over $\Sch$, and
+its partial mixtures are not bounded in $\tau_V$. In general some defining observable is unbounded \cite[Cor.~10(1)]{QM3op1}, and states $\psi_k\in V$ with $\|A\psi_k\|^2\ge2^k$ take the place of the $h_{2^k}$.
+\end{example}
+
+Remark~22 of \cite{ES4} notes this difficulty and proposes to bound the means of all required quantities. Definition~\ref{def:mc} does this without naming them.
+
+\begin{example}[The real line]\label{ex:line}
+The book's counterexample uses $\R$ with the usual mixing. The partial sums of $\sum_ip_ix_i$ with $p_i=2^{-i}$ and $x_i=(-1)^i2^i$ are $-1,0,-1,0,\dots$, so the partial mixtures are bounded and do not converge \chk. So
+$\R$ is not mixture complete in the sense of Definition~\ref{def:mc}, and this is seen without an entropy. In $\R$ contributions of opposite sign can cancel. The means $M_A$ are not negative, so in $\Dens(V)$ nothing cancels.
+\end{example}
+
+\begin{proposition}[Integrals]\label{prop:integrals}
+Let $\mu$ be a probability measure on the Borel sets of $\Dens(V)$, and let $\bar\rho=\int\rho\,d\mu$ as an integral of trace class operators. Then $M_A(\bar\rho)=\int M_A\,d\mu$, and
+$\bar\rho\in\Dens(V)$ if and only if $\int M_A\,d\mu<\infty$ for every $A\in\Alg$. Mixtures that approximate $\bar\rho$ in trace norm converge to it in $\tau_V$ if and only if each $M_A$ stays bounded along them.
+\end{proposition}
+
+\begin{proof}
+The integral exists because $\|\rho\|_1=1$ and the space is separable, and $\bar\rho$ is a density operator. $M_A$ is the increasing limit of the functions $\tr(T_L\rho)$ with bounded $T_L\ge0$ \cite[Sect.~2]{QM3op1}, for
+which integral and trace can be exchanged. Monotone convergence gives the formula. The last statement is (iii).
+\end{proof}
+
+By \cite[Thm.~5]{ES3} the approximations over partitions with cells of small trace distance converge to $\bar\rho$ in trace norm. Under the entropy condition the proposition replaces the conditions on the entropy that
+\cite[Thm.~14]{ES3} needs for $D(\Hil)$.
+
+\section{Compactness and changes of frame}\label{sec:compact}
+
+\begin{proposition}\label{prop:compact}
+Let $V$ satisfy the entropy condition. A subset of $\Dens(V)$ is compact for $\tau_V$ if and only if it is closed and bounded. In particular, for given numbers $c_A\ge0$ the ensembles with $M_A\le c_A$ for all $A\in\Alg$
+form a compact convex set, and if there are any, exactly one of them has the largest entropy.
+\end{proposition}
+
+\begin{proof}
+A compact set is closed, and the continuous functions $M_A$ are bounded on it. Conversely let $\rho_j$ be a sequence in a closed bounded set. Take $A$ with $\tr e^{-A^\dagger A}<\infty$ and let $E_L$ be the projector on
+$A^\dagger A\le L$. It has finite rank, and $\tr(1-E_L)\rho_j\le L^{-1}M_A(\rho_j)$. By~\eqref{eq:gentle}, $\|\rho_j-E_L\rho_jE_L\|_1$ is small for large $L$, for all $j$ together. For each $L$ the
+$E_L\rho_jE_L$ are in a bounded set of finite dimension. So a subsequence converges in trace norm, and by (iii) it converges in $\tau_V$ to an element of $\Dens(V)$. The set with $M_A\le c_A$ is closed and bounded. $S$ is continuous and strictly concave on it.
+\end{proof}
+
+\paragraph{Meaning.} Finite bounds on the defining observables leave only finitely many independent states to every finite precision. So maxima of the entropy exist, and the theorems of Choquet that the book quotes for compact convex sets apply to
+these sets of ensembles. Without the entropy condition this fails. For momentum alone, wave packets that are shifted further and further in space have the same means $M_A$ and no limit. On all of $D(\Hil)$ the pure ensembles of an orthonormal basis
+are a bounded sequence without a limit.
+
+$\Dens(V)$ itself is not bounded, unless all defining observables are bounded. In its section on boundedness in finite dimension the book gives an example of this kind with classical Schwartz sequences.
+
+\paragraph{Changes of frame.} The book worries that an expectation may be finite in one frame and infinite in another. Let the defining observables span the generators of a unitary representation $U$ of a connected Lie group $G$, and let $U(g)V\subseteq V$, as in
+\cite[Prop.~14]{QM3op1}. For position and momentum $G$ consists of the translations in position and momentum together with the phases.
+
+\begin{proposition}\label{prop:frames}
+In this situation $(g,\rho)\mapsto U(g)\rho\,U(g)^\dagger$ is a continuous map from $G\times\Dens(V)$ to $\Dens(V)$. It respects mixing and leaves the entropy unchanged.
+\end{proposition}
+
+\begin{proof}
+On $V$ we have $U(g)^\dagger X_iU(g)=\sum_jc_{ij}(g)X_j$ with continuous functions $c_{ij}$, the adjoint action of the group on its generators. So for $A\in\Alg$, $U(g)^\dagger AU(g)$ is a finite sum of fixed polynomials with continuous
+coefficients, and by (i) $\|AU(g)v\|\le c(g)\|Cv\|$ with $C\in\Alg$ and $c$ bounded on compact sets. Hence $M_A(U(g)\rho\,U(g)^\dagger)\le c(g)^2M_C(\rho)$. Let $g_j\to g$ and $\rho_j\to\rho$ in $\tau_V$. Then the means $M_A$ of
+$U(g_j)\rho_jU(g_j)^\dagger$ are bounded, and
+\[
+\|U(g_j)\rho_jU(g_j)^\dagger-U(g)\rho\,U(g)^\dagger\|_1\le\|\rho_j-\rho\|_1+\|U(g_j)\rho\,U(g_j)^\dagger-U(g)\rho\,U(g)^\dagger\|_1\to0,
+\]
+because $U$ is strongly continuous. By (iii) this is convergence in $\tau_V$. The rest is clear.
+\end{proof}
+
+So a small displacement of the apparatus has a small effect on every average. The axioms alone do not ensure this. In \cite[after Thm.~18]{ES4} there is a topology for a qubit that satisfies the axioms and in which small rotations have large effects.
+
+\section{Orthogonal subspaces}\label{sec:subspaces}
+
+The book defines subspaces of an ensemble space by orthogonality. $U^\ortho$ is the set of the ensembles that are orthogonal to all elements of $U$, and $U$ is an orthogonal subspace if $U=U^{\ortho\ortho}$. It notes that in quantum mechanics these are the
+orthogonally closed subspaces of the inner product space, and asks whether they must form an orthomodular lattice: whether $F\subseteq G$ implies that $G$ is generated by $F$ and $G\cap F^\ortho$. It shows with the cut triangle that the axioms do not imply it
+(\lbl{pm-es-fig-cutTriangleOrthoSubspaces}).
+
+For a subspace $F\subseteq V$ let $F^\ortho=\{v\in V:\bk vf=0\text{ for }f\in F\}$, and let $\Dens(F)$ be the set of the ensembles in $\DS(V)$ whose eigenstates with non-zero weight are in $F$.
+
+\begin{proposition}\label{prop:subspaces}
+\begin{enumerate}
+\item[(a)] The orthogonal subspaces of $\DS(V)$ are the sets $\Dens(F)$ with $F=F^{\ortho\ortho}\subseteq V$, and $\Dens(F)^\ortho=\Dens(F^\ortho)$.
+\item[(b)] They form an orthomodular lattice if and only if $V=\Hil$.
+\item[(c)] In $\Sch(\R)$ let $F$ be the set of the functions that vanish for $x<0$. Let $\psi\in\Sch(\R)$ with $\psi(0)\ne0$ and $G=(F\cup\{\psi\})^{\ortho\ortho}$. Then $F\subsetneq G$, but $G\cap F^\ortho=\{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Two ensembles are orthogonal if and only if their eigenstates with non-zero weights are. So $U^\ortho=\Dens(F_U^\ortho)$, where $F_U\subseteq V$ is spanned by the eigenstates of the elements of $U$. Since $\Dens(F)$ contains the pure ensembles of $F$,
+$\Dens(F)^\ortho=\Dens(F^\ortho)$. Both statements follow. (b) is the theorem of Amemiya and Araki: for an inner product space $V$ the lattice of the subspaces with $F=F^{\ortho\ortho}$ is orthomodular if and only if $V$ is complete as a normed space \cite{AmemiyaAraki}.
+
+(c) $F^\ortho$ is the set of the $g\in\Sch(\R)$ that vanish for $x>0$, and $F=F^{\ortho\ortho}$. Let $\psi_-$ be the restriction of $\psi$ to $x<0$, continued by zero. Then $(F\cup\{\psi\})^\ortho$ consists of the $g\in F^\ortho$ with $\bk{\psi_-}g=0$. Such $g$ are dense in the
+orthogonal complement of $\psi_-$ in $L^2(-\infty,0)$: $F^\ortho$ is dense in $L^2(-\infty,0)$, and the kernel of a continuous functional on a dense subspace is dense in its kernel. So $f\in G$ means that $f=c\,\psi$ for $x<0$ with a number $c$. If also $f\in F^\ortho$, then $f=0$ for $x>0$. Since $f$ is continuous at
+$0$ and $\psi(0)\ne0$, $c=0$ and $f=0$. But $\psi\in G$ is not in $F$.
+\end{proof}
+
+\paragraph{Meaning.} In (c), $F$ contains the states that are found at $x>0$ with certainty. A state $\psi$ that extends across $x=0$ is not a superposition of a state in $F$ and a state orthogonal to $F$, because the two pieces have a jump at $x=0$ and are not Schwartz functions. The sharp test ``is $x>0$?'' would turn
+$\psi$ into such a piece. Its mean kinetic energy is infinite. So the test is not a process that takes ensembles over $\Sch$ to ensembles over $\Sch$, although the probability of its outcome is a statistical quantity. A test with a smooth edge, with the filter $\psi\mapsto\chi\psi$ for a smooth bounded function $\chi$ with
+bounded derivatives, is such a process.
+
+By \cite[Cor.~10(1)]{QM3op1}, $V\ne\Hil$ under the entropy condition in infinite dimension. So in infinite dimension one cannot have both: that all sharp tests act on the ensembles, and that the averages determine the entropy. This violates no axiom. The example differs from the cut triangle because it is ordinary quantum mechanics.
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Settled.} The third open item of \cite{QM3}, for every quantum vector space. The topology is that of the averages (Theorem~\ref{thm:averages}). The axioms hold on the ensembles of finite entropy, and on all ensembles exactly under the entropy condition (Theorem~\ref{thm:axioms}). The mixing distance is the trace distance
+(Corollary~\ref{cor:Dmix}). The embedding in a locally convex space exists exactly under the entropy condition (Theorem~\ref{thm:convex}). The convergence of infinite mixtures and integrals is decided by the means $M_A$ (Theorem~\ref{thm:mixtures}, Proposition~\ref{prop:integrals}). The orthogonal subspaces
+are known, and they are not orthomodular (Proposition~\ref{prop:subspaces}).
+
+\paragraph{Consequences for the companion notes.} They have not been changed.
+\begin{enumerate}
+\item The third open item of \cite{QM3} can refer to this note. So can the remark in \cite[Sect.~7]{QM3op1} that the axioms have not been examined, and the first open item of \cite{QM3op2}.
+\item Definition~14 of \cite{ES4} can be replaced by Definition~\ref{def:mc}. In the discrete classical and quantum spaces with $\tauS$ it says the same. Remark~22 of \cite{ES4} adds a quantity $N\ge0$ with a finite mean. With the new definition the discrete classical space then is mixture complete for every $N$, and the continuous one if and only if $\int e^{-\beta N}d\mu<\infty$ for some $\beta>0$, by the proofs given there. Example~20 of \cite{ES4} shows as before that the continuous
+  classical space is not mixture complete: its partial mixtures have bounded entropies, so they form a bounded set.
+\item The third open item of \cite{ES1} has a positive answer for the ensembles over $V$ under the entropy condition (Theorem~\ref{thm:convex}).
+\end{enumerate}
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Finer topologies.} $\tau_V$ is the coarsest topology with continuous averages. The axioms admit finer ones, and we know no argument from the assumptions of the book that excludes all of them.
+\item \emph{Time evolution.} The generators of the group in Proposition~\ref{prop:frames} are the defining observables. A Hamiltonian need not map $V$ to $V$. In the ground state of the hydrogen atom, with Bohr radius $a$ and $P^2=P_1^2+P_2^2+P_3^2$, the mean of $P^4$ is $5\hbar^4/a^4$, and the mean of $P^6$ is infinite \chk. So it is not a state of
+  $\Sch(\R^3)$. Which $V$ belongs to a given dynamics? A candidate is to take the Hamiltonian as one of the defining observables.
+\item \emph{Tests.} Which measurements act as processes on $\Dens(V)$? Filters from $\Alg$ and smooth filters do, the projector on $x>0$ does not.
+\item \emph{Submixtures in general.} In $\DS(V)$ every submixture of a convergent mixture converges. Does Definition~\ref{def:mc} imply this in every ensemble space? The proof here uses that $S$ and the $M_A$ are not negative.
+\item \emph{Classical ensembles.} For densities on phase space with finite moments of all orders, the entropy is bounded above by the moments, but not below, because a narrow density costs no energy. So the averages do not determine the entropy \cite[after Thm.~18]{ES4}. Which further
+  quantity must be verifiable there?
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} State the standard quantum example for a quantum vector space $V$ with the entropy condition, and not for a Hilbert space: the ensembles are the density operators with finite $E[A^\dagger A|\rho]$ for all $A$ in the algebra of the defining observables, and the topology is that of the averages. Then the three axioms hold
+as they are written, with a real and continuous entropy, and the space embeds in a locally convex vector space. In the section on infinite mixtures, add Definition~\ref{def:mc}. It uses the notion of boundedness that the book introduces directly afterwards. In the section on orthogonal subspaces, mention Proposition~\ref{prop:subspaces}(c) next to the cut triangle.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\small
+\bibitem{AmemiyaAraki} I.~Amemiya and H.~Araki, \emph{A remark on Piron's paper}, Publ. Res. Inst. Math. Sci. Ser.~A
+  \textbf{2} (1966) 423--427.
+\bibitem{ES1} R.~Stephan, \emph{Affine and linear extensions of ensemble spaces}, note on the open problem \lbl{pm-es-affineLinearExtensions}, \texttt{book-problems/ES1/ES1.tex} in this repository (2026).
+\bibitem{ES3} R.~Stephan, \emph{Convex integrals of ensembles}, note on the open problem \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3/ES3.tex} in this repository (2026).
+\bibitem{ES4} R.~Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
+\bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev. Math.
+  Phys. \textbf{28} (2016) 1630001, arXiv:1503.04086.
+\bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem
+  \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3.tex} in this repository (2026).
+\bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of
+  \cite{QM3}, \texttt{book-problems/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op2} R.~Stephan, \emph{Statistical quantities and observables}, note on the second open item of
+  \cite{QM3}, \texttt{book-problems/QM3-op2.tex} in this repository (2026).
+\end{thebibliography}
+
+\end{document}
