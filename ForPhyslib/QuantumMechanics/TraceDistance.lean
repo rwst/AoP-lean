@@ -32,6 +32,7 @@ dimension is the trace of the positive part `(ρ - σ)⁺`, and of the negative 
 - `QuantumMechanics.traceDistance`: `½ tr |ρ - σ|`.
 - `QuantumMechanics.posTrace_posPart_sub`, `posTrace_negPart_sub`: `tr (ρ - σ)^± = T(ρ, σ)`.
 - `QuantumMechanics.re_trace_mul_sub_le_traceDistance`: `tr Aρ - tr Aσ ≤ T(ρ, σ)` for effects.
+- `QuantumMechanics.re_trace_proj_mul`: the state `x` is found with the probability `⟨x, ρ x⟩`.
 - `QuantumMechanics.isGreatest_re_trace_mul_sub`: `T(ρ, σ)` is the largest difference over
   projectors.
 - `QuantumMechanics.vonNeumannEntropy_ne_top_of_smul_le`: `s d ≤ τ` with `s > 0` and `S(τ) < ∞`
@@ -316,6 +317,9 @@ theorem re_trace_mul_sub_le_traceDistance (hρ : IsDensityOperator ρ) (hσ : Is
   rwa [ENNReal.toReal_add hσf ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal (traceDistance_nonneg ρ σ)] at this
 
+lemma isStarProjection_proj {x : E} (hx : ‖x‖ = 1) : IsStarProjection (Wigner.proj x) :=
+  ⟨InnerProductSpace.isIdempotentElem_rankOne_self hx, (proj_nonneg x).isSelfAdjoint⟩
+
 lemma re_trace_mul_of_isStarProjection (hP : IsStarProjection P) (hρ : IsDensityOperator ρ) :
     (trace (P * ρ) (isTraceClass_mul_left P hρ.isTraceClass)).re =
       (posTrace (P * ρ * P)).toReal := by
@@ -323,6 +327,20 @@ lemma re_trace_mul_of_isStarProjection (hP : IsStarProjection P) (hρ : IsDensit
   have : CFC.sqrt P = P := by
     rw [CFC.sqrt_eq_iff P P hP.nonneg hP.nonneg, hP.isIdempotentElem.eq]
   rw [this]
+
+/-- The probability `tr |x⟩⟨x|ρ` of finding the pure state `x` is `⟨x, ρ x⟩`. -/
+theorem re_trace_proj_mul (hρ : IsDensityOperator ρ) {x : E} (hx : ‖x‖ = 1) :
+    (trace (Wigner.proj x * ρ) (isTraceClass_mul_left _ hρ.isTraceClass)).re =
+      (⟪x, ρ x⟫_ℂ).re := by
+  have h0 : 0 ≤ (⟪x, ρ x⟫_ℂ).re := ContinuousLinearMap.re_inner_apply_nonneg hρ.nonneg x
+  have h : Wigner.proj x * ρ * Wigner.proj x =
+      (((⟪x, ρ x⟫_ℂ).re : ℝ) : ℂ) • Wigner.proj x := by
+    rw [ofReal_re_inner_apply hρ.nonneg]
+    ext v
+    simp [InnerProductSpace.rankOne_apply, smul_smul, mul_comm]
+  rw [re_trace_mul_of_isStarProjection (isStarProjection_proj hx) hρ, h,
+    posTrace_smul h0, ContinuousLinearMap.posTrace_rankOne_self, hx]
+  simp [h0]
 
 /-- The projector onto the closed range of `(ρ - σ)⁺` reaches the trace distance. -/
 theorem re_trace_posProj_mul_sub (hρ : IsDensityOperator ρ) (hσ : IsDensityOperator σ) :

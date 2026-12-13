@@ -34,8 +34,8 @@ is the sum over the outcomes of the non-negative terms (`gapTerm`)
 so for `p ∈ (0, 1)` it vanishes exactly when `a` and `b` have disjoint supports on which the weight
 is one. The same formula gives the continuity of mixing. The entropy of `p a + p̄ b` and the gap are
 both sums of non-negative continuous terms, and their total `I(p) + p S(a) + p̄ S(b)` is
-continuous, so each of them is (`continuous_tsum_of_continuous_add`). The note uses dominated
-convergence instead.
+continuous, so each of them is (`continuous_tsum_of_continuous_add`). The note uses a
+general argument instead (`EnsembleSpace.MixingContinuity`).
 
 ## Main definitions
 

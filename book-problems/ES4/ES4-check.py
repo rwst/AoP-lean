@@ -363,22 +363,39 @@ t_ = sp.symbols('t', positive=True)                           # 2 (t-1)/(t+1) <=
 assert sp.simplify(sp.diff(sp.log(t_) - 2*(t_ - 1)/(t_ + 1), t_) - (t_ - 1)**2/(t_*(t_ + 1)**2)) == 0
 print('ok   logarithmic mean <= arithmetic mean')
 
-# Winter (cq form): |MS_p(a,b) - MS_p'(a',b')| <= |I(p)-I(p')| + eps + (1+eps) h(eps/(1+eps))
+# the mixing gap MS_p(a,b) = S(pa+(1-p)b) - pS(a) - (1-p)S(b) in D and p, from the entropy inequalities:
+# (dil)  |MS_p((1-l)a+lc, b) - (1-l)MS_p(a,b) - l MS_p(c,b)| <= I(l)
+# (D)    a +_k c = a' +_k d, l = k/(1+k)  =>  |MS_p(a,b) - MS_p(a',b)| <= 2(l + I(l))
+# (p)    |S(pa+(1-p)b) - S(qa+(1-q)b)| <= |p-q| |S(a)-S(b)| + I(|p-q|)
 def gap(pv, A, B, S_):
     return S_(pv*A + (1 - pv)*B) - pv*S_(A) - (1 - pv)*S_(B)
-worst = mp.inf
+def mixv(w, u, v):
+    return [w*x + (1 - w)*y for x, y in zip(u, v)]
+def gapc(pv, u, v):
+    return H2(mixv(pv, u, v)) - pv*H2(u) - (1 - pv)*H2(v)
+m_dil = m_D = m_p = mp.inf
 for trial in range(40):
-    A, B = rnd_rho(3), rnd_rho(3)
-    A2 = (1 - mp.mpf('0.05'))*A + mp.mpf('0.05')*rnd_rho(3)
-    B2 = (1 - mp.mpf('0.03'))*B + mp.mpf('0.03')*rnd_rho(3)
-    p1, p2 = mp.mpf(random.random()), None
-    p2 = min(max(p1 + mp.mpf(random.uniform(-0.05, 0.05)), mp.mpf('0.01')), mp.mpf('0.99'))
-    Ea, _ = eigh(p1*A - p2*A2); Eb, _ = eigh((1 - p1)*B - (1 - p2)*B2)
-    eps = (sum(abs(t) for t in Ea) + sum(abs(t) for t in Eb))/2
-    bound = abs(I2(p1) - I2(p2)) + eps + (1 + eps)*h2(eps/(1 + eps))
-    worst = min(worst, bound - abs(gap(p1, A, B, S_q) - gap(p2, A2, B2, S_q)))
-assert worst > 0
-print(f'ok   continuity of the mixing gap (Winter, cq form), margin {mp.nstr(worst, 3)}')
+    A, B, C = rnd_rho(3), rnd_rho(3), rnd_rho(3)
+    p1, p2, l = [mp.mpf(random.uniform(0.01, 0.99)) for _ in range(3)]
+    l = l**3                                                  # small dilutions are the critical ones
+    d_ = gap(p1, (1 - l)*A + l*C, B, S_q) - (1 - l)*gap(p1, A, B, S_q) - l*gap(p1, C, B, S_q)
+    m_dil = min(m_dil, I2(l) - abs(d_))
+    A2 = (1 - l)*A + l*C
+    Ea, Qa = eigh(A - A2)
+    k = sum(abs(t) for t in Ea)/2                             # k = D(a,a'), attained
+    ll = k/(1 + k)
+    m_D = min(m_D, 2*(ll + I2(ll)) - abs(gap(p1, A, B, S_q) - gap(p1, A2, B, S_q)))
+    m_p = min(m_p, abs(p1 - p2)*abs(S_q(A) - S_q(B)) + I2(abs(p1 - p2))
+              - abs(S_q(p1*A + (1 - p1)*B) - S_q(p2*A + (1 - p2)*B)))
+    u, v, w = [[mp.mpf(x.p)/x.q for x in rnd_dist(5)] for _ in range(3)]
+    u2 = mixv(1 - l, u, w)
+    m_dil = min(m_dil, I2(l) - abs(gapc(p1, u2, v) - (1 - l)*gapc(p1, u, v) - l*gapc(p1, w, v)))
+    ll = tv(u, u2)/(1 + tv(u, u2))
+    m_D = min(m_D, 2*(ll + I2(ll)) - abs(gapc(p1, u, v) - gapc(p1, u2, v)))
+    m_p = min(m_p, abs(p1 - p2)*abs(H2(u) - H2(v)) + I2(abs(p1 - p2)) - abs(H2(mixv(p1, u, v)) - H2(mixv(p2, u, v))))
+assert min(m_dil, m_D, m_p) > 0
+print(f'ok   continuity of the mixing gap, quantum and classical: dilution (margin {mp.nstr(m_dil, 3)}), '
+      f'in D (margin {mp.nstr(m_D, 3)}), in p (margin {mp.nstr(m_p, 3)})')
 
 # finer topology for a qubit: g(rho) = |rho_01|^2/(1 - rho_00), in Bloch coordinates |x_perp|^2/(2(1 - x.z))
 X, Y, Z, th, ep = sp.symbols('x y z theta epsilon', real=True)

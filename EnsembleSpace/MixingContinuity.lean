@@ -27,8 +27,7 @@ affine up to `I(l)`, and mixing `l a + l̄ c` with `b` is the same as mixing `p 
 `|G_p(l a + l̄ c, b) - G_p(a, b)| ≤ I(l) + l̄ log 2`.
 
 If `D(a, a')` is small, then `l a + l̄ c = l a' + l̄ d` with `l` near `1`, and `G_p(a, b)` is near
-`G_p(a', b)`, uniformly in `p` and `b`. The note proves the same for density operators with a
-continuity bound for the conditional entropy.
+`G_p(a', b)`, uniformly in `p` and `b`.
 
 ## Main definitions
 

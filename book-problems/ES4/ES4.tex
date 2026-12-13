@@ -491,7 +491,11 @@ submixtures and $D(m_n,\sum_ip_i\ens_i)=1$ for all $n$ \cite[Ex.~5]{ES4op1}.
 \section{The standard cases}\label{sec:std}
 
 We take the discrete classical, continuous classical and quantum ensemble spaces with finite
-entropy, as the book's verification of the axiom of entropy suggests.
+entropy, as the book's verification of the axiom of entropy suggests. The number of discrete
+outcomes is finite or countable, $\mu$ is the Liouville measure of a phase space, and the Hilbert
+space $\mathcal H\neq0$ is \emph{separable}: it has a finite or countable orthonormal basis. This is
+so for every system of finitely many particles. It is needed: the pure states of an uncountable orthonormal
+family have mutual distance $D=1$ and entropy zero, so $\tauS$ below would have no countable base.
 
 \begin{proposition}\label{prop:Dstd}
 Classically $D(\ens[a],\ens[b])=\frac12\int|\rho_{\ens[a]}-\rho_{\ens[b]}|\,d\mu$ (a sum in the
@@ -638,8 +642,8 @@ is $x_1-x_0=D$. By the classical case it is at least $\psi(D)=1-I(\frac{1+D}2)$ 
 the operators without eigenvalue zero are dense. In infinite dimension let $P_N$ be projectors of
 rank $N$ that increase to $1$. The operators $P_N\rho P_N/\operatorname{tr}P_N\rho$ converge to
 $\rho$ for $D$, and likewise for $\sigma$. The mixing entropy, and
-$S(\rho_p)-pS(\rho)-\bar pS(\sigma)$ for every $p$, are continuous for $D$ by Winter's bound in the
-proof of Theorem~\ref{thm:tauS}(a), which does not use this proposition.
+$S(\rho_p)-pS(\rho)-\bar pS(\sigma)$ for every $p$, are continuous for $D$
+by~\eqref{eq:gapD} in the proof of Theorem~\ref{thm:tauS}(a), which does not use this proposition.
 \end{proof}
 
 \paragraph{Meaning.} The book's upper variability bound says that a random selection between two
@@ -668,35 +672,62 @@ $D(\ens[a],\ens[b])+|S(\ens[a])-S(\ens[b])|$. Then:
 \end{theorem}
 
 \begin{proof}
-(a) $\tauS$ is metric, hence Hausdorff. The map $\ens\mapsto(\rho_{\ens},S(\ens))$ embeds
-$\Ens$ isometrically (up to the factor $\frac12$) in the separable space $L^1(\mu)\times\mathbb R$,
-or trace class $\times\,\mathbb R$; subspaces of separable metric spaces are separable, so
+(a) $S$ satisfies the entropy axioms, as the book verifies. $\tauS$ is metric, hence Hausdorff. The
+map $\ens\mapsto(\rho_{\ens},S(\ens))$ embeds
+$\Ens$ isometrically (up to the factor $\frac12$) in $L^1(\mu)\times\mathbb R$,
+or trace class $\times\,\mathbb R$. These spaces are separable, the second because $\mathcal H$ is.
+Subspaces of separable metric spaces are separable, so
 $\tauS$ is second countable. $S$ is continuous by construction. For mixing, write
 $S(p\ens[a]+\bar p\ens[b])=MS_p(\ens[a],\ens[b])+pS(\ens[a])+\bar pS(\ens[b])$; it suffices that
-the gap $MS_p$ is continuous for $D$. Classically, with $\rho=p\rho_{\ens[a]}+\bar p\rho_{\ens[b]}$
-and $u=p\rho_{\ens[a]}/\rho$, the gap is $\int\rho\,g\,d\mu$ with
-$g=u\log\frac up+\bar u\log\frac{\bar u}{\bar p}\in[0,\log\frac1{\min(p,\bar p)}]$, so the
-integrands are dominated by a multiple of $\rho$, which converges in $L^1$, and dominated
-convergence applies (near $p\in\{0,1\}$ use $MS_p\le I(p)$). In the quantum case the gap
-is the Holevo quantity of the classical--quantum state
-$\omega=p\,|0\rangle\langle0|\otimes\ens[a]+\bar p\,|1\rangle\langle1|\otimes\ens[b]$, namely
-$I(p)-S(X|Q)_\omega$, and Winter's continuity bound for the conditional entropy of such states
-\cite[Lemma~2]{Winter2016} gives
+the gap $MS_p$ is continuous for $p$ and $D$. The entropy axioms alone give this. They say
+$0\le MS_p\le I(p)\le1$ bit.
+
+\emph{The gap changes little under a small dilution.} Diluting $\ens[a]$ before mixing it with $\ens[b]$
+is the same as diluting the mixture:
 \[
-\begin{gathered}
-|MS_p(\ens[a],\ens[b])-MS_{p'}(\ens[a]',\ens[b]')|\le|I(p)-I(p')|+\epsilon+(1+\epsilon)\,
-I\Big(\frac\epsilon{1+\epsilon}\Big),\\
-\epsilon\le|p-p'|+pD(\ens[a],\ens[a]')+\bar pD(\ens[b],\ens[b]')\qquad\chk.
-\end{gathered}
+p\big((1-\lambda)\ens[a]+\lambda\ens[c]\big)+\bar p\ens[b]
+=(1-\lambda)\big(p\ens[a]+\bar p\ens[b]\big)+\lambda\big(p\ens[c]+\bar p\ens[b]\big).
 \]
-Together with Proposition~\ref{prop:D}(d) this makes mixing continuous.
+On both sides the entropy of the mixture with coefficient $\lambda$ is the average entropy of its two parts
+plus a gap between $0$ and $I(\lambda)$. The average entropies cancel in $MS_p$, which leaves
+\[
+MS_p\big((1-\lambda)\ens[a]+\lambda\ens[c],\,\ens[b]\big)
+=(1-\lambda)\,MS_p(\ens[a],\ens[b])+\lambda\,MS_p(\ens[c],\ens[b])+\delta,\qquad
+|\delta|\le I(\lambda)\qquad\chk.
+\]
+Let $\ens[a]\pk k\ens[c]=\ens[a]'\pk k\ens[d]$ and $\lambda=\frac k{1+k}$. Comparing $\ens[a]$ and
+$\ens[a]'$ with this common dilution gives
+\begin{equation}\label{eq:gapD}
+|MS_p(\ens[a],\ens[b])-MS_p(\ens[a]',\ens[b])|\le2\,\big(\lambda+I(\lambda)\big)\qquad\chk.
+\end{equation}
+Here $k$ can be taken as close to $D(\ens[a],\ens[a]')$ as we like, and the bound tends to zero with $k$.
+It does not depend on $p$ and $\ens[b]$. By symmetry the same holds for $\ens[b]$. So $MS_p$ is continuous for $D$
+in both ensembles, uniformly in $p$.
+
+\emph{The gap is continuous in $p$.} For $p>q$ the proof of Proposition~\ref{prop:D}(d) writes
+$p\ens[a]+\bar p\ens[b]$ and $q\ens[a]+\bar q\ens[b]$ as mixtures of one common $\ens[z]$, of weight
+$1-(p-q)$, with $\ens[a]$ and with $\ens[b]$. Hence
+\[
+|S(p\ens[a]+\bar p\ens[b])-S(q\ens[a]+\bar q\ens[b])|\le|p-q|\,|S(\ens[a])-S(\ens[b])|+I(|p-q|)
+\qquad\chk.
+\]
+Together with Proposition~\ref{prop:D}(d) this makes mixing continuous. This part of the proof uses only the
+axiom of mixture and the entropy inequalities, so it holds for every convex set of ensembles with an entropy: if
+the topology of $D+|\Delta S|$ has a countable base, it satisfies the axioms.
+
 (b) If $\tau$ satisfies the axioms, $MS$ is $\tau$-continuous, so $\ens[a]_n\to\ens[a]$ in $\tau$
 gives $MS(\ens[a]_n,\ens[a])\to0$, hence $D(\ens[a]_n,\ens[a])\to0$ by
 Proposition~\ref{prop:BH}, and $S(\ens[a]_n)\to S(\ens[a])$. So the identity
 $(\Ens,\tau)\to(\Ens,\tauS)$ is sequentially continuous, hence continuous because $\tau$ is
 first countable.
+
 (c) The book's example $p^{(n)}=(1-\frac1n)\delta_1+\frac1n\cdot$(uniform on $2^n$ new
 outcomes) has $D(p^{(n)},\delta_1)=\frac1n$ but $S(p^{(n)})=I(\frac1n)+1\to1\ne0$ \chk.
+In the quantum case take orthonormal states instead of outcomes. In the continuous classical case take
+disjoint cells of equal volume; if the volume of phase space is finite, take the uniform
+distribution on a set of volume $2^{-n}$ instead of the one on $2^n$ outcomes. The reason is the same in each case: the
+entropy is unbounded, so a component of weight $\frac1n$, which no test sees in the limit, can carry
+entropy of order $n$.
 \end{proof}
 
 \paragraph{Meaning.} Any topology of verifiable statements must at least decide how well a
@@ -907,9 +938,8 @@ $0<w_i\le1$ and $w_i\to0$, restricted to $S_w<\infty$, with the topology of the 
 $D+|\Delta S_w|$. $S_w$ is strictly concave. Its mixing gap is $\sum_iw_i$ times
 non-negative terms whose unweighted sum is at most $I(p)$, so the upper variability bound
 holds, with equality exactly for disjoint supports inside $\{i:w_i=1\}$; this is
-orthogonality, and mixtures preserve it \chk. Mixing is continuous by the dominated-convergence
-argument of Theorem~\ref{thm:tauS}(a), each weighted term being bounded by
-$\log\frac1{\min(p,\bar p)}$ times the corresponding probability of the mixture.
+orthogonality, and mixtures preserve it \chk. Mixing is continuous by the argument of
+Theorem~\ref{thm:tauS}(a), which uses only the entropy inequalities.
 But $D(\delta_i,\delta_j)=1$ while $MS_w(\delta_i,\delta_j)=\frac{w_i+w_j}2\to0$ \chk.
 \end{example}
 
@@ -971,9 +1001,8 @@ $\tau$ is shown in \cite{ES4op1}.
 
 \paragraph{Exact, in the standard cases, with cited inputs.} $D$ as total variation and trace
 distance (Proposition~\ref{prop:Dstd}); the two-sided bounds of Briët and Harremoës
-(Proposition~\ref{prop:BH}, with a direct proof, which for the infinite-dimensional quantum space
-uses Winter's bound); the coarsest admissible topology $\tauS$
-(Theorem~\ref{thm:tauS}, quantum mixing continuity from Winter's bound), which is not the only
+(Proposition~\ref{prop:BH}, with a direct proof); the coarsest admissible topology $\tauS$
+(Theorem~\ref{thm:tauS}), which is not the only
 admissible one in the quantum spaces; mixture completeness of
 the discrete classical and quantum spaces (Theorem~\ref{thm:mcstd}, quantum lower
 semicontinuity from Wehrl); the failure for the continuous classical space of infinite volume and a sufficient
@@ -1034,9 +1063,6 @@ $\tauS$ of Theorem~\ref{thm:tauS}.
   Jensen--Shannon divergence}, Adv.\ Math.\ 380 (2021) 107595, arXiv:1910.10447.
 \bibitem{Wehrl1978} A. Wehrl, \emph{General properties of entropy}, Rev.\ Mod.\ Phys.\ 50
   (1978) 221--260.
-\bibitem{Winter2016} A. Winter, \emph{Tight uniform continuity bounds for quantum entropies:
-  conditional entropy, relative entropy distance and energy constraints}, Commun.\ Math.\
-  Phys.\ 347 (2016) 291--313, arXiv:1507.07775.
 \end{thebibliography}
 
 \end{document}

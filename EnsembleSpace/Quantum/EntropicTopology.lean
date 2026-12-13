@@ -7,7 +7,7 @@ module
 
 public import EnsembleSpace.MixingContinuity
 public import EnsembleSpace.Quantum.Basic
-public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach
+public import ForPhyslib.QuantumMechanics.TraceNorm
 import EnsembleSpace.Quantum.MixingDistance
 import ForPhyslib.QuantumMechanics.EntropyOfMixing
 import ForPhyslib.QuantumMechanics.NoncommutativeScheffe
@@ -248,16 +248,22 @@ lemma tendsto_mixingDistance_of_tendsto_inner {ι : Type*} {l : Filter ι} {u : 
     (tendsto_traceENorm_of_tendsto_inner_of_dense (fun n ↦ (u n).isDensityOperator)
       ρ.isDensityOperator hs h)).div_const 2
 
+/-- Convergence of the mixing distance is convergence of the trace norm in `[0, ∞]`. -/
+lemma tendsto_traceENorm_sub {ι : Type*} {l : Filter ι} {u : ι → DensityOperator E}
+    {ρ : DensityOperator E} (h : Tendsto (fun n ↦ mixingDistance (u n) ρ) l (𝓝 0)) :
+    Tendsto (fun n ↦ traceENorm ((u n).1 - ρ.1)) l (𝓝 0) := by
+  have hD := ENNReal.tendsto_ofReal (h.const_mul 2)
+  rw [mul_zero, ENNReal.ofReal_zero] at hD
+  refine hD.congr fun n ↦ ?_
+  rw [mixingDistance_eq_traceDistance, traceDistance, mul_div_cancel₀ _ (two_ne_zero' ℝ),
+    ENNReal.ofReal_toReal (traceENorm_ne_top_iff.2 (isTraceClass_sub
+      (u n).isDensityOperator.isTraceClass ρ.isDensityOperator.isTraceClass))]
+
 /-- The matrix entries of the density operator are continuous for `τ_S`. -/
 lemma continuous_inner (x y : E) : Continuous fun ρ : DensityOperator E ↦ ⟪x, ρ.1 y⟫_ℂ := by
   refine continuous_iff_continuousAt.2 fun ρ ↦ ?_
-  have h : Tendsto (fun τ : DensityOperator E ↦ traceENorm (τ.1 - ρ.1)) (𝓝 ρ) (𝓝 0) := by
-    have hD := ENNReal.tendsto_ofReal ((tendsto_iff.1 (tendsto_id (x := 𝓝 ρ))).1.const_mul 2)
-    simp only [mul_zero, ENNReal.ofReal_zero, id] at hD
-    refine hD.congr fun τ ↦ ?_
-    rw [mixingDistance_eq_traceDistance, traceDistance, mul_div_cancel₀ _ (two_ne_zero' ℝ),
-      ENNReal.ofReal_toReal (traceENorm_ne_top_iff.2 (isTraceClass_sub
-        τ.isDensityOperator.isTraceClass ρ.isDensityOperator.isTraceClass))]
+  have h : Tendsto (fun τ : DensityOperator E ↦ traceENorm (τ.1 - ρ.1)) (𝓝 ρ) (𝓝 0) :=
+    tendsto_traceENorm_sub (tendsto_iff.1 (tendsto_id (x := 𝓝 ρ))).1
   exact ((innerSL ℂ x).continuous.tendsto _).comp
     (((ContinuousLinearMap.apply ℂ E y).continuous.tendsto _).comp
       (tendsto_of_tendsto_traceENorm h))
