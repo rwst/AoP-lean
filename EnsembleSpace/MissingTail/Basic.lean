@@ -8,6 +8,7 @@ module
 public import EnsembleSpace.DiscreteClassical.Basic
 public import EnsembleSpace.InfiniteMixture
 public import EnsembleSpace.Submodel
+public import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # A missing tail
@@ -295,25 +296,9 @@ theorem not_exists_hasMixture_comp (f : ℕ ↪ ℕ) (hf : range f ≠ univ) :
 
 /-! ### The example `pᵢ = 2^{-(i + 1)}` -/
 
-lemma negMulLog_half_pow (i : ℕ) :
-    negMulLog ((1 / 2 : ℝ) ^ (i + 1)) = ((i + 1 : ℕ) : ℝ) * (1 / 2) ^ (i + 1) * log 2 := by
-  rw [negMulLog, log_pow, one_div, log_inv]
-  ring
-
-lemma hasSum_negMulLog_half_pow :
-    HasSum (fun i : ℕ ↦ negMulLog ((1 / 2 : ℝ) ^ (i + 1))) (2 * log 2) := by
-  have h := hasSum_coe_mul_geometric_of_norm_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
-  have h' := ((hasSum_nat_add_iff' 1).2 h).mul_right (log 2)
-  simp only [negMulLog_half_pow]
-  convert h' using 1
-  norm_num
-
 /-- The note's example: the probabilities `1/2, 1/4, 1/8, …`. -/
 def Procedure.halving : Procedure where
-  toFun i := (1 / 2) ^ (i + 1)
-  pos i := by positivity
-  hasSum := by
-    simpa [pow_succ, div_eq_mul_inv] using hasSum_geometric_two.mul_right (1 / 2 : ℝ)
+  toWeights := .halving
   summable_negMulLog := hasSum_negMulLog_half_pow.summable
 
 /-- For the probabilities `1/2, 1/4, 1/8, …` the entropy of `m` is `2 log 2`, two bits. -/

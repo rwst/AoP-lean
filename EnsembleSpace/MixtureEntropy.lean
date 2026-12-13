@@ -31,6 +31,8 @@ entropies are bounded below, then `H(p) < ∞` (Corollary 12). If `H(p) < ∞` a
 * `EnsembleSpace.abs_mul_entropy_finMix_le`: a bound on `S(m_u)` uniform in the finite set `u`.
 * `EnsembleSpace.Weights.summable_negMulLog_of_hasMixture`: Corollary 12.
 * `EnsembleSpace.Weights.exists_tendsto_entropy_partialMix`: Proposition 13.
+* `EnsembleSpace.Weights.tendsto_entropy_partialMix_of_orthogonal`: for pairwise orthogonal `eᵢ` the
+  limit is the upper bound `H(p) + Σᵢ pᵢ S(eᵢ)`.
 -/
 
 @[expose] public noncomputable section
@@ -316,6 +318,33 @@ lemma binEntropy_le_max {x y : ℝ} (hxy : x ≤ y) (hy : y ≤ 1) :
   · rw [max_eq_right (by linarith), binEntropy_two_inv]
     exact binEntropy_le_log_two
 
+/-- `H(p⁽ⁿ⁾) → H(p)`, where `p⁽ⁿ⁾ᵢ = pᵢ / Pₙ`. -/
+lemma tendsto_sum_negMulLog_div_P (hH : Summable fun i ↦ negMulLog (p i)) :
+    Tendsto (fun n ↦ ∑ i ∈ range (n + 1), negMulLog (p i / p.P n)) atTop
+      (𝓝 (∑' i, negMulLog (p i))) := by
+  have h1 : Tendsto (fun n ↦ ∑ i ∈ range (n + 1), negMulLog (p i)) atTop
+      (𝓝 (∑' i, negMulLog (p i))) :=
+    hH.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
+  have h2 := (h1.sub ((continuous_negMulLog.tendsto 1).comp p.tendsto_P)).div p.tendsto_P
+    one_ne_zero
+  rw [negMulLog_one, sub_zero, div_one] at h2
+  refine h2.congr fun n ↦ ?_
+  simp only [Pi.div_apply, Function.comp_apply]
+  rw [p.sum_negMulLog_range n, add_sub_cancel_right, mul_div_cancel_left₀ _ (p.P_pos n).ne']
+
+lemma tendsto_sum_mul_entropy_div_P (e : ℕ → X) (hA : Summable fun i ↦ p i * entropy (e i)) :
+    Tendsto (fun n ↦ (∑ i ∈ range (n + 1), p i * entropy (e i)) / p.P n) atTop
+      (𝓝 (∑' i, p i * entropy (e i))) := by
+  have := (hA.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)).div p.tendsto_P one_ne_zero
+  rw [div_one] at this
+  exact this
+
+lemma sum_div_P_mul_entropy (e : ℕ → X) (n : ℕ) :
+    ∑ i ∈ range (n + 1), p i / (∑ j ∈ range (n + 1), p j) * entropy (e i) =
+      (∑ i ∈ range (n + 1), p i * entropy (e i)) / p.P n := by
+  rw [Finset.sum_div]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [P]; ring
+
 /-- Proposition 13 of the note: if `H(p) < ∞` and `Σᵢ pᵢ |S(eᵢ)| < ∞`, the entropies of the partial
 mixtures converge, to a value `s` with `Σᵢ pᵢ S(eᵢ) ≤ s ≤ H(p) + Σᵢ pᵢ S(eᵢ)`. -/
 theorem exists_tendsto_entropy_partialMix (e : ℕ → X) (hH : Summable fun i ↦ negMulLog (p i))
@@ -441,36 +470,29 @@ theorem exists_tendsto_entropy_partialMix (e : ℕ → X) (hH : Summable fun i �
   -- `Aₙ ≤ S(mₙ) ≤ H(p⁽ⁿ⁾) + Aₙ` with `Aₙ → Σᵢ pᵢ S(eᵢ)` and `H(p⁽ⁿ⁾) → H(p)`
   have hA : Summable fun i ↦ p i * entropy (e i) :=
     Summable.of_norm (hS.congr fun i ↦ by rw [Real.norm_eq_abs, abs_mul, abs_of_pos (p.pos i)])
-  have hlim : Tendsto (fun n ↦ (∑ i ∈ range (n + 1), p i * entropy (e i)) / p.P n) atTop
-      (𝓝 (∑' i, p i * entropy (e i))) := by
-    have h1 : Tendsto (fun n ↦ ∑ i ∈ range (n + 1), p i * entropy (e i)) atTop
-        (𝓝 (∑' i, p i * entropy (e i))) :=
-      hA.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
-    have := h1.div p.tendsto_P one_ne_zero
-    rw [div_one] at this
-    exact this
-  have hHn : Tendsto (fun n ↦ ∑ i ∈ range (n + 1), negMulLog (p i / p.P n)) atTop
-      (𝓝 (∑' i, negMulLog (p i))) := by
-    have h1 : Tendsto (fun n ↦ ∑ i ∈ range (n + 1), negMulLog (p i)) atTop
-        (𝓝 (∑' i, negMulLog (p i))) :=
-      hH.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)
-    have h2 := (h1.sub ((continuous_negMulLog.tendsto 1).comp p.tendsto_P)).div p.tendsto_P
-      one_ne_zero
-    rw [negMulLog_one, sub_zero, div_one] at h2
-    refine h2.congr fun n ↦ ?_
-    simp only [Pi.div_apply, Function.comp_apply]
-    rw [p.sum_negMulLog_range n, add_sub_cancel_right, mul_div_cancel_left₀ _ (p.P_pos n).ne']
-  have hAn : ∀ n, ∑ i ∈ range (n + 1), p i / (∑ j ∈ range (n + 1), p j) * entropy (e i) =
-      (∑ i ∈ range (n + 1), p i * entropy (e i)) / p.P n := fun n ↦ by
-    rw [Finset.sum_div]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [P]; ring
+  have hlim := p.tendsto_sum_mul_entropy_div_P e hA
+  have hHn := p.tendsto_sum_negMulLog_div_P hH
   refine ⟨s, hs, le_of_tendsto_of_tendsto' hlim hs fun n ↦ ?_,
     le_of_tendsto_of_tendsto' hs (hHn.add hlim) fun n ↦ ?_⟩
   · have := sum_mul_entropy_le_entropy_finMix p e (s := range (n + 1)) nonempty_range_add_one
       fun i _ ↦ p.pos i
-    rwa [← partialMix_eq_finMix, hAn] at this
+    rwa [← partialMix_eq_finMix, p.sum_div_P_mul_entropy] at this
   · have := entropy_finMix_le p e (s := range (n + 1)) nonempty_range_add_one fun i _ ↦ p.pos i
-    rwa [← partialMix_eq_finMix, mixBound, hAn] at this
+    rwa [← partialMix_eq_finMix, mixBound, p.sum_div_P_mul_entropy] at this
+
+/-- If the ensembles are pairwise orthogonal, `H(p) < ∞` and `Σᵢ pᵢ S(eᵢ)` converges, the entropies
+of the partial mixtures converge to `H(p) + Σᵢ pᵢ S(eᵢ)`. The mixture itself need not converge. -/
+theorem tendsto_entropy_partialMix_of_orthogonal {e : ℕ → X}
+    (horth : Pairwise fun i j ↦ Orthogonal (e i) (e j)) (hH : Summable fun i ↦ negMulLog (p i))
+    (hS : Summable fun i ↦ p i * entropy (e i)) :
+    Tendsto (fun n ↦ entropy (p.partialMix e n)) atTop
+      (𝓝 (∑' i, negMulLog (p i) + ∑' i, p i * entropy (e i))) := by
+  refine ((p.tendsto_sum_negMulLog_div_P hH).add (p.tendsto_sum_mul_entropy_div_P e hS)).congr
+    fun n ↦ ?_
+  have h := (entropy_finMix_eq_iff p e (s := range (n + 1)) nonempty_range_add_one
+    fun i _ ↦ p.pos i).2 fun i _ j _ hij ↦ horth hij
+  rw [← partialMix_eq_finMix, mixBound, p.sum_div_P_mul_entropy] at h
+  exact h.symm
 
 end Weights
 

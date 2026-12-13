@@ -34,6 +34,7 @@ integrand of the Jensen–Shannon divergence, is `(x + y) / 2 · ψ(|x - y| / (x
 * `Real.log_two_sub_binEntropy_le`: `ψ(u) ≤ |u| log 2`, strictly unless `u ∈ {-1, 0, 1}`
   (`Real.log_two_sub_binEntropy_lt`);
 * `Real.negMulLogGap_eq`: the gap in terms of `ψ`;
+* `Real.negMulLog_add_negMulLog_sub_le`: `η(x) + η(y) - η(x + y) ≤ (x + y) log 2` for `x, y ≥ 0`;
 * `Real.negMulLogGap_le`, `Real.negMulLogGap_eq_iff`: it is at most `|x - y| / 2 · log 2`, with
   equality exactly when `x = y`, `x = 0` or `y = 0`.
 -/
@@ -206,6 +207,18 @@ lemma abs_sub_div_add_mem_Icc {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
 lemma negMulLogGap_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) : 0 ≤ negMulLogGap x y := by
   rw [negMulLogGap_eq hx hy]
   exact mul_nonneg (by positivity) (log_two_sub_binEntropy_nonneg _)
+
+/-- `η(x) + η(y) - η(x + y) = (x + y) log 2 - 2 (η((x + y) / 2) - (η(x) + η(y)) / 2)`. -/
+lemma negMulLog_add_negMulLog_sub (x y : ℝ) :
+    negMulLog x + negMulLog y - negMulLog (x + y) = (x + y) * log 2 - 2 * negMulLogGap x y := by
+  rw [negMulLogGap, div_eq_mul_inv (x + y) 2, negMulLog_mul, negMulLog_two_inv]
+  ring
+
+/-- The defect of subadditivity of `negMulLog` is at most `(x + y) log 2`. -/
+lemma negMulLog_add_negMulLog_sub_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    negMulLog x + negMulLog y - negMulLog (x + y) ≤ (x + y) * log 2 := by
+  rw [negMulLog_add_negMulLog_sub]
+  linarith [negMulLogGap_nonneg hx hy]
 
 /-- The gap is at most `|x - y| / 2 · log 2`. -/
 theorem negMulLogGap_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :

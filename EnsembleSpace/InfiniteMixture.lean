@@ -95,6 +95,15 @@ def rest (n : ℕ) : Weights where
 
 lemma rest_apply (n i : ℕ) : p.rest n i = (1 - p.P n)⁻¹ * p (i + (n + 1)) := rfl
 
+/-- The weights `1/2, 1/4, 1/8, …`. -/
+def halving : Weights where
+  toFun i := (1 / 2) ^ (i + 1)
+  pos i := by positivity
+  hasSum := by
+    simpa [pow_succ, div_eq_mul_inv] using hasSum_geometric_two.mul_right (1 / 2 : ℝ)
+
+lemma halving_apply (i : ℕ) : halving i = (1 / 2) ^ (i + 1) := rfl
+
 variable {X : Type*} [ConvexSpace ℝ X]
 
 /-- The mixture `Σ_{i ∈ s} (pᵢ / P_s) eᵢ` over a non-empty finite set `s`. -/
