@@ -34,8 +34,9 @@ This log records which statements of the note on ensemble space completeness
 the notes, and any problems found in them. It covers the general part of the notes: everything
 that holds in every ensemble space. Of the standard cases, the discrete and the continuous classical
 space and the quantum space of a finite-dimensional system are models in Lean, together with the
-weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). The
-quantum space of an infinite-dimensional system is not formalized (Section~\ref{sec:not}).
+weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). For
+the quantum space of an infinite-dimensional system only the convex structure and the mixing distance
+are formalized (Section~\ref{sec:not}).
 
 \section*{Setup}
 
@@ -159,6 +160,9 @@ File & Content \\
   satisfies the axioms too \\
 \lean{FiniteQuantum/MixtureComplete} & ES4 Theorem~19, quantum case in finite dimension: the space is
   compact, and every infinite mixture converges \\
+\lean{Quantum/Basic} & the density operators of finite entropy on a Hilbert space of any dimension, as
+  a convex space \\
+\lean{Quantum/MixingDistance} & ES4 Proposition~16, quantum case in any dimension \\
 \lean{UnreliableChannels/Basic} & the space of ES4-op1 Example~4: random selections among attempts
   that rarely succeed \\
 \lean{UnreliableChannels/MixingDistance} & ES4-op1 Example~4: the mixing distance, which is not
@@ -533,7 +537,7 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 \section{Models: the classical and the finite quantum space, and counterexamples}\label{sec:models}
 
 \paragraph{Setting.} The standard cases need the classical and quantum ensemble spaces as models of
-\lean{EnsembleSpace}. Eight pieces are formalized so far; the last three are the counterexamples of
+\lean{EnsembleSpace}. Nine pieces are formalized so far; the last three are the counterexamples of
 ES4-op1.
 
 \emph{Submodels.} A nonempty subset of an ensemble space that is closed under mixtures, with the
@@ -1229,6 +1233,50 @@ Theorem~19, Theorem~15 applies & (a) \lean{FiniteQuantum.exists_hasMixture};
 \end{tabularx}
 \end{center}
 
+\emph{Proposition~16, quantum case in any dimension.} Let $\mathcal H$ be a complex Hilbert space of any
+dimension. The density operators $\rho$ on $\mathcal H$ with $S(\rho) < \infty$
+(\lean{Quantum.DensityOperator}) form a convex space, because
+$S(p\rho + \bar p\tau) \le pS(\rho) + \bar pS(\tau) + I(p)$. The mixing distance needs no more than this.
+Let $A = \rho - \tau$ and let $T = \frac12\operatorname{tr}|A|$ be the trace distance
+(\lean{QuantumMechanics.traceDistance}). The traces of $A^+$ and $A^-$ are both $T$.
+\begin{itemize}
+\item If $\rho \pk k c = \tau \pk k d$, then $A = k(d - c)$, and $\operatorname{tr}|d - c| \le 2$, so
+  $k \ge T$.
+\item For $T > 0$, $c = A^-/T$ and $d = A^+/T$ hide the difference, as in finite dimension. They must have
+  finite entropy. Let $P$ be the projector onto the closed range of $A^+$. Then $PA^- = 0$ gives
+  $P\rho P = A^+ + P\tau P$, so
+  \[
+    \tfrac12\rho + \tfrac12U\rho U^\dagger = P\rho P + (1 - P)\rho(1 - P)
+    = T\,d + P\tau P + (1 - P)\rho(1 - P), \qquad U = 2P - 1 .
+  \]
+  The left side has finite entropy, because $S(U\rho U^\dagger) = S(\rho)$. The right side is a mixture
+  with the component $d$ of weight $T$, and the components of a mixture of finite entropy have finite entropy. For $c$
+  exchange $\rho$ and $\tau$.
+\item For an effect $0 \le E \le 1$, $\rho + A^- = \tau + A^+$ gives
+  $\operatorname{tr}E\rho \le \operatorname{tr}E\tau + \operatorname{tr}EA^+
+  \le \operatorname{tr}E\tau + T$. For $E = P$ both are equalities.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Section~7, the convex space of the density operators of finite entropy &
+  \lean{Quantum.DensityOperator}, \lean{Quantum.val_mix} \\
+Proposition~16, $D(\rho,\tau) = \frac12\operatorname{tr}|\rho - \tau|$ &
+  \lean{Quantum.mixingDistance_eq_traceDistance} \\
+Proposition~16, the infimum is attained & \lean{Quantum.hides_mixingDistance} \\
+Proposition~16, $(\rho - \tau)^+/D$ has finite entropy &
+  \lean{QuantumMechanics.vonNeumannEntropy_inv_smul_posPart_ne_top} \\
+Proposition~16, $D$ is the largest difference of the probabilities of ``yes'' in a projective
+  measurement & \lean{Quantum.isGreatest_prob_sub}, reached by $P$
+  (\lean{QuantumMechanics.re_trace_posProj_mul_sub}); for every effect $0 \le E \le 1$,
+  \lean{Quantum.prob_sub_le_mixingDistance} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \emph{$\sqrt{MS}$ is a metric.} After Proposition~17 the note says that $\sqrt{MS}$ is itself a metric, and cites
 Endres and Schindelin for the classical and Virosztek for the quantum case. Symmetry and
 $MS = 0 \Leftrightarrow a = b$ follow from the axioms. The triangle inequality does not follow from them in any
@@ -1442,8 +1490,11 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 
 \paragraph{Differences from the note.}
 \begin{itemize}
-\item The quantum space is finite-dimensional. The note's quantum space on an infinite-dimensional Hilbert
-  space is not yet a model in Lean (Section~\ref{sec:not}).
+\item Apart from Proposition~16, the quantum space is finite-dimensional. On an infinite-dimensional Hilbert
+  space the axioms are not yet verified in Lean (Section~\ref{sec:not}).
+\item Proposition~16, quantum case in any dimension: the note obtains the finite entropy of
+  $(\rho - \tau)^\pm/D$ from Weyl's monotonicity of the eigenvalues. Lean uses the entropy of mixtures
+  instead.
 \item The continuous classical space is defined for any measure $\mu$ with the properties above, not only for
   the Liouville measure. Counting the states of a countable set gives the discrete classical space again; the
   two are formalized separately, because the discrete one has a weighted entropy. The note's
@@ -1505,11 +1556,12 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 
 \begin{itemize}
 \item ES4 Remark~3 and the parts of Sections 7 and 8 not listed in Section~\ref{sec:models}:
-  Propositions~16 and~17, Theorem~18, Theorem~19 and the metric $\sqrt{MS}$ for the infinite-dimensional
-  quantum space, which the library does not yet provide as a model. Their calculations are checked by
+  Proposition~17, Theorem~18, Theorem~19 and the metric $\sqrt{MS}$ for the infinite-dimensional
+  quantum space. The library has its convex structure and Proposition~16, but not yet its topology and
+  the proof of the axioms. Their calculations are checked by
   \lean{ES4-check.py}, and so is the value $H(p) \approx 2.362$ bits in Remark~22.
 
-  The entropy of mixtures, which this model needs, is proved for density operators on a Hilbert space of
+  The entropy of mixtures, which the axioms need, is proved for density operators on a Hilbert space of
   any dimension (\lean{ForPhyslib.QuantumMechanics.EntropyOfMixing}, in nats, with entropies in
   $[0, \infty]$). For $\rho_p = p\rho + \bar p\sigma$,
   \[
