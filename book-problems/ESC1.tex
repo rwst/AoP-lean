@@ -1,0 +1,550 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-\do\/}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\hull}{\operatorname{hull}}
+\newcommand{\shull}{\operatorname{hull}_\sigma}
+\newcommand{\chull}{\operatorname{hull}_c}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+
+\title{Are convex open sets of ensembles $\sigma$-convex?}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The book \emph{Assumptions of Physics} conjectures that a convex open set of ensembles is closed
+under infinite mixtures. We show that this does not follow from the axioms of ensemble, mixture and
+entropy. The counterexample is a laboratory that can prepare every outcome $i=1,2,\dots$, can run one
+fixed procedure $\ens[m]$ that gives outcome $i$ with probability $p_i$, and can select at random among
+finitely many of these. Its entropy and topology are the standard classical ones. ``The share of
+$\ens[m]$ is less than $r$'' is a verifiable statement. It is kept by every finite mixture, and it holds
+for every single outcome. It fails for their infinite mixture $\sum_ip_i\delta_i=\ens[m]$. The
+laboratory lacks the rest of the mixture, ``$\ens[m]$, given that the outcome is larger than $n$''.
+We then prove the conjecture under the hypothesis that is missing: it holds in every ensemble space
+that is mixture complete and whose entropy is bounded below. This includes the discrete classical and
+the quantum spaces. It also holds in the continuous classical space, which is not mixture complete. A
+second example shows that the existence of the rests alone is not sufficient. Two natural converses are
+false, already for three outcomes. All results are exact.
+\end{abstract}
+
+\section{The problem and the answer}
+
+In the subsection \emph{Convex subsets and convex hull} of the chapter \emph{Ensemble spaces} the book
+calls a set $A\subseteq\Ens$ \emph{convex} if it is closed under finite mixtures, and
+\emph{$\sigma$-convex} if it is closed under all infinite mixtures that exist. A closed convex set is
+$\sigma$-convex. The book then asks about open sets:
+\begin{quote}
+``Let $U$ be a convex open set. While it need not be closed convex, is it $\sigma$-convex? The idea is
+that convexity can only return points that are `inside' the set, and $\sigma$-convexity is required to
+fill in all the limits. If that is true, it would be natural to look at some sort of converse [\dots]''
+
+\textbf{Conjecture.} Let $U\subseteq\Ens$ be a convex open set. Then $U$ is $\sigma$-convex.
+\end{quote}
+Open sets are the verifiable statements about a preparation. So the conjecture says: if a verifiable
+statement survives every finite random selection, it survives every infinite one.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{The conjecture is false for ensemble spaces in general.} In the space $\Ens'$ of
+  Section~\ref{sec:ex} the sets $U_r$, ``the share of $\ens[m]$ is less than $r$'', are convex and open
+  for every $0<r\le1$. They contain all outcomes $\delta_i$ and do not contain the infinite mixture
+  $\ens[m]=\sum_ip_i\delta_i$ (Proposition~\ref{prop:counter}).
+\item \emph{Why the idea behind it fails.} An infinite mixture need not be ``inside'' anything. In $\Ens'$
+  the ensemble $\ens[m]$ is an extreme point: it cannot be decomposed, and still it is an infinite
+  mixture. This is possible because the rest of the mixture is not an ensemble of $\Ens'$.
+\item \emph{When it is true.} If $\Ens$ is mixture complete and its entropy is bounded below, every
+  convex open set is $\sigma$-convex (Theorem~\ref{thm:main}). So the conjecture holds in the discrete
+  classical and the quantum spaces. In the continuous classical space it holds by a direct argument
+  (Proposition~\ref{prop:std}).
+\item \emph{The rests alone are not sufficient.} There is an ensemble space in which every submixture of
+  every convergent mixture converges and the conjecture fails (Example~\ref{ex:ultra}).
+\item \emph{The converse.} A $\sigma$-convex set need not be open, and need not be an intersection of open
+  convex sets, not even for three classical outcomes (Proposition~\ref{prop:converse}). One direction
+  survives: where the conjecture holds, every intersection of convex open sets is $\sigma$-convex.
+\end{enumerate}
+Every formula marked \chk{} is verified in exact arithmetic by \texttt{ESC1-check.py}.
+
+\section{Notation and units}\label{sec:not}
+
+We use the conventions of the book: $\bar p=1-p$, ensembles are $\ens,\ens[a],\dots\in\Ens$, and an
+infinite mixture $\sum_ip_i\ens_i$ is the limit in $\Ens$ of its partial mixtures. Outcomes are numbered
+from $1$, logarithms are in base two. The problem is about statistics only: no dimensional constant such
+as $c$ or $\hbar$ enters, and the only unit is that of the entropy. In the continuous classical case the
+density $\rho$ is taken with respect to the Liouville measure $\mu$, measured in a fixed unit of phase
+space volume, as in the book.
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{9.9cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens,\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ p_i & mixing coefficient: probability that a procedure is selected & 1\\
+\tau,\ U & topology of $\Ens$; open set $U$: a verifiable statement about the ensemble & --\\
+\tauS & on the standard spaces: convergence of the probabilities (total variation, or trace norm) and of
+  the entropy & --\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p),\ H(q) & entropy of a random selection with probabilities $(p,\bar p)$, or $(q_i)$ & bit\\
+P_n=\sum_{i\le n}p_i & probability of the first $n$ cases; $\bar P_n=1-P_n$ that of the others & 1\\
+\ens[m]_n & partial mixture $\sum_{i\le n}\frac{p_i}{P_n}\ens_i$: the later cases discarded & --\\
+\ens[t]_n & \emph{rest} of the mixture, $\sum_{i>n}\frac{p_i}{\bar P_n}\ens_i$: only the later cases kept
+  & --\\
+\delta_i & preparation that always gives outcome $i$ & --\\
+\ens[m] & infinite mixture; in Section~\ref{sec:ex} the fixed procedure $\sum_ip_i\delta_i$ & --\\
+x_i & probability of outcome $i$ in the ensemble $x$ & 1\\
+\alpha(x) & share of $\ens[m]$: probability that the procedure $\ens[m]$ was run & 1\\
+U_r & verifiable statement $\alpha<r$ & --\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Symbols of the book.} $\hull(A)$, $\shull(A)$, $\chull(A)$ are the convex hull, $\sigma$-hull and
+closed hull of $A$. The book writes $\ens[a]$ for the limit of an infinite mixture and $I(p,\bar p)$ for
+$I(p)$.
+
+\paragraph{What is used.}
+\begin{enumerate}
+\item[(A)] The three axioms of the book, mainly \lbl{pm-es-axiomMixture} and
+  \lbl{pm-es-axiomEntropy}. Mixing and $S$ are continuous, and
+  $pS(\ens[a])+\bar pS(\ens[b])\le S(p\ens[a]+\bar p\ens[b])\le I(p)+pS(\ens[a])+\bar pS(\ens[b])$.
+  Limits are unique (\lbl{pm-es-Hausdorff}).
+\item[(B)] From the note on completeness \cite{ES4}: $\Ens$ is \emph{mixture complete} if every infinite
+  mixture whose partial mixtures have bounded entropy converges \cite[Def.~14]{ES4}. The discrete
+  classical and the quantum spaces with finite entropy and the topology $\tauS$ satisfy the axioms and
+  are mixture complete \cite[Thm.~18, Thm.~19]{ES4}. The continuous classical space with $\tauS$
+  satisfies the axioms. It is not mixture complete if the phase space has infinite volume
+  \cite[Ex.~20]{ES4}.
+\end{enumerate}
+For the conjecture we may assume that there are infinitely many cases and that all $p_i>0$: cases with
+$p_i=0$ can be dropped, and for finitely many cases it is the definition of convexity.
+
+\section{A verifiable statement that an infinite mixture violates}\label{sec:ex}
+
+\subsection{The laboratory}
+
+Fix a distribution $p$ with all $p_i>0$ and $H(p)<\infty$, for instance $p_i=2^{-i}$ with $H(p)=2$ bits
+\chk. The modelling assumptions are:
+\begin{enumerate}
+\item[(F1)] every single outcome $i=1,2,\dots$ can be prepared: $\delta_i$;
+\item[(F2)] one further procedure $\ens[m]$ is available, which gives outcome $i$ with probability $p_i$;
+\item[(F3)] the laboratory can select at random among finitely many procedures, not among infinitely
+  many;
+\item[(F4)] the entropy is the Shannon entropy of the outcome, and the verifiable statements are the
+  standard ones about the outcome: the topology is $\tauS$.
+\end{enumerate}
+The ensembles are therefore
+\[
+\Ens'=\Big\{x=\alpha\,\ens[m]+\sum_{i\in J}\beta_i\delta_i:\ J\text{ finite},\ \alpha,\beta_i\ge0,\
+\alpha+\sum_{i\in J}\beta_i=1\Big\},\qquad x_i=\alpha p_i+\beta_i,
+\]
+with $\beta_i=0$ for $i\notin J$. This is the space of \cite[Ex.~5]{ES4op1}.
+
+\paragraph{The axioms hold.} $\Ens'$ is a part of the discrete classical space of finite entropy, and it
+is closed under mixing. A subspace of a $\mathsf T_0$ second countable space is one. Mixing and $S$ are
+continuous on $\Ens'$ because they are on the whole space. The conditions on the entropy concern
+ensembles and their mixtures, which stay in $\Ens'$.
+
+\paragraph{The share of $\ens[m]$.} For $j\notin J$ we have $x_j=\alpha p_j$, and for $j\in J$ we have
+$x_j\ge\alpha p_j$. Hence
+\begin{equation}\label{eq:alpha}
+\alpha(x)=\min_{j\ge1}\frac{x_j}{p_j}\qquad\chk.
+\end{equation}
+So the share $\alpha$ is determined by the statistics of the outcome. It respects mixing,
+$\alpha(\lambda x+\bar\lambda y)=\lambda\alpha(x)+\bar\lambda\alpha(y)$ \chk, since the coefficients
+of $\ens[m]$ add up. Finally $\alpha(\delta_i)=0$, $\alpha(\ens[m])=1$, and $\alpha(x)=1$ only for
+$x=\ens[m]$.
+
+\subsection{The counterexample}
+
+\begin{proposition}\label{prop:counter}
+For $0<r\le1$ let $U_r=\{x\in\Ens':\alpha(x)<r\}$. Then
+\begin{enumerate}
+\item[(a)] $U_r$ is open;
+\item[(b)] $U_r$ is convex;
+\item[(c)] $\delta_i\in U_r$ for every $i$, the infinite mixture $\sum_ip_i\delta_i$ converges in $\Ens'$
+  to $\ens[m]$, and $\ens[m]\notin U_r$.
+\end{enumerate}
+So $U_r$ is not $\sigma$-convex. For $r=1$ it is the complement of the single ensemble $\ens[m]$.
+\end{proposition}
+
+\begin{proof}
+(a) By~\eqref{eq:alpha}, $\alpha(x)<r$ if and only if $x_j<rp_j$ for some $j$. So
+\begin{equation}\label{eq:union}
+U_r=\bigcup_{j\ge1}\{x\in\Ens':\ x_j<rp_j\}\qquad\chk.
+\end{equation}
+Each $x_j$ is the probability of one outcome and is continuous for $\tauS$. So $U_r$ is a union of open
+sets.
+(b) $\alpha$ respects mixing, so $\alpha(x)<r$ and $\alpha(y)<r$ give $\alpha(\lambda x+\bar\lambda y)<r$.
+(c) The partial mixture $\ens[m]_n$ has the probabilities $p_i/P_n$ for $i\le n$ and $0$ for $i>n$. Its
+total variation distance from $\ens[m]$ is $\bar P_n\to0$ \chk. Its entropy is
+\begin{equation}\label{eq:Smn}
+S(\ens[m]_n)=\frac1{P_n}\sum_{i\le n}p_i\log\frac1{p_i}+\log P_n\ \longrightarrow\ H(p)=S(\ens[m])
+\qquad\chk.
+\end{equation}
+So $\ens[m]_n\to\ens[m]$ in $\tauS$, while $\alpha(\delta_i)=0<r\le1=\alpha(\ens[m])$.
+\end{proof}
+
+All hulls are as far apart as they can be: $\hull(U_r)=U_r$, but $\shull(U_r)=\chull(U_r)=\Ens'$, because
+$U_r$ contains all $\delta_i$, its $\sigma$-hull contains $\ens[m]$, and $\Ens'$ consists of the finite
+mixtures of these.
+
+\subsection{What it means}
+
+\paragraph{The statement.} By~\eqref{eq:union}, ``the share of $\ens[m]$ is less than $r$'' is verified by
+finding one outcome $j$ that is rarer than $rp_j$. Its negation ``the share is at least $r$'' is not
+verifiable: it makes a claim about every outcome, and an experiment can only reach finitely many of them.
+So $\alpha$ is a quantity that can be bounded from above by experiment and not from below. It is not a
+statistical quantity in the sense of the book, since it is not continuous: $\alpha(\ens[m]_n)=0$ for all $n$ and
+$\alpha(\ens[m])=1$.
+
+\paragraph{The infinite mixture.} Every finite selection among the $\delta_i$ has $\alpha=0$, because it
+misses some outcome altogether. The verification for $\ens[m]_n$ must use an outcome $j>n$, and these get
+rarer (we take the $p_i$ decreasing). An outcome of probability $rp_j$ shows up about once in $1/(rp_j)$ runs, so one needs at least
+of the order of $1/(rp_{n+1})$ runs to see that it is missing. For $p_i=2^{-i}$ and $r=1$:
+\begin{center}
+\begin{tabular}{rllr}
+\hline
+$n$ & $\bar P_n$ (distance from $\ens[m]$) & $S(\ens[m]_n)$ in bit \chk & runs, order of $1/p_{n+1}$\\
+\hline
+$1$ & $2^{-1}=0.5$ & $0$ & $4$\\
+$2$ & $2^{-2}=0.25$ & $0.9183$ & $8$\\
+$5$ & $2^{-5}\approx3.1\cdot10^{-2}$ & $1.7929$ & $64$\\
+$10$ & $2^{-10}\approx9.8\cdot10^{-4}$ & $1.9888$ & $2048$\\
+$20$ & $2^{-20}\approx9.5\cdot10^{-7}$ & $1.9999796$ & about $2.1\cdot10^6$\\
+\hline
+\end{tabular}
+\end{center}
+For $\ens[m]$ itself no number of runs is sufficient. The evidence moves to ever rarer outcomes and is
+lost in the limit.
+
+\paragraph{Nothing is ``inside''.} If $\ens[m]=\lambda\ens[a]+\bar\lambda\ens[b]$ with $0<\lambda<1$ in
+$\Ens'$, then $1=\lambda\alpha(\ens[a])+\bar\lambda\alpha(\ens[b])$ gives
+$\alpha(\ens[a])=\alpha(\ens[b])=1$, that is $\ens[a]=\ens[b]=\ens[m]$. So $\ens[m]$ is an extreme point,
+and the complement of an extreme point is convex in every ensemble space. It is open because limits are
+unique. This is the shortest form of the counterexample: \emph{an extreme point that is a
+non-trivial infinite mixture refutes the conjecture.}
+
+\paragraph{What is missing.} In the full classical space $\ens[m]=p_1\delta_1+\bar p_1\ens[t]_1$, where the rest
+$\ens[t]_1$ is ``$\ens[m]$, given that the outcome is not $1$''. This is a decomposition, and $\ens[m]$ is
+not extreme there. In $\Ens'$ the rest is not available: its probabilities $p_i/\bar P_n$, $i>n$, would
+require the share $\alpha=1/\bar P_n>1$ by the values at large $i$ \chk. The partial mixtures of
+$\ens[t]_n$ have bounded entropy and no limit in $\Ens'$. So $\Ens'$ is not mixture complete. The
+next section shows that nothing else goes wrong.
+
+\section{The conjecture holds in mixture complete spaces}\label{sec:true}
+
+\begin{theorem}\label{thm:main}
+Let $\Ens$ be a mixture complete ensemble space whose entropy is bounded below. Then every convex open
+set $U\subseteq\Ens$ is $\sigma$-convex.
+\end{theorem}
+
+\begin{proof}
+Let $\ens_i\in U$, all $p_i>0$, and let $\sum_ip_i\ens_i$ converge to $\ens[m]$. We show $\ens[m]\in U$.
+
+\emph{Step 1: the rests.} For $n<n'$ let $\ens[t]_{n,n'}$ be the mixture of $\ens_{n+1},\dots,\ens_{n'}$ with
+weights proportional to the $p_i$. Regrouping the finite mixture,
+\begin{equation}\label{eq:regroup}
+\ens[m]_{n'}=\tfrac{P_n}{P_{n'}}\ens[m]_n+\big(1-\tfrac{P_n}{P_{n'}}\big)\ens[t]_{n,n'}\qquad\chk,
+\end{equation}
+so concavity gives
+$(1-\frac{P_n}{P_{n'}})S(\ens[t]_{n,n'})\le S(\ens[m]_{n'})-\frac{P_n}{P_{n'}}S(\ens[m]_n)$. For fixed $n$ the right
+side is bounded, because $S(\ens[m]_{n'})\to S(\ens[m])$. The factor on the left is at least
+$1-P_n/P_{n+1}>0$. So the entropies of the $\ens[t]_{n,n'}$, the partial mixtures of the rest, are bounded above. They are
+bounded below by assumption. By mixture completeness they converge to an ensemble $\ens[t]_n$. Now let $n'\to\infty$
+in~\eqref{eq:regroup}. Mixing is continuous and limits are unique, hence
+\begin{equation}\label{eq:rest}
+\ens[m]=P_n\ens[m]_n+\bar P_n\ens[t]_n ,\qquad \bar P_nS(\ens[t]_n)\le S(\ens[m])-P_nS(\ens[m]_n)\to0 .
+\end{equation}
+
+\emph{Step 2: an ensemble with amplified rests.} By~\eqref{eq:rest} we can choose $n_1<n_2<\cdots$ with
+\[
+k\bar P_{n_k}\le2^{-k}\qquad\text{and}\qquad k\bar P_{n_k}S(\ens[t]_{n_k})\le2^{-k}\qquad(k\ge1).
+\]
+Let $\kappa_N=\sum_{k\le N}k\bar P_{n_k}$, so $\kappa_1\le\kappa_N\le1$, and
+\[
+\ens[z]_N=\sum_{k\le N}w_k\,\ens[t]_{n_k},\qquad w_k=\frac{k\bar P_{n_k}}{\kappa_N}\le\frac{2^{-k}}{\kappa_1}.
+\]
+The $\ens[z]_N$ are the partial mixtures of one infinite mixture. The upper variability bound, applied
+repeatedly, gives $S(\ens[z]_N)\le H(w)+\sum_kw_kS(\ens[t]_{n_k})$. The last sum is at most $1/\kappa_1$. For the
+first term, $H(w)\le\sum_{k}kw_k\le2/\kappa_1$ \chk, because $\sum_kkw_k-H(w)=\sum_kw_k\log(w_k/2^{-k})\ge0$ when
+$\sum_k2^{-k}\le1$. So the entropies of the $\ens[z]_N$ are bounded above, and they are bounded below by
+assumption. By mixture completeness $\ens[z]_N\to\ens[z]\in\Ens$.
+
+\emph{Step 3: $U$ tolerates a little of $\ens[z]$.} For $\omega>0$ let
+\[
+\ens[y]_N=\frac{\omega\,\ens_1+\kappa_N\ens[z]_N}{\omega+\kappa_N},\qquad
+\ens[y]=\frac{\omega\,\ens_1+\kappa\,\ens[z]}{\omega+\kappa},\qquad\kappa=\lim_N\kappa_N .
+\]
+When $\omega\to\infty$, $\ens[y]\to\ens_1\in U$ by continuity of mixing. $U$ is open, so we can fix
+$\omega$ with $\ens[y]\in U$. For this $\omega$, $\ens[y]_N\to\ens[y]$, again by continuity of mixing, so
+$\ens[y]_N\in U$ for all large $N$.
+
+\emph{Step 4: this is more than $\ens[m]$ needs.} Write $M=n_N$ and $K=\sum_{k\le N}k=\frac{N(N+1)}2$. Each rest
+contains the last one: $\bar P_{n_k}\ens[t]_{n_k}$ is the sum of the terms $p_i\ens_i$ with $n_k<i\le M$ and of
+$\bar P_M\ens[t]_M$. So $\bar P_M\ens[t]_M$ occurs in $(\omega+\kappa_N)\ens[y]_N$ with the factor $K$, and $\ens_i$ with
+the coefficient $c_i=p_i\sum_{k\le N,\,n_k<i}k\le Kp_i$ for $2\le i\le M$. For $i=1$ there is only $\omega$. Hence,
+with the non-negative coefficients
+\begin{equation}\label{eq:key}
+d_1=p_1-\frac\omega K,\qquad d_i=p_i-\frac{c_i}K\quad(2\le i\le M),\qquad
+\ens[m]=\frac{\omega+\kappa_N}K\,\ens[y]_N+\sum_{i\le M}d_i\,\ens_i\qquad\chk
+\end{equation}
+as soon as $K\ge\omega/p_1$. The coefficients sum to one \chk, so $\ens[m]$ is a \emph{finite} mixture of
+$\ens[y]_N\in U$ and $\ens_1,\dots,\ens_M\in U$. $U$ is convex, so $\ens[m]\in U$.
+\end{proof}
+
+\paragraph{Meaning.} A convex open set gives a guarantee about finite mixtures only. To use it for an
+infinite mixture, the infinitely many late cases have to be packed into one ensemble of $U$. The
+set $U$ is open, so near $\ens_1$ it tolerates a small admixture of any given ensemble, but how small may
+depend on the ensemble. The rests $\ens[t]_n$ are different for every $n$, so it is not enough to admix
+$\ens[t]_n$ with its probability $\bar P_n$: the tolerated amount could shrink faster than $\bar P_n$. The
+preparation $\ens[z]$ solves this. It is one ensemble in which the late cases are over-represented, the
+later the more, by factors that grow without bound. A small admixture of $\ens[z]$ is tolerated, and it
+already contains more of the far cases than $\ens[m]$ does. The entropy is the only obstacle to such a
+preparation, and $\bar P_nS(\ens[t]_n)\to0$ says that this obstacle can be avoided by skipping enough cases.
+
+\begin{remark}[Other quantities that must stay finite]\label{rem:N}
+A physical space may contain only ensembles of finite mean $N$, for instance a mean energy or number of
+particles, with $N\ge0$ continuous. Mixture completeness then asks only for the mixtures whose partial mixtures
+have bounded entropy and bounded $N$ \cite[Remark~22]{ES4}. The theorem and its proof hold with this
+weaker hypothesis. $N$ respects mixing, so $\bar P_nN(\ens[t]_n)=N(\ens[m])-P_nN(\ens[m]_n)\to0$, and in
+Step~2 one also asks for $k\bar P_{n_k}N(\ens[t]_{n_k})\le2^{-k}$.
+\end{remark}
+
+\subsection{The standard cases}
+
+The continuous classical space is not mixture complete in general, and its entropy is not bounded below.
+There we use a shorter argument, which folds the whole rest into the first case.
+
+\begin{lemma}[Folding the rest]\label{lem:fold}
+In any ensemble space let $U$ be convex and open, $\ens_i\in U$, $\ens[m]=\sum_ip_i\ens_i$. Suppose the rests
+$\ens[t]_n$ converge for infinitely many $n$, and along these
+\[
+\ens[y]_n=\frac{p_1\ens_1+\bar P_n\ens[t]_n}{p_1+\bar P_n}\ \longrightarrow\ \ens_1 .
+\]
+Then $\ens[m]\in U$.
+\end{lemma}
+
+\begin{proof}
+As for~\eqref{eq:rest}, $\ens[m]=P_n\ens[m]_n+\bar P_n\ens[t]_n$, that is
+$\ens[m]=(p_1+\bar P_n)\,\ens[y]_n+\sum_{i=2}^np_i\ens_i$ \chk. For some large $n$ we have $\ens[y]_n\in U$, so this
+is a finite mixture of ensembles in $U$.
+\end{proof}
+
+\begin{lemma}\label{lem:dom}
+If $0\le u\le v$, then $|u\log u|\le|v\log v|+\dfrac v{\ln2}$ \chk{} (with $0\log0=0$).
+\end{lemma}
+
+\begin{proof}
+If $u\ge1$, $u\log u\le v\log v$. If $u<1$ and $v\le\frac1e$, then $-u\log u\le-v\log v$, because $-x\log x$
+increases on $[0,\frac1e]$. If $u<1$ and $v>\frac1e$, then
+$-u\log u\le\frac1{e\ln2}<\frac v{\ln2}$.
+\end{proof}
+
+\begin{proposition}\label{prop:std}
+In the discrete classical, the continuous classical and the quantum ensemble spaces, with finite entropy
+and the topology $\tauS$, every convex open set is $\sigma$-convex.
+\end{proposition}
+
+\begin{proof}
+The discrete classical and the quantum spaces are mixture complete with $S\ge0$ (B), so
+Theorem~\ref{thm:main} applies. In the continuous classical space let $\rho_i$ be the density of $\ens_i$ and
+$\rho$ that of $\ens[m]$. The total variation distance of $\ens[m]_n$ and $\sum_ip_i\rho_i$ is at most $\bar P_n$, so
+$\rho=\sum_ip_i\rho_i$. The rest has the density $\frac1{\bar P_n}\sum_{i>n}p_i\rho_i\le\rho/\bar P_n$. It has finite entropy by
+Lemma~\ref{lem:dom}, with $v=\rho/\bar P_n$. The partial mixtures of the rest are
+bounded by a constant times $\rho$ as well and converge to it pointwise, so by dominated convergence
+they converge in $\tauS$. The density of $\ens[y]_n$ is
+$(p_1\rho_1+\sum_{i>n}p_i\rho_i)/(p_1+\bar P_n)$. It is at most $\rho/p_1$ and tends to $\rho_1$ almost everywhere.
+By Lemma~\ref{lem:dom} and dominated convergence the total variation distance from $\ens_1$ tends to zero and
+$S(\ens[y]_n)\to S(\ens_1)$. So $\ens[y]_n\to\ens_1$, and Lemma~\ref{lem:fold} applies.
+\end{proof}
+
+\paragraph{Meaning.} In the standard cases a verifiable statement that survives finite random selections
+survives infinite ones. The conjecture fails for a theory that lacks preparations, not for classical or
+quantum mechanics as such. In the continuous classical space mixture completeness fails because an
+infinite mixture may have no entropy. But when a mixture does converge, its rests
+converge too, because they are dominated by the whole.
+
+\section{The rests alone are not sufficient}\label{sec:ultra}
+
+The book expects of a possible mixture that its submixtures are possible as well. One could hope that
+this property alone gives the conjecture. With the axioms alone it does not.
+
+\begin{example}\label{ex:ultra}
+With $p$ as in Section~\ref{sec:ex} let
+\[
+\Ens''=\Big\{x:\ \sup_i\frac{x_i}{p_i}<\infty\Big\}
+\]
+be the set of all distributions of the outcome that exceed $\ens[m]$ at most by a constant factor. It is closed
+under mixing, contains all $\delta_i$ and $\ens[m]$, and its ensembles have finite entropy by
+Lemma~\ref{lem:dom}. Let $h(x)=\lim_{\mathcal F}x_i/p_i$, the limit along a fixed free ultrafilter $\mathcal F$ on the
+outcomes. This is a rule that assigns to every bounded sequence one of its limit points at infinity,
+additively. So $h\ge0$ respects mixing, $h(\delta_i)=0$ and $h(\ens[m])=1$. Let $\tau_h$ be generated by $\tauS$
+and the sets $\{x:h(x)<c\}$, $c\in\mathbb R$. Then
+\begin{enumerate}
+\item[(a)] $\Ens''$ with the Shannon entropy and $\tau_h$ satisfies the three axioms;
+\item[(b)] every submixture and every reordering of a convergent mixture converges;
+\item[(c)] $U=\{x:h(x)<1\}$ is convex and open, contains every $\delta_i$, and does not contain
+  $\ens[m]=\sum_ip_i\delta_i$.
+\end{enumerate}
+\end{example}
+
+\begin{proof}[Verification]
+(a) The sets with rational $c$ are sufficient, so $\tau_h$ is second countable. It contains $\tauS$, so it is
+$\mathsf T_0$ and $S$ is continuous. For the continuity of mixing let $h(\lambda x+\bar\lambda y)<c$. If $h(x')<h(x)+\epsilon$,
+$h(y')<h(y)+\epsilon$ and $\lambda'$ is close to $\lambda$, then
+$h(\lambda'x'+\bar\lambda'y')<\lambda'h(x)+\bar\lambda'h(y)+\epsilon$, which is less than $c$ for small $\epsilon$.
+The remaining conditions concern $S$ and mixtures only and are inherited.
+(b) Let the distribution $x=\sum_kq_k\ens[a]_k$ be in $\Ens''$, as it is when the mixture converges, and let $\ens[b]$ be the distribution
+$\sum_{k\in I}\frac{q_k}{q_I}\ens[a]_k$, $q_I=\sum_{k\in I}q_k>0$, with the terms in any order. Then
+$\ens[b]\le x/q_I$, so $\ens[b]\in\Ens''$. Its partial mixtures $\ens[b]_n$, with total weight $Q_n$, satisfy
+$Q_n\ens[b]_n\le\ens[b]$ and converge to $\ens[b]$ for each outcome, so they converge in $\tauS$ by
+Lemma~\ref{lem:dom} and dominated convergence. From $\ens[b]=Q_n\ens[b]_n+\bar Q_n\ens[b]_n'$ with a rest
+$\ens[b]_n'\in\Ens''$ and $h\ge0$ we get $h(\ens[b]_n)\le h(\ens[b])/Q_n$. So $h(\ens[b])<c$ implies
+$h(\ens[b]_n)<c$ for large $n$, and $\ens[b]_n\to\ens[b]$ in $\tau_h$.
+(c) $h(\delta_i)=0$ and $h(\ens[m])=1$. The mixture converges to $\ens[m]$ by the argument for (b) with
+$x=\ens[m]\in\Ens''$ and $I$ the set of all outcomes.
+\end{proof}
+
+\paragraph{Meaning.} Here every ``$\ens[m]$, given that the outcome is larger than $n$'' is available, and $\ens[m]$ is
+not extreme. But $h$ sees only the outcomes at infinity: $h(\ens[t]_n)=1/\bar P_n$ \chk. Admixing $\ens[t]_n$
+to $\delta_1$ with its probability $\bar P_n$ always changes $h$ by the same amount. This is the case that
+Step~2 of the proof of Theorem~\ref{thm:main} excludes. The ensemble $\ens[z]$ with amplified rests is not in
+$\Ens''$. For $p_i=2^{-i}$ and $n_k=2k$ its ratios $\ens[z]_i/p_i$ are $\frac1\kappa\sum_{k:\,2k<i}k$, with
+$\kappa=\sum_kk4^{-k}=\frac49$, and they are unbounded \chk. In the full classical space $\ens[z]$ exists, and
+there no such $h$ can be finite: $h(\ens[z])\ge\frac1\kappa\sum_{k\le N}k\bar P_{n_k}h(\ens[t]_{n_k})=\frac1\kappa\sum_{k\le N}k$
+for every $N$. The quantity $h$ is a mathematical device: no explicit rule defines it, and we do not
+propose it as something a laboratory can verify. The example shows which hypothesis the theorem needs.
+
+\begin{remark}\label{rem:tauS}
+In the example the topology is finer than the standard one. If the topology is that of convergence in the
+mixing distance $D$ of \cite{ES4} and in entropy, and $S\ge s_0$, then convergence of the rests is enough.
+Indeed, with $s_n=\bar P_n/(p_1+\bar P_n)\to0$ we have $\ens[y]_n=\bar s_n\ens_1+s_n\ens[t]_n$, so
+$D(\ens[y]_n,\ens_1)\le s_n$ by \cite[Prop.~2(c)]{ES4}. By~\eqref{eq:rest} and $S\ge s_0$ also $s_nS(\ens[t]_n)\to0$,
+so both bounds in (A) tend to $S(\ens_1)$. Lemma~\ref{lem:fold} applies.
+\end{remark}
+
+\section{The converse}\label{sec:conv}
+
+The book expects that a converse would be natural. Two candidates are: a $\sigma$-convex set is open, and
+a $\sigma$-convex set is an intersection of convex open sets. The first is clearly false: a single
+ensemble is $\sigma$-convex, and it is not open if there is any other ensemble. The second is the opposite of a true statement. An intersection of $\sigma$-convex sets
+is $\sigma$-convex, so where the conjecture holds every intersection of convex open sets is
+$\sigma$-convex. It fails in the simplest standard space that is not a segment.
+
+\begin{proposition}\label{prop:converse}
+In the classical space of three outcomes let $\ens[o]=(\frac13,\frac13,\frac13)$, $u=\frac1{12}(1,-1,0)$,
+$v=\frac1{12}(-1,-1,2)$ and
+\[
+C=\{\ens[o]+su+tv:\ |s|<1,\ 0<t<1\}\ \cup\ \{\ens[o]+su:\ 0<s<1\}.
+\]
+Then $C$ is $\sigma$-convex, $\ens[o]\notin C$, and every convex open set that contains $C$ contains $\ens[o]$.
+\end{proposition}
+
+\begin{proof}
+All these points are distributions \chk, and $s,t$ are determined by the point and respect mixtures, finite
+and infinite. Consider a mixture of points of $C$. If all of them have $t=0$, all have $0<s<1$, and so has
+the mixture. Otherwise the mixture has $0<t<1$ and $|s|<1$. So $C$ is $\sigma$-convex. Let $O\supseteq C$ be
+convex and open. It contains $\ens[o]+\frac12u$, hence also $\ens[o]+\frac12u-\epsilon v$ for a small
+$\epsilon\in(0,1)$. It contains $\ens[o]-\frac12u+\epsilon v\in C$. The equal mixture of these two is $\ens[o]$
+\chk.
+\end{proof}
+
+\paragraph{Meaning.} $C$ is a region that includes one half of a straight edge and excludes the other
+half. Convexity accepts such a region. A verifiable statement cannot: if it holds
+on the edge, it holds a little beyond the edge, and mixing with the region itself reaches the midpoint. So $\sigma$-convexity
+restricts a set at infinity, and openness restricts it at its boundary. Neither property
+replaces the other, and Theorem~\ref{thm:main} is the part of the expected relation that holds.
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item \emph{Finite dimension.} The book notes that in finite dimension $\hull$ and $\shull$ agree by
+  Carath\'eodory's theorem. Then every convex set is $\sigma$-convex, open or not. So a
+  counterexample needs infinitely many outcomes, as $\Ens'$ has. It cannot be compact either: a compact
+  ensemble space is mixture complete \cite[Prop.~2(c)]{ES4op1} and has bounded entropy.
+\item \emph{Statistical quantities.} Let $F$ be a statistical quantity of the book, continuous and
+  respecting mixing, and $U=\{F<c\}$. Then $F(\ens[m])=\lim_nF(\ens[m]_n)=\sum_ip_iF(\ens_i)<c$ in
+  \emph{every} ensemble space. The sets of Proposition~\ref{prop:counter} avoid this because $\alpha$ is verifiable
+  from one side only.
+\item \emph{Entropy.} $U=\{S>c\}$, ``the variability is larger than $c$'', is convex and open. Concavity gives
+  $S(\ens[m]_n)\ge\sum_{i\le n}\frac{p_i}{P_n}S(\ens_i)\ge c+p_1(S(\ens_1)-c)$, and in the limit $S(\ens[m])>c$, again in every
+  ensemble space.
+\item \emph{The hulls.} The book's inclusions $\hull(A)\subseteq\shull(A)\subseteq\chull(A)$ hold. In
+  its examples of strict inclusion $A$ is not open. $U_r$ shows that openness does
+  not remove the difference.
+\item \emph{Submixtures.} The book expects the submixtures of a possible mixture to be possible. In $\Ens'$
+  they are not, and the conjecture fails with them. Its counterexample for the expectation, the real line,
+  has no entropy \cite[Cor.~6]{ES4}; $\Ens'$ satisfies all three axioms.
+\item \emph{The axiom of mixture.} The book says that ``the axiom guarantees only finite mixtures and we
+  let the closure of the topology handle the limits''. There is a tension here. In $\Ens'$ the topology does give the limit
+  $\sum_ip_i\delta_i=\ens[m]$, but the limit leaves a verifiable statement that all finite mixtures satisfy.
+  So the topology decides which infinite mixtures exist, but the axioms do not ensure that those that exist
+  behave like mixtures. Mixture completeness does.
+\end{enumerate}
+
+\section{What is settled and what is not}
+
+\paragraph{Exact.} The conjecture does not follow from the axioms (Proposition~\ref{prop:counter}). It holds in mixture
+complete spaces with entropy bounded below (Theorem~\ref{thm:main}) and in the three standard cases with
+$\tauS$ (Proposition~\ref{prop:std}). The convergence of all submixtures is not a sufficient
+hypothesis (Example~\ref{ex:ultra}, which uses the existence of a free ultrafilter). Both converses fail
+(Proposition~\ref{prop:converse}). The space $\Ens'$, its axioms, the share $\alpha$, the limit
+$\sum_ip_i\delta_i=\ens[m]$ and the extremality of $\ens[m]$ are also formalized in Lean, in
+\texttt{EnsembleSpace/MissingTail} of this repository. Theorem~\ref{thm:main} is not formalized.
+
+\paragraph{Approximate or conditional.} No step is approximate. Only the numbers of runs in
+Section~\ref{sec:ex} are orders of magnitude. The results cited in (B) are those of \cite{ES4}.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{The exact condition.} Mixture completeness is sufficient and not necessary: the continuous classical
+  space does not have it. Is there a condition on the preparations, in the terms of the book, that is
+  equivalent to the conjecture?
+\item \emph{Entropy unbounded below.} Is the bound on the entropy needed in Theorem~\ref{thm:main}? It
+  is used only to obtain a lower bound for the entropies of the rests and of the $\ens[z]_N$.
+\item \emph{An explicit example.} Example~\ref{ex:ultra} uses an ultrafilter. Is there an example that is defined by an
+  explicit rule, in which all submixtures of convergent mixtures converge and the conjecture fails?
+\item \emph{Verifiable from one side.} In both counterexamples the statement concerns a quantity that
+  respects mixing and can be bounded by experiment only from above. Should the physical theory exclude such
+  quantities, or do they occur, for instance as the share of a given source in a beam?
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} Replace the conjecture by a proposition: \emph{Let $\Ens$ be mixture complete with
+entropy bounded below. Then every convex open set is $\sigma$-convex.} The definition of mixture
+completeness \cite[Def.~14]{ES4} has to precede it. The space $\Ens'$ can follow as the remark that shows
+why the hypothesis is needed.
+
+\begin{thebibliography}{9}
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, follow-up to \cite{ES4},
+  \texttt{book-problems/ES4/ES4-op1.tex} in this repository (2026).
+\end{thebibliography}
+
+\end{document}
