@@ -23,7 +23,7 @@
 \newcommand{\Hil}{\mathcal H}
 \newcommand{\bk}[2]{\langle #1|#2\rangle}
 
-\title{Lean formalization of the notes on ensembles for quantum vector spaces (QM3, QM3-op1):\\ log}
+\title{Lean formalization of the notes on ensembles for quantum vector spaces (QM3, QM3-op1, QM3-op2):\\ log}
 \author{}
 \date{}
 
@@ -43,7 +43,11 @@ only for the translations in position and momentum: the two definitions
 of the book coincide for every quantum vector space, all ensembles have finite entropy if and only if
 $\operatorname{tr}e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables, and finite moments of a
 positive generator $N$ do not characterize the ensembles, even if its powers generate the topology. If the translations in position and
-momentum map $V$ to itself, then $V$ is the Schwartz space. Statement
+momentum map $V$ to itself, then $V$ is the Schwartz space.
+
+Section~\ref{sec:op2} is on the follow-up note on statistical quantities
+(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Remark~4: the form of all statistical quantities on the ensembles over
+a quantum vector space, and the conjecture of the book for the density operators of a separable Hilbert space. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -628,9 +632,67 @@ it fails for the ground state $h_0$.
 
 %======================================================================
 
+\section{QM3-op2: statistical quantities}\label{sec:op2}
+
+Statement numbers in this section are those of QM3-op2. The setting is that of Section~\ref{sec:op1}, with the same directory
+and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \lean{Topology} (Lemma~1) and
+\lean{StatisticalQuantity} (Theorem~2 to Remark~4).
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op2 & Lean \\
+\midrule
+$C\rho C^\dagger$ & \lean{filtered}; $\sum_ip_i|Cv_i\rangle\langle Cv_i|$ for every decomposition,
+  \lean{IsStateSpace.hasSum_filtered} \\
+$C\rho C^\dagger\ge0$, with the trace $M_C(\rho)$ & \lean{IsStateSpace.filtered_nonneg},
+  \lean{IsStateSpace.posTrace_filtered} \\
+$\mathcal D(V)$ with $\tau_V$ & \lean{Ensembles}, \lean{stateTopology} \\
+Lemma~1, the topology & \lean{IsStateSpace.topology_eq} \\
+Lemma~1, sequences & \lean{IsStateSpace.tendsto_iff_bounded} \\
+one of the distances suffices & \lean{IsStateSpace.filtered_eq_conj} \\
+affine & \lean{RespectsMixing} \\
+Theorem~2 & \lean{IsStateSpace.statisticalQuantity_tfae} \\
+Theorem~2, $F(\rho)=\sum_ip_ib(\psi_i,\psi_i)$ & \lean{IsStateSpace.hasSum_of_eq_trace} \\
+Theorem~2, $F$ determines $b$ & \lean{IsStateSpace.inner_eq_of_eq_trace} \\
+Corollary~3 & \lean{exists_eq_trace_mul} \\
+Remark~4 & \lean{IsStateSpace.exists_eq_trace_of_continuous_traceTopology} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{The operator $C\rho C^\dagger$} is defined without a decomposition: $S=C\rho C^\dagger$ if
+  $S\psi=C(\rho(C^\dagger\psi))$ for every $\psi$ in the domain of the adjoint $C^\dagger$ of $C:V\to\Hil$ in $\Hil$.
+\item \emph{Lemma~1 without a cut-off.} The note splits $C$ at $C^\dagger C\le L$ and uses the means $M_{C^\dagger C}$. In Lean, let
+  $\rho_j\to\rho$ in trace norm with $M_C(\rho_j)\to M_C(\rho)$. Then $\bk v{C\rho_jC^\dagger w}\to\bk v{C\rho C^\dagger w}$ for
+  $v,w\in V$, and the traces converge. By the non-commutative Scheff\'e lemma
+  (\lean{QuantumMechanics.tendsto_traceENorm_of_tendsto_inner_of_dense}) $C\rho_jC^\dagger\to C\rho C^\dagger$ in trace norm.
+  So for one fixed $C$ with $\|v\|\le\|Cv\|$ the mean $M_C$ is enough.
+\item \emph{Theorem~2, (a)$\Rightarrow$(b).} The note mixes one ensemble $\rho$ into $\rho_0$, inside a neighbourhood of $\rho_0$.
+  Lean assumes the contrary and takes a sequence: if $|F(\rho_n)|>4^nM_{B_n}(\rho_n)$ with the $B_n$ of (i), then the mixtures of
+  $\rho_0$ with the weight $2^{-n}/M_{B_n}(\rho_n)$ of $\rho_n$ converge to $\rho_0$, but the values of $F$ are not bounded
+  (\lean{IsStateSpace.exists_le_of_tendsto_mix}). With $B_n=I$ this is Remark~4.
+\item \emph{Theorem~2, (b)$\Rightarrow$(c).} $F$ extends to a linear functional on all bounded operators, because $a\rho=b\sigma$
+  with $a,b\ge0$ gives $a=b$ (\lean{Convex.exists_linearMap_eq}, for every convex set with this property). The form with the bound
+  $|b(v,v)|\le K\|Cv\|^2$ gives $G$ (\lean{LinearMap.exists_isSelfAdjoint_inner_eq}). The assumption $\|v\|\le\|Cv\|$ of the note
+  is not needed, and $C$ need not be injective.
+\item \emph{Corollary~3} is stated for functions on the density operators. $\Hil$ without defining observables is a quantum vector
+  space (\lean{isStateSpace_id}), and every density operator is an ensemble over it (\lean{isEnsemble_id_iff}). Continuity is
+  asked for sequences, which is the same for the trace norm.
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found. In (b)~$\Rightarrow$~(c) the same $C$ can be kept:
+if $|F(\rho)|\le K\,M_C(\rho)$, then $F(\rho)=\operatorname{tr}(G\,C\rho C^\dagger)$ with this $C$
+(\lean{IsStateSpace.exists_eq_trace_of_le}).
+
+%======================================================================
+
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
+\item QM3-op2, Definition~5 to Example~13.
 \item QM3-op1, Proposition~14 for other Lie groups than the phase-space translations. The statements on $\Delta$ need a
   theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in

@@ -5,6 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
+public import ForMathlib.Analysis.InnerProductSpace.BoundedForm
 public import SchwartzEnsembles.QuantumVectorSpace.Observable
 
 /-!
@@ -66,26 +67,9 @@ variable {j : V →ₗ[ℂ] H} {X : ι → Module.End ℂ V}
 /-- If `‖B v‖ ≤ ‖D v‖` on `V`, then `B = C D` with a contraction `C` on `H`. -/
 lemma exists_contraction [CompleteSpace H] {B D : V →ₗ[ℂ] H} (hBD : ∀ v, ‖B v‖ ≤ ‖D v‖) :
     ∃ C : H →L[ℂ] H, (∀ x, ‖C x‖ ≤ ‖x‖) ∧ ∀ v, C (D v) = B v := by
-  set K := (LinearMap.range D).topologicalClosure
-  have : CompleteSpace K :=
-    (Submodule.isClosed_topologicalClosure (LinearMap.range D)).completeSpace_coe
-  let e : V →ₗ[ℂ] K := D.codRestrict K fun v => Submodule.le_topologicalClosure _ ⟨v, rfl⟩
-  have he : DenseRange e := by
-    intro x
-    rw [closure_subtype]
-    have h1 : ((↑) '' Set.range e : Set H) = LinearMap.range D := by
-      ext y
-      simp [e]
-    rw [h1]
-    exact x.2
-  have hn : ∀ v, ‖B v‖ ≤ 1 * ‖e v‖ := fun v => by rw [one_mul]; exact hBD v
-  refine ⟨B.extendOfNorm e ∘L K.orthogonalProjectionOnto, fun x => ?_, fun v => ?_⟩
-  · refine (LinearMap.norm_extendOfNorm_apply_le he 1 hn _).trans ?_
-    rw [one_mul]
-    exact K.norm_orthogonalProjectionOnto_apply_le x
-  · have h1 : K.orthogonalProjectionOnto (D v) = e v :=
-      Submodule.orthogonalProjectionOnto_mem_subspace_eq_self (K := K) (e v)
-    rw [ContinuousLinearMap.comp_apply, h1, LinearMap.extendOfNorm_eq he ⟨1, hn⟩]
+  obtain ⟨C, hC, h⟩ := LinearMap.exists_continuousLinearMap_comp_eq (B := B) (D := D) zero_le_one
+    fun v => by rw [one_mul]; exact hBD v
+  exact ⟨C, fun x => by simpa using hC x, h⟩
 
 variable [CompleteSpace H] {ρ σ : H →L[ℂ] H}
 
