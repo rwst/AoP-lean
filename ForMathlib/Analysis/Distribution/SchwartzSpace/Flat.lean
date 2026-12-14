@@ -25,8 +25,7 @@ of `f` by functions flat at `0` that respect all differential operators of order
 * `SchwartzMap.isClosed_flatAt`, `SchwartzMap.smulLeftCLM_mem_flatAt`,
   `SchwartzMap.lineDerivOp_mem_flatAt`;
 * `SchwartzMap.sub_smulLeftCLM_mem_flatAt`: the cut-off functions are flat at `0`;
-* `SchwartzMap.lineDerivOp_smulLeftCLM`: the product rule;
-* `SchwartzMap.tendsto_pow_smul_toLp_dilation`: `cᵐ ψ(c x) g → 0` in `L²` for `2 m < dim E`.
+* `SchwartzMap.tendsto_pow_smul_toLp_dilate`: `cᵐ ψ(c x) g → 0` in `L²` for `2 m < dim E`.
 -/
 
 open Filter MeasureTheory Module Topology
@@ -113,20 +112,6 @@ lemma lineDerivOp_dilate (ψ : 𝓢(E, ℂ)) {c : ℝ} (hc : c ≠ 0) (v : E) :
   ext x
   rw [smul_apply, dilate_apply, lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv,
     coe_dilate, fderiv_comp_smul, smul_apply, Complex.coe_smul]
-
-/-- The product rule `∂ᵥ (ψ g) = (∂ᵥ ψ) g + ψ ∂ᵥ g`. -/
-theorem lineDerivOp_smulLeftCLM (ψ g : 𝓢(E, ℂ)) (v : E) :
-    ∂_{v} (smulLeftCLM ℂ ψ g) =
-      smulLeftCLM ℂ (∂_{v} ψ : 𝓢(E, ℂ)) g + smulLeftCLM ℂ ψ (∂_{v} g) := by
-  ext x
-  rw [add_apply, smulLeftCLM_apply_apply (by fun_prop), smulLeftCLM_apply_apply (by fun_prop),
-    lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv, lineDerivOp_apply_eq_fderiv,
-    smulLeftCLM_apply (by fun_prop)]
-  have h := (ψ.differentiableAt (x := x)).hasFDerivAt.smul (g.differentiableAt (x := x)).hasFDerivAt
-  change fderiv ℝ (⇑ψ • ⇑g) x v = _
-  rw [h.fderiv]
-  simp
-  ring
 
 /-- **The cut-off.** If `φ = 1` near `0`, then `f - φ(c x) f` is flat at `0`. -/
 theorem sub_smulLeftCLM_mem_flatAt {φ : 𝓢(E, ℂ)} (hφ : φ =ᶠ[𝓝 0] 1) {c : ℝ} (hc : c ≠ 0)

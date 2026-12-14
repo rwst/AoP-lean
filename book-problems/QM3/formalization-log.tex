@@ -38,10 +38,12 @@ Theorem~4 with all of (a)--(f), Corollary~5, Theorem~6 and Proposition~7. So it 
 definitions of the book coincide. Section~\ref{sec:not} lists what is not formalized.
 
 Section~\ref{sec:op1} is on the follow-up note on every quantum vector space
-(\lean{book-problems/QM3/QM3-op1.tex}). It covers Lemma~1 to Proposition~13 of that note: the two definitions
+(\lean{book-problems/QM3/QM3-op1.tex}). It covers all numbered statements of that note, Proposition~14
+only for the translations in position and momentum: the two definitions
 of the book coincide for every quantum vector space, all ensembles have finite entropy if and only if
 $\operatorname{tr}e^{-A^\dagger A}<\infty$ for some polynomial $A$ of the defining observables, and finite moments of a
-positive generator $N$ do not characterize the ensembles, even if its powers generate the topology. Statement
+positive generator $N$ do not characterize the ensembles, even if its powers generate the topology. If the translations in position and
+momentum map $V$ to itself, then $V$ is the Schwartz space. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -554,12 +556,83 @@ Proof of item 3, $M_{N^k}(\rho_{h_0})=\infty$ for $2k>d$ & \lean{groundState_not
 \paragraph{What the formalization says about the note.} No error was found. The assumption $d\ge5$ is used only for the
 closure of $N$: the rest of Proposition~13 holds for $d\ge3$, and all of item~3 for $d\ge1$.
 
+\subsection*{Invariance under phase-space translations: Proposition 14 and Remark 15}
+
+Proposition~14 is formalized for the group $G$ of the translations in position and momentum together with the
+phases. $G$ acts on $L^2(\R^d)$, $d\ge1$, by the Schrödinger representation
+$(U(a,b,t)\psi)(x)=e^{\imath(t+b\cdot x)}\psi(x+a)$ (\lean{Heisenberg.schrodinger}). The assumptions on $V$ are
+those of the note (\lean{IsPhaseSpaceInvariant}): every $v\in V$ is a smooth vector of $U$, the $X_j$, $P_j$ and $I$ are
+$-\imath$ times the derivatives of $U$ along a basis of the Lie algebra ($P_j$ along $\hbar e_j$), and $U(g)V\subseteq V$. In
+addition $V$ is a quantum vector space with completion $L^2(\R^d)$. The Schwartz space satisfies the
+assumptions (\lean{isPhaseSpaceInvariant_schwartz}).
+
+Remark~15 is proved for every quantum vector space with an observable $\Delta$ as in the conclusion of
+Proposition~14 (\lean{IsFullGenerator}): $\Delta\in\mathcal A$ is symmetric with $\Delta\ge1$ and a self-adjoint closure, its
+powers generate the topology, and $V$ contains every state in the domain of all $\bar\Delta^k$. No group is needed for it.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op1 & Lean \\
+\midrule
+Proposition~14, $V$ is the space of all smooth vectors & \lean{IsPhaseSpaceInvariant.exists_eq_iff_contDiff} \\
+the smooth vectors are the Schwartz functions & \lean{Heisenberg.contDiff_schrodinger_iff},
+  \lean{IsPhaseSpaceInvariant.exists_eq_iff_schwartz} \\
+$V$ and $\Sch(\R^d)$ are the same quantum vector space & \lean{IsPhaseSpaceInvariant.exists_intertwiner},
+  \lean{topology_eq_induced} \\
+$\Delta=I+\sum_iX_i^2/c_i^2$, any $c_i\ne0$ & \lean{groupLaplacian} \\
+Proposition~14, the statements on $\Delta$ & \lean{IsPhaseSpaceInvariant.isFullGenerator} \\
+$\operatorname{tr}\bar\Delta^{-p}<\infty$ for $p>d$ & \lean{IsPhaseSpaceInvariant.exists_isCountOperator} \\
+the ensembles over $V$ are those of QM3 & \lean{IsPhaseSpaceInvariant.isEnsemble_iff} \\
+Remark~15, $\rho$ is an ensemble iff all $E[\Delta^k|\rho]<\infty$ & \lean{IsFullGenerator.isEnsemble_iff_energy_ne_top} \\
+Remark~15, $\|Av\|\le C\|\Delta^kv\|$ & \lean{IsFullGenerator.exists_norm_le_pow} \\
+Remark~15, $\operatorname{tr}\bar\Delta^{-k}\le C\operatorname{tr}\bar N^{-p}$ & \lean{IsFullGenerator.exists_tsum_inv_pow_le} \\
+Remark~15, the count condition holds for $\Delta$ if it holds for some $N$ & \lean{IsFullGenerator.countCondition_iff} \\
+Remark~15, finite entropy & \lean{IsFullGenerator.forall_entropy_ne_top_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{$V=\Sch(\R^d)$ by irreducibility.} The note regularizes $w\in V^\infty$ with $U(\phi)=\int\phi(g)U(g)\,dg$ and an
+  approximate identity. Lean proves that a closed invariant subspace $W\ne0$ of $\Sch(\R^d)$ is all of
+  $\Sch(\R^d)$ (\lean{SchwartzMap.eq_top_of_forall_phase_mem}). Let $v\in W$. For $\psi\in\Sch(\R^d)$, Fourier inversion
+  writes $\psi v$ as an integral of momentum shifts of $v$, so $\psi v\in W$. Hence $u=|v|^2\in W$, its translates are in $W$,
+  and $f\,u(\cdot+a)\in W$ for every $f\in\Sch(\R^d)$. The integral over $a$ is $\|v\|^2f$, so $f\in W$. Of the density of $V$
+  only $V\ne0$ is used. That $V$ is mapped to itself by the observables is not used in this step.
+\item \emph{Integrals in $\Sch(\R^d)$.} If all slices $\Phi(p,\cdot)$ of a Schwartz function $\Phi$ lie in a closed subspace of
+  $\Sch(\R^d)$, so does $\int\Phi(p,\cdot)\,dp$ (\lean{SchwartzMap.mem_of_forall_sliceRightCLM_mem}). The integral is
+  taken in $L^2$, for each of the norms $\|N^kf\|$.
+\item \emph{$\Delta$ without Nelson's theorem.} With arbitrary constants,
+  $\Delta=\gamma+\sum_j(a_jx_j^2-b_j\partial_j^2)$ with $a_j,b_j>0$ and $\gamma\ge1$. A dilation of each coordinate gives
+  an eigenbasis of Schwartz functions with the eigenvalues $\gamma+\sum_j\sqrt{a_jb_j}\,(2\alpha_j+1)$
+  (\lean{SchwartzMap.exists_hilbertBasis_anisoOscillatorCLM}), and the norms $\|\Delta^kf\|$ bound those of the
+  oscillator. The open mapping theorem is not needed.
+\item \emph{The traces in Remark~15 without the min-max principle.} Let $b_i$ and $b'_l$ be the eigenvectors of $\bar\Delta$ and
+  $\bar N$, with the eigenvalues $\mu_i$ and $\nu_l$. The weights $a_l=|\bk{b'_l}{b_i}|^2$ have the sum $1$, and
+  $\sum_la_l\nu_l^{2p}=\|N^pb_i\|^2\le s^2$ with $s=C\mu_i^k$. This gives $1/s\le\sum_la_l\nu_l^{-p}$
+  (\lean{IsFullGenerator.inv_le_tsum_div}), and the sum over $i$ is the claim, with the constant of the note.
+\item \emph{Remark~15, finite entropy}: the existence of an eigenbasis of $\bar\Delta$ is a part of the condition, as in
+  Corollary~11.
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found. The general case of Proposition~14 cannot be
+proved in this way: for a reducible representation the density of $V$ is needed, and $\Delta$ needs Nelson's theorem.
+
+One general fact is not in the note. Suppose that the powers of $N$ generate the topology and that $\bar N$ has an
+eigenbasis. Then $V$ contains every state in the domain of all powers of $\bar N$ if and only if $V$ contains the
+eigenvectors of $\bar N$ (\lean{exists_eq_of_powerSpace}; the other direction is trivial, because an eigenvector is in
+the domain of all powers). So the third condition of the first open item of QM3 can be checked on the eigenstates. In $V_0$
+it fails for the ground state $h_0$.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op1, Section~6: the spaces of smooth vectors (Proposition~14) and Remark~15. The general case of Proposition~14 needs a theorem of Nelson that is in none of the libraries.
+\item QM3-op1, Proposition~14 for other Lie groups than the phase-space translations. The statements on $\Delta$ need a
+  theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
   Example~7, that a factor $e^{2\pi\imath sp/p_0}$ in momentum space is a translation in space; the numerical values
   ($1.690$ in Example~7, $1.24$ in Example~12).

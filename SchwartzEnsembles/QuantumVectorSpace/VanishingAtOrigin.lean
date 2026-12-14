@@ -8,6 +8,7 @@ module
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.Flat
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.SchrodingerRep
 public import SchwartzEnsembles.QuantumVectorSpace.SchwartzGenerators
+public import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 
 /-!
 # States that the observables do not see
@@ -43,8 +44,8 @@ of order `m` converge in `L²` if `2 m < n`. This gives the density for `n ≥ 1
 * `exists_translation_notMem_flat`: the translations do not map `V₀` to itself.
 -/
 
-open Complex Heisenberg MeasureTheory SchwartzMap QuantumMechanics QuantumVectorSpaces SchwartzEnsembles
-open Filter Topology
+open Complex Heisenberg MeasureTheory SchwartzMap QuantumMechanics QuantumVectorSpaces
+open SchwartzEnsembles Filter Topology
 open scoped ENNReal InnerProductSpace LineDeriv SchwartzMap
 
 @[expose] public noncomputable section
@@ -143,7 +144,9 @@ theorem exists_seq_flat (hn : 0 < n) (f : 𝓢ₙ) : ∃ w : ℕ → flatSpace n
   have hD : ∀ i (k : ℕ) (ψ g : 𝓢ₙ), derivN n i (smulLeftCLM ℂ (ψ.dilate (hc k)) g) =
       ((k + 1 : ℝ) : ℂ) • smulLeftCLM ℂ ((derivN n i ψ).dilate (hc k)) g +
         smulLeftCLM ℂ (ψ.dilate (hc k)) (derivN n i g) := fun i k ψ g => by
-    rw [derivN_apply, lineDerivOp_smulLeftCLM, lineDerivOp_dilate]
+    rw [derivN_apply, lineDerivOp_smulLeftCLM _ (by fun_prop)]
+    change smulLeftCLM ℂ (∂_{unitVec n i} (ψ.dilate (hc k)) : 𝓢ₙ) g + _ = _
+    rw [lineDerivOp_dilate]
     congr 1
     ext x
     rw [smulLeftCLM_apply_apply (by fun_prop), smul_apply, smul_apply,
@@ -260,41 +263,6 @@ theorem isCountOperator_flat (hn : 4 < n) {ħ : ℝ} (hħ : ħ ≠ 0) {p : ℕ} 
   have h := isCountOperator_schwartz (n := n) hħ hp
   exact ⟨flatOscillator_mem_algebra hħ, fun v w => h.symm v w, h.pos,
     closureOp_flatOscillator hn ▸ h.isEigenbasis, h.summable⟩
-
-/-- On the Schwartz space the powers of `N` generate the topology, for `n ≥ 1`. -/
-theorem powersGenerate_schwartz (hn : 0 < n) {ħ : ℝ} (hħ : ħ ≠ 0) :
-    PowersGenerate (schwartzInclusion n) (obsN n ħ)
-      (oscillatorCLM : 𝓢ₙ →L[ℂ] 𝓢ₙ).toLinearMap := by
-  have : NeZero n := ⟨by omega⟩
-  have h : topology (core (schwartzInclusion n)) (obsN n ħ) =
-      (inferInstance : TopologicalSpace 𝓢ₙ) := topology_schwartzN n hħ
-  rw [PowersGenerate, h]
-  set N : Module.End ℂ 𝓢ₙ := (oscillatorCLM : 𝓢ₙ →L[ℂ] 𝓢ₙ).toLinearMap
-  have hpow : ∀ (k : ℕ) (f : 𝓢ₙ), (N ^ k) f = (oscillatorCLM ^ k : 𝓢ₙ →L[ℂ] 𝓢ₙ) f :=
-    fun k f => by
-      induction k with
-      | zero => rfl
-      | succ k ih => rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]; rfl
-  have hc : ∀ A ∈ algebra fun _ : Unit => N, Continuous A := fun A hA =>
-    (isAdmissible_schwartzN n ħ).continuous_algebra _ _ ⟨A, by
-      refine Algebra.adjoin_le ?_ hA
-      rintro _ ⟨-, rfl⟩
-      exact oscillatorCLM_mem_algebra n hħ⟩
-  have hw : WithSeminorms (seminormFamily (core (schwartzInclusion n)) fun _ : Unit => N) := by
-    refine withSeminorms_oscillatorSeminorm.congr (fun A => ?_) fun k => ?_
-    · let q : Seminorm ℂ 𝓢ₙ := (normSeminorm ℂ (L2 (Fin n))).comp (schwartzInclusion n ∘ₗ A.1)
-      obtain ⟨k, C, hC, hk⟩ := exists_le_oscillatorSeminorm q
-        ((toLpCLM ℂ ℂ 2 volume).continuous.comp (hc A.1 A.2)).norm
-      refine ⟨{k}, ⟨C, hC⟩, fun f => ?_⟩
-      rw [Finset.sup_singleton]
-      exact (seminormFamily_core_apply A f).trans_le (hk f)
-    · let A : algebra fun _ : Unit => N :=
-        ⟨N ^ k, pow_mem (Algebra.subset_adjoin (Set.mem_range_self ())) k⟩
-      refine ⟨{A}, 1, fun f => ?_⟩
-      rw [Finset.sup_singleton, one_smul]
-      refine le_of_eq (Eq.trans ?_ (seminormFamily_core_apply A f).symm)
-      exact congrArg (fun g => ‖schwartzInclusion n g‖) (hpow k f).symm
-  exact hw.topology_eq_withSeminorms.trans rfl
 
 /-- **Proposition 13 (2), the topology.** The powers of `N` generate the topology of `V₀`, for
 `n ≥ 1`. -/

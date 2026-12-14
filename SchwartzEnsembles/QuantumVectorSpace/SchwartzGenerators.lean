@@ -27,6 +27,7 @@ For `Xᵢ` the criterion `isSelfAdjoint_closureOp` asks that `(xᵢ ± i) g`, `g
 * `isSelfAdjoint_position`, `isSelfAdjoint_momentum`: `Xᵢ` and `Pᵢ` are generators on `𝓢(ℝⁿ)`;
 * `isEigenbasis_oscillator`, `isSelfAdjoint_oscillator`: so is `N`, with the Hermite functions as
   eigenvectors;
+* `powersGenerate_schwartz`: the powers of `N` generate the topology;
 * `isCountOperator_schwartz`: `𝓢(ℝⁿ)` satisfies the count condition with `N` and every `p > n`.
 -/
 
@@ -185,5 +186,51 @@ theorem isCountOperator_schwartz [NeZero n] {ħ : ℝ} (hħ : ħ ≠ 0) {p : ℕ
   pos := oscillatorEigenvalue_pos
   isEigenbasis := isEigenbasis_oscillator
   summable := summable_inv_oscillatorEigenvalue_pow (by simpa using hp)
+
+/-- Let `T` be an element of the algebra, as a continuous operator on `𝓢(ℝⁿ)`. If every norm
+`‖Nᵏ f‖` is bounded by some `C ‖Tᵐ f‖`, then the powers of `T` generate the topology. -/
+theorem powersGenerate_of_forall_exists_le [NeZero n] {ħ : ℝ} (hħ : ħ ≠ 0) {T : 𝓢ₙ →L[ℂ] 𝓢ₙ}
+    (hT : T.toLinearMap ∈ algebra (obsN n ħ)) (h : ∀ k, ∃ (m : ℕ) (C : ℝ), 0 ≤ C ∧
+      ∀ f, oscillatorSeminorm (Fin n) k f ≤ C * ‖schwartzInclusion n ((T ^ m) f)‖) :
+    PowersGenerate (schwartzInclusion n) (obsN n ħ) T.toLinearMap := by
+  have h0 : topology (core (schwartzInclusion n)) (obsN n ħ) =
+      (inferInstance : TopologicalSpace 𝓢ₙ) := topology_schwartzN n hħ
+  rw [PowersGenerate, h0]
+  set N : Module.End ℂ 𝓢ₙ := T.toLinearMap
+  have hpow : ∀ (k : ℕ) (f : 𝓢ₙ), (N ^ k) f = (T ^ k) f := fun k f => by
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]; rfl
+  have hc : ∀ A ∈ algebra fun _ : Unit => N, Continuous A := fun A hA =>
+    (isAdmissible_schwartzN n ħ).continuous_algebra _ _ ⟨A, by
+      refine Algebra.adjoin_le ?_ hA
+      rintro _ ⟨-, rfl⟩
+      exact hT⟩
+  have hw : WithSeminorms (seminormFamily (core (schwartzInclusion n)) fun _ : Unit => N) := by
+    refine withSeminorms_oscillatorSeminorm.congr (fun A => ?_) fun k => ?_
+    · let q : Seminorm ℂ 𝓢ₙ := (normSeminorm ℂ (L2 (Fin n))).comp (schwartzInclusion n ∘ₗ A.1)
+      obtain ⟨k, C, hC, hk⟩ := exists_le_oscillatorSeminorm q
+        ((toLpCLM ℂ ℂ 2 volume).continuous.comp (hc A.1 A.2)).norm
+      refine ⟨{k}, ⟨C, hC⟩, fun f => ?_⟩
+      rw [Finset.sup_singleton]
+      exact (seminormFamily_core_apply A f).trans_le (hk f)
+    · obtain ⟨m, C, hC, hm⟩ := h k
+      let A : algebra fun _ : Unit => N :=
+        ⟨N ^ m, pow_mem (Algebra.subset_adjoin (Set.mem_range_self ())) m⟩
+      refine ⟨{A}, ⟨C, hC⟩, fun f => ?_⟩
+      rw [Finset.sup_singleton]
+      refine (hm f).trans (le_of_eq ?_)
+      change _ = C * seminormFamily (core (schwartzInclusion n)) (fun _ : Unit => N) A f
+      rw [seminormFamily_core_apply]
+      exact congrArg (fun g => C * ‖schwartzInclusion n g‖) (hpow m f).symm
+  exact hw.topology_eq_withSeminorms.trans rfl
+
+/-- On the Schwartz space the powers of `N` generate the topology, for `n ≥ 1`. -/
+theorem powersGenerate_schwartz (hn : 0 < n) {ħ : ℝ} (hħ : ħ ≠ 0) :
+    PowersGenerate (schwartzInclusion n) (obsN n ħ)
+      (oscillatorCLM : 𝓢ₙ →L[ℂ] 𝓢ₙ).toLinearMap := by
+  have : NeZero n := ⟨by omega⟩
+  exact powersGenerate_of_forall_exists_le hħ (oscillatorCLM_mem_algebra n hħ) fun k =>
+    ⟨k, 1, zero_le_one, fun f => by rw [one_mul]; exact le_rfl⟩
 
 end QuantumEnsembles
