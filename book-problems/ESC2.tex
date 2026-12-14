@@ -1,0 +1,566 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{url}
+\def\UrlBreaks{\do\-\do\/}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\hull}{\operatorname{hull}}
+\newcommand{\frc}{\operatorname{frac}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tV}{\tau_{V}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\proj}[1]{|#1\rangle\langle#1|}
+
+\title{Does every finite-dimensional ensemble space\\ embed in a topological vector space?}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The book \emph{Assumptions of Physics} conjectures that every finite-dimensional ensemble space is
+affinely homeomorphic to a bounded convex subset of a finite-dimensional topological vector space. This is
+false, and the book already contains a counterexample in a later section: the disk refined by parabolic
+open sets. We work out the counterexample for a qubit. One adds the verifiable statements ``the state is
+close to $\ket0$, and not because $\ket0$ was rotated''. All axioms hold, with the usual mixtures and the
+usual entropy, but no affine map into any topological vector space reproduces the topology. The axioms
+allow in fact a continuum of such topologies. For some of them the space is not even bounded around
+$\ket0$. We then determine how much of the conjecture is true. The affine part holds always. The
+topological part holds after a change of the topology that neither the entropy nor any statistical quantity
+can detect: in finite dimension the topology of the vector space always satisfies the axioms, and it is the
+coarsest one that does. On the way we answer, in finite dimension, a question of the book: the continuity of the
+entropy follows from strict concavity and the upper variability bound. For a closed space the axioms force
+the conjecture exactly if there are finitely many extreme points: for classical spaces with finitely many
+outcomes, and not for quantum ones. For quantum spaces it is sufficient that a small rotation of a pure preparation has a small
+effect. All results are exact.
+\end{abstract}
+
+\section{The problem and the answer}
+
+The book constructs for an internal point $\ens[a]$ of $\Ens$ the vector space $V_{\ens[a]}$ of scaled
+differences $r(\ens[b]-\ens[a])$ and the affine embedding $\iota_{\ens[a]}:\Ens\to V_{\ens[a]}$. It then
+states, for finite dimension:
+\begin{quote}
+\textbf{Conjecture.} Every finite-dimensional ensemble space $\Ens$ is affinely homeomorphic to a bounded
+convex subset of a finite-dimensional topological vector space. That is, the set of internal points of
+$\Ens$ is not empty, and for every internal point $\ens[a]\in\Ens$ there exists an affine topological
+embedding $\iota_{\ens[a]}:\Ens\to V_{\ens[a]}$ into a topological vector space $V_{\ens[a]}$ where
+$\iota_{\ens[a]}(\Ens)\subseteq V_{\ens[a]}$ is a bounded convex subset.
+\end{quote}
+The topology of $\Ens$ consists of the verifiable statements about a preparation. So the conjecture says:
+for a system with finitely many parameters, every verifiable statement is a statement about the values of
+these parameters, within some tolerance.
+
+The conjecture was written before the section \emph{Topology for finite-dimensional ensemble spaces}. That
+section proves the embedding on the algebraic interior, says that this is all that is guaranteed, and
+refers to the example \lbl{pm-es-diskRefinedByParabolas}. So the refutation is already in
+the book, while the conjecture is still stated. This note gives the reasons, and says what can replace the
+conjecture.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{The conjecture is false}, already for a qubit. With the topologies $\tau_k$ of
+  Section~\ref{sec:ex} the axioms hold and no affine map into any topological vector space is a
+  topological embedding (Proposition~\ref{prop:qubit}, Theorem~\ref{thm:embed}).
+\item \emph{What is true of it.} There are internal points, $\iota_{\ens[a]}$ is affine, injective and
+  continuous, its image is a bounded convex set, and it is a homeomorphism near every internal point. Only
+  the continuity of the inverse at the boundary fails (Section~\ref{sec:true}).
+\item \emph{The repair.} Let $\tV$ be the topology of $V_{\ens[a]}$ on $\Ens$. The space $\Ens$ with $\tV$, the
+  same mixtures and the same entropy satisfies all axioms, and $\tV$ is the coarsest topology that does
+  (Theorem~\ref{thm:repair}). So the conjecture holds for $\Ens$ if and only if its topology is this coarsest one.
+\item \emph{Where the axioms are enough.} If $\iota_{\ens[a]}(\Ens)$ is closed, the axioms force $\tV$ if and
+  only if $\Ens$ has finitely many extreme points (Theorem~\ref{thm:class}). This includes all discrete
+  classical spaces with finitely many outcomes and no quantum space of dimension two or more. The conjecture is true in dimension
+  one and fails from dimension two.
+\item \emph{What is missing physically.} For a quantum space the topology is $\tV$ if rotating the preparation
+  of one pure state by a small angle changes the ensemble by a little (Proposition~\ref{prop:rot}).
+\end{enumerate}
+Every formula marked \chk{} is verified in exact arithmetic by \texttt{ESC2-check.py}.
+
+\section{Notation and units}\label{sec:not}
+
+We use the conventions of the book: $\bar p=1-p$, ensembles are $\ens,\ens[a],\dots\in\Ens$, logarithms are
+in base two. The problem concerns statistics only: no dimensional constant such as $c$ or $\hbar$ enters,
+and the only unit is that of the entropy.
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{10.1cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens,\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ p_i & mixing coefficient: probability that a procedure is selected & 1\\
+\tau & topology of $\Ens$; an open set is a verifiable statement about the ensemble & --\\
+V_{\ens[a]},\ \iota_{\ens[a]} & vector space of scaled differences from the internal ensemble $\ens[a]$; the
+  affine embedding $\ens[b]\mapsto\ens[b]-\ens[a]$ & --\\
+\tV & topology of $V_{\ens[a]}$ on $\Ens$: verifiable statements about the values of finitely many statistical
+  quantities & --\\
+F & statistical quantity: respects mixing, $F(p\ens[a]+\bar p\ens[b])=pF(\ens[a])+\bar pF(\ens[b])$ & that of $F$\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p) & entropy of a random selection with probabilities $(p,\bar p)$ & bit\\
+\frc_{\ens[x]}(\ens) & fraction of $\ens$ in $\ens[x]$: largest $p$ with
+  $\ens[x]=p\ens+\bar p\ens[b]$ & 1\\
+\ket0,\ \ket1 & a pure state and one orthogonal to it & --\\
+q(\rho) & probability of ``no'' in the test for $\ket0$: $1-\bra0\rho\ket0$ & 1\\
+c(\rho) & coherence between $\ket0$ and $\ket1$: $|\bra0\rho\ket1|$ & 1\\
+g_k(\rho) & $c^k/q^{k-1}$, and $0$ for $\rho=\proj0$ & 1\\
+\tau_g & coarsest topology that contains $\tV$ and makes the function $g$ continuous; $\tau_k=\tau_{g_k}$ & --\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Symbols of the book.} $I(p)$ is $I(p,\bar p)$. The disk in the book's example (with the label
+\lbl{pm-es-diskRefinedByParabolas}) is a central section of the Bloch ball with $\ens=(0,1)$. For the point $(x,y)$ we
+have $c=|x|/2$ and $q=(1-y)/2$, so $g_2=\dfrac{x^2}{2(1-y)}$ \chk. The book's open sets $x^2<\epsilon(1-y)$ are
+the sets $g_2<\epsilon/2$.
+
+\paragraph{What is used.} The three axioms of the book (ensemble, mixture, entropy) and these results:
+\begin{enumerate}
+\item[(A)] $\Ens$ is Hausdorff (\lbl{pm-es-Hausdorff}), and all polytopes, that is hulls of finitely many
+  ensembles, are compact.
+\item[(B)] A finite-dimensional $\Ens$ has an internal point, $\iota_{\ens[a]}$ is an affine injection for every
+  internal $\ens[a]$, and $\Ens$ is bounded around $\ens[a]$ (\lbl{pm-es-finiteDimensionalAffineBoundedness}).
+\end{enumerate}
+A \emph{topology that satisfies the axioms} is always meant for given mixtures and a given entropy: it is
+$\mathsf T_0$ and second countable, and mixing and $S$ are continuous for it. The other requirements on the entropy
+do not mention the topology. A finite-dimensional vector space carries its usual (Euclidean) topology, the only one that is
+Hausdorff and compatible with the vector operations. We identify $\Ens$ with its image when this is convenient: a convex set
+in $\mathbb R^d$, with internal points that are interior points.
+
+\section{How much of the conjecture is true}\label{sec:true}
+
+\begin{theorem}\label{thm:repair}
+Let $\Ens$ be a finite-dimensional ensemble space with topology $\tau$.
+\begin{enumerate}
+\item[(a)] $\tV\subseteq\tau$: every statistical quantity, and so $\iota_{\ens[a]}$, is continuous.
+\item[(b)] $\tau$ and $\tV$ have the same neighbourhoods at $\ens$ if some polytope $P\subseteq\Ens$ contains
+  all points of $\Ens$ that are $\tV$-close to $\ens$. This holds at every internal point.
+\item[(c)] $S$ is continuous for $\tV$.
+\item[(d)] $\Ens$ with $\tV$, the same mixtures and the same entropy is an ensemble space. It is affinely
+  homeomorphic to a bounded convex subset of $V_{\ens[a]}$ for every internal $\ens[a]$.
+\end{enumerate}
+So $\tV$ is the coarsest topology that satisfies the axioms.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $\tau=\tV$ on every polytope $P=\hull(\ens[v]_1,\dots,\ens[v]_m)$.} The map
+$(q_i)\mapsto\sum_iq_i\ens[v]_i$ from the simplex of coefficients onto $P$ is continuous for both topologies.
+(Near a given $(q_i)$, start with an $\ens[v]_i$ that has $q_i>0$ and mix in the others one by one. Then all
+mixing coefficients are continuous.) The simplex is compact and both topologies are Hausdorff by~(A), so a
+subset of $P$ is closed, for either topology, if and only if its inverse image in the simplex is closed.
+
+\emph{Step 2: (a).} $\tau$ is second countable, so sequences are sufficient. First let $\ens[y]_n\to\ens[y]$ in
+$\tau$ with $\ens[y]$ internal. Take a polytope $P\subseteq\Ens$ with $\ens[y]$ in its interior, for instance a
+small cube, and let $B$ be the boundary of $P$, a finite union of polytopes. If $\ens[y]_n\notin P$ for infinitely many
+$n$, the segments from $\ens[y]$ to these $\ens[y]_n$ meet $B$ in points $p_n\ens[y]+\bar p_n\ens[y]_n$. On a subsequence
+$p_n\to p$, and these points tend to $p\ens[y]+\bar p\ens[y]=\ens[y]$ in $\tau$. But $B$ is $\tau$-compact, hence closed, and
+does not contain $\ens[y]$. So $\ens[y]_n\in P$ for large $n$, and $\ens[y]_n\to\ens[y]$ in $\tV$ by Step~1. Now let
+$\ens[x]_n\to\ens[x]$ in $\tau$ with $\ens[x]$ arbitrary, and let $\ens[a]$ be internal. Then
+$\frac12\ens[a]+\frac12\ens[x]_n\to\frac12\ens[a]+\frac12\ens[x]$ in $\tau$, and the limit is internal. So this also
+holds in $\tV$, and there it gives $\ens[x]_n\to\ens[x]$.
+
+\emph{Step 3: (b).} By (a) only one inclusion is left. Let $U$ be a $\tau$-neighbourhood of $\ens$. By Step~1,
+$U\cap P$ contains all points of $P$ that are $\tV$-close to $\ens$, hence all such points of $\Ens$.
+
+\emph{Step 4: (c).} A concave function on a convex set in $\mathbb R^d$ is continuous at the interior points. Now
+let $\ens[x]_n\to\ens[x]$ in $\tV$ with $\ens[x]$ arbitrary, let $\ens[a]$ be internal and $p\in(0,1)$. Then
+$\ens[c]_n=p\ens[a]+\bar p\ens[x]_n$ tends to $\ens[c]=p\ens[a]+\bar p\ens[x]$, which is internal, so
+$S(\ens[c]_n)\to S(\ens[c])$. Concavity for one of $\ens[c]_n$, $\ens[c]$ and the upper variability bound for the other
+give
+\begin{equation}\label{eq:Sbounds}
+S(\ens[c]_n)-S(\ens[c])-I(p)\ \le\ \bar p\,\big(S(\ens[x]_n)-S(\ens[x])\big)\ \le\ S(\ens[c]_n)-S(\ens[c])+I(p)
+\qquad\chk.
+\end{equation}
+So $\limsup_n|S(\ens[x]_n)-S(\ens[x])|\le I(p)/\bar p$ for every $p$, and $I(p)/\bar p\to0$ for $p\to0$ \chk.
+
+\emph{Step 5: (d).} $\tV$ is the topology of a subset of $\mathbb R^d$, so it is $\mathsf T_0$ and second countable.
+Mixing is continuous for it, and $S$ is by (c). The other requirements do not mention the topology. The image is
+bounded: for a small ball $U$ around $\ens[a]$, $U\cap\Ens$ is $\tau$-open by (a), and by (B) there is $p<1$ with
+$p\ens[a]+\bar p\,\Ens\subseteq U$.
+\end{proof}
+
+\paragraph{Meaning.} Every verifiable statement about the values of statistical quantities is available in
+every finite-dimensional theory. Additional statements are possible only at the boundary, where a small
+change of the ensemble may lead to states that no small admixture can reach. No statistical
+quantity detects the additional statements, and by (c) the entropy does not either.
+
+\begin{corollary}[Continuity of the entropy]\label{cor:S}
+Let $\Ens$ be a convex set in a finite-dimensional vector space, with a second countable Hausdorff topology $\tau$ for
+which mixing is continuous. Then every function $S:\Ens\to\mathbb R$ that is concave and satisfies the upper variability bound is continuous for $\tau$.
+\end{corollary}
+
+\begin{proof}
+Steps~1 and~2 use mixing and the Hausdorff property, and give $\tV\subseteq\tau$. Step~4 uses only concavity
+and the bound, and gives continuity for $\tV$.
+\end{proof}
+
+A footnote to the axiom of entropy in the book asks whether the continuity requirement is redundant. It notes that concave
+functions may jump at the extreme points and that the upper variability bound may exclude this. In finite
+dimension this is correct. The Hausdorff property is needed: on $[0,1]$ with the
+right topology of the book, mixing is continuous and $S=I$ is not. In infinite dimension the requirement is not
+redundant. The Shannon entropy satisfies all others and is not continuous in total variation, as the book shows
+(\lbl{pm-es-lessonEntropyContinuity}).
+
+\begin{theorem}\label{thm:embed}
+Let $\Ens$ be a finite-dimensional ensemble space with topology $\tau$. The following are equivalent:
+\begin{enumerate}
+\item[(i)] $\tau=\tV$;
+\item[(ii)] $\iota_{\ens[a]}$ is a topological embedding for every internal $\ens[a]$ (the conjecture for $\Ens$);
+\item[(iii)] there is an affine topological embedding of $\Ens$ into \emph{some} topological vector space $W$,
+  Hausdorff or not, of any dimension.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) is (ii) by the definition of $\tV$, and (ii) gives (iii). Let $f:\Ens\to W$ be as in (iii), and let
+$\ens[b]_0,\dots,\ens[b]_d$ be an affine basis of $\Ens$. Every $\ens[x]$ is an affine combination
+$\sum_ir_i(\ens[x])\ens[b]_i$, and the coefficients $r_i$ are coordinates, so they are $\tV$-continuous. $f$ respects
+mixing, and therefore affine combinations: move the terms with negative coefficients to the other side and
+normalize. Hence $f(\ens[x])=\sum_ir_i(\ens[x])f(\ens[b]_i)$. This is $\tV$-continuous, because addition and
+multiplication by numbers are continuous in $W$. The open sets of $\tau$ are the inverse images of open sets of $W$, so
+$\tau\subseteq\tV$, and $\tau=\tV$ by Theorem~\ref{thm:repair}(a).
+\end{proof}
+
+The note on the ambient vector space \cite[Prop.~19]{ES1} has this equivalence for Hausdorff topologies on the space spanned by
+$\Ens$. Here the target is arbitrary, so no other choice of the vector space saves the conjecture.
+
+\section{The counterexample: a qubit}\label{sec:ex}
+
+\subsection{How to add verifiable statements}
+
+\begin{lemma}[Refinement]\label{lem:ref}
+Let $\Ens$ be a finite-dimensional ensemble space with the topology $\tV$, $\ens\in\Ens$, and
+$g:\Ens\to[0,\infty)$ a function such that
+\begin{enumerate}
+\item[(F1)] $g(p\ens[a]+\bar p\ens[b])\le pg(\ens[a])+\bar pg(\ens[b])$: mixing does not increase $g$ above the average;
+\item[(F2)] $g$ is $\tV$-continuous at every point except possibly $\ens$;
+\item[(F3)] $g(\ens)=0$ and $g(\ens[b])=0$ for every component $\ens[b]$ of $\ens$.
+\end{enumerate}
+Then $\tau_g$ satisfies the axioms, with the same mixtures and the same entropy. If $g$ is not continuous
+at $\ens$, $\tau_g$ is strictly finer than $\tV$, and the conjecture is false for $\Ens$ with $\tau_g$.
+\end{lemma}
+
+\begin{proof}
+$\tau_g$ is generated by $\tV$ and the sets $g^{-1}(c,c')$ with rational $c,c'$. So it is second countable, it
+is $\mathsf T_0$, and $S$ is continuous. $\ens[x]_n\to\ens[x]$ in $\tau_g$ means
+$\ens[x]_n\to\ens[x]$ in $\tV$ and $g(\ens[x]_n)\to g(\ens[x])$. Let $p_n\to p$, and $\ens[a]_n\to\ens[a]$,
+$\ens[b]_n\to\ens[b]$ in $\tau_g$. The mixtures $\ens[x]_n=p_n\ens[a]_n+\bar p_n\ens[b]_n$ converge in $\tV$ to
+$\ens[x]=p\ens[a]+\bar p\ens[b]$. If $\ens[x]\ne\ens$, (F2) gives $g(\ens[x]_n)\to g(\ens[x])$. If $\ens[x]=\ens$, each of
+$\ens[a]$, $\ens[b]$ is a component of $\ens$ or has coefficient zero. So
+$pg(\ens[a])+\bar pg(\ens[b])=0$ by (F3), and (F1) gives
+\[
+0\le g(\ens[x]_n)\le p_ng(\ens[a]_n)+\bar p_ng(\ens[b]_n)\to pg(\ens[a])+\bar pg(\ens[b])=0=g(\ens).
+\]
+So mixing is continuous. The last claim is Theorem~\ref{thm:embed}.
+\end{proof}
+
+\subsection{The topologies \texorpdfstring{$\tau_k$}{tau k}}
+
+Consider a quantum space of finite dimension at least two. (For a qubit $\Ens$ is the Bloch ball.) Take two orthogonal pure states
+$\ket0$, $\ket1$, and for a density operator $\rho$ the numbers $q$ and $c$ of Section~\ref{sec:not}. Both are
+found by measurements. Positivity gives
+\begin{equation}\label{eq:pos}
+c^2\le\bra0\rho\ket0\,\bra1\rho\ket1\le(1-q)\,q\qquad\chk,
+\end{equation}
+with equality on both sides for the pure states of the qubit. For a real number $k\ge2$ let
+\begin{equation}\label{eq:gk}
+g_k(\rho)=\frac{c^k}{q^{k-1}},\qquad g_k(\proj0)=0 .
+\end{equation}
+
+\begin{proposition}\label{prop:qubit}
+\begin{enumerate}
+\item[(a)] For every $k\ge2$ the topology $\tau_k=\tau_{g_k}$ satisfies the axioms with the usual mixtures and the von Neumann
+  entropy. With $\tau_k$, the space has no affine topological embedding into a topological vector space.
+\item[(b)] $\tau_k\subsetneq\tau_{k'}$ for $2\le k<k'$. So the axioms allow a continuum of topologies on the states
+  of one qubit.
+\item[(c)] With $\tau_2$, $\Ens$ is bounded around $\proj0$. With $\tau_k$, $k>2$, it is not.
+\item[(d)] On a qubit the fraction of $\ket0$ in $\rho$ is $\frc_\rho(\proj0)=1-q-g_2(\rho)$ \chk. So
+  $\rho_n\to\proj0$ in $\tau_2$ if and only if the fraction of $\ket0$ in $\rho_n$ tends to one.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) We verify the hypotheses of Lemma~\ref{lem:ref}. $q$ respects mixing, $c$ is the absolute value of a
+quantity that does, and $c^k/q^{k-1}$ is increasing in $c$. For $q>0$ it is convex in $(c,q)$, because the matrix of its second
+derivatives is
+\begin{equation}\label{eq:hess}
+k(k-1)\,\frac{c^{k-2}}{q^{k+1}}\begin{pmatrix}q^2&-cq\\-cq&c^2\end{pmatrix}\qquad\chk,
+\end{equation}
+which has determinant $0$ and non-negative trace. If one state of a mixture is $\proj0$, the other enters by
+$g_k(s\rho+\bar s\proj0)=s\,g_k(\rho)$ \chk. So (F1) holds. $q(\rho)=0$ only for
+$\rho=\proj0$, which gives (F2). $\proj0$ is an extreme point, its only component is itself, and (F3) holds.
+The pure states $\ket\theta=\cos\theta\ket0+\sin\theta\ket1$ have $q=\sin^2\theta$ and $c=|\cos\theta\sin\theta|$, so
+\begin{equation}\label{eq:pure}
+g_k(\proj\theta)=(1-q)^{k/2}\,q^{1-k/2}=|\cos\theta|^k\,|\sin\theta|^{2-k}\qquad\chk .
+\end{equation}
+For $\theta\to0$ they tend to $\proj0$ in $\tV$, while $g_2\to1$, and $g_k\to\infty$ for $k>2$. So $g_k$ is not continuous.
+
+(b) Let $u=c/q$ for $q>0$. Then $g_k=qu^k\le q(1+u^{k'})=q+g_{k'}$. So if $\rho_n\to\proj0$ in $\tau_{k'}$, then also in
+$\tau_k$. At all other points both are $\tV$. Conversely let $q\to0$ with $c=\frac12q^{1-1/k'}$, which \eqref{eq:pos} allows for
+$q\le\frac34$. Then $g_{k'}=2^{-k'}$ is constant and $g_k=2^{-k}q^{1-k/k'}\to0$ \chk.
+
+(c) By~\eqref{eq:pos}, $g_2\le1-q\le1$, so $g_2(s\rho+\bar s\proj0)\le s$ for all $\rho$, and $q\le s$ as well: the same $s$ is
+small enough for every $\rho$. For $k>2$ let $s=q^{k/2-1}$ with $q=\sin^2\theta$. Then
+\begin{equation}\label{eq:unb}
+g_k\big(s\proj\theta+\bar s\proj0\big)=s\,(1-q)^{k/2}q^{1-k/2}=(1-q)^{k/2}\to1\qquad\chk
+\end{equation}
+although $s\to0$. By the book's criterion \lbl{pm-es-convergenceToOneIsBoundedness} $\Ens$ is not bounded around $\proj0$.
+
+(d) The largest $\bar s$ with $\rho=s\sigma+\bar s\proj0$ is reached when $\sigma$ is on the surface of the Bloch
+ball, $c_\sigma^2=q_\sigma(1-q_\sigma)$. With $c=sc_\sigma$ and $q=sq_\sigma$ this gives $s=q+c^2/q$ \chk.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.1]
+\begin{scope}
+  \clip (0,0) circle (1);
+  \fill[black!12] plot[domain=-1:1,samples=80] ({\x},{1-\x*\x/0.35}) -- cycle;
+  \draw[dashed] plot[domain=-1:1,samples=80] ({\x},{1-\x*\x/0.35});
+\end{scope}
+\draw (0,0) circle (1);
+\filldraw (0,1) circle (0.6pt) node[above] {$\ket0$};
+\filldraw (0,-1) circle (0.6pt) node[below] {$\ket1$};
+\foreach \a in {50,66,76,82.5,86.5} \filldraw (\a:1) circle (0.5pt);
+\node[right] at (50:1.04) {rotated states: $g_2=\cos^2\theta\to1$};
+\coordinate (s) at (-160:0.75);
+\filldraw (s) circle (0.5pt) node[left] {$\sigma$};
+\draw[dotted] (s) -- (0,1);
+\foreach \t in {0.4,0.65,0.82,0.92} \filldraw ($(s)!\t!(0,1)$) circle (0.5pt);
+\node[left] at (-1.0,0.3) {admixtures of $\sigma$: $g_2\to0$};
+\node at (0,-0.15) {$g_2<\epsilon$};
+\end{tikzpicture}
+\caption{A section of the Bloch ball. The grey set together with $\ket0$ is open in $\tau_2$. Both sequences
+tend to $\ket0$ in the usual topology. Only the admixtures tend to $\ket0$ in $\tau_2$.}\label{fig:ball}
+\end{figure}
+
+\paragraph{Why no vector space can help.} An affine map $f$ is determined by its values on few states. For
+the rotated states
+\begin{equation}\label{eq:rot}
+\proj\theta=(\cos^2\theta-\cos\theta\sin\theta)\,\proj0+(\sin^2\theta-\cos\theta\sin\theta)\,\proj1
++2\cos\theta\sin\theta\,\proj{\tfrac\pi4}\quad\chk
+\end{equation}
+where the last state is the equal superposition. So $f(\proj\theta)$ is the same combination of three fixed
+vectors, and it tends to $f(\proj0)$ in every vector space whose operations are continuous. The states themselves
+do not tend to $\proj0$ in $\tau_k$.
+
+\subsection{What it means}
+
+\paragraph{Two ways to miss a preparation.} One intends to prepare $\ket0$ and fails by a little. Either the
+source sometimes emits something else: $\rho=\bar s\proj0+s\sigma$ with small $s$. Or the source is slightly
+rotated: $\rho=\proj\theta$ with small $\theta$. Both errors have a small probability $q$ of ``no'', and in both cases all
+expectations and the entropy are close to those of $\ket0$. The topology $\tau_2$ accepts the first error as small and rejects the
+second, however small the angle is: a rotated pure state has no $\ket0$ as a component. For
+$k>2$ even an admixture of small weight can be far, if the admixed state is itself a slightly rotated $\ket0$.
+
+\paragraph{What would have to be verified.} The set $G=\{g_2<\frac12\}$ contains $\ket0$ and no pure state
+with $0<\theta\le45^\circ$. Suppose that $\ket0$ is prepared. To verify $G$ one has to exclude all rotated states with small angles. A
+single run with $\ket\theta$ gives ``no'' with probability $\sin^2\theta$, so about $1/\sin^2\theta$ runs are
+needed to exclude one angle:
+\begin{center}
+\begin{tabular}{rlll}
+\hline
+$\theta$ & $q=\sin^2\theta$ \chk & $g_2=\cos^2\theta$ \chk & runs, order of $1/q$\\
+\hline
+$10^\circ$ & $3.02\cdot10^{-2}$ & $0.96985$ & $33$\\
+$1^\circ$ & $3.05\cdot10^{-4}$ & $0.99970$ & $3.3\cdot10^3$\\
+$0.1^\circ$ & $3.05\cdot10^{-6}$ & $0.999997$ & $3.3\cdot10^5$\\
+$1''$ & $2.35\cdot10^{-11}$ & $1-2.35\cdot10^{-11}$ & $4.3\cdot10^{10}$\\
+\hline
+\end{tabular}
+\end{center}
+No finite number of runs excludes all of them. After $N$ runs without a ``no'' the angles up to about $1/\sqrt N$ remain
+possible, and all these states are outside $G$. So $G$ is true for $\ket0$, but no experiment of this
+kind establishes it. The axioms do not see this, because they ask for the continuity of mixing and
+entropy and not for a procedure that verifies an open set.
+
+\section{When the axioms force the conjecture}\label{sec:class}
+
+Let $X=\iota_{\ens[a]}(\Ens)$ be the convex set given by the mixtures alone.
+
+\begin{theorem}\label{thm:class}
+Let $\Ens$ be a finite-dimensional ensemble space for which $X$ is closed.
+\begin{enumerate}
+\item[(a)] If $\Ens$ has finitely many extreme points, $\tau=\tV$ and the conjecture is true for $\Ens$.
+\item[(b)] If $\Ens$ has infinitely many extreme points, there is a topology on $\Ens$ that satisfies the axioms with the
+  same mixtures and the same entropy, and for which the conjecture is false.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+$X$ is closed and bounded (Theorem~\ref{thm:repair}(d)), so it is compact and the hull of its extreme points.
+(a) $\Ens$ is a polytope, and Step~1 applies.
+
+(b) By Theorem~\ref{thm:repair} we may start from $\tV$. We construct $g$ for Lemma~\ref{lem:ref}. There are
+distinct extreme points $\ens[b]_n$ that tend to some $\ens\in X$, with $\ens[b]_n\ne\ens$. Let $C$ be the set
+of components of $\ens$. It is convex, $\ens$ is internal relative to $C$, and $C$ is closed: it
+is the intersection of $X$ with the affine hull of $C$, because a point $\ens[c]\in X$ of this affine hull is a component of
+$\ens$ (one can go from $\ens$ a little in the direction opposite to $\ens[c]$ and stay in $C$). If $\ens[b]_n\in C$ for
+infinitely many $n$, then for large $n$ these points are internal relative to $C$ as well, and extreme, which is possible only if $C$ is one
+point. This contradicts $\ens[b]_n\ne\ens$. So we may assume $\ens[b]_n\notin C$ for all $n$.
+
+Let $B_n$ be the open ball around $\ens[b]_n$ whose radius is half the distance from $\ens[b]_n$ to $C$. Since $\ens\in C$, the radius is
+at most $\frac12|\ens[b]_n-\ens|$ and tends to zero. The set $K_n=\hull(X\setminus B_n)$ is compact and does
+not contain $\ens[b]_n$, because $\ens[b]_n$ is extreme. So there is an affine function $l_n$ with
+$l_n(\ens[b]_n)=1$ and $l_n\le0$ on $K_n$. Let
+\[
+g=\sum_n\max(l_n,0).
+\]
+The $n$-th term vanishes outside $B_n$. A point different from $\ens$ has a neighbourhood that meets only finitely many
+$B_n$, since the $B_n$ shrink to $\ens$. So $g$ is finite, and (F2) holds. Every term is convex, which gives (F1). No $B_n$
+meets $C$, which gives (F3). Finally $g(\ens[b]_n)\ge1$ while $\ens[b]_n\to\ens$, so $g$ is not continuous at
+$\ens$.
+\end{proof}
+
+\paragraph{Meaning.} With finitely many extreme points every small change of an ensemble is a small
+change of the mixing coefficients, and the axiom of mixture controls those. With infinitely many, some small
+changes replace one pure preparation by another one, and the axioms say nothing about these.
+
+\begin{corollary}\label{cor:cases}
+(a) The conjecture is true for every discrete classical space with finitely many outcomes, for the book's cut triangle, and for every
+ensemble space of dimension one. (b) On every quantum space of finite dimension at least two it depends on the choice of the topology.
+\end{corollary}
+
+\begin{proof}
+(a) The first two are polytopes. In dimension one $X$ is an interval, and every point has a neighbourhood in $X$ that is a
+segment, so Theorem~\ref{thm:repair}(b) applies at every point, also if $X$ is not closed. (b) is
+Proposition~\ref{prop:qubit}. With the trace norm, the topology is $\tV$.
+\end{proof}
+
+So the smallest failures have dimension two, as the book's disk.
+
+\begin{example}[Closedness is needed in (a)]\label{ex:open}
+Take three outcomes, all distributions with $x_1,x_2,x_3>0$, and the single extreme preparation $\delta_1$. Mixtures of these stay in this set. With
+the Shannon entropy and $\tV$ it is an ensemble space with one extreme point. The function $g=x_2^2/x_3$, $g(\delta_1)=0$, satisfies (F1) to
+(F3): it is $c^k/q^{k-1}$ for $k=2$ in other letters. On the ensembles $(1-t-t^2,\,t,\,t^2)\to\delta_1$ it is constant, $g=1$ \chk. So
+$\tau_g$ satisfies the axioms and the conjecture is false for it. In the full classical space with $\delta_2$ and $\delta_3$ this
+is impossible by (a). There $\bar t\delta_1+t\delta_2$ is an ensemble too, with $x_3=0$ and $x_2>0$, and $g$ would be infinite. The book remarks
+that there is no reason yet to exclude spaces without some of their extreme points.
+\end{example}
+
+\section{What restores the conjecture}\label{sec:restore}
+
+\paragraph{The coarsest topology.} By Theorem~\ref{thm:repair} the conjecture holds if one adds to the axioms: \emph{the topology
+is the coarsest one that satisfies the other axioms}, or in finite dimension equivalently: \emph{the topology is generated by the
+statistical quantities}. For the second form the book already has the proof (\lbl{pm-es-affineEmbeddingContFinDim}). The
+two forms differ in infinite dimension. There the statistical quantities do not make the entropy continuous, but on the
+standard spaces a coarsest topology exists: the usual one, refined by the entropy \cite[Thm.~18]{ES4}.
+
+\paragraph{Small rotations.} For quantum spaces a weaker and more physical condition is enough.
+
+\begin{proposition}\label{prop:rot}
+Let $\Ens$ be a quantum space of finite dimension $N$, with a topology $\tau$ that satisfies the axioms. Suppose
+that for one pure state $\ens$ the ensemble $U\ens U^\dagger$ depends continuously, for $\tau$, on the unitary $U$. Then
+$\tau=\tV$.
+\end{proposition}
+
+\begin{proof}
+The unitary $N\times N$ matrices form a compact set, and every pure state is $U\ens U^\dagger$ for some $U$. So the set $E$ of pure states is compact for $\tau$. Every ensemble is a mixture of $N$ pure
+states. As in Step~1, $(p_i,\ens_i)\mapsto\sum_ip_i\ens_i$ is continuous, now with the $\ens_i\in E$ variable as well. So $\Ens$ is the continuous image of a
+compact set and is compact for $\tau$. The identity from $\tau$ to $\tV$ is continuous by Theorem~\ref{thm:repair}(a). A
+continuous bijection from a compact to a Hausdorff space is a homeomorphism.
+\end{proof}
+
+\paragraph{Meaning.} The hypothesis says that a small change of the orientation of the apparatus is a small
+change of the preparation. This is the statement that $\tau_k$ violates. The proof gives more generally: if $\Ens$ is the hull of a
+$\tau$-compact set of preparations, the conjecture is true for it. The same proof works for every finite-dimensional
+space that is the hull of its extreme points and has a compact group of symmetries that can transform one extreme point into every other.
+
+\begin{remark}[Symmetry without continuity]\label{rem:sym}
+The topologies $\tau_k$ single out one pure state. This is unavoidable. Suppose that every
+unitary maps verifiable statements to verifiable statements (each $\rho\mapsto U\rho U^\dagger$ is a homeomorphism for $\tau$), and that the
+sets in a countable base of $\tau$ are Borel sets for $\tV$. Then $\tau=\tV$. Indeed, let $o(U)=U\ens U^\dagger$. For every set $O$ of the base $o^{-1}(O)$ is Borel, so it is open up to a
+meagre set. Let $D$ be the unitaries outside these countably many meagre sets. Then $o$ is $\tau$-continuous on $D$. Let $U_n\to1$. The complement of $D\cap\bigcap_nDU_n^{-1}$ is meagre too, so by Baire's theorem this set contains some
+$W$. Then $W$ and all $WU_n$ are in $D$, so $o(WU_n)\to o(W)$ in $\tau$. Apply the symmetry $W^{-1}$: $o(U_n)\to\ens$ in $\tau$. By symmetry $o$ is continuous everywhere, and
+Proposition~\ref{prop:rot} applies. So countably many verifiable statements cannot treat all pure states equally and separate each from its
+neighbours.
+\end{remark}
+
+\section{Checks against the book}
+
+\begin{enumerate}
+\item \emph{Disk refined by parabolic sets.} This is $\tau_2$ on a central section of the Bloch ball. The book shows that affine
+  combinations are not continuous there. Theorem~\ref{thm:embed} turns this into: no affine embedding exists. The finer topology for a qubit in
+  \cite{ES4} is also $\tau_2$.
+\item \emph{Embedding of the interior.} The corollary after \lbl{pm-es-affineEmbeddingContFinDim} is the case of internal points in
+  Theorem~\ref{thm:repair}(b). Part (b) extends it to all points of a classical space with finitely many outcomes, boundary included.
+\item \emph{Boundedness.} The book proves that $\Ens$ is bounded around every internal point. Proposition~\ref{prop:qubit}(c) shows that
+  ``internal'' cannot be dropped. The image in $V_{\ens[a]}$ is bounded in every case.
+\item \emph{Entropic balls.} If $X$ is closed, $\ens[x]_n\to\ens[x]$ in $\tV$ if and only if the mixing entropy
+  $MS(\ens[x],\ens[x]_n)$ tends to zero: $MS$ is $\tV$-continuous by Theorem~\ref{thm:repair}(c), $\Ens$ is compact for $\tV$, and $MS(\ens[x],\cdot)$ vanishes only at
+  $\ens[x]$. So the entropy generates $\tV$, and the sets added by $\tau_k$ contain no entropic ball around $\ket0$.
+\item \emph{Fraction.} The book observes that the fraction is discontinuous for pure states of the Bloch ball. By
+  Proposition~\ref{prop:qubit}(d), on a qubit $\tau_2$ is the coarsest topology that contains $\tV$ and makes the fraction of $\ket0$ continuous at $\ket0$. The price is that rotations
+  are not continuous.
+\item \emph{Mixture completeness.} The note \cite{ES4} proposes mixture completeness for infinite mixtures. It does not exclude
+  $\tau_2$: the same infinite mixtures converge as in $\tV$ \cite[Sec.~7]{ES4}.
+\item \emph{The axiom of ensemble.} The justification of the axiom says that the topology is induced by the verifiable statements. There is a
+  tension here. The sets added by $\tau_k$ pass all axioms, but for $\ket0$ no finite number of runs establishes them. So the axioms are weaker than their
+  justification.
+\end{enumerate}
+
+\section{What is settled and what is not}
+
+\paragraph{Exact.} The conjecture is false (Proposition~\ref{prop:qubit}; first by the book's own example), also with any other topological
+vector space (Theorem~\ref{thm:embed}). It is true after passing to the coarsest topology, which always satisfies the axioms
+(Theorem~\ref{thm:repair}). In finite dimension the continuity of the entropy follows from concavity and the upper variability bound
+(Corollary~\ref{cor:S}). For closed spaces the axioms force the conjecture exactly for finitely many extreme points
+(Theorem~\ref{thm:class}). For quantum spaces the continuity of rotations is sufficient (Proposition~\ref{prop:rot}).
+
+\paragraph{Status of the proofs.} The topology $\tau_2$ on the density matrices of every finite dimension at least two, its axioms, and the facts that it is strictly finer,
+mixture complete and not compact are formalized in Lean, in \texttt{EnsembleSpace/FiniteQuantum/FinerTopology} of this repository. The
+theorems of Sections~\ref{sec:true}, \ref{sec:class} and~\ref{sec:restore} and the case $k>2$ are proved here by hand. The script checks their formulas and not
+the limit arguments.
+
+\paragraph{Approximate or conditional.} No step is approximate. Only the numbers of runs in Section~\ref{sec:ex} are orders of magnitude. The statements for infinite
+dimension are cited from \cite{ES4}. Remark~\ref{rem:sym} assumes a base of Borel sets.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Infinite dimension.} In finite dimension there is always a coarsest topology that satisfies the axioms. On the standard spaces there is one as well. Is
+  there one for every ensemble space? If so, the axiom could simply ask for it.
+\item \emph{Which points.} If $X$ is not closed, at which points do the axioms fix the topology? Theorem~\ref{thm:repair}(b) gives a sufficient condition. Is it
+  necessary?
+\item \emph{Finite verification.} Can the axiom of ensemble be sharpened so that an open set has to be established by finitely many runs with
+  a given reliability? Does this alone give $\tV$ in finite dimension?
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} Replace the conjecture by a proposition: \emph{Every finite-dimensional ensemble space has an affine, injective and
+continuous map $\iota_{\ens[a]}$ onto a bounded convex subset of $V_{\ens[a]}$. The topology of $V_{\ens[a]}$ also satisfies the axioms, with the same mixtures
+and entropy, and is the coarsest one that does. $\iota_{\ens[a]}$ is a topological embedding if and only if the topology of $\Ens$ is this one, and always if $\Ens$ is a
+polytope.} The disk refined by parabolic open sets can be referenced there, and the footnote on the continuity of the entropy can be answered for finite
+dimension.
+
+\begin{thebibliography}{9}
+\bibitem{ES1} R. Stephan, \emph{Affine and linear extensions of ensemble spaces},
+  \texttt{book-problems/ES1/ES1.tex} in this repository (2026).
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
+\end{thebibliography}
+
+\end{document}
