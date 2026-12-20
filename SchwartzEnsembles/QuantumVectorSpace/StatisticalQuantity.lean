@@ -596,8 +596,9 @@ theorem isEnsemble_id_iff [SecondCountableTopology H] {ρ : H →L[ℂ] H} :
   finiteness
 
 /-- **Corollary 3: the conjecture on a Hilbert space.** Let `F` be a function on the density
-operators of a separable Hilbert space that respects mixing and is continuous in trace norm. Then there is a
-bounded self-adjoint operator `S` with `F(ρ) = tr (S ρ)` for every density operator `ρ`. -/
+operators of a separable Hilbert space that respects mixing and is continuous in trace norm. Then
+there is a bounded self-adjoint operator `S` with `F(ρ) = tr (S ρ)` for every density operator
+`ρ`. -/
 theorem exists_eq_trace_mul [TopologicalSpace.SeparableSpace H] {F : (H →L[ℂ] H) → ℝ}
     (hF : ∀ ρ σ : H →L[ℂ] H, IsDensityOperator ρ → IsDensityOperator σ → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
       F ((t : ℂ) • ρ + ((1 - t : ℝ) : ℂ) • σ) = t * F ρ + (1 - t) * F σ)

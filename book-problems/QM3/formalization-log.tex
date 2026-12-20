@@ -46,8 +46,9 @@ positive generator $N$ do not characterize the ensembles, even if its powers gen
 momentum map $V$ to itself, then $V$ is the Schwartz space.
 
 Section~\ref{sec:op2} is on the follow-up note on statistical quantities
-(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Remark~4: the form of all statistical quantities on the ensembles over
-a quantum vector space, and the conjecture of the book for the density operators of a separable Hilbert space. Statement
+(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Theorem~7: the form of all statistical quantities on the
+ensembles over a quantum vector space, the conjecture of the book for the density operators of a separable Hilbert space, the
+effects of a random variable, and that every statistical quantity is the mean of the outcomes of a measurement. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -635,8 +636,9 @@ it fails for the ground state $h_0$.
 \section{QM3-op2: statistical quantities}\label{sec:op2}
 
 Statement numbers in this section are those of QM3-op2. The setting is that of Section~\ref{sec:op1}, with the same directory
-and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \lean{Topology} (Lemma~1) and
-\lean{StatisticalQuantity} (Theorem~2 to Remark~4).
+and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \lean{Topology} (Lemma~1),
+\lean{StatisticalQuantity} (Theorem~2 to Remark~4), \lean{RandomVariable} (Definition~5 and Lemma~6) and \lean{Means}
+(Theorem~7).
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -657,6 +659,22 @@ Theorem~2, $F(\rho)=\sum_ip_ib(\psi_i,\psi_i)$ & \lean{IsStateSpace.hasSum_of_eq
 Theorem~2, $F$ determines $b$ & \lean{IsStateSpace.inner_eq_of_eq_trace} \\
 Corollary~3 & \lean{exists_eq_trace_mul} \\
 Remark~4 & \lean{IsStateSpace.exists_eq_trace_of_continuous_traceTopology} \\
+Definition~5, random variable & \lean{IsRandomVariable}; the mean is $\int\lambda\,d\mu_\rho$, finite if
+  \lean{MeasureTheory.Integrable} \\
+$\operatorname{tr}(A\rho)$ for an ensemble & \lean{trMul} \\
+$\int f\,dE$ for bounded measurable $f$ & \lean{integralOp}, \lean{IsRandomVariable.integralOp_spec} \\
+Lemma~6, $\mu_\rho(B)=\operatorname{tr}(E(B)\rho)$ & \lean{effect}, \lean{IsRandomVariable.trMul_effect} \\
+Lemma~6, $0\le E(B)\le1$, $E(\R)=1$ & \lean{IsRandomVariable.effect_nonneg}, \lean{IsRandomVariable.effect_le_one},
+  \lean{IsRandomVariable.effect_univ} \\
+Lemma~6, $E(\bigcup_nB_n)=\sum_nE(B_n)$ & \lean{IsRandomVariable.hasSum_effect_apply} \\
+Lemma~6, $|\mu_\rho(B)-\mu_\sigma(B)|\le\frac12\|\rho-\sigma\|_1$ & \lean{IsRandomVariable.abs_measureReal_sub_le} \\
+Lemma~6, $A_n$ and Eq.~(1) & \lean{cutoffOp}, \lean{IsRandomVariable.norm_cutoffOp_sub_sq_le} \\
+Eq.~(1) for every bounded $f$ & \lean{IsRandomVariable.norm_integralOp_apply_sq_le} \\
+Theorem~7 & \lean{IsStateSpace.statisticalQuantity_iff_mean} \\
+Theorem~7, $\Rightarrow$ & \lean{IsStateSpace.continuous_mean}; $a(\rho)\le K\,M_C(\rho)$,
+  \lean{IsStateSpace.exists_le_of_nonneg} \\
+Theorem~7, $\Leftarrow$ & \lean{IsStateSpace.exists_isRandomVariable_mean}; the measurement \lean{discreteRV} \\
+countable mixtures of ensembles & \lean{IsStateSpace.exists_hasSum_ensembles} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -681,18 +699,47 @@ Remark~4 & \lean{IsStateSpace.exists_eq_trace_of_continuous_traceTopology} \\
 \item \emph{Corollary~3} is stated for functions on the density operators. $\Hil$ without defining observables is a quantum vector
   space (\lean{isStateSpace_id}), and every density operator is an ensemble over it (\lean{isEnsemble_id_iff}). Continuity is
   asked for sequences, which is the same for the trace norm.
+\item \emph{Definition~5.} A random variable is a map $\rho\mapsto\mu_\rho$ to probability measures on the Borel sets of $\R$ with
+  $\mu_{t\rho+(1-t)\sigma}=t\mu_\rho+(1-t)\mu_\sigma$. Mean and mean square are not separate definitions; they are the integrals
+  $\int\lambda\,d\mu_\rho$ and $\int\lambda^2d\mu_\rho$.
+\item \emph{Lemma~6, the operators $\int f\,dE$.} For every bounded measurable $f$, Theorem~2 with $C=I$ gives a bounded self-adjoint
+  operator $\int f\,dE$ with $\operatorname{tr}((\int f\,dE)\rho)=\int f\,d\mu_\rho$. It is unique (\lean{IsStateSpace.ext_of_trMul}), so it is
+  linear and monotone in $f$, and $\|\int f\,dE\|\le3\sup|f|$ (\lean{IsRandomVariable.norm_integralOp_le}). The note's $E(B)$ is
+  $\int 1_B\,dE$ and $A_n$ is $\int\lambda1_{|\lambda|\le n}\,dE$.
+\item \emph{Lemma~6, the sum} converges in the strong operator topology, unconditionally. On a unit vector $\psi\in V$ the remainder
+  $R$ satisfies $\|R\psi\|^2\le\bk\psi{R\psi}$, which is the measure of the remaining sets; on $\Hil$ the bound $\|R\|\le1$ extends it.
+\item \emph{Lemma~6, Eq.~(1).} The Cauchy--Schwarz step for step functions is a general lemma for finitely many positive operators with
+  sum at most one (\lean{ContinuousLinearMap.norm_sum_smul_apply_sq_le}). Lean proves
+  $\|(\int f\,dE)\psi\|^2\le\int f^2d\mu_{\rho_\psi}$ for every bounded measurable $f$ and unit vector $\psi\in V$, with the step
+  functions $\lfloor kf\rfloor/k$; Eq.~(1) is the case $f=\lambda1_{m<|\lambda|\le n}$.
+\item \emph{Theorem~7, $\Rightarrow$.} The note mixes the $\rho_k$ with the weights $q_k=c/a(\rho_k)$ and uses
+  $a(\rho)=\sum_kq_ka(\rho_k)$. Lean takes $q_k$ proportional to $2^{-k}/M_{B_k}(\rho_k)$ and only uses
+  $\rho=q_k\rho_k+(1-q_k)\tau_k$ with an ensemble $\tau_k$, so $a(\rho)\ge q_ka(\rho_k)\ge2^{k-1}$
+  (\lean{IsStateSpace.exists_le_of_nonneg}). The bound holds for every nonnegative function that respects mixing.
+\item \emph{Theorem~7, $\Leftarrow$, without the spectral theorem and without the coin.} The note measures $H_\pm$. Lean uses one
+  measurement with countably many outcomes. For a closed operator $T$ with the bounded approximations $T_n$
+  (\lean{LinearPMap.approx}) the increments $P_n=T_n^\dagger T_n-T_{n-1}^\dagger T_{n-1}$ are positive, and
+  $\sum_n\operatorname{tr}(P_n\rho)=\sum_ip_i\|T\psi_i\|^2$ (\lean{IsStateSpace.exists_increments}). The effects are $P_n/\lambda_n$ for $T=R\bar C$
+  with the outcome $\lambda_n=2^{n+2}(\|P_n\|+1)$, the same for $T=K^{1/2}\bar C$ with the outcome $-\lambda_n'$, and the rest with the
+  outcome~$0$. $K=\|G\|+1$, so $R\ge1$ and $R\bar C$ is closed (\lean{LinearPMap.IsClosed.compPMap}).
 \end{itemize}
 
 \paragraph{What the formalization says about the note.} No error was found. In (b)~$\Rightarrow$~(c) the same $C$ can be kept:
 if $|F(\rho)|\le K\,M_C(\rho)$, then $F(\rho)=\operatorname{tr}(G\,C\rho C^\dagger)$ with this $C$
 (\lean{IsStateSpace.exists_eq_trace_of_le}).
 
+One step of the proof of Theorem~7 is left implicit. Definition~5 asks $\rho\mapsto\mu_\rho$ to respect mixtures of two
+ensembles, so $a(\rho)=\sum_kq_ka(\rho_k)$ for a countable mixture is not part of the definition. It holds: by Lemma~6,
+$\mu_\rho(B)=\operatorname{tr}(E(B)\rho)=\sum_kq_k\mu_{\rho_k}(B)$, since the mixture converges in trace norm, and then monotone convergence
+gives the equation for $a$. Without it, the weights $q_k=c/a(\rho_k)$ of the note give only $a(\rho)\ge c$; with
+finite mixtures and $a\ge0$ they give $a(\rho)\ge\sum_{k\le n}q_ka(\rho_k)=nc$ for every $n$, which also suffices.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op2, Definition~5 to Example~13.
+\item QM3-op2, Theorem~8 to Example~13.
 \item QM3-op1, Proposition~14 for other Lie groups than the phase-space translations. The statements on $\Delta$ need a
   theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
