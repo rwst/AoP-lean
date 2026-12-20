@@ -46,9 +46,10 @@ positive generator $N$ do not characterize the ensembles, even if its powers gen
 momentum map $V$ to itself, then $V$ is the Schwartz space.
 
 Section~\ref{sec:op2} is on the follow-up note on statistical quantities
-(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Theorem~7: the form of all statistical quantities on the
+(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Proposition~10: the form of all statistical quantities on the
 ensembles over a quantum vector space, the conjecture of the book for the density operators of a separable Hilbert space, the
-effects of a random variable, and that every statistical quantity is the mean of the outcomes of a measurement. Statement
+effects of a random variable, that every statistical quantity is the mean of the outcomes of a measurement, that the quantities
+given by an operator are exactly the means with a finite mean square, the moments of generators, and the densities at a point. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -637,8 +638,9 @@ it fails for the ground state $h_0$.
 
 Statement numbers in this section are those of QM3-op2. The setting is that of Section~\ref{sec:op1}, with the same directory
 and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \lean{Topology} (Lemma~1),
-\lean{StatisticalQuantity} (Theorem~2 to Remark~4), \lean{RandomVariable} (Definition~5 and Lemma~6) and \lean{Means}
-(Theorem~7).
+\lean{StatisticalQuantity} (Theorem~2 to Remark~4), \lean{RandomVariable} (Definition~5 and Lemma~6), \lean{Means}
+(Theorem~7), \lean{Spread} (Theorem~8), \lean{Moments} (Corollary~9) and \lean{DensityAtPoint} (Proposition~10). The mean and the
+powers of a spectral measure are in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMoments}.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -675,6 +677,30 @@ Theorem~7, $\Rightarrow$ & \lean{IsStateSpace.continuous_mean}; $a(\rho)\le K\,M
   \lean{IsStateSpace.exists_le_of_nonneg} \\
 Theorem~7, $\Leftarrow$ & \lean{IsStateSpace.exists_isRandomVariable_mean}; the measurement \lean{discreteRV} \\
 countable mixtures of ensembles & \lean{IsStateSpace.exists_hasSum_ensembles} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op2 & Lean \\
+\midrule
+countable mixtures in a random variable & \lean{IsRandomVariable.eq_sum_pure} \\
+Theorem~8 & \lean{IsStateSpace.spread_tfae}; the form $b$ is \lean{formOf} \\
+Theorem~8, (b)$\Rightarrow$(c) & \lean{IsStateSpace.bound_of_isRandomVariable}; the vector $A\psi$ and Eq.~(2),
+  \lean{IsRandomVariable.exists_inner_eq} \\
+Theorem~8, (c)$\Rightarrow$(a) & \lean{IsStateSpace.exists_isObservable_of_bound} \\
+Theorem~8, (a)$\Rightarrow$(b), mean square $M_A(\rho)$ & \lean{IsObservable.exists_isRandomVariable}; $\hat A$ and $\mathcal K$,
+  \lean{LinearPMap.hermitianDilation}, \lean{diagEmbedding} \\
+Theorem~8, the least mean square & \lean{IsObservable.meanSq_le_lintegral} \\
+mean of a spectral measure & \lean{WOTSpectralMeasure.re_inner_maximalSpectralIntegral} \\
+Corollary~9 & \lean{IsStateSpace.moments_spectralRV}; $\mu_\rho$ is \lean{spectralRV} \\
+Corollary~9, $\int\lambda^{2k}d\mu_\rho=M_{X^k}(\rho)$ & \lean{IsStateSpace.lintegral_pow_spectralRV},
+  \lean{WOTSpectralMeasure.ofReal_norm_sq_iterate} \\
+Proposition~10, $F$ & \lean{IsStateSpace.exists_density} \\
+Proposition~10, observable iff $e=\bk w\cdot$ & \lean{IsStateSpace.density_isObservable_iff} \\
+Proposition~10, infinite mean square & \lean{IsStateSpace.density_lintegral_eq_top} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -722,6 +748,32 @@ countable mixtures of ensembles & \lean{IsStateSpace.exists_hasSum_ensembles} \\
   $\sum_n\operatorname{tr}(P_n\rho)=\sum_ip_i\|T\psi_i\|^2$ (\lean{IsStateSpace.exists_increments}). The effects are $P_n/\lambda_n$ for $T=R\bar C$
   with the outcome $\lambda_n=2^{n+2}(\|P_n\|+1)$, the same for $T=K^{1/2}\bar C$ with the outcome $-\lambda_n'$, and the rest with the
   outcome~$0$. $K=\|G\|+1$, so $R\ge1$ and $R\bar C$ is closed (\lean{LinearPMap.IsClosed.compPMap}).
+\item \emph{Theorem~8} is stated with $F(\rho)=\operatorname{tr}(G\,C\rho C^\dagger)$ as in Theorem~2 and the form
+  $b(\varphi,\psi)=\bk{C\varphi}{G\,C\psi}$; it does not depend on $C$ and $G$ (\lean{IsStateSpace.inner_eq_of_eq_trace}). In (b) the
+  mean square is $\int\lambda^2d\mu_\rho$; the mean is then defined too.
+\item \emph{Theorem~8, (b)$\Rightarrow$(c).} One lemma does the work: if the mean is $b(\psi,\psi)$ on the pure states and the mean
+  square on one pure state $\psi$ is finite, then $A_n\psi\to y$ with $\|y\|^2\le\int\lambda^2d\mu_{\rho_\psi}$ and
+  $b(\cdot,\psi)=\bk\cdot y$ (\lean{IsRandomVariable.exists_inner_eq}). The convergence $\bk\varphi{A_n\psi}\to b(\varphi,\psi)$ is
+  by polarization from $\bk\chi{A_n\chi}=\int\lambda1_{|\lambda|\le n}d\mu_{\rho_\chi}\to\int\lambda\,d\mu_{\rho_\chi}$ (dominated
+  convergence). The same lemma gives the least mean square and the last part of Proposition~10.
+\item \emph{Theorem~8, (c)$\Rightarrow$(a).} The Riesz theorem is applied to $\varphi\mapsto\overline{b(\varphi,\psi)}$, which is
+  bounded on the dense range of $V$ (\lean{exists_inner_eq_of_norm_le}, from \lean{LinearMap.exists_continuousLinearMap_comp_eq}).
+\item \emph{Theorem~8, (a)$\Rightarrow$(b).} The note cites a self-adjoint extension in a larger space and remarks that $\mathcal K=\Hil\oplus\Hil$
+  will do. Lean takes the Hermitian dilation $D=\left(\begin{smallmatrix}0&\bar A^\dagger\\\bar A&0\end{smallmatrix}\right)$ on
+  $\Hil\oplus\Hil$ (TauCeti), self-adjoint because $\bar A$ is closed and densely defined, and the isometry
+  $\iota\psi=(\psi,\psi)/\sqrt2$. Since $A\subseteq\bar A\subseteq\bar A^\dagger$, $D\iota\psi=\iota A\psi$ for $\psi\in V$. The
+  random variable is $\mu_\rho(B)=\operatorname{tr}(\iota^\dagger P(B)\iota\,\rho)$ with the spectral measure $P$ of $D$
+  (PhyslibAlpha), written as $\sum_ip_i\langle\iota\psi_i,P(B)\iota\psi_i\rangle$ (\lean{ensembleMeasure}). Its mean and mean square on
+  $\iota\psi$ are $\operatorname{Re}\bk{\iota\psi}{D\iota\psi}$ and $\|D\iota\psi\|^2$; the mean is not in PhyslibAlpha and is proved
+  by polarization for bounded spectral integrals and the truncations (\lean{WOTSpectralMeasure.re_inner_boundedIntegral}).
+\item \emph{Corollary~9.} The note's $\int\lambda^{2k}d\mu_{\rho_\psi}=\|X^k\psi\|^2$ is proved from $\mu_{Tx}=\lambda^2\mu_x$ for the
+  spectral measures of $x$ and $Tx$ (\lean{WOTSpectralMeasure.diagonalMeasure_maximalSpectralIntegral}), by induction. The moment
+  $\int\lambda^kd\mu_\rho$ is the mean of the random variable $\rho\mapsto\mu_\rho\circ(\lambda^k)^{-1}$ (\lean{IsRandomVariable.map}),
+  and Theorem~7 applies, as in the note.
+\item \emph{Proposition~10.} A continuous linear functional is a linear $e:V\to\mathbb C$ that is continuous for the topology of $V$.
+  $F$ is defined as $\operatorname{Re}\operatorname{tr}(G\,B\rho B^\dagger)$ with $e(\psi)=\bk u{B\psi}$ and $G=|u\rangle\langle u|$; then
+  $F(\rho)=\sum_ip_i|e(\psi_i)|^2$ for every decomposition, so $F$ respects mixing (\lean{IsStateSpace.respectsMixing_of_hasSum}).
+  The hypothesis $e\neq0$ is not used.
 \end{itemize}
 
 \paragraph{What the formalization says about the note.} No error was found. In (b)~$\Rightarrow$~(c) the same $C$ can be kept:
@@ -734,12 +786,21 @@ $\mu_\rho(B)=\operatorname{tr}(E(B)\rho)=\sum_kq_k\mu_{\rho_k}(B)$, since the mi
 gives the equation for $a$. Without it, the weights $q_k=c/a(\rho_k)$ of the note give only $a(\rho)\ge c$; with
 finite mixtures and $a\ge0$ they give $a(\rho)\ge\sum_{k\le n}q_ka(\rho_k)=nc$ for every $n$, which also suffices.
 
+The same step is used without comment in Theorem~8 and Proposition~10. That every random variable with the mean $F$ has a mean
+square of at least $M_A(\rho)$ is proved in the note on pure states, by (2). For a mixed $\rho$ it needs
+$\int\lambda^2d\mu_\rho=\sum_ip_i\int\lambda^2d\mu_{\rho_{\psi_i}}$ for a countable decomposition, and the last part of
+Proposition~10 needs that a finite mean square on $\rho$ gives a finite one on each $\psi_i$ with $p_i>0$. Both follow from
+$\mu_\rho=\sum_ip_i\mu_{\rho_{\psi_i}}$, which holds by Lemma~6 (\lean{IsRandomVariable.eq_sum_pure}). In (b)$\Rightarrow$(c) of Theorem~8
+the note goes from $\bk\psi{A_n\psi}\to b(\psi,\psi)$ to $\bk\varphi{A_n\psi}\to b(\varphi,\psi)$; this is polarization, and it uses
+the means on the states $\varphi\pm\psi$ and $\varphi\pm i\psi$, which exist because $F$ is a mean on every ensemble. In
+Proposition~10 that $\sum_ip_i|e(\psi_i)|^2$ does not depend on the decomposition is left implicit; it is the trace formula above.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op2, Theorem~8 to Example~13.
+\item QM3-op2, Examples~11 to~13.
 \item QM3-op1, Proposition~14 for other Lie groups than the phase-space translations. The statements on $\Delta$ need a
   theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
