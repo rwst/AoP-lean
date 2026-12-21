@@ -1,0 +1,598 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{url}
+\def\UrlBreaks{\do\-\do\/\do\_\do\.}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\hull}{\operatorname{hull}}
+\newcommand{\shull}{\operatorname{hull}_\sigma}
+\newcommand{\chull}{\operatorname{hull}_c}
+\newcommand{\frc}{\operatorname{frac}}
+\newcommand{\fcap}{\operatorname{fcap}}
+\newcommand{\sep}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\cone}{C}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\proj}[1]{|#1\rangle\langle#1|}
+
+\title{Simplexes, Choquet simplexes and the continuity of the fraction:\\ three conjectures on ensemble spaces}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{21 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove three conjectures of the chapter \emph{Ensemble spaces} of the book \emph{Assumptions of Physics}. (1) A
+Choquet simplex is monodecomposable. The reason is physical: if two ensembles always have a largest common part, then
+every portion of a mixture is made of portions of what was mixed. Compactness is not needed, so the classical spaces are
+included. (2) A finite-dimensional separately monodecomposable space is a simplex. The converse holds as well, so simplexes can be
+defined without affine independence. For closed spaces monodecomposability alone is sufficient. (3) In finite dimension the
+fraction $\frc_{\ens}(\ens[a])$ is continuous in both arguments together, for $\ens$ in the algebraic interior and
+\emph{every} $\ens[a]$. We give an explicit formula for the fraction and bounds for its changes. The third result is sharp: at $\ens[a]=\ens$ the fraction is
+continuous if and only if $\ens$ is an internal point, and no choice of the topology changes this. It also answers, in finite dimension, an open question of
+the book on the fraction capacity of the $\sigma$-hull. The proofs of the three conjectures are formalized in Lean. All results are exact.
+\end{abstract}
+
+\section{The problem and the answer}
+
+An ensemble is a \emph{component} of another one if it can be a part of the mixture that prepares it. Two ensembles are \emph{separate}, $\ens[a]\sep\ens[b]$, if
+they have no common component. The book calls an ensemble \emph{decomposable} if it is a mixture of two distinct ensembles, \emph{separately decomposable} if it is
+a mixture of two separate ones, and \emph{multidecomposable} if
+$\ens=p\ens[a]_1+\bar p\ens[a]_2=\lambda\ens[b]_1+\bar\lambda\ens[b]_2$ with $\ens[a]_1\sep\ens[b]_1$ and $\ens[a]_1\sep\ens[b]_2$ (all
+coefficients in $(0,1)$). A space is \emph{separately decomposable} if every decomposable ensemble is, \emph{monodecomposable} if no decomposable ensemble is
+multidecomposable, and \emph{separately monodecomposable} if it is both. The \emph{fraction} is
+$\frc_{\ens}(\ens[a])=\sup\{p\in[0,1]:\ \ens=p\ens[a]+\bar p\ens[b]\text{ for some }\ens[b]\in\Ens\}$. The conjectures are:
+\begin{quote}
+\textbf{Conjecture A} (\lbl{em-es-conjChoquetSimplexMonodecomposable}). A Choquet simplex is monodecomposable.
+
+\textbf{Conjecture B} (\lbl{em-es-conjSimplexMonodecomposable}). A finite-dimensional separately monodecomposable convex space is a simplex.
+
+\textbf{Conjecture C} (section \emph{Fraction capacity}). In finite dimensions, the fraction $\frc_{\ens}(\ens[a])$ is a continuous function both in $\ens[a]$ and
+$\ens$ in the algebraic interior.
+\end{quote}
+The book writes that B ``would allow us to define a simplex without the notion of affine independence'', and it is interested in A because it looks for a characterization
+that extends to infinite dimension. Physically A and B ask which property of the mixtures distinguishes classical ensembles. C asks where a small change of a preparation has a small effect on
+the part that another preparation can have in it.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{Conjecture A is true} (Theorem~\ref{thm:A}). It needs only that two weighted ensembles always have a largest common part. The space need not be compact, so the
+  theorem covers the discrete and continuous classical spaces, and shows that quantum spaces do not have such common parts (Corollary~\ref{cor:A}).
+\item \emph{Conjecture B is true, with the converse} (Theorem~\ref{thm:B}). A finite-dimensional ensemble space is a simplex if and only if it is separately decomposable and
+  monodecomposable. The three hypotheses are independent (Section~\ref{sec:hyp}). If the space is closed, one of them is automatic: it is a simplex if and only if it is
+  monodecomposable (Proposition~\ref{prop:closed}).
+\item \emph{What B does not fix.} The mixtures are those of finitely many classical outcomes, but the entropy can be a different one. It is the classical one, up to the entropies of the
+  outcomes, if the extreme points are mutually exclusive (Corollary~\ref{cor:entropy}).
+\item \emph{Conjecture C is true, and more} (Theorem~\ref{thm:C}). The fraction is continuous in the pair $(\ens,\ens[a])$ if $\ens$ is internal. $\ens[a]$ need not be. The fraction is $1/(1+h)$, where $h$ is the amount
+  of other preparations needed per unit of $\ens[a]$. If $\ens$ is at distance $r$ from the boundary, a change of $\ens[a]$ by $\delta$ changes the fraction by at most $\delta/r$
+  (Proposition~\ref{prop:rate}).
+\item \emph{C is sharp} (Proposition~\ref{prop:sharp}). If $\ens$ is not internal, $\ens[a]\mapsto\frc_{\ens}(\ens[a])$ is not continuous at $\ens[a]=\ens$, in any ensemble space and for any
+  topology that satisfies the axioms. In infinite dimension C fails even at internal points. What remains true in every ensemble space is stability under small
+  \emph{relative} changes (Proposition~\ref{prop:relative}).
+\item \emph{A consequence.} For an internal $\ens$ in finite dimension $\fcap_{\ens}(\hull(A))=\fcap_{\ens}(\shull(A))=\fcap_{\ens}(\chull(A))$ for every set $A$
+  (Corollary~\ref{cor:fcap}). The book asks this for the first two and for internal $A$.
+\end{enumerate}
+Every formula marked \chk{} is verified in exact arithmetic by \texttt{ESC3-check.py}. Section~\ref{sec:settled} lists what is formalized in Lean.
+
+\section{Notation and units}\label{sec:not}
+
+We use the conventions of the book: $\bar p=1-p$, ensembles are $\ens,\ens[a],\dots\in\Ens$, logarithms are in base two. The problems concern statistics only: no dimensional constant such
+as $c$ or $\hbar$ enters, and the only unit is that of the entropy.
+
+\paragraph{Symbols of the book.} $\sep$, $\frc$, $\fcap$, $\hull$, $\shull$, $\chull$ are those of the book, and $I(p)$ is $I(p,\bar p)$. The book embeds $\Ens$ in the affine extension $A_{\Ens}$. We place $A_{\Ens}$ in the vector space $W$
+as the elements with $m=1$. This is the linear extension of \cite[Thm.~3, Thm.~4]{ES1}. An ensemble is its own weighted ensemble of amount one. For a reference $\ens[a]$ we have $W\cong V_{\ens[a]}\oplus\mathbb R$ by
+$r\ens[b]\mapsto(r(\ens[b]-\ens[a]),r)$. So $\dim W=\dim\Ens+1$. In the classical case $W$ consists of signed measures and in the quantum case of self-adjoint operators.
+
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{10.4cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens,\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ q,\ \lambda & mixing coefficient: probability that a procedure is selected & 1\\
+r\ens[a] & weighted ensemble: $\ens[a]$ run on a relative amount $r\ge0$ of the trials (a beam of relative intensity $r$) & --\\
+W,\ m & vector space of the differences of weighted ensembles; $m$ is the total amount, $m(r\ens[a])=r$ & --, 1\\
+\cone & the weighted ensembles as a subset of $W$ & --\\
+x\le y & $y-x\in\cone$: $x$ is a part of $y$ & --\\
+x\wedge y & largest common part of $x$ and $y$, if it exists & --\\
+F_{\ens} & span of the components of $\ens$: the directions in which $\ens$ can be varied both ways & --\\
+\frc_{\ens}(\ens[a]) & fraction: largest share of $\ens[a]$ in a preparation of $\ens$ & 1\\
+\fcap_{\ens}(A) & fraction capacity: $\sup$ of $\frc_{\ens}$ on $\hull(A)$, and $0$ for $A=\emptyset$ & 1\\
+h_{\ens}(\ens[a]) & amount of other preparations needed per unit of $\ens[a]$ to prepare $\ens$ & 1\\
+V,\ |\cdot| & space of the differences $r(\ens[a]-\ens[b])$; a norm on it, for instance the one for which $|\ens[a]-\ens[b]|$ is the mixing distance
+  \cite[Prop.~7]{ES4} & --, 1\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p),\ H(p) & entropy of a random selection with probabilities $(p,\bar p)$, or $(p_i)$ & bit\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{What is used.}
+\begin{enumerate}
+\item[(A)] $\Ens$ is cancellative (\lbl{pm-es-ensembleSpaceCancellative}). This is the only role of the entropy in Conjectures A and B, and it gives the space $W$.
+\item[(B)] A space is monodecomposable if and only if mixtures preserve separateness: $\ens\sep\ens[a]$ and $\ens\sep\ens[b]$ imply $\ens\sep p\ens[a]+\bar p\ens[b]$
+  (\lbl{pm-es-monodecomposableMixtures}). An ensemble is an extreme point if and only if it is not decomposable, and distinct extreme points are separate.
+\item[(C)] For Conjecture C only: if $\Ens$ is finite-dimensional, the embedding $\iota$ into $V$ is continuous (\lbl{pm-es-affineEmbeddingContFinDim}). Its inverse need not be continuous at the boundary
+  \cite{ESC2}. We do not use it.
+\end{enumerate}
+The book omits the definition of a Choquet simplex. We use the standard one (Definition~\ref{def:choquet}). For compact convex sets in a metrizable locally convex space it is equivalent to the
+uniqueness of the decomposition into extreme points, which is the theorem \lbl{pm-es-ChoquetUniqueness} of the book.
+
+\section{Parts of an ensemble}\label{sec:parts}
+
+The statement ``$\ens[b]$ is a component of $\ens[a]$'' hides a mixing coefficient and a rest. With weighted ensembles both disappear.
+
+\begin{lemma}\label{lem:comp}
+Let $r\ge0$, $t>0$ and $\ens[a],\ens[b]\in\Ens$. If $t\ens[b]\le r\ens[a]$, then $\ens[b]$ is a component of $\ens[a]$. Conversely, if $\ens[b]$ is a component of $\ens[a]$, then $t\ens[b]\le\ens[a]$ for some $t>0$.
+Consequently a component of a component is a component.
+\end{lemma}
+
+\begin{proof}
+Let $r\ens[a]-t\ens[b]=s\ens[x]$ with $s\ge0$. Comparing amounts, $r=t+s>0$, and
+\begin{equation}\label{eq:comp}
+\ens[a]=\tfrac tr\,\ens[b]+\big(1-\tfrac tr\big)\ens[x]\qquad\chk .
+\end{equation}
+Conversely, $\ens[a]=p\ens[b]+\bar p\ens[x]$ with $p>0$ gives $\ens[a]-p\ens[b]=\bar p\ens[x]\in\cone$. If $s\ens[c]\le\ens[b]$ and $t\ens[b]\le\ens[a]$, then
+$ts\,\ens[c]\le t\ens[b]\le\ens[a]$, because sums and non-negative multiples of elements of $\cone$ are in $\cone$.
+\end{proof}
+
+So $x\le y$ is the relation ``is a part of'', with the amounts counted. The book remarks that ``being a component of'' is not a partial order, because two ensembles can be components of each other. With the amounts included it is one: $x\le y\le x$ gives
+$x=y$, since only the zero element of $\cone$ has amount zero.
+
+\section{Choquet simplexes are monodecomposable}\label{sec:A}
+
+\begin{definition}\label{def:choquet}
+$\Ens$ has \emph{largest common parts} if any two elements $x,y\in W$ have a greatest lower bound $x\wedge y$: $x\wedge y\le x$, $x\wedge y\le y$, and every $z\in W$ with $z\le x$ and $z\le y$ satisfies
+$z\le x\wedge y$. (Then $-((-x)\wedge(-y))$ is the least upper bound, and $W$ is a lattice.) A \emph{Choquet simplex} is a compact $\Ens$ with largest common parts \cite[Sec.~10, p.~52]{Phelps}.
+\end{definition}
+
+In a classical space $x\wedge y$ is the pointwise minimum of the two densities: the part of the counts on which both agree.
+
+\begin{lemma}[Portions of a pooled beam]\label{lem:riesz}
+Let $\Ens$ have largest common parts, $x,y_1,y_2\in\cone$ and $x\le y_1+y_2$. Then $x=u+v$ with $0\le u\le y_1$ and $0\le v\le y_2$.
+\end{lemma}
+
+\begin{proof}
+Let $u=x\wedge y_1$ and $v=x-u$. Since $0\le x$ and $0\le y_1$, we have $0\le u$. By definition $u\le y_1$ and $u\le x$, so $v\ge0$. Finally $x-y_2\le x$ because $y_2\ge0$, and $x-y_2\le y_1$ by hypothesis.
+So $x-y_2\le u$, which is $v\le y_2$. In the classical case this is $u=\min(x,y_1)$, $v=x-u$ \chk.
+\end{proof}
+
+This is the decomposition lemma for vector lattices \cite[Lemma~10.1(iii), p.~53]{Phelps}. Pool two beams and select from the pooled beam a portion. The lemma says that the portion consists of a portion of the first beam and a portion of the second.
+
+\begin{theorem}[Conjecture A]\label{thm:A}
+If $\Ens$ has largest common parts, then mixtures preserve separateness in $\Ens$, and $\Ens$ is monodecomposable. In particular every Choquet simplex is monodecomposable.
+\end{theorem}
+
+\begin{proof}
+Let $\ens\sep\ens[a]$ and $\ens\sep\ens[b]$, and suppose that $\ens$ and $p\ens[a]+\bar p\ens[b]$ have a common component $\ens[c]$. By Lemma~\ref{lem:comp} there is $t>0$, the smaller of two numbers, with
+\[
+t\ens[c]\le\ens\qquad\text{and}\qquad t\ens[c]\le p\ens[a]+\bar p\ens[b].
+\]
+By Lemma~\ref{lem:riesz}, $t\ens[c]=u+v$ with $0\le u\le p\ens[a]$ and $0\le v\le\bar p\ens[b]$. The amount of $u+v$ is $t>0$, so one of the two is not zero, say $u=s\ens[d]$ with $s>0$. (The other case is the same with $\ens[b]$ for $\ens[a]$.) From
+$s\ens[d]\le p\ens[a]$ and Lemma~\ref{lem:comp}, $\ens[d]$ is a component of $\ens[a]$. From $s\ens[d]\le t\ens[c]\le\ens$ it is a component of $\ens$. This contradicts $\ens\sep\ens[a]$. So mixtures preserve
+separateness, and (B) gives the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:A}
+(a) The discrete and continuous classical spaces have largest common parts, so they are monodecomposable, compact or not. (b) A quantum space of dimension at least two does not have largest common parts.
+\end{corollary}
+
+\begin{proof}
+(a) $W$ consists of the signed measures $w$ for which $|w|$ has finite entropy \cite[Prop.~9]{ES1}. If $x$ and $y$ are in $W$, so is the pointwise minimum, because $|\min(x,y)|\le|x|+|y|$, and it is the greatest lower bound. (b) The book proves that in quantum spaces
+mixtures do not preserve separateness.
+\end{proof}
+
+\paragraph{Why it fails for a qubit.} Mix $\ket0$ and $\ket1$ with equal weights. The result is also the equal mixture of $\ket\pm=(\ket0\pm\ket1)/\sqrt2$ \chk, so half of the beam can be regarded as prepared in $\ket+$. But no portion of $\ket+$ is
+composed of a portion of $\ket0$ and one of $\ket1$: $t\proj+=\alpha\proj0+\beta\proj1$ has only the solution $t=\alpha=\beta=0$ \chk. In a space with largest common parts, a statement such as ``this part of the beam came from the first
+source'' is meaningful for every part of the beam that one can specify. In a quantum space it is not.
+
+\paragraph{Classicality without outcomes.} The hypothesis refers neither to extreme points nor to a sample space. So it applies to the continuous classical space, where the measures concentrated at a point are not ensembles and the usual Choquet theory does not apply,
+as the book notes. The book's proof with supports, that classical mixtures preserve separateness, is the classical case of the argument.
+
+\section{Finite-dimensional simplexes}\label{sec:B}
+
+A \emph{simplex} is the hull of a finite, non-empty, affinely independent set of ensembles. All ensembles have amount one. So if $\ens=\sum_ir_i\ens[a]_i$ in $W$, then $\sum_ir_i=1$: affine independence in $\Ens$ is linear independence
+in $W$.
+
+\subsection{The theorem}
+
+\begin{theorem}[Conjecture B, with the converse]\label{thm:B}
+A finite-dimensional ensemble space is a simplex if and only if it is separately decomposable and monodecomposable.
+\end{theorem}
+
+The two hypotheses have separate roles. The first gives enough extreme points, the second makes them independent.
+
+\begin{proposition}\label{prop:hull}
+A finite-dimensional separately decomposable $\Ens$ is the hull of its extreme points.
+\end{proposition}
+
+\begin{proof}
+For $\ens\in\Ens$ let $F_{\ens}=\{w\in W:\ -t\ens\le w\le t\ens\text{ for some }t\ge0\}$. This is a linear subspace of $W$. It has these properties:
+\begin{enumerate}
+\item[(i)] An ensemble $\ens[a]$ is in $F_{\ens}$ if and only if it is a component of $\ens$. If $\ens[a]\le t\ens$, Lemma~\ref{lem:comp} applies. Conversely $s\ens[a]\le\ens$ with $s>0$ gives $-\frac1s\ens\le0\le\ens[a]\le\frac1s\ens$.
+\item[(ii)] If $\ens[a]$ is a component of $\ens$, then $F_{\ens[a]}\subseteq F_{\ens}$: from $\ens[a]\le s\ens$ and $\pm w\le t\ens[a]$ we get $\pm w\le ts\ens$.
+\item[(iii)] If $\ens[a]$ and $\ens[b]$ are separate components of $\ens$, then $F_{\ens[a]}\ne F_{\ens}$: $\ens[b]$ is in $F_{\ens}$ by (i). If it were in $F_{\ens[a]}$, it would be a component of $\ens[a]$, and the two would have a common component.
+\end{enumerate}
+We prove by induction on $\dim F_{\ens}$ that $\ens$ is a finite mixture of extreme points. If $\ens$ is not extreme, it is decomposable, hence $\ens=p\ens[a]+\bar p\ens[b]$ with $p\in(0,1)$ and $\ens[a]\sep\ens[b]$. By (ii) and (iii) both
+$\dim F_{\ens[a]}$ and $\dim F_{\ens[b]}$ are smaller than $\dim F_{\ens}$. So $\ens[a]$ and $\ens[b]$ are finite mixtures of extreme points, and $\ens$ is one too.
+\end{proof}
+
+\begin{proposition}\label{prop:indep}
+Let $\Ens$ be monodecomposable, of any dimension. Then its extreme points are affinely independent.
+\end{proposition}
+
+\begin{proof}
+Suppose there is a relation $\sum_ig_i\ens[x]_i=0$ in $W$ between finitely many distinct extreme points, with some $g_i\ne0$. Changing all signs if necessary, let $g_1>0$. With $g^\pm=\max(\pm g,0)$ the relation is
+\begin{equation}\label{eq:relation}
+g_1\ens[x]_1+\sum_{j\ne1}g_j^+\ens[x]_j=\sum_{j\ne1}g_j^-\ens[x]_j=q\,\ens[u]\qquad\chk .
+\end{equation}
+The amount $q$ is at least $g_1>0$, so $\ens[u]$ is a mixture of the $\ens[x]_j$ with $j\ne1$. Now $\ens[x]_1$ is separate from every $\ens[x]_j$, $j\ne1$, because distinct extreme points are separate. Mixtures preserve separateness by
+(B), so, adding one $\ens[x]_j$ after the other, $\ens[x]_1\sep\ens[u]$. But~\eqref{eq:relation} says $g_1\ens[x]_1\le q\ens[u]$, and $\ens[x]_1$ is a component of $\ens[u]$ by Lemma~\ref{lem:comp}. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+($\Leftarrow$) By Proposition~\ref{prop:indep} the extreme points are linearly independent in $W$. So there are at most $\dim\Ens+1$ of them. By Proposition~\ref{prop:hull} their hull is $\Ens$, which is not empty. So $\Ens$ is a simplex.
+
+($\Rightarrow$) Let $\Ens=\hull(\{\ens[x]_1,\dots,\ens[x]_n\})$ with affinely independent $\ens[x]_i$. They are a basis of $W$, and $w=\sum_iw_i\ens[x]_i$ is in $\cone$ if and only if all $w_i\ge0$. So $x\wedge y$ exists: its coordinates are
+$\min(x_i,y_i)$. By Theorem~\ref{thm:A}, $\Ens$ is monodecomposable. A component of an ensemble has non-zero coordinates only where the ensemble has them. So the only component of $\ens[x]_i$ is itself. Let
+$\ens=\sum_ic_i\ens[x]_i$ be decomposable. Then $\ens$ is none of the $\ens[x]_i$, and some $c_i$ is in $(0,1)$, say $c_1$. Then
+\begin{equation}\label{eq:split}
+\ens=c_1\ens[x]_1+\bar c_1\ens[y],\qquad \ens[y]=\sum_{i\ge2}\frac{c_i}{\bar c_1}\,\ens[x]_i\qquad\chk,
+\end{equation}
+and $\ens[x]_1\sep\ens[y]$, because $\ens[x]_1$ is not a component of $\ens[y]$. So $\ens$ is separately decomposable.
+\end{proof}
+
+\paragraph{Meaning.} The book describes the idea as follows: if we start breaking an ensemble into separate components, we may take different paths, but we reach the same final decomposition. In finite dimension the proof makes this precise. Every separate splitting reduces the number
+$\dim F_{\ens}$ of independent ways in which the ensemble can be varied, so the process ends after finitely many steps, with preparations that cannot be split. Because no two paths may conflict, the final preparations are independent, and there are $\dim F_{\ens}$ of them. So a finite-dimensional theory in which preparations can be
+split without conflict is the theory of finitely many mutually separate outcomes and their probabilities $c_i$.
+
+\subsection{Which hypotheses are needed}\label{sec:hyp}
+
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+space & finite dim. & separately dec. & monodec. & simplex\\
+\hline
+open disk & yes & no & yes & no\\
+cut triangle (\lbl{pm-es-cutTriangle}) & yes & yes & no & no\\
+continuous classical space & no & yes & yes & no\\
+\hline
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item The \emph{open disk} is the set of the strictly mixed states in a central section of the Bloch ball: a laboratory whose sources always have some noise. All its points are internal. So any two ensembles have a common component, no two are separate, and the
+  condition for a multidecomposition is never satisfied. But no ensemble is separately decomposable, and there are no extreme points.
+\item The \emph{cut triangle} has the extreme points $\ens[a]=[\frac12,\frac12,0]$, $\ens[b]=[\frac12,0,\frac12]$, $[2]=[0,1,0]$, $[3]=[0,0,1]$ with the relation $2\ens[a]+[3]=2\ens[b]+[2]$ \chk. The book's
+  $\ens[c]=\frac23\ens[a]+\frac13[3]=\frac23\ens[b]+\frac13[2]=[\frac13,\frac13,\frac13]$ \chk{} is multidecomposable.
+\item The \emph{continuous classical space} is separately decomposable (as the book proves) and monodecomposable (Corollary~\ref{cor:A}), and has no extreme points.
+\end{enumerate}
+
+\begin{proposition}\label{prop:closed}
+Let $\Ens$ be finite-dimensional and closed in $W$. Then $\Ens$ is separately decomposable. So the following are equivalent: $\Ens$ is a simplex; $\Ens$ is monodecomposable; $\Ens$ has largest common parts.
+\end{proposition}
+
+\begin{proof}
+$\Ens$ is bounded \cite[Thm.~1(d)]{ESC2}, hence compact, and every $\ens$ is a finite mixture of extreme points (Minkowski). Let $\ens$ be decomposable and $\ens[x]$ one of these extreme points with a positive coefficient. Then $\ens[x]\ne\ens$ is a component of $\ens$, so the segment from $\ens[x]$ to $\ens$ can be extended
+beyond $\ens$. Let $\ens[b]$ be its last point in $\Ens$. Then $\ens=p\ens[x]+\bar p\ens[b]$ with $p\in(0,1)$. If $\ens[x]$ were a component of $\ens[b]$, the segment could be extended beyond $\ens[b]$. So it is not, and since $\ens[x]$ has only itself as component,
+$\ens[x]\sep\ens[b]$. In the cut triangle this construction is \chk. The equivalences are now Theorem~\ref{thm:B}, its proof (a simplex has largest common parts), and Theorem~\ref{thm:A}.
+\end{proof}
+
+So in finite dimension the converse of Conjecture~A is true as well, for compact spaces. That a finite-dimensional compact set with largest common parts is a simplex is standard \cite[Prop.~10.10, p.~62]{Phelps}. New is that the condition on separateness is sufficient.
+
+\subsection{What the theorem does not fix: the entropy}
+
+Separateness uses only the mixtures. Orthogonality uses the entropy, and it is stronger. The book's example \lbl{pm-es-nonorthogonalSimplex} is a triangle with an admissible entropy whose extreme points are not all orthogonal. By Theorem~\ref{thm:B} it is separately monodecomposable. So the
+property characterizes the classical \emph{mixtures} and not the classical entropy.
+
+\begin{corollary}\label{cor:entropy}
+Let $\Ens$ be a finite-dimensional separately monodecomposable ensemble space with the extreme points $\ens[x]_1,\dots,\ens[x]_n$. Its topology is the usual one of the probabilities $(c_i)$. If the extreme points are pairwise orthogonal, then
+\begin{equation}\label{eq:entropy}
+S\Big(\sum_ic_i\ens[x]_i\Big)=H(c)+\sum_ic_i\,S(\ens[x]_i).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+$\Ens$ is a polytope, so the axioms determine the topology \cite[Thm.~6(a)]{ESC2}. For the entropy we use induction on the number of non-zero $c_i$. One term is trivial. Otherwise use~\eqref{eq:split}. Mixtures preserve orthogonality, so $\ens[x]_1$ is orthogonal to
+$\ens[y]$, and $S(\ens)=I(c_1)+c_1S(\ens[x]_1)+\bar c_1S(\ens[y])$. With $H(c)=I(c_1)+\bar c_1H(c_2/\bar c_1,\dots,c_n/\bar c_1)$ \chk{} the claim follows.
+\end{proof}
+
+So the finite discrete classical spaces are characterized without outcomes: \emph{finite-dimensional, separately decomposable, monodecomposable, with orthogonal extreme points.} The numbers $S(\ens[x]_i)$ remain free. They are the variability inside each outcome, for instance the logarithm of the count of
+states of a cell. For the standard case they are equal, and with a suitable choice of the zero they vanish.
+
+\section{The fraction}\label{sec:C}
+
+\subsection{Continuity}
+
+\begin{theorem}[Conjecture C]\label{thm:C}
+Let $\Ens$ be a finite-dimensional ensemble space. Then the function $(\ens,\ens[a])\mapsto\frc_{\ens}(\ens[a])$ on $\Ens\times\Ens$ is continuous at every pair for which $\ens$ is an internal point.
+\end{theorem}
+
+We regard $\Ens$ as a convex set in the finite-dimensional space $V$, which is possible by the embedding of the book. The book has shown that there are internal points. They are exactly the interior points of $\Ens$ in $V$. Indeed, if $\ens$ is an interior point and $\ens[a]\in\Ens$, then
+$\ens[b]=\ens+s(\ens-\ens[a])\in\Ens$ for small $s>0$, and $\ens=\frac s{1+s}\ens[a]+\frac1{1+s}\ens[b]$. Conversely, $\Ens$ spans $V$ and so contains a simplex with an interior point $\ens[z]$. If $\ens$ is internal, $\ens=p\ens[z]+\bar p\ens[b]$ with $p>0$, and with a
+small ball $U\subseteq\Ens$ around $\ens[z]$ the set $pU+\bar p\ens[b]\subseteq\Ens$ is a ball around $\ens$. We use a standard fact on convex sets: if $\ens$ is an interior point and $\ens[b]$ a point of the closure, all points of the segment between them except possibly $\ens[b]$ are interior points.
+
+\begin{proof}
+For $q\in(0,1)$ let
+\begin{equation}\label{eq:y}
+y_q(\ens,\ens[a])=\ens+\frac q{\bar q}\,(\ens-\ens[a])\in V .
+\end{equation}
+This is the point with $\ens=q\ens[a]+\bar q\,y_q$ \chk: what must remain after $\ens[a]$ has been removed with weight $q$. It may be outside $\Ens$ (Figure~\ref{fig:ray}). Let $\ens$ be internal.
+
+\emph{Step 1. If $\frc_{\ens}(\ens[a])>q$, then $y_q$ is an interior point of $\Ens$.} There is $p>q$ with $\ens=p\ens[a]+\bar p\ens[b]$, $\ens[b]\in\Ens$. If $p=1$, then $\ens=\ens[a]=y_q$. If $p<1$, then $\ens[b]=y_p$ and
+\begin{equation}\label{eq:s}
+y_q=\bar s\,\ens+s\,y_p,\qquad s=\frac{q\,\bar p}{p\,\bar q},\qquad 1-s=\frac{p-q}{p\,\bar q}>0\qquad\chk .
+\end{equation}
+So $y_q$ is between the interior point $\ens$ and a point of $\Ens$.
+
+\emph{Step 2. If $y_q$ is in the closure of $\Ens$, then $\frc_{\ens}(\ens[a])\ge q$.} Let $0<p<q$. By~\eqref{eq:s} with $p$ and $q$ exchanged, $y_p$ is between the interior point $\ens$ and $y_q$. So $y_p\in\Ens$, and $\frc_{\ens}(\ens[a])\ge p$. This holds for all $p<q$.
+
+\emph{Step 3.} The set of interior points and the complement of the closure of $\Ens$ are open, and $y_q$ depends continuously on $(\ens,\ens[a])$. Let $f=\frc_{\ens}(\ens[a])$.
+\begin{itemize}
+\item Let $q<f$. We may assume $q>0$. Choose $p$ with $q<p<f$. By Step 1, $y_p$ is an interior point. For all pairs close to $(\ens,\ens[a])$ it still is, and the first member is still internal. By Step 2 their fraction is at least $p>q$.
+\item Let $q>f$, $q\le1$. Choose $p$ with $f<p<q$. By Step 2, $y_p$ is not in the closure of $\Ens$. For all pairs close to $(\ens,\ens[a])$ it still is not, and the first member is internal. By Step 1 their fraction is at most $p<q$.
+\end{itemize}
+So $\frc$ is continuous at $(\ens,\ens[a])$ for the topology of $V$. By (C) the topology of $\Ens$ contains that of $V$, so $\frc$ is continuous for the topology of $\Ens$ too.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.25]
+\coordinate (a) at (-1.9,-0.35);
+\coordinate (e) at (0.2,0.1);
+\coordinate (b) at (1.6,0.4);
+\draw[fill=black!8,thick] (-1.9,-0.35) .. controls (-2.2,0.7) and (-0.8,1.5) .. (0.4,1.35)
+  .. controls (1.2,1.25) and (1.55,0.9) .. (1.6,0.4) .. controls (1.65,-0.4) and (0.9,-1.2) .. (0,-1.25)
+  .. controls (-0.9,-1.3) and (-1.7,-1.0) .. (-1.9,-0.35);
+\draw (a) -- (b);
+\draw[dashed] (b) -- ($(a)!1.35!(b)$);
+\draw[densely dotted] (e) circle (0.62);
+\filldraw (a) circle (1pt) node[left] {$\ens[a]$};
+\filldraw (e) circle (1pt) node[above] {$\ens$};
+\filldraw ($(e)!0.55!(b)$) circle (1pt) node[below] {$y_q$};
+\filldraw (b) circle (1pt) node[above right] {$y_f$};
+\filldraw ($(a)!1.3!(b)$) circle (1pt) node[below right] {$y_p$};
+\node at (0.05,-0.75) {$r$};
+\node at (-0.9,0.75) {$\Ens$};
+\end{tikzpicture}
+\caption{The fraction $f=\frc_{\ens}(\ens[a])$. For $q<f$ the rest $y_q$ is an interior point, for $p>f$ it is outside, for $q=f$ it is where the ray leaves $\Ens$. The dotted ball of radius $r$ around $\ens$ is in $\Ens$. The
+smaller $r$ has to be, the more a small change of $\ens[a]$ can move the exit point.}\label{fig:ray}
+\end{figure}
+
+\subsection{A formula, and how fast the fraction changes}
+
+With $t=\bar p/p$ the condition $y_p\in\Ens$ is $\ens+\frac1t(\ens-\ens[a])\in\Ens$. For $\ens$ internal let
+\begin{equation}\label{eq:h}
+h_{\ens}(\ens[a])=\inf\big\{t>0:\ \ens+\tfrac1t(\ens-\ens[a])\in\Ens\big\},\qquad\text{so that}\qquad \frc_{\ens}(\ens[a])=\frac1{1+h_{\ens}(\ens[a])}\qquad\chk .
+\end{equation}
+\emph{Meaning:} to prepare the amount $1+t$ of $\ens$ one uses the amount $1$ of $\ens[a]$ and the amount $t$ of something else. $h$ is the smallest amount that is sufficient. It is zero only for $\ens[a]=\ens$.
+
+\begin{proposition}\label{prop:formulas}
+\begin{enumerate}
+\item[(a)] Let $\Ens$ be a polytope given by finitely many conditions $l_k\ge0$ on statistical quantities $l_k$. Then
+  $\frc_{\ens}(\ens[a])=\min\{l_k(\ens)/l_k(\ens[a]):\ l_k(\ens[a])>0\}$ \chk. For a classical space with finitely many outcomes this is $\min_i\ens_i/\ens[a]_i$, the smallest ratio of the probabilities.
+\item[(b)] Let $\rho$ be an invertible density operator in finite dimension and $\psi$ a pure state. Then $\frc_\rho(\proj\psi)=1/\bra\psi\rho^{-1}\ket\psi$ \chk.
+\item[(c)] For the centre $\rho=\frac12$ of the Bloch ball and a state with Bloch vector $\vec a$, $\frc=1/(1+|\vec a|)$ \chk.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $p<1$ the rest is $\ens[b]=(\ens-p\ens[a])/\bar p$, and $l_k(\ens[b])=(l_k(\ens)-pl_k(\ens[a]))/\bar p$, since $l_k$ respects mixing. All these are non-negative if and only if $p\le l_k(\ens)/l_k(\ens[a])$ whenever $l_k(\ens[a])>0$.
+(b) $\rho-p\proj\psi\ge0$ is equivalent to $1-p\proj\phi\ge0$ with $\phi=\rho^{-1/2}\psi$, that is $p\bra\psi\rho^{-1}\ket\psi\le1$. (c) The rest has the Bloch vector $-\frac p{\bar p}\vec a$, of length at most one.
+\end{proof}
+
+\begin{proposition}\label{prop:rate}
+Let $\Ens$ be finite-dimensional, $r>0$, and let $\Ens$ contain all points at distance less than $r$ from $\ens$. Let $R$ be the largest distance between two ensembles ($R\le1$ for the mixing distance).
+\begin{enumerate}
+\item[(a)] $|\frc_{\ens}(\ens[a])-\frc_{\ens}(\ens[a]')|\le\dfrac{|\ens[a]-\ens[a]'|}r$ for all $\ens[a],\ens[a]'\in\Ens$.
+\item[(b)] If $\delta=|\ens'-\ens|<\frac r2$, then $\displaystyle|\frc_{\ens'}(\ens[a])-\frc_{\ens}(\ens[a])|\le\frac{(R+r)\,\delta}{(r-\delta)(r-2\delta)}$ for all $\ens[a]\in\Ens$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $v\in V$ let $g_{\ens}(v)=\inf\{t>0:\ens+v/t\in\Ens\}$, so $h_{\ens}(\ens[a])=g_{\ens}(\ens-\ens[a])$. Since $\Ens$ is convex and contains a ball around $\ens$, $g_{\ens}(v+w)\le g_{\ens}(v)+g_{\ens}(w)$ and $g_{\ens}(v)\le|v|/r$. The function $1/(1+h)$ has
+slope at most one in absolute value for $h\ge0$, so it is sufficient to estimate the changes of $h$.
+
+(a) $|g_{\ens}(v)-g_{\ens}(w)|\le|v-w|/r$ by these two properties.
+
+(b) Let $\delta/r<s<1$ and $x\in\Ens$. Then
+\begin{equation}\label{eq:shift}
+\ens'+\bar s(x-\ens)=\bar s\,x+s\,z,\qquad z=\ens+\tfrac1s(\ens'-\ens)\qquad\chk,
+\end{equation}
+and $z\in\Ens$, since its distance from $\ens$ is $\delta/s<r$. So $\ens+v/t\in\Ens$ implies $\ens'+\bar sv/t\in\Ens$, and with $s\to\delta/r$ we get $g_{\ens'}(v)\le\frac r{r-\delta}\,g_{\ens}(v)$. Let $v=\ens-\ens[a]$ and $v'=\ens'-\ens[a]$. Then
+$|v-v'|=\delta$, $g_{\ens}(v)\le R/r$, and
+\[
+g_{\ens'}(v')-g_{\ens}(v)\le\frac r{r-\delta}\Big(g_{\ens}(v)+\frac\delta r\Big)-g_{\ens}(v)\le\frac{(R+r)\,\delta}{r(r-\delta)}\qquad\chk .
+\]
+$\Ens$ contains all points at distance less than $r-\delta$ from $\ens'$. Exchanging $\ens$ and $\ens'$ replaces $r$ by $r-\delta$, and gives $\frac{(R+r-\delta)\delta}{(r-\delta)(r-2\delta)}$ for the opposite difference \chk. Both are at most the bound in (b). In the classical case (a) and (b) are also \chk{} on random
+distributions.
+\end{proof}
+
+\paragraph{Units and size.} For the mixing distance (total variation for classical spaces, trace distance for quantum ones \cite[Prop.~16]{ES4}), $r$ can be the smallest probability in $\ens$, or the smallest eigenvalue of $\rho$: removing a part of size less than $r$ leaves nothing negative. So the
+sensitivity of the fraction is one over the probability of the rarest case.
+
+\paragraph{Example: a slightly noisy pure state.} Let $\rho=(1-q)\proj0+q\proj1$ with small noise $q$, and let $\ket\theta=\cos\theta\ket0+\sin\theta\ket1$ be a slightly rotated state. By Proposition~\ref{prop:formulas}(b)
+\begin{equation}\label{eq:qubit}
+\frc_\rho(\proj\theta)=\Big(\frac{\cos^2\theta}{1-q}+\frac{\sin^2\theta}q\Big)^{-1}\qquad\chk .
+\end{equation}
+It is $1-q$ at $\theta=0$ and has decreased to one half of that at $\sin^2\theta=q/(1-2q)$ \chk:
+\begin{center}
+\begin{tabular}{rcl}
+\hline
+noise $q$ & maximal fraction $1-q$ & half of it at $\theta$ \chk\\
+\hline
+$10^{-2}$ & $0.99$ & $5.80^\circ$\\
+$10^{-4}$ & $0.9999$ & $0.573^\circ$\\
+$10^{-6}$ & $0.999999$ & $0.0573^\circ$\\
+\hline
+\end{tabular}
+\end{center}
+For every $q>0$ the fraction is continuous. A misalignment that is small compared with $\sqrt q$ is hidden by the noise. A larger one is not. For $q\to0$ the width tends to zero, and the limit is the discontinuity that the book found for pure states: $1$ at $\theta=0$ and $0$ at all other angles.
+
+\subsection{Consequences}
+
+\begin{corollary}\label{cor:fcap}
+Let $\Ens$ be finite-dimensional, $\ens$ an internal point and $A\subseteq\Ens$. Then
+$\fcap_{\ens}(\hull(A))=\fcap_{\ens}(\shull(A))=\fcap_{\ens}(\chull(A))$. Moreover $\ens\mapsto\fcap_{\ens}(A)$ is continuous at every internal point, uniformly in $A$.
+\end{corollary}
+
+\begin{proof}
+$\chull(A)$ is the closure of $\hull(A)$, and $\frc_{\ens}$ is continuous by Theorem~\ref{thm:C}, so its supremum on both sets is the same. $\shull(A)$ is between them. The bound in Proposition~\ref{prop:rate}(b) does not depend on $\ens[a]$, so it also holds for the suprema over $\ens[a]\in\hull(A)$.
+\end{proof}
+
+The book asks whether the first equality holds for an internal $\ens$ and a set $A$ of internal points. In finite dimension the answer is yes, and only $\ens$ must be internal. The book's example of different capacities has a pure state for $\ens$.
+
+\begin{corollary}\label{cor:limit}
+Let $\Ens$ be finite-dimensional and $\ens[a]_i\to\ens[a]$. If $\ens[a]$ is internal, then $\frc_{\ens[a]}(\ens[a]_i)\to1$ and $\frc_{\ens[a]_i}(\ens[a])\to1$.
+\end{corollary}
+
+This is the ``intuitive conjecture'' in the lesson \emph{Convergence of points without convergence of fraction}: the fraction does increase as we get closer to the limit, if the limit is an internal point.
+
+\subsection{The result is sharp}
+
+\begin{proposition}\label{prop:sharp}
+\begin{enumerate}
+\item[(a)] Let $\Ens$ be an ensemble space of any dimension and $\ens$ not an internal point. Then $\ens[a]\mapsto\frc_{\ens}(\ens[a])$ is not continuous at $\ens[a]=\ens$.
+\item[(b)] In infinite dimension the fraction can be discontinuous at an internal point.
+\item[(c)] Let $\Ens$ be finite-dimensional and closed in $W$. If $\ens_i\to\ens$ and $\ens[a]_i\to\ens[a]$, then $\limsup_i\frc_{\ens_i}(\ens[a]_i)\le\frc_{\ens}(\ens[a])$, for all $\ens$, $\ens[a]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) There is an ensemble $\ens[c]$ that is not a component of $\ens$. Let $\ens[a]_n=(1-\frac1n)\ens+\frac1n\ens[c]$. By the axiom of mixture $\ens[a]_n\to\ens$. $\ens[c]$ is a component of $\ens[a]_n$. So $\ens[a]_n$ is not a component of $\ens$, otherwise $\ens[c]$ would be one by Lemma~\ref{lem:comp}. So
+$\frc_{\ens}(\ens[a]_n)=0$ for all $n$, while $\frc_{\ens}(\ens)=1$.
+
+(b) Let $\Ens$ be the set of sequences with $\sum_ix_i^2\le\frac14$, with convergence of each coordinate and $S(x)=-\sum_ix_i^2/i$. It satisfies the axioms \cite[Rem.~8]{ES4op1}. $\ens=0$ is an internal point. The sequences $\ens[a]_n$ with a single entry $\frac12$ at position $n$ tend to $0$. The rest for the weight $p$ is
+$-\frac p{\bar p}\ens[a]_n$, which is in $\Ens$ if and only if $p\le\frac12$ \chk. So $\frc_0(\ens[a]_n)=\frac12$ for all $n$, and $\frc_0(0)=1$.
+
+(c) For $q\in(0,1)$ we have $\frc_{\ens}(\ens[a])\ge q$ if and only if $y_q(\ens,\ens[a])\in\Ens$. ``If'' is clear. Conversely let $p_n\ge q-\frac1n$ be weights with rests $y_{p_n}\in\Ens$. If a subsequence of the $p_n$ tends to $1$, then $\ens-\ens[a]=\frac{\bar p_n}{p_n}(y_{p_n}-\ens)\to0$ since $\Ens$ is bounded, so
+$\ens[a]=\ens=y_q$. Otherwise a subsequence of the $y_{p_n}$ tends to $y_p$ with $q\le p<1$, and $y_p\in\Ens$ because $\Ens$ is closed. $y_q$ is between $\ens$ and $y_p$ by~\eqref{eq:s}. Since $y_q$ is continuous and $\Ens$ is closed, the pairs with $\frc\ge q$ form a closed set.
+\end{proof}
+
+\paragraph{Meaning.} (a) and Theorem~\ref{thm:C} together: \emph{in finite dimension $\frc$ is continuous at $(\ens,\ens)$ if and only if $\ens$ is an internal point}. The discontinuity is not a quantum effect. For a coin and $\ens=$ ``always heads'', an ensemble that gives tails with probability $\frac1n$ cannot be a part of $\ens$, however large $n$ is \chk. It is
+not an effect of the topology either: the proof uses only that mixing is continuous. The finer topologies of \cite{ESC2} can make $\ens\mapsto\frc_{\ens}(\ens[a])$ continuous at $\ens=\ens[a]=\proj0$, but not $\ens[a]\mapsto\frc_{\ens}(\ens[a])$. By (c) the fraction can only jump upwards in the limit. And since the discrete classical space with
+infinitely many outcomes has no internal points, as the book shows, the fraction there is discontinuous at every pair $(\ens,\ens)$.
+
+\subsection{Small relative changes, in any dimension}
+
+The size of a change can also be measured relative to the ensemble itself. For $0\le\epsilon<1$ call $\ens'$ an \emph{$\epsilon$-change} of $\ens$ if $(1-\epsilon)\ens\le\ens'\le(1+\epsilon)\ens$. In a classical space this says that every probability changes at most by the
+factor $1\pm\epsilon$.
+
+\begin{proposition}\label{prop:relative}
+Let $\Ens$ be any ensemble space, $\ens'$ an $\epsilon$-change of $\ens$ and $\ens[a]'$ an $\epsilon$-change of $\ens[a]$. Then
+\begin{equation}\label{eq:relative}
+\frac{1-\epsilon}{1+\epsilon}\,\frc_{\ens}(\ens[a])\ \le\ \frc_{\ens'}(\ens[a]')\ \le\ \frac{1+\epsilon}{1-\epsilon}\,\frc_{\ens}(\ens[a])\qquad\chk .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+$\frc_{\ens}(\ens[a])$ is the supremum of the $p\ge0$ with $p\ens[a]\le\ens$. If $p\ens[a]\le\ens$, then $p\ens[a]'\le(1+\epsilon)p\ens[a]\le(1+\epsilon)\ens\le\frac{1+\epsilon}{1-\epsilon}\ens'$. This is the first inequality. If $p\ens[a]'\le\ens'$, then
+$(1-\epsilon)p\ens[a]\le p\ens[a]'\le\ens'\le(1+\epsilon)\ens$. This is the second.
+\end{proof}
+
+So the fraction is stable under small relative changes also at the boundary and in infinite dimension. The discontinuity at $(\ens,\ens)$ comes from changes that are small in absolute terms but not relative to $\ens$, for instance because they add cases that $\ens$ does not have.
+
+\section{Checks against the book}\label{sec:checks}
+
+\begin{enumerate}
+\item \emph{The die.} For the uniform distribution on six outcomes Proposition~\ref{prop:formulas}(a) gives $\frac16$ for the outcome $3$ and the capacity $\frac13$ for the outcomes $3$, $4$ \chk, the values of the book.
+\item \emph{Fraction one and zero} (\lbl{pm-es-fractionOneZero}). $\frc=1$ if and only if $h=0$, that is $\ens[a]=\ens$. For internal $\ens$, $h\le R/r$ is finite, so no fraction is zero: every ensemble is a component.
+\item \emph{Classical and quantum mixtures.} The book proves that classical mixtures preserve separateness and quantum mixtures do not. The first is a case of Theorem~\ref{thm:A}. The second shows that the hypothesis of the theorem cannot be omitted.
+\item \emph{The triangle, the cut triangle and the Bloch ball.} These are the three pictures in the subsection \emph{Decomposability}. All three spaces are closed. By Proposition~\ref{prop:closed} only the triangle is monodecomposable, as the book says.
+\item \emph{Choquet theory.} The book's equivalence for compact $E$ (Choquet simplex, unique representation by extreme points, additive integral fraction capacity) can be extended by a necessary condition: $E$ is monodecomposable. In finite dimension it is also sufficient.
+\item \emph{The $\sigma$-hull.} In infinite dimension the equality of Corollary~\ref{cor:fcap} can fail if $\ens$ is not internal. In the space $\Ens'$ of \cite[Prop.~1]{ESC1} the ensemble $\ens[m]=\sum_ip_i\delta_i$ is extreme. For $A=\{\delta_1,\delta_2,\dots\}$ we have $\ens[m]\in\shull(A)$ and
+  $\ens[m]\notin\hull(A)$, so $\fcap_{\ens[m]}(\shull(A))=1$ and $\fcap_{\ens[m]}(\hull(A))=0$.
+\item \emph{Conjecture on embeddings.} A finite-dimensional ensemble space need not embed topologically in a vector space \cite{ESC2}. Spaces as in Theorem~\ref{thm:B} do (Corollary~\ref{cor:entropy}). Theorem~\ref{thm:C} holds in all cases, because it needs only that the embedding is
+  continuous.
+\item \emph{Continuous densities: a tension.} A footnote of the book leaves open whether classical densities should be continuous. The answer matters for one of the two properties only. The minimum of two continuous densities is continuous, so Theorem~\ref{thm:A} applies and the space is monodecomposable with either
+  choice. But it is not separately decomposable if continuity is required: the uniform density on $[0,1]$ is not the sum of two non-zero continuous densities $f$, $g$ with $\min(f,g)=0$, because $f$ would take only the values $0$ and $1$. So monodecomposability is the more robust criterion of classicality, and
+  separate decomposability includes an assumption about sharp cuts.
+\end{enumerate}
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Exact.} All three conjectures are true: Theorem~\ref{thm:A} for every space with largest common parts, Theorem~\ref{thm:B} with the converse, Theorem~\ref{thm:C} for internal $\ens$ and arbitrary $\ens[a]$. The hypotheses of B are independent, and for closed spaces
+monodecomposability is sufficient (Proposition~\ref{prop:closed}). The hypotheses of C cannot be weakened to boundary points or to infinite dimension (Proposition~\ref{prop:sharp}).
+
+\paragraph{Status of the proofs.} The following statements are formalized in Lean, in the directory \texttt{EnsembleSpace} of this repository (namespace \texttt{EnsembleSpace}). The proofs there depend only on the standard axioms of Lean.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\hline
+statement & Lean theorem & file\\
+\hline
+Lemma~\ref{lem:comp} & \lean{isComponent_iff}, \lean{IsComponent.trans} & \lean{Separate.lean}\\
+(B), first part & \lean{monodecomposable_iff} & \lean{Separate.lean}\\
+Lemma~\ref{lem:riesz} & \lean{IsLatticeOrdered.exists_add} & \lean{ChoquetSimplex.lean}\\
+Theorem~\ref{thm:A} & \lean{IsLatticeOrdered.preservesSeparateness}, & \lean{ChoquetSimplex.lean}\\
+ & \lean{IsChoquetSimplex.monodecomposable} & \\
+Proposition~\ref{prop:hull} & \lean{convexHull_setOf_isExtremePoint} & \lean{Simplex.lean}\\
+Proposition~\ref{prop:indep} & \lean{linearIndependent_isExtremePoint} & \lean{Simplex.lean}\\
+Theorem~\ref{thm:B} & \lean{isSimplex_univ}, \lean{isSimplex_univ_iff} & \lean{Simplex.lean}\\
+internal = interior & \lean{isInternal_iff_mem_interior} & \lean{FiniteDimension.lean}\\
+(C) & \lean{continuous_embed} & \lean{FiniteDimension.lean}\\
+Theorem~\ref{thm:C} & \lean{continuousOn_fraction}, & \lean{Fraction.lean}\\
+ & \lean{continuous_fraction_isInternal} & \\
+\hline
+\end{tabular}
+\end{center}
+Everything else is proved here by hand: Corollaries~\ref{cor:A}, \ref{cor:entropy}, \ref{cor:fcap} and~\ref{cor:limit}, Propositions~\ref{prop:closed}, \ref{prop:formulas}, \ref{prop:rate}, \ref{prop:sharp} and~\ref{prop:relative}, and the examples. The script checks their formulas and not the limit arguments.
+
+\paragraph{Approximate or conditional.} No step is approximate. Theorem~\ref{thm:A} depends on the standard definition of a Choquet simplex, since the book gives none. Corollary~\ref{cor:A}(a), the topology in Corollary~\ref{cor:entropy}, the boundedness in Proposition~\ref{prop:closed} and the axioms for the
+example in Proposition~\ref{prop:sharp}(b) are cited from the companion notes. The orthogonality of the extreme points in Corollary~\ref{cor:entropy} is an additional assumption.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{The converse of Conjecture A.} Is a compact monodecomposable ensemble space a Choquet simplex in infinite dimension? In finite dimension it is (Proposition~\ref{prop:closed}). Without compactness it need not be, as the open disk shows. In general we know only that the extreme points are affinely independent
+  (Proposition~\ref{prop:indep}). This excludes different finite mixtures of extreme points and not different integrals over them.
+\item \emph{The right notion in infinite dimension.} Three candidates for a ``simplex'' without extreme points are: largest common parts; separately monodecomposable; both. The first implies monodecomposability. Does ``separately monodecomposable'' imply the existence of largest common parts?
+\item \emph{The fraction without internal points.} In infinite dimension most spaces have no internal points, and the fraction is discontinuous at $(\ens,\ens)$. It is stable under small relative changes (Proposition~\ref{prop:relative}). But no finite number of runs establishes a bound for the relative change of the
+  probabilities of arbitrarily rare outcomes. Is there a verifiable condition in between that is sufficient?
+\item \emph{The $\sigma$-hull.} Does $\fcap_{\ens}(\hull(A))=\fcap_{\ens}(\shull(A))$ hold for internal points in infinite dimension?
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} Replace the two conjectures on simplexes by: \emph{If any two weighted ensembles have a largest common part, $\Ens$ is monodecomposable; in particular every Choquet simplex is. A finite-dimensional ensemble space is a simplex if and only if it is separately monodecomposable.} The definition of
+a Choquet simplex (Definition~\ref{def:choquet}) should then be included in the subsection on Choquet theory. Replace the third by: \emph{In finite dimension the fraction $\frc_{\ens}(\ens[a])$ is continuous at every pair with $\ens$ in the algebraic interior; at $\ens[a]=\ens$ it is continuous only there.} The open question after the definition of the fraction
+capacity can be answered for finite dimension (Corollary~\ref{cor:fcap}).
+
+\begin{thebibliography}{9}
+\bibitem{Phelps} R. R. Phelps, \emph{Lectures on Choquet's Theorem}, 2nd ed., Lecture Notes in Mathematics 1757, Springer (2001).
+\bibitem{ES1} R. Stephan, \emph{Affine and linear extensions of ensemble spaces},
+  \texttt{book-problems/ES1/ES1.tex} in this repository (2026).
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, follow-up to \cite{ES4},
+  \texttt{book-problems/ES4/ES4-op1.tex} in this repository (2026).
+\bibitem{ESC1} R. Stephan, \emph{Are convex open sets of ensembles $\sigma$-convex?},
+  \texttt{book-problems/ESC1.tex} in this repository (2026).
+\bibitem{ESC2} R. Stephan, \emph{Does every finite-dimensional ensemble space embed in a topological vector space?},
+  \texttt{book-problems/ESC2.tex} in this repository (2026).
+\end{thebibliography}
+
+\end{document}
