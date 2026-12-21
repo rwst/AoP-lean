@@ -136,6 +136,89 @@ all five spaces are separately decomposable & \lean{separatelyDecomposable} \\
   (\lean{Quantum.isExtremePoint_iff_pureState}).
 \end{itemize}
 
+\section{Hulls and the convex supremum}
+
+Files \lean{Hull}, \lean{SigmaHull}, \lean{ConvexSupremum}, \lean{OrthogonalHull},
+\lean{HullExamples}. The convex hull is Mathlib's \lean{Convexity.convexHull}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+closed convex $\Rightarrow$ $\sigma$-convex $\Rightarrow$ convex & \lean{IsSigmaConvex.of_isClosed},
+  \lean{IsSigmaConvex.isConvexSet} \\
+$\operatorname{hull}(A) \subseteq \sigma\text{-hull}(A) \subseteq \text{closed hull}(A)$ &
+  \lean{convexHull_subset_sigmaHull}, \lean{sigmaHull_subset_closedHull} \\
+\texttt{pm-es-hullProp}: the hulls are closure operators & \lean{sigmaHull}, \lean{closedHull}, of
+  Mathlib's type \lean{ClosureOperator} \\
+a set is convex, $\sigma$-convex, closed convex $\Leftrightarrow$ it is its own hull &
+  \lean{Convexity.convexHull_eq_self}, \lean{sigmaHull_eq_self}, \lean{closedHull_eq_self} \\
+the convex, $\sigma$-convex and closed convex sets form complete lattices & instances in
+  \lean{Hull}; \lean{coe_sInf_closeds}, \lean{coe_sSup_closeds} \\
+the convex hull is continuous from below & \lean{convexHull_iUnion_of_monotone} \\
+the closed hull is the closure of the convex hull & \lean{closedHull_eq_closure},
+  \lean{isConvexSet_closure} \\
+polytopes are compact & \lean{IsPolytope.isCompact} \\
+\texttt{pm-es-convexSupremumProps} & \lean{convexSupremum_mem_Icc}, \lean{monotone_convexSupremum},
+  \lean{tendsto_convexSupremum} \\
+\texttt{pm-es-convexSupremumContinuous} & \lean{convexSupremum_sigmaHull},
+  \lean{convexSupremum_closedHull} \\
+the convex supremum is non-negative $\Leftrightarrow$ $f \ge 0$ and $f_\emptyset \ge 0$ &
+  \lean{convexSupremum_nonneg_iff} \\
+\texttt{pm-es-orthoSetHulls} & \lean{OrthogonalSets.separateSets}; \lean{OrthogonalSets.convexHull},
+  \lean{OrthogonalSets.sigmaHull}, \lean{OrthogonalSets.closedHull} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{From the text and the remarks}} \\
+the $\sigma$-hull is the set of the infinite mixtures & \lean{sigmaHull_eq} \\
+in finite dimension the $\sigma$-hull is the convex hull & \lean{sigmaHull_eq_convexHull} \\
+the closed hull can be larger than the $\sigma$-hull & \lean{TwoOutcomes.sigmaHull_ne_closedHull} \\
+no continuity from below: closed hull, $\sigma$-hull & \lean{TwoOutcomes.closedHull_iUnion_ne},
+  \lean{MissingTail.sigmaHull_iUnion_ne} \\
+no continuity from above: hulls, convex supremum & \lean{TwoOutcomes.hull_iInter_ne},
+  \lean{convexSupremum_iInter_lt} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Two descriptions of the $\sigma$-hull.} The book calls the $\sigma$-hull of $A$ the set of
+  all infinite mixtures of $A$ and also the smallest $\sigma$-convex set that contains $A$. For these
+  to agree, an infinite mixture $\sum_i p_i m_i$ of infinite mixtures $m_i = \sum_j q_{ij} a_{ij}$ must
+  be an infinite mixture of the $a_{ij}$. The book does not discuss this. It is true in every ensemble
+  space, but the sum $\sum_{ij} p_i q_{ij} a_{ij}$ need not converge in any order. Suppose that a
+  continuous quantity $F$ that respects mixing has the values $\pm 2^i$ on $a_{i1}$ and $a_{i2}$, and
+  that $m_i = \frac12 a_{i1} + \frac12 a_{i2}$ and $p_i = 2^{-i}$. Then $F$ is zero on all partial
+  mixtures of the $m_i$. But in the double sum each term changes $\sum p_i q_{ij} F(a_{ij})$ by
+  $\pm\frac12$. (This example is not formalized.) The proof divides the weights: small amounts of
+  $a_{i1}$ and $a_{i2}$ are added in turn. It uses that a segment between two ensembles close to $m$
+  is close to $m$, because mixing is continuous and $[0,1]$ is compact.
+\item \emph{Finite dimension.} The book derives the equality of $\sigma$-hull and convex hull from
+  Carath\'eodory's theorem. That theorem is about finite mixtures. What is needed is that a convex set
+  in a finite-dimensional space contains the infinite mixtures of its elements even if it is not
+  closed (\lean{Convex.hasSum_mem_of_finiteDimensional}). The proof is by induction on the dimension:
+  if the mixture $m$ is not in the set, there is a linear functional $f \ne 0$ with $f \le f(m)$ on the
+  set, and then all elements of the mixture are in the hyperplane $f = f(m)$.
+\item \emph{Weights zero.} The infinite mixtures in Lean have positive weights, those of the book may
+  have weights zero. The $\sigma$-convex sets are the same
+  (\lean{IsSigmaConvex.mem_of_tendsto_finMix}). This is not immediate: the book's proof that the
+  convex hull is contained in the $\sigma$-hull uses weights zero. With positive weights,
+  $p\,a + \bar p\,b$ is the mixture of $a, b, b, \dots$ with the weights
+  $p, \bar p/2, \bar p/4, \dots$
+\item \emph{Polytopes.} The book uses that $(p_1, \dots, p_n) \mapsto \sum_i p_i e_i$ is continuous on
+  the simplex, by the recursive definition of finite mixtures. The coefficients $p_i / (1 - p_1)$ of
+  this recursion are not continuous at $p_1 = 1$. The Lean proof avoids this map: the hull of
+  $\{a\} \cup A$ is the image of the compact set $[0,1] \times \operatorname{hull}(A)$ under mixing.
+\item \emph{Closure of the hull.} The book uses sequences. In Lean the closure is that of the
+  topology; ensemble spaces are second countable, so both agree.
+\item \emph{Convex supremum.} $f$ and $f_\emptyset$ have values in a complete lattice. The book's case,
+  a real $f$ and values in $[-\infty, \infty]$, is stated in \lean{convexSupremum_coe_ereal}. The
+  hypothesis $f_\emptyset \le \inf f$ is needed only for the range and for the last property.
+\item \emph{Orthogonal hulls.} The set of the ensembles orthogonal to all elements of $A$ is convex
+  and closed (\lean{isConvexSet_orthogonalSet}, \lean{isClosed_orthogonalSet}). So the orthogonal
+  subspaces are closed convex sets.
+\end{itemize}
+
 \section{Orthogonality}
 
 File \lean{Orthogonality}.
@@ -291,10 +374,10 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: hulls and the convex supremum, state capacity and fraction capacity,
-  orthogonal hulls, orthogonal and separate subspaces as lattices, affine hulls and bases, most of
-  the finite-dimensional statements, the expectation form of the statistical quantities, the
-  uniqueness of the entropy, the entropic metric, and the Choquet representation.
+\item Not formalized yet: state capacity and fraction capacity, orthogonal and separate
+  subspaces as lattices, affine hulls and bases, most of the finite-dimensional statements, the
+  expectation form of the statistical quantities, the uniqueness of the entropy, the entropic
+  metric, and the Choquet representation.
 \end{itemize}
 
 \end{document}
