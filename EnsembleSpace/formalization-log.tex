@@ -1,0 +1,242 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.42\textwidth}}
+\emergencystretch=6em
+
+\title{Lean formalization of the chapter ``Ensemble spaces'':\\ log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the chapter \emph{Ensemble spaces} of \emph{Assumptions of
+Physics} (file \lean{pm_EnsembleSpaces.tex}, as of 4~December 2026, after version~3.1) were checked
+in Lean, and where the formal version differs from the book. Statements are named by their label, or
+by their content if they have none. The log is about the part of the chapter up to the section
+``Examples''. The formalization is in progress; Section~\ref{sec:not} says what is not covered yet.
+
+The book leaves open problems and examples at the end of the chapter. The notes on these
+(\lean{book-problems/ES1}, \lean{book-problems/ES3}, \lean{book-problems/ES4}) are formalized in
+the same library. The axioms, the mixing entropy, the Hausdorff property and cancellativity were
+formalized for these notes; see the section ``Foundations from the book'' in
+\lean{book-problems/ES4/formalization-log.tex}.
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}. The general files use no other
+  library. \lean{RefutedConjectures} uses two models, whose files import TauCeti.
+\item Build: \texttt{lake build EnsembleSpace} in the project root.
+\item The results in the tables were checked with \texttt{\#print axioms}. They depend on no axioms
+  beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so have no \lean{sorry}.
+\end{itemize}
+
+\paragraph{Conventions.} All names are in the namespace \lean{EnsembleSpace}. The mixture
+$p\,a + \bar p\,b$ is \lean{mix}~$p\ a\ b$. Entropies are in nats, so the book's $1$ is $\log 2$ and
+$I$ is \lean{binEntropy}. Statements that use only the convex structure assume only a cancellative
+convex space. Every ensemble space is one (\texttt{pm-es-ensembleSpaceCancellative}).
+Affine statements are proved in the linear extension $W$ of the convex space, a real vector space
+into which the ensembles embed by a map $j$ that respects mixtures.
+
+%======================================================================
+
+\section{Components and separateness}
+
+Files \lean{Component}, \lean{Separate}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+component, common component, separate, extreme point & \lean{IsComponent},
+  \lean{HasCommonComponent}, \lean{Separate}, \lean{IsExtremePoint} \\
+\texttt{pm-es-separateExtendsMixtures} & \lean{Separate.mix}, \lean{Separate.of_isComponent} \\
+decomposability & \lean{IsDecomposable}, \lean{IsSeparatelyDecomposable},
+  \lean{IsMultidecomposable} \\
+extreme point $\Leftrightarrow$ not decomposable & \lean{isExtremePoint_iff_not_isDecomposable} \\
+monodecomposable $\Leftrightarrow$ mixtures preserve separateness & \lean{monodecomposable_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Orthogonality}
+
+File \lean{Orthogonality}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-orthoProps}, 1 and 2 & \lean{not_orthogonal_self}, \lean{orthogonal_comm}
+  (files \lean{MixingEntropy}, \lean{Basic}) \\
+\texttt{pm-es-orthoProps}, 3: components & \lean{IsComponent.not_orthogonal} \\
+\texttt{pm-es-orthoProps}, 4: separateness & \lean{Orthogonal.separate} \\
+orthogonally decomposable $\Rightarrow$ separately decomposable &
+  \lean{IsOrthogonallyDecomposable.isSeparatelyDecomposable} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Affine combinations}
+
+Files \lean{Segment}, \lean{AffineCombination}, \lean{DifferenceEquivalence}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-uniqueMixtureCoefficient} & \lean{mix_eq_mix_iff} \\
+$p\,a + \bar p\,b = b$ only if $a = b$ ($p > 0$) & \lean{mix_eq_right_iff} \\
+$p \mapsto p\,a + \bar p\,b$ is an embedding & \lean{isEmbedding_mix} \\
+affine combination & \lean{IsAffineCombination}; the book's definition is
+  \lean{isAffineCombination_iff_of_neg}, \lean{isAffineCombination_iff_of_nonneg} \\
+the order of the terms & \lean{isAffineCombination_comp_equiv_iff} \\
+solving for a term & \lean{IsAffineCombination.solve} \\
+equivalence of ensemble differences & \lean{DiffEquiv}; \lean{DiffAgree} for one $k$ \\
+independence of $k$ & \lean{DiffAgree.of_exists} \\
+it is an equivalence relation & \lean{equivalence_diffEquiv} \\
+\texttt{pm-es-ensDiffProps}, 1 to 5 & \lean{DiffEquiv.collinear}, \lean{diffEquiv_iff_exists},
+  \lean{diffEquiv_zero_iff}, \lean{diffEquiv_mix}, \lean{DiffEquiv.mul_right} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item $a$ is the affine combination $\sum_i r_i e_i$ if $\sum_i r_i\,j(e_i) = j(a)$ in $W$. The book
+  moves the negative terms to the other side and asks for an equality of two mixtures. The two
+  theorems in the table show that both definitions agree.
+\item The central step is \lean{diffEquiv_iff}: $r(b - a) \sim s(c - a)$ if and only if both are
+  equal in the space $V$ of differences. The five properties then follow by linear algebra.
+\item The book takes an internal point $a$ as the origin. The equivalence relation and its five
+  properties hold for every origin. The affine combinations of the definition exist for a suitable
+  $k$: for $r \ne 0$ and $k = -s$ the first one is $b$.
+\item Property~1 needs only $r \ne 0$.
+\end{itemize}
+
+\section{The mixing entropy along a segment}
+
+File \lean{Segment}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-mixingEntropyIntervalBound} & \lean{mixingEntropy_add_le},
+  \lean{mixingEntropy_add_eq_iff} \\
+\texttt{pm-es-mixingEntropyMonotonic} & \lean{mixingEntropy_mix_le},
+  \lean{mixingEntropy_mix_eq_iff} \\
+\texttt{pm-es-mixingEntropyUniformBound} & \lean{mixingEntropy_mix_le_binEntropy} \\
+entropic open balls are open & \lean{entropicBall}, \lean{isOpen_entropicBall} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.} The uniform bound holds for all $p \in [0,1]$, not only for
+$p \in (0,1)$: the proof in Lean does not divide by $1 - p$. Entropic balls are defined for every
+real radius.
+
+\section{Statistical properties and the equation of state}
+
+File \lean{StatisticalProperty}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+statistical property & \lean{IsStatisticalProperty} \\
+quantities $F_i$ collected into one property & \lean{isStatisticalProperty_pi_iff} \\
+coarse graining, equation of state & \lean{IsCoarseGraining}, \lean{equationOfState} \\
+the equation of state is strictly concave & \lean{IsCoarseGraining.equationOfState_mix_ge},
+  \lean{IsCoarseGraining.equationOfState_mix_eq_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.} Families are collected for properties with any values, and
+the converse is included. The strict concavity does not use that $F$ is continuous.
+
+\section{Conjectures}
+
+The chapter states five conjectures up to the section ``Examples''. All are settled: three are true
+and two are false.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Conjecture & Lean \\
+\midrule
+a convex open set is $\sigma$-convex & \textbf{false}:
+  \lean{MissingTail.exists_isOpen_convex_not_sigmaConvex} \\
+a finite-dimensional ensemble space is affinely homeomorphic to a bounded convex subset of a
+  finite-dimensional topological vector space & \textbf{false}:
+  \lean{FiniteQuantum.exists_ensembleSpace_not_isInducing} \\
+\texttt{em-es-conjSimplexMonodecomposable} & true: \lean{isSimplex_univ}; with the converse,
+  \lean{isSimplex_univ_iff} \\
+\texttt{em-es-conjChoquetSimplex\allowbreak Monodecomposable} &
+  true: \lean{IsChoquetSimplex.monodecomposable}
+  \\
+in finite dimension the fraction is continuous in both arguments in the interior & true:
+  \lean{continuous_fraction_isInternal} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Files: \lean{RefutedConjectures}, \lean{Simplex}, \lean{ChoquetSimplex}, \lean{Fraction}.
+
+\paragraph{Convex open sets.} In the space with a missing tail (Example~5 of
+\lean{book-problems/ES4/ES4-op1.tex}) the ensembles are the finite mixtures of the outcomes
+$\delta_i$ and of one ensemble $m = \sum_i p_i \delta_i$ with all $p_i > 0$. Here $m$ is an extreme
+point. So the set of all other ensembles is convex. It is open, and it contains all $\delta_i$ but
+not their infinite mixture $m$. This space is not mixture complete. The note
+\lean{book-problems/ESC1.tex} discusses the example. It also proves that the conjecture holds in
+every mixture complete space whose entropy is bounded below; that proof is not formalized.
+
+\paragraph{Embedding in finite dimension.} The density matrices of dimension at least two satisfy
+the axioms with a topology finer than that of the matrix entries (\lean{tiltTopology}). In it the
+pure states $\cos\theta\,|i\rangle + \sin\theta\,|j\rangle$ do not converge for $\theta \to 0$. An
+affine map takes on them the value
+\[
+  (\cos^2\theta - \cos\theta\sin\theta)\,f_0 + (\sin^2\theta - \cos\theta\sin\theta)\,f_{\pi/2}
+  + 2\cos\theta\sin\theta\,f_{\pi/4},
+\]
+where $f_0, f_{\pi/2}, f_{\pi/4}$ are its values at the three angles. This converges in every
+topological vector space. So no affine map into a real topological vector space, of finite dimension
+or not, induces the topology. The note \lean{book-problems/ESC2.tex} treats this conjecture in
+detail.
+
+What holds in finite dimension (file \lean{FiniteDimension}): every affine map into a real
+topological vector space is continuous (\lean{continuous_of_affine_of_finiteDimensional};
+\texttt{pm-es-affineFunctionalContinuous} is the case of $\mathbb{R}$), so is the embedding into the
+normed space $V$ (\lean{continuous_embed}), and the inverse of this embedding is continuous at the
+internal points (\lean{tendsto_of_tendsto_embed}).
+
+%======================================================================
+
+\section{Not covered}\label{sec:not}
+
+\begin{itemize}
+\item Not formalized yet: hulls and the convex supremum, state capacity and fraction capacity,
+  orthogonal hulls, orthogonal and separate subspaces as lattices, affine hulls and bases, most of
+  the finite-dimensional statements, the expectation form of the statistical quantities, the
+  uniqueness of the entropy, the entropic metric, and the Choquet representation.
+\item Not formalized yet for the standard cases: the statements on separateness and decomposability
+  in classical and quantum ensemble spaces.
+\end{itemize}
+
+\end{document}
