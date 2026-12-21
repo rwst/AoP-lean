@@ -5,6 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
+public import EnsembleSpace.Component
 public import EnsembleSpace.MixingDistanceEntropy
 
 /-!
@@ -206,25 +207,6 @@ theorem mixingDistance_le_and_le_mixingEntropy (l : I) {a' b' c : X} (h : Orthog
   rw [mixingEntropy, hmid]
   rw [ho] at hc
   nlinarith [l.2.1]
-
-/-- `a` and `b` have a common component: `a = μ c + μ̄ a'` and `b = ν c + ν̄ b'` with `μ, ν > 0`. -/
-def HasCommonComponent (a b : X) : Prop :=
-  ∃ (c : X) (μ ν : I), 0 < (μ : ℝ) ∧ 0 < (ν : ℝ) ∧ ∃ a' b' : X, a = mix μ c a' ∧ b = mix ν c b'
-
-omit [TopologicalSpace X] [EnsembleSpace X] in
-/-- A component of weight `μ` contains a component of each weight `κ ≤ μ`. -/
-lemma mix_eq_mix_mix_of_le {κ μ : I} (hκ : (κ : ℝ) ≤ μ) (hκ1 : (κ : ℝ) < 1) (hμ : 0 < (μ : ℝ))
-    (c x : X) :
-    mix μ c x = mix κ c (mix (toI ((μ - κ) / (1 - κ))) c x) := by
-  have h1 : 0 < 1 - (κ : ℝ) := by linarith
-  have hr : (toI ((μ - κ) / (1 - κ)) : ℝ) = (μ - κ) / (1 - κ) :=
-    coe_toI (div_nonneg (by linarith) h1.le) ((div_le_one h1).2 (by linarith [μ.2.2]))
-  have ht : (toI (κ / μ) : ℝ) = κ / μ := coe_toI (div_nonneg κ.2.1 hμ.le) ((div_le_one hμ).2 hκ)
-  rw [mix_assoc (t := μ) (t' := toI (κ / μ)), mix_self]
-  · rw [ht]
-    field_simp
-  · rw [coe_symm_eq, coe_symm_eq, hr, ht]
-    field_simp
 
 omit [TopologicalSpace X] [EnsembleSpace X] in
 /-- Ensembles with a common component have mixing distance less than one. -/
