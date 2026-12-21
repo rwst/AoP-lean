@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.Convex.Mul
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # The defect of the binary entropy from `log 2`, and the midpoint gap of `x ↦ -x log x`
@@ -28,6 +29,9 @@ integrand of the Jensen–Shannon divergence, is `(x + y) / 2 · ψ(|x - y| / (x
 ## Main statements
 
 * `Real.two_mul_mul_one_sub_le_binEntropy`: `2 p (1 - p) ≤ binEntropy p`;
+* `Real.binEntropy_add_le_log_exp_add_exp`, `Real.binEntropy_add_eq_log_exp_add_exp_iff`:
+  `binEntropy p + p x + (1 - p) y ≤ log (exp x + exp y)`, with equality exactly for
+  `p = exp x / (exp x + exp y)`;
 * `Real.convexOn_log_two_sub_binEntropy`: `ψ` is convex on `[-1, 1]`;
 * `Real.strictMonoOn_log_two_sub_binEntropy`: `ψ` is strictly increasing on `[0, 1]`;
 * `Real.sq_div_two_le_log_two_sub_binEntropy`: `u² / 2 ≤ ψ(u)`;
@@ -57,6 +61,59 @@ theorem two_mul_mul_one_sub_le_binEntropy {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p
       linarith [log_le_sub_one_of_pos hx]
   rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]
   linarith [key hp₀, key (sub_nonneg.2 hp₁)]
+
+/-! ### The maximum of `binEntropy p + p x + (1 - p) y` -/
+
+/-- For `p` in `(0, 1)` the expression `binEntropy p + p x + (1 - p) y` is
+`p log (exp x / p) + (1 - p) log (exp y / (1 - p))`. -/
+private lemma binEntropy_add_eq {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) (x y : ℝ) :
+    binEntropy p + p * x + (1 - p) * y =
+      p * log (exp x / p) + (1 - p) * log (exp y / (1 - p)) := by
+  have h : 0 < 1 - p := sub_pos.2 hp₁
+  rw [log_div (exp_pos x).ne' hp₀.ne', log_div (exp_pos y).ne' h.ne', log_exp, log_exp,
+    binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog, negMulLog]
+  ring
+
+private lemma binEntropy_add_lt {p x y : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1)
+    (hp : p ≠ exp x / (exp x + exp y)) :
+    binEntropy p + p * x + (1 - p) * y < log (exp x + exp y) := by
+  have hx := exp_pos x
+  have hy := exp_pos y
+  rcases hp₀.eq_or_lt with rfl | hp₀
+  · simpa using (lt_log_iff_exp_lt (by positivity)).2 (by linarith : exp y < exp x + exp y)
+  rcases hp₁.eq_or_lt with rfl | hp₁
+  · simpa using (lt_log_iff_exp_lt (by positivity)).2 (by linarith : exp x < exp x + exp y)
+  have h : 0 < 1 - p := sub_pos.2 hp₁
+  have hne : exp x / p ≠ exp y / (1 - p) := fun h' ↦ hp <| by
+    rw [div_eq_div_iff hp₀.ne' h.ne'] at h'
+    rw [eq_div_iff (by positivity)]
+    linarith
+  have := strictConcaveOn_log_Ioi.2 (mem_Ioi.2 (div_pos hx hp₀)) (mem_Ioi.2 (div_pos hy h)) hne
+    hp₀ h (by ring)
+  rwa [smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, mul_div_cancel₀ _ hp₀.ne',
+    mul_div_cancel₀ _ h.ne', ← binEntropy_add_eq hp₀ hp₁] at this
+
+/-- `binEntropy p + p x + (1 - p) y` reaches `log (exp x + exp y)` exactly for
+`p = exp x / (exp x + exp y)`. -/
+theorem binEntropy_add_eq_log_exp_add_exp_iff {p x y : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
+    binEntropy p + p * x + (1 - p) * y = log (exp x + exp y) ↔
+      p = exp x / (exp x + exp y) := by
+  refine ⟨fun h ↦ by_contra fun hp ↦ (binEntropy_add_lt hp₀ hp₁ hp).ne h, ?_⟩
+  rintro rfl
+  have hx := exp_pos x
+  have hy := exp_pos y
+  have h : 1 - exp x / (exp x + exp y) = exp y / (exp x + exp y) := by field_simp; ring
+  rw [binEntropy_add_eq (by positivity) (by rw [div_lt_one] <;> linarith), h,
+    div_div_cancel₀ hx.ne', div_div_cancel₀ hy.ne', ← h]
+  ring
+
+/-- **The Gibbs inequality for two terms**: `binEntropy p + p x + (1 - p) y ≤ log (exp x + exp y)`.
+-/
+theorem binEntropy_add_le_log_exp_add_exp {p x y : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
+    binEntropy p + p * x + (1 - p) * y ≤ log (exp x + exp y) := by
+  by_cases hp : p = exp x / (exp x + exp y)
+  · exact ((binEntropy_add_eq_log_exp_add_exp_iff hp₀ hp₁).2 hp).le
+  · exact (binEntropy_add_lt hp₀ hp₁ hp).le
 
 /-! ### The defect `log 2 - binEntropy ((1 + u) / 2)` -/
 

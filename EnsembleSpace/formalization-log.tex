@@ -237,6 +237,143 @@ orthogonally decomposable $\Rightarrow$ separately decomposable &
 \end{tabularx}
 \end{center}
 
+\section{State capacity}
+
+Files \lean{StateCapacity}, \lean{ContinuousClassical/ExponentialEntropy},
+\lean{CapacityExamples}, and the files \lean{Capacity} of the standard cases. In nats, $e^S$ is the
+book's $2^S$. The state capacity has values in $[0, \infty]$.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-optimalOrthogonalMixing} & \lean{Orthogonal.entropy_mix_optimalWeight},
+  \lean{entropy_mix_le_log}, \lean{Orthogonal.entropy_mix_lt} \\
+\texttt{pm-es-exponentialEntropy\allowbreak Subadditivity} & \lean{exp_entropy_mix_le},
+  \lean{exp_entropy_mix_eq_iff} \\
+\texttt{pm-es-uniquenessExponential\allowbreak Entropy} &
+  \lean{ContinuousClassical.eq_const_mul_exp_of_countsStates}; the converse is
+  \lean{countsStates_exp} \\
+state capacity; it is a convex supremum & \lean{stateCapacity}, by definition \\
+the capacities of all hulls are equal & \lean{stateCapacity_convexHull},
+  \lean{stateCapacity_sigmaHull}, \lean{stateCapacity_closedHull} \\
+non-negative, increasing & the type $[0, \infty]$, \lean{monotone_stateCapacity} \\
+subadditive, additive over orthogonal sets & \lean{stateCapacity_union_le},
+  \lean{OrthogonalSets.stateCapacity_union} \\
+continuous from below & \lean{tendsto_stateCapacity} \\
+not continuous from above & \lean{exists_stateCapacity_iInter_lt} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Standard cases}} \\
+discrete classical: the number of points & \lean{DiscreteClassical.stateCapacity_supportedOn} \\
+continuous classical: the Liouville measure &
+  \lean{ContinuousClassical.stateCapacity_supportedOn} \\
+quantum: the dimension of the subspace & \lean{Quantum.stateCapacity_supportedIn} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Uniqueness of the exponential.} The book assumes the properties of $f$ in every ensemble
+  space, and uses that the pairs $(2^{S(a)}, 2^{S(b)})$ of orthogonal ensembles take all positive
+  values, without an example. In Lean the properties are assumed only for the probability densities on
+  the real line. There the uniform distributions on $(0, x]$ and $(x, x + y]$ realize every pair
+  $(x, y)$. The continuity of $f$ is not needed: an additive function of the positive numbers that is
+  increasing is linear.
+\item \emph{Countably many sets.} Added: the state capacity is countably subadditive
+  (\lean{stateCapacity_iUnion_le}), so it is an outer measure on the set of ensembles. It is countably
+  additive over pairwise orthogonal sets (\lean{stateCapacity_iUnion}).
+\item \emph{Discrete classical spaces.} The proof uses no uniform distributions. The distributions on a
+  finite set $U$ are the mixtures of the $\delta_i$ with $i \in U$. These are pairwise orthogonal and
+  have one state each, so additivity gives $\#U$.
+\item \emph{Quantum spaces.} The subspace need not be closed. The upper bound follows from the discrete
+  case: the entropy of a density operator is that of the distribution of its eigenvalues.
+\item The spaces of the distributions on a finite set and of the density matrices are not treated
+  separately. They are the cases of a finite sample space and of a finite-dimensional Hilbert space.
+\end{itemize}
+
+\section{Fraction capacity}
+
+Files \lean{Fraction}, \lean{FractionCapacity}, \lean{CapacityExamples}, and the files
+\lean{Capacity} of the standard cases. The fraction is a real number. The fraction capacity has values
+in $[0, \infty]$ and is at most one.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-fractionOneZero} & \lean{fraction_eq_one_iff}, \lean{fraction_eq_zero_iff} \\
+fraction capacity; it is a convex supremum & \lean{fractionCapacity}, by definition;
+  \lean{fractionCapacity_le_iff} \\
+it uniquely identifies an ensemble & \lean{fractionCapacity_injective} \\
+non-negative, at most one, increasing & \lean{fractionCapacity_le_one},
+  \lean{monotone_fractionCapacity} \\
+subadditive, continuous from below & \lean{fractionCapacity_union_le},
+  \lean{tendsto_fractionCapacity} \\
+$\sigma$-subadditive & \lean{fractionCapacity_iUnion_le} \\
+\texttt{pm-es-orthogonalComponent\allowbreak Maximality} & \lean{le_of_mix_eq_mix},
+  \lean{fractionCapacity_eq_of_orthogonal} \\
+additivity over mutual exclusivity & \lean{OrthogonalSets.fractionCapacity_add_eq_one},
+  \lean{OrthogonalSets.fractionCapacity_union} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Remarks}} \\
+the fraction is not continuous & \lean{IsExtremePoint.not_continuous_fraction}; for pure states,
+  \lean{FiniteQuantum.not_continuous_fraction_left},
+  \lean{FiniteQuantum.not_continuous_fraction_right} \\
+the closed hull can have a larger fraction capacity &
+  \lean{IsExtremePoint.exists_fractionCapacity_closedHull_ne} \\
+not continuous from above & \lean{exists_fractionCapacity_iInter_lt} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Standard cases}} \\
+classical: the probability of an event & \lean{DiscreteClassical.fractionCapacity_supportedOn},
+  \lean{ContinuousClassical.fractionCapacity_supportedOn} \\
+quantum: $\operatorname{tr}(\rho\,\Pi_A)$ for an observable &
+  \lean{Quantum.fractionCapacity_spectralMeasureProj} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Fraction one.} The book uses the uniform bound on the mixing entropy. In Lean, a component
+  of weight $p$ of $e$ has at most the mixing distance $1 - p$ from $e$.
+\item \emph{Maximality of orthogonal components.} The proof is that of the book. Instead of the limit
+  of $I(t, \bar t) / (-t \log t)$ it uses the bounds
+  $-u \log u \le I(u, \bar u) \le -u \log u + u$, in nats.
+\item \emph{Standard cases without orthogonality.} If $F \ge 0$ respects mixing and is one on $A$, then
+  the fraction capacity of $A$ with respect to $e$ is at most $F(e)$
+  (\lean{fractionCapacity_le_of_affine}). With $F(p) = p(A)$ and $F(\rho) = \operatorname{tr}(\rho\,
+  \Pi)$ this gives the upper bounds in the standard cases directly. So the result for the discrete
+  classical spaces holds for every weight of the entropy, also if the two parts of the distribution are
+  not orthogonal.
+\item \emph{Finite entropy.} The normalized restrictions of $\rho$ to the two parts must be ensembles,
+  so their entropy must be finite. The book does not check this. It is true: in the classical cases
+  each term of the entropy of a restriction is one of $\rho$, and in the quantum case the entropy is
+  concave.
+\item \emph{Quantum case.} It is enough that $\rho$ commutes with the projector
+  (\lean{Quantum.fractionCapacity_eq_prob}). For every $\rho$ the fraction capacity is at most
+  $\operatorname{tr}(\rho\,\Pi)$ (\lean{Quantum.fractionCapacity_le_prob}), and it can be smaller: for a
+  pure state that is not in the subspace it is zero
+  (\lean{Quantum.fractionCapacity_pureState_eq_zero}). The observable is a bounded operator.
+\item \emph{Examples.} The effects that the book shows for the Bloch ball occur in general. Neither
+  capacity is continuous from above in any space with at least two ensembles. At every extreme point of
+  such a space the fraction is not continuous, and there is a set whose closed hull has a larger
+  fraction capacity.
+\item \emph{The $\sigma$-hull.} The book asks when a set and its $\sigma$-hull have the same fraction
+  capacity, for instance for internal points. In a mixture complete space whose entropy is bounded
+  below this is always so (\lean{fractionCapacity_sigmaHull}). The discrete classical and the quantum
+  spaces are of this kind (\lean{DiscreteClassical.mixtureComplete},
+  \lean{Quantum.mixtureComplete}). Without mixture completeness it can be false, even if $e$ is an
+  internal point and all elements of $A$ are internal points. (The following example is not
+  formalized.) Take a distribution $e > 0$ of finite entropy on $\mathbb{N}$, and let $v_i$ be a multiple
+  of $\delta_{2i} - \delta_{2i+1}$ with $0 < |v_i| \le \frac14 e$ on $\{2i, 2i+1\}$. Let
+  $v = \sum_i p_i v_i$ with weights $p_i > 0$. The ensembles are the distributions
+  $e + \sum_i t_i v_i + s\,v$ with finitely many $t_i \ne 0$ and
+  $\sum_i |t_i| + \frac12 |s| \le 2$. The coefficients $t_i$ and $s$ are unique, because $v$ is not a
+  finite combination of the $v_i$. For the set $A$ of the $e + v_i$ the fraction capacity with respect
+  to $e$ is $\frac23$, but the infinite mixture $e + v$ of the $e + v_i$ has the fraction $\frac45$.
+\end{itemize}
+
 \section{Affine combinations}
 
 Files \lean{Segment}, \lean{AffineCombination}, \lean{DifferenceEquivalence}.
@@ -374,10 +511,9 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: state capacity and fraction capacity, orthogonal and separate
-  subspaces as lattices, affine hulls and bases, most of the finite-dimensional statements, the
-  expectation form of the statistical quantities, the uniqueness of the entropy, the entropic
-  metric, and the Choquet representation.
+\item Not formalized yet: orthogonal and separate subspaces as lattices, affine hulls and bases, most
+  of the finite-dimensional statements, the expectation form of the statistical quantities, the
+  uniqueness of the entropy, the entropic metric, and the Choquet representation.
 \end{itemize}
 
 \end{document}

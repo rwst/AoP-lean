@@ -7,6 +7,7 @@ module
 
 public import ForPhyslib.QuantumMechanics.PurePointSpectrum
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.BoundedSelfAdjointData
+import Mathlib.Analysis.CStarAlgebra.Unitary.Span
 
 /-!
 # Eigenprojections are the spectral projections of points
@@ -30,6 +31,7 @@ Hence pure point spectrum (`HasPurePointSpectrum`) means `∑ₐ μ_S({a}) = 1` 
 ## ii. Key results
 
 - `QuantumMechanics.spectralMeasureProj`: the spectral projection `μ_S(S)` as a bounded operator.
+- `QuantumMechanics.commute_spectralMeasureProj`: it commutes with all that commutes with `X`.
 - `QuantumMechanics.spectralMeasureProj_singleton`: `μ_S({a}) = eigenproj X a`.
 - `QuantumMechanics.hasPurePointSpectrum_iff_hasSum_spectralMeasureProj`: pure point spectrum iff
   the spectral measure is atomic, `∑ₐ μ_S({a}) = 1` strongly.
@@ -49,6 +51,7 @@ Hence pure point spectrum (`HasPurePointSpectrum`) means `∑ₐ μ_S({a}) = 1` 
 open scoped InnerProductSpace
 open MeasureTheory Set Filter
 open ProbabilisticTheory.QuantumMechanics (boundedSelfAdjointSpectralMeasure
+  boundedSelfAdjointSpectralMeasure_commute_of_commute
   exists_boundedSelfAdjointSpectralSupport boundedSelfAdjointSpectralMeasure_reconstruction
   WOTSpectralMeasure)
 
@@ -77,6 +80,30 @@ lemma isStarProjection_spectralMeasureProj (hX : IsSelfAdjoint X) (S : Set ℝ) 
   isSelfAdjoint :=
     congrArg ContinuousLinearMapWOT.toCLM
       ((boundedSelfAdjointSpectralMeasure X hX).isStarProjection S).isSelfAdjoint
+
+/-- **The spectral projections commute with every bounded operator that commutes with `X`.** Such an
+operator is a combination of four unitary operators that commute with `X`. -/
+theorem commute_spectralMeasureProj (hX : IsSelfAdjoint X) {T : E →L[ℂ] E} (h : Commute X T)
+    (S : Set ℝ) : Commute (spectralMeasureProj hX S) T := by
+  let C : StarSubalgebra ℂ (E →L[ℂ] E) := StarSubalgebra.centralizer ℂ {X}
+  have hC {A : E →L[ℂ] E} (hA : A ∈ C) : Commute X A :=
+    ((StarSubalgebra.mem_centralizer_iff ℂ).1 hA X rfl).1
+  have hTC : T ∈ C := (StarSubalgebra.mem_centralizer_iff ℂ).2 <| by
+    rintro _ rfl
+    exact ⟨h, by rw [hX.star_eq]; exact h⟩
+  have : IsClosed (C : Set (E →L[ℂ] E)) := by
+    rw [StarSubalgebra.coe_centralizer]
+    exact Set.isClosed_centralizer _
+  obtain ⟨u, c, hc, -⟩ := CStarAlgebra.exists_sum_four_unitary (⟨T, hTC⟩ : C)
+  have hT : T = ∑ i, c i • ((u i : C) : E →L[ℂ] E) := by
+    simpa using congrArg (fun z : C => (z : E →L[ℂ] E)) hc
+  rw [hT]
+  refine Commute.sum_right _ _ _ fun i _ => Commute.smul_right ?_ _
+  have hu : ((u i : C) : E →L[ℂ] E) ∈ unitary (E →L[ℂ] E) :=
+    ⟨congrArg (fun z : C => (z : E →L[ℂ] E)) (Unitary.star_mul_self_of_mem (u i).2),
+      congrArg (fun z : C => (z : E →L[ℂ] E)) (Unitary.mul_star_self_of_mem (u i).2)⟩
+  exact congrArg ContinuousLinearMapWOT.toCLM
+    (boundedSelfAdjointSpectralMeasure_commute_of_commute X hX (hC (u i).1.2) hu S)
 
 /-! ## B. `X - a` as a spectral integral -/
 

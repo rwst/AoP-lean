@@ -30,6 +30,8 @@ empty set. We let `f` and `f₀` have values in a complete lattice. The book's c
   monotonicity, and continuity from below;
 * `EnsembleSpace.convexSupremum_sigmaHull`, `EnsembleSpace.convexSupremum_closedHull`: for a
   continuous `f` the convex supremum of `A` is that of its `σ`-hull and of its closed hull;
+* `EnsembleSpace.convexSupremum_iUnion_le_tsum`: a subadditive convex supremum is countably
+  subadditive;
 * `EnsembleSpace.convexSupremum_nonneg_iff`: the convex supremum is nonnegative if and only if `f`
   and `f₀` are.
 -/
@@ -37,6 +39,7 @@ empty set. We let `f` and `f₀` have values in a complete lattice. The book's c
 @[expose] public section
 
 open Convexity Filter Set Topology
+open scoped ENNReal
 
 namespace EnsembleSpace
 
@@ -75,6 +78,11 @@ theorem convexSupremum_mem_Icc [Nonempty X] (h₀ : ∀ e, f₀ ≤ f e) (A : Se
   exact ⟨left_le_convexSupremum,
     convexSupremum_le_iff.2 ⟨(h₀ e).trans (le_iSup f e), fun e _ ↦ le_iSup f e⟩⟩
 
+/-- The convex supremum of the convex hull is that of the set. -/
+@[simp] lemma convexSupremum_convexHull (A : Set X) :
+    convexSupremum f f₀ (convexHull ℝ A) = convexSupremum f f₀ A := by
+  rw [convexSupremum, IsConvexSet.convexHull_eq_self .convexHull, convexSupremum]
+
 /-- **The convex supremum is increasing.** -/
 theorem monotone_convexSupremum : Monotone (convexSupremum f f₀) := fun _ _ h ↦
   convexSupremum_le_iff.2 ⟨left_le_convexSupremum, fun _ he ↦
@@ -107,6 +115,19 @@ theorem convexSupremum_nonneg_iff [Zero α] (h₀ : ∀ e, f₀ ≤ f e) :
   exact ⟨fun e ↦ h1.trans (h₀ e), h1⟩
 
 end CompleteLattice
+
+/-- A subadditive convex supremum with values in `[0, ∞]` is countably subadditive, because it is
+continuous from below. -/
+theorem convexSupremum_iUnion_le_tsum {f : X → ℝ≥0∞} (h : ∀ A B : Set X,
+    convexSupremum f 0 (A ∪ B) ≤ convexSupremum f 0 A + convexSupremum f 0 B) (A : ℕ → Set X) :
+    convexSupremum f 0 (⋃ i, A i) ≤ ∑' i, convexSupremum f 0 (A i) := by
+  rw [← iUnion_accumulate, convexSupremum_iUnion monotone_accumulate]
+  refine iSup_le fun n ↦ le_trans ?_ (sum_le_tsum (Finset.range (n + 1)))
+  induction n with
+  | zero => simp [accumulate]
+  | succ n ih =>
+    rw [accumulate_succ, Finset.sum_range_succ]
+    exact (h _ _).trans (by gcongr)
 
 section Topology
 
