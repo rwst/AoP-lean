@@ -32,7 +32,10 @@ The entropy statement of the lemma, for `T = ρ - σ`, is
 * `exists_posPart_decomposition`: `T₊ = ∑ᵢ qᵢ |φᵢ⟩⟨φᵢ|` with eigenvectors `φᵢ` of `T`;
 * `IsStateSpace.exists_isProduct_sub`: `A T` extends to a trace-class operator;
 * `IsStateSpace.meanSq_posPart_le`: **Lemma 3**, `M_A(T₊) ≤ ‖A† A T‖₁`;
-* `IsStateSpace.isEnsemble_inv_smul_posPart`: **Lemma 3**, `T₊ / tr T₊` is an ensemble over `V`.
+* `IsStateSpace.isEnsemble_inv_smul_posPart`: **Lemma 3**, `T₊ / tr T₊` is an ensemble over `V`;
+* `IsStateSpace.meanSq_posPart_le_of_isProduct`,
+  `IsStateSpace.isEnsemble_inv_smul_posPart_of_isProduct`: the same for every self-adjoint
+  trace-class `T` such that `A T` extends to a trace-class operator for every `A ∈ 𝒜`.
 -/
 
 open QuantumMechanics QuantumVectorSpaces ProbabilisticTheory TraceClass
@@ -92,6 +95,66 @@ theorem exists_posPart_decomposition {T : H →L[ℂ] H} (hT : IsSelfAdjoint T)
 
 namespace IsStateSpace
 
+section Product
+
+variable (h : IsStateSpace j X) {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) (hTc : IsTraceClass T)
+include h hT hTc
+
+/-- The bound of Lemma 3 for a self-adjoint trace-class operator `T`: `M_A(T₊) ≤ ‖A† A T‖₁`, where
+`K` is the trace-class extension of `A† A T`. -/
+theorem meanSq_posPart_le_of_isProduct {A A' : Module.End ℂ V} (hA : A ∈ algebra X)
+    (hadj : ∀ v w, ⟪j (A v), j w⟫_ℂ = ⟪j v, j (A' w)⟫_ℂ) {K : H →L[ℂ] H} (hK : IsTraceClass K)
+    (hP : IsProduct j (j ∘ₗ (A' * A)) T K) : meanSq j (j ∘ₗ A) T⁺ ≤ traceENorm K := by
+  obtain ⟨κ, _, q, φ, hφ, hq, hev, hdec⟩ := exists_posPart_decomposition hT hTc
+  choose w hw hw' using fun i => hP (φ i)
+  set v : κ → V := fun i => ((q i : ℂ))⁻¹ • w i
+  have hqc : ∀ i, (q i : ℂ) ≠ 0 := fun i => Complex.ofReal_ne_zero.2 (hq i).ne'
+  have hwv : ∀ i, w i = (q i : ℂ) • v i := fun i => by
+    simp only [v, smul_smul, mul_inv_cancel₀ (hqc i), one_smul]
+  have hjv : ∀ i, j (v i) = φ i := fun i => by
+    simp only [v, map_smul, hw i, hev i, smul_smul, inv_mul_cancel₀ (hqc i), one_smul]
+  rw [h.meanSq_eq_tsum_of_mem hA (fun i => (hq i).le) hdec (v := v) fun i _ => hjv i,
+    traceENorm_eq_ofReal hK]
+  refine le_trans (le_of_eq (tsum_congr fun i => ?_)) (tsum_ofReal_re_inner_le hK hφ)
+  have hKφ : K (φ i) = (q i : ℂ) • j (A' (A (v i))) := by
+    rw [← hw' i, hwv i, LinearMap.comp_apply, map_smul, map_smul, mul_apply_eq_comp]
+  rw [hKφ, ← hjv i, inner_smul_right, ← hadj, inner_self_eq_norm_sq_to_K]
+  rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (hq i).le]
+  congr 1
+  simp [← Complex.ofReal_pow]
+
+/-- If `A T` extends to a trace-class operator for every `A ∈ 𝒜`, then the normalized positive part
+`T₊ / tr T₊` is an ensemble over `V`. -/
+theorem isEnsemble_inv_smul_posPart_of_isProduct
+    (hK : ∀ A ∈ algebra X, ∃ K, IsTraceClass K ∧ IsProduct j (j ∘ₗ A) T K) {t : ℝ} (ht : 0 < t)
+    (htr : posTrace T⁺ = ENNReal.ofReal t) : IsEnsemble j X (((t⁻¹ : ℝ) : ℂ) • T⁺) := by
+  refine ⟨isDensityOperator_inv_smul (CFC.posPart_nonneg _) ht htr, fun A hA => ?_⟩
+  obtain ⟨κ, _, q, φ, hφ, hq, hev, hdec⟩ := exists_posPart_decomposition hT hTc
+  have hjv : ∀ i, ∃ v, j v = φ i := fun i => by
+    obtain ⟨K, -, hK⟩ := hK 1 (one_mem _)
+    obtain ⟨w, hw, -⟩ := hK (φ i)
+    have hqc : (q i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (hq i).ne'
+    refine ⟨((q i : ℂ))⁻¹ • w, ?_⟩
+    rw [map_smul, hw, hev i, smul_smul, inv_mul_cancel₀ hqc, one_smul]
+  choose v hv using hjv
+  have hdec' : ∀ x, HasSum (fun i => ((t⁻¹ * q i : ℝ) : ℂ) • Wigner.proj (φ i) x)
+      ((((t⁻¹ : ℝ) : ℂ) • T⁺) x) := fun x => by
+    rw [smul_apply]
+    refine ((hdec x).const_smul (((t⁻¹ : ℝ) : ℂ))).congr_fun fun i => ?_
+    simp only [smul_smul, Complex.ofReal_mul]
+  have hpos : ∀ i, 0 ≤ t⁻¹ * q i := fun i => mul_nonneg (inv_nonneg.2 ht.le) (hq i).le
+  obtain ⟨A', hA', hadj⟩ := exists_adjoint h.inner_obs hA
+  obtain ⟨K, hK, hP⟩ := hK _ (mul_mem hA' hA)
+  have hle := h.meanSq_posPart_le_of_isProduct hT hTc hA hadj hK hP
+  rw [h.meanSq_eq_tsum_of_mem hA (fun i => (hq i).le) hdec (v := v) fun i _ => hv i] at hle
+  rw [h.meanSq_eq_tsum_of_mem hA hpos hdec' (v := v) fun i _ => hv i]
+  simp_rw [ENNReal.ofReal_mul (inv_nonneg.2 ht.le), mul_assoc]
+  rw [ENNReal.tsum_mul_left]
+  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (ne_top_of_le_ne_top (traceENorm_ne_top_iff.2 hK) hle)
+
+end Product
+
 variable (h : IsStateSpace j X) (hρ : IsEnsemble j X ρ) (hσ : IsEnsemble j X σ) (r s : ℝ)
 include h hρ hσ
 
@@ -130,56 +193,18 @@ extension of `A† A T`. -/
 theorem meanSq_posPart_le {A A' : Module.End ℂ V} (hA : A ∈ algebra X)
     (hadj : ∀ v w, ⟪j (A v), j w⟫_ℂ = ⟪j v, j (A' w)⟫_ℂ) {K : H →L[ℂ] H} (hK : IsTraceClass K)
     (hP : IsProduct j (j ∘ₗ (A' * A)) ((r : ℂ) • ρ - (s : ℂ) • σ) K) :
-    meanSq j (j ∘ₗ A) ((r : ℂ) • ρ - (s : ℂ) • σ)⁺ ≤ traceENorm K := by
-  obtain ⟨κ, _, q, φ, hφ, hq, hev, hdec⟩ := exists_posPart_decomposition
-    (isSelfAdjoint_sub_smul hρ hσ r s) (isTraceClass_sub_smul hρ hσ r s)
-  choose w hw hw' using fun i => hP (φ i)
-  set v : κ → V := fun i => ((q i : ℂ))⁻¹ • w i
-  have hqc : ∀ i, (q i : ℂ) ≠ 0 := fun i => Complex.ofReal_ne_zero.2 (hq i).ne'
-  have hwv : ∀ i, w i = (q i : ℂ) • v i := fun i => by
-    simp only [v, smul_smul, mul_inv_cancel₀ (hqc i), one_smul]
-  have hjv : ∀ i, j (v i) = φ i := fun i => by
-    simp only [v, map_smul, hw i, hev i, smul_smul, inv_mul_cancel₀ (hqc i), one_smul]
-  rw [h.meanSq_eq_tsum_of_mem hA (fun i => (hq i).le) hdec (v := v) fun i _ => hjv i,
-    traceENorm_eq_ofReal hK]
-  refine le_trans (le_of_eq (tsum_congr fun i => ?_)) (tsum_ofReal_re_inner_le hK hφ)
-  have hKφ : K (φ i) = (q i : ℂ) • j (A' (A (v i))) := by
-    rw [← hw' i, hwv i, LinearMap.comp_apply, map_smul, map_smul, mul_apply_eq_comp]
-  rw [hKφ, ← hjv i, inner_smul_right, ← hadj, inner_self_eq_norm_sq_to_K]
-  rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (hq i).le]
-  congr 1
-  simp [← Complex.ofReal_pow]
+    meanSq j (j ∘ₗ A) ((r : ℂ) • ρ - (s : ℂ) • σ)⁺ ≤ traceENorm K :=
+  h.meanSq_posPart_le_of_isProduct (isSelfAdjoint_sub_smul hρ hσ r s)
+    (isTraceClass_sub_smul hρ hσ r s) hA hadj hK hP
 
 /-- **Lemma 3**: the normalized positive part `T₊ / tr T₊` of `T = r ρ - s σ` is an ensemble
 over `V`. The negative part is the positive part of `s σ - r ρ`. -/
 theorem isEnsemble_inv_smul_posPart {t : ℝ} (ht : 0 < t)
     (htr : posTrace ((r : ℂ) • ρ - (s : ℂ) • σ)⁺ = ENNReal.ofReal t) :
-    IsEnsemble j X (((t⁻¹ : ℝ) : ℂ) • ((r : ℂ) • ρ - (s : ℂ) • σ)⁺) := by
-  refine ⟨isDensityOperator_inv_smul (CFC.posPart_nonneg _) ht htr, fun A hA => ?_⟩
-  obtain ⟨κ, _, q, φ, hφ, hq, hev, hdec⟩ := exists_posPart_decomposition
-    (isSelfAdjoint_sub_smul hρ hσ r s) (isTraceClass_sub_smul hρ hσ r s)
-  have hjv : ∀ i, ∃ v, j v = φ i := fun i => by
-    obtain ⟨w, hw⟩ := exists_apply_eq_sub h hρ hσ r s (φ i)
-    have hqc : (q i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (hq i).ne'
-    refine ⟨((q i : ℂ))⁻¹ • w, ?_⟩
-    rw [map_smul, hw, hev i, smul_smul, inv_mul_cancel₀ hqc, one_smul]
-  choose v hv using hjv
-  have hdec' : ∀ x, HasSum (fun i => ((t⁻¹ * q i : ℝ) : ℂ) • Wigner.proj (φ i) x)
-      ((((t⁻¹ : ℝ) : ℂ) • ((r : ℂ) • ρ - (s : ℂ) • σ)⁺) x) := fun x => by
-    rw [smul_apply]
-    refine ((hdec x).const_smul (((t⁻¹ : ℝ) : ℂ))).congr_fun fun i => ?_
-    simp only [smul_smul, Complex.ofReal_mul]
-  have hpos : ∀ i, 0 ≤ t⁻¹ * q i := fun i => mul_nonneg (inv_nonneg.2 ht.le) (hq i).le
-  obtain ⟨A', hA', hadj⟩ := exists_adjoint h.inner_obs hA
-  obtain ⟨K, hK, hP⟩ := exists_isProduct_sub h hρ hσ r s (mul_mem hA' hA)
-    (B := j ∘ₗ (A' * A)) fun v => le_rfl
-  have hle := meanSq_posPart_le h hρ hσ r s hA hadj hK hP
-  rw [h.meanSq_eq_tsum_of_mem hA (fun i => (hq i).le) hdec (v := v) fun i _ => hv i] at hle
-  rw [h.meanSq_eq_tsum_of_mem hA hpos hdec' (v := v) fun i _ => hv i]
-  simp_rw [ENNReal.ofReal_mul (inv_nonneg.2 ht.le), mul_assoc]
-  rw [ENNReal.tsum_mul_left]
-  exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (ne_top_of_le_ne_top (traceENorm_ne_top_iff.2 hK) hle)
+    IsEnsemble j X (((t⁻¹ : ℝ) : ℂ) • ((r : ℂ) • ρ - (s : ℂ) • σ)⁺) :=
+  h.isEnsemble_inv_smul_posPart_of_isProduct (isSelfAdjoint_sub_smul hρ hσ r s)
+    (isTraceClass_sub_smul hρ hσ r s)
+    (fun _ hA => exists_isProduct_sub h hρ hσ r s hA fun _ => le_rfl) ht htr
 
 end IsStateSpace
 

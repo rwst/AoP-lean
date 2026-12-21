@@ -53,9 +53,11 @@ given by an operator are exactly the means with a finite mean square, the moment
 the three examples: the density of positions at a point, the Wigner function at a point, and $X^3P+PX^3$.
 
 Section~\ref{sec:op3} is on the follow-up note on the ensemble space of a quantum vector space
-(\lean{book-problems/QM3/QM3-op3.tex}). It covers Theorem~1 to Corollary~4 so far: the topology $\tau_V$ is the topology of the
+(\lean{book-problems/QM3/QM3-op3.tex}). It covers Theorem~1 to Example~7 so far: the topology $\tau_V$ is the topology of the
 averages of all observables, the averages of the polynomials alone do not separate the ensembles, the positive and negative
-parts of a difference of ensembles are multiples of ensembles, and the mixing distance is the trace distance. Statement
+parts of a difference of ensembles are multiples of ensembles, the mixing distance is the trace distance, the differences of
+ensembles form a complete locally convex space, and the ensembles of finite entropy over a quantum vector space satisfy the
+axioms of ensemble, mixture and entropy. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -882,10 +884,15 @@ from the form alone, for every $e$ that is not of the form $\bk w\cdot$.
 
 Statement numbers in this section are those of QM3-op3. The setting is that of Section~\ref{sec:op1}, with the same directory
 and namespace. The files are \lean{Averages} (Theorem~1), \lean{HiddenPhase} (Example~2), \lean{PositivePart} (Lemma~3),
-\lean{PartsExample} (the oscillator example after Lemma~3) and \lean{MixingDistance} (Corollary~4). The bound on the diagonal of a
+\lean{PartsExample} (the oscillator example after Lemma~3), \lean{MixingDistance} (Corollary~4), \lean{DifferenceSpace}
+(Proposition~5), \lean{Axioms} (Theorem~6), \lean{AxiomsExamples} (Example~7) and \lean{TopologyComparison} (the topologies
+$\tau_S$, $\tau_V$ and $\tau_{V,S}$ compared, from the text after Theorem~6). The bound on the diagonal of a
 trace-class operator in an orthonormal family is in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/TraceClass/Diagonal}. Theorem~5 of
 QM3-op1, item~2, is now also stated with a bound that holds only eventually (\lean{IsObservable.tendsto_expectation_of_eventually});
-the earlier form is a corollary.
+the earlier form is a corollary. Two general tools are new: \lean{ForMathlib/Geometry/Convex/Set}, a convex structure pulled
+back along an injective map, and \lean{EnsembleSpace.ofInjective} in \lean{EnsembleSpace/Submodel}. The latter makes a convex space
+an ensemble space, if it has an injective map into an ensemble space that respects mixtures, and a $\mathsf T_0$ topology with
+a countable base in which mixing and the entropy are continuous.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -920,6 +927,42 @@ $\mathcal D(V)$ and $\mathcal D_S(V)$ as convex sets & \lean{ensembleSet}, \lean
 \bottomrule
 \end{tabularx}
 \end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op3 & Lean \\
+\midrule
+$W(V)$ & \lean{differenceSubmodule}; with its topology \lean{IsStateSpace.DifferenceSpace} \\
+$W(V)$ is the set of the $r\rho-s\sigma$ & \lean{IsStateSpace.mem_differenceSubmodule_iff_exists} \\
+$W(V)$ without ensembles & \lean{IsStateSpace.mem_differenceSubmodule_iff} \\
+Proposition~5, Eq.~(3) & \lean{IsStateSpace.norm_filterMap_le} \\
+Proposition~5, the semi-norms, locally convex & \lean{IsStateSpace.withSeminorms}; countably many of them
+  \lean{IsStateSpace.exists_seq_withSeminorms} \\
+Proposition~5, metrizable, complete & instances \lean{MetrizableSpace}, \lean{CompleteSpace} on \lean{DifferenceSpace} \\
+Proposition~5, $\mathcal D(V)$ in $W(V)$ & \lean{IsStateSpace.range_toDifference}, \lean{IsStateSpace.convex_range_toDifference},
+  \lean{IsStateSpace.isClosedEmbedding_toDifference} \\
+Proposition~5, $\mathcal D(V)$ is complete, with a countable base & \lean{IsStateSpace.isComplete_range_toDifference},
+  \lean{IsStateSpace.secondCountableTopology_ensembles} \\
+the entropy condition & \lean{EntropyCondition}, \lean{IsStateSpace.entropyCondition_iff} \\
+$\mathcal D_S(V)$ with $\tau_{V,S}$ & \lean{IsStateSpace.FiniteEntropyEnsembles} \\
+Theorem~6(a) & \lean{IsStateSpace.instEnsembleSpace}; $\rho\perp\sigma\Leftrightarrow\rho\sigma=0$ \lean{IsStateSpace.orthogonal_iff} \\
+Theorem~6(b), $\mathcal D_S(V)=\mathcal D(V)$ and $\tau_{V,S}=\tau_V$ & \lean{IsStateSpace.finiteEntropySet_eq},
+  \lean{IsStateSpace.isHomeomorph_toEnsembles} \\
+Theorem~6(b), $\mathcal D(V)$ is an ensemble space iff the condition holds & \lean{IsStateSpace.ensembleSpaceEnsembles},
+  \lean{IsStateSpace.entropyCondition_iff_exists_ensembleSpace} \\
+Theorem~6(c) & \lean{IsStateSpace.le_of_ensembleSpace} \\
+after Theorem~6, $\tau_{V,S}$ is strictly finer than $\tau_S$ & \lean{IsStateSpace.exists_tendsto_toDensity_tendsto_mean},
+  \lean{IsStateSpace.lt_induced_toDensity} \\
+$\tau_{V,S}=\tau_V$ iff the condition holds & \lean{IsStateSpace.isEmbedding_toEnsembles_iff},
+  \lean{IsStateSpace.exists_tendsto_toEnsembles_tendsto_entropy} \\
+Example~7, position and momentum & \lean{entropyCondition_schwartz}, \lean{schwartzEnsembleSpace} \\
+Example~7, a Hilbert space & \lean{isStateSpace_id}, \lean{IsStateSpace.isHomeomorph_toDensity},
+  \lean{not_entropyCondition_of_bounded} \\
+Example~7, momentum alone & \lean{not_entropyCondition_momentum}, \lean{momentumEnsembleSpace},
+  \lean{not_isEmbedding_toEnsembles_momentum} \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \paragraph{Differences from the note.}
 \begin{itemize}
@@ -949,19 +992,49 @@ $\mathcal D(V)$ and $\mathcal D_S(V)$ as convex sets & \lean{ensembleSet}, \lean
 \item \emph{Corollary~4} is proved once, for every convex set of density operators that contains the normalized positive part
   $(\rho-\sigma)_+/T(\rho,\sigma)$ of the difference of any two of its elements (\lean{IsPartClosed}). $\mathcal D(V)$ and $\mathcal D_S(V)$ are
   such sets by Lemma~3. They are taken as sets of operators with the mixing of operators; the topologies come with Theorem~6.
+\item \emph{Proposition~5, $W(V)$.} Lean defines $W(V)$ as the real vector space generated by the ensembles, and proves that it is
+  the set of the $r\rho-s\sigma$ if $V\ne0$. A description without ensembles is new: $W(V)$ consists of the self-adjoint operators
+  $T$ that map $\mathcal H$ into $V$ and for which $AT$ extends to a trace-class operator for every $A\in\mathcal A$. For this, Lemma~3 is
+  now proved for every such $T$ (\lean{IsStateSpace.meanSq_posPart_le_of_isProduct}).
+\item \emph{Proposition~5, completeness.} The note passes to a subsequence and sums the positive and negative parts of the
+  differences. Lean takes the limits $S_A$ of $AT_jA^\dagger$ in trace norm. The limit $T=S_1$ has the property above, because
+  $AT_j=R\,(CT_jC^\dagger)R'^*$ with contractions $R,R'$ converges too, and $V$ is complete; and $S_A=ATA^\dagger$.
+\item \emph{Proposition~5, the countable base.} The note embeds $\mathcal D(V)$ in a countable product of separable spaces of
+  trace-class operators. In Lean the topology is already determined by countably many numbers: the matrix elements of $\rho$ in a
+  countable dense set of vectors and the means $M_{B_k}$. This is the non-commutative Scheff\'e lemma again. Eq.~(3) is
+  proved for $A_1=A_2$, the case that is used.
+\item \emph{Theorem~6(a).} The note takes the continuity of the entropy of a mixture from the proof of Theorem~18(a) of ES4 and
+  Corollary~4. In Lean $\mathcal D_S(V)$ is mapped into the space of all density operators of finite entropy, which is an ensemble
+  space with $\tau_S$. The map is continuous, and respects mixtures and the entropy, so the entropy axioms and this
+  continuity carry over. Corollary~4 is not needed. $V\ne0$ is assumed.
+\item \emph{Theorem~6(b).} ``Not an ensemble space for any topology'' is meant with the von Neumann entropy: no topology and no
+  real function that is the von Neumann entropy on $\mathcal D(V)$ satisfy the axioms.
+\item \emph{The text after Theorem~6.} The mixtures are the ones of the note. $\tau_{V,S}$ is compared with $\tau_S$ on
+  $\mathcal D_S(V)$.
+\item \emph{Example~7.} The Schwartz space is taken in every dimension $d\ge1$. For a Hilbert space the defining observables are
+  any family of symmetric operators that are defined everywhere, and so bounded.
 \end{itemize}
 
-\paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Corollary~4. Theorem~1 does not need
+\paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Example~7. Theorem~1 does not need
 the estimate~(1): weak convergence of density operators to a density operator is already convergence in trace norm. The
 estimate is still needed for Proposition~15. In Example~2 the argument works for any two wave packets that vanish on two open
 sets whose union is the whole space; disjoint closed supports are enough.
+
+Theorem~6(b) has a converse that the note uses in Example~7 but does not state: $\tau_{V,S}=\tau_V$ on $\mathcal D_S(V)$ if and only
+if the entropy condition holds. If it fails, the entropy is continuous for $\tau_V$ in no ensemble of $\mathcal D_S(V)$: by step~1 in
+the proof of Theorem~9 of QM3-op1 there are ensembles $\sigma_k$ with $S(\sigma_k)\ge4^k(M_{B_k}(\sigma_k)+1)$, and the mixtures of $\rho$ with
+the portion $1/S(\sigma_k)$ of $\sigma_k$ converge to $\rho$ in $\tau_V$, while their entropies converge to $S(\rho)+1$. So the entropy condition
+is exactly the condition under which the averages determine the entropy continuously. This is what the last sentence of
+Example~7, on the momentum alone, means.
 
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op3: Proposition~5 and the statements after it are not formalized yet. Of Theorem~1 to Corollary~4, the estimate~(1)
+\item QM3-op3: Theorem~8 and the statements after it are not formalized yet. That $W(\mathcal S)$ consists of the
+  self-adjoint Schwartz operators of the literature is not stated, and Eq.~(3) is proved for $A_1=A_2$ only. Of Theorem~1 to
+  Corollary~4, the estimate~(1)
   is not needed and not stated, the entropy statement of Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after
   Lemma~3 the oscillator enters only through its eigenvalues.
 \item QM3-op2, Examples~11 to~13: the numerical values ($0.5642$, and $3.6$, $12.0$, $45.9$ for the mean square of $H_g$ in a

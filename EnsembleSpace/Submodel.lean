@@ -16,10 +16,17 @@ restricted entropy. Orthogonality in `s` is orthogonality in the ambient space, 
 by the entropy of mixtures. This produces the restricted models of the notes on ensemble space
 completeness (`book-problems/ES4/ES4-op1.tex`, Examples 4 and 5) from a standard space.
 
+More generally, let `f : Y → X` be an injective map into an ensemble space that respects mixtures.
+Every second countable `T₀` topology on `Y` in which mixing and the entropy `S ∘ f` are continuous
+makes `Y` an ensemble space. It need not be the topology induced by `f`: the ensembles over a
+quantum vector space (`book-problems/QM3/QM3-op3.tex`) have a finer one.
+
 ## Main definitions
 
 * `EnsembleSpace.subtype s hs`: the ensemble space structure on `s`. It is not an instance, since
-  the convex structure `ConvexSpace.subtype s hs` it lives on depends on the proof `hs`.
+  the convex structure `ConvexSpace.subtype s hs` it lives on depends on the proof `hs`;
+* `EnsembleSpace.ofInjective f`: the ensemble space structure on `Y` for an injective `f : Y → X`
+  that respects mixtures.
 
 ## Main results
 
@@ -48,6 +55,41 @@ lemma isOrthogonalFor_subtype_iff (S : X → ℝ) (a b : s) :
   simp only [IsOrthogonalFor, val_mix_subtype]
 
 variable [TopologicalSpace X] [EnsembleSpace X]
+
+omit [TopologicalSpace X] [EnsembleSpace X] in
+/-- An injective map that respects mixtures respects orthogonality. -/
+lemma isOrthogonalFor_comp_iff {Y : Type*} [ConvexSpace ℝ Y] {f : Y → X}
+    (hmix : ∀ (p : I) (a b : Y), f (mix p a b) = mix p (f a) (f b)) (S : X → ℝ) (a b : Y) :
+    IsOrthogonalFor (fun y ↦ S (f y)) a b ↔ IsOrthogonalFor S (f a) (f b) := by
+  simp only [IsOrthogonalFor, hmix]
+
+/-- Let `f : Y → X` be an injective map into an ensemble space that respects mixtures. Every second
+countable `T₀` topology on `Y` in which mixing and the entropy `S ∘ f` are continuous makes `Y` an
+ensemble space with the entropy `S ∘ f`. -/
+abbrev ofInjective {Y : Type*} [ConvexSpace ℝ Y] [TopologicalSpace Y] [T0Space Y]
+    [SecondCountableTopology Y] [Nonempty Y] (f : Y → X) (hf : Function.Injective f)
+    (hmix : ∀ (p : I) (a b : Y), f (mix p a b) = mix p (f a) (f b))
+    (hcont : Continuous fun q : I × Y × Y ↦ mix q.1 q.2.1 q.2.2)
+    (hS : Continuous fun a ↦ entropy (f a)) : EnsembleSpace Y where
+  nonempty := ‹_›
+  continuous_mix := hcont
+  entropy a := entropy (f a)
+  continuous_entropy := hS
+  entropy_mix_ge p a b := by
+    simp only [hmix]
+    exact entropy_mix_ge p (f a) (f b)
+  eq_of_entropy_mix_eq p a b h := by
+    simp only [hmix] at h
+    exact (eq_of_entropy_mix_eq p (f a) (f b) h).imp_left fun h ↦ hf h
+  entropy_mix_le p a b := by
+    simp only [hmix]
+    exact entropy_mix_le p (f a) (f b)
+  isOrthogonalFor_of_eq p a b hp₀ hp₁ h := by
+    simp only [hmix] at h
+    exact (isOrthogonalFor_comp_iff hmix _ a b).2 (isOrthogonalFor_of_eq p (f a) (f b) hp₀ hp₁ h)
+  isOrthogonalFor_mix_iff p a b c hp₀ hp₁ := by
+    simp only [isOrthogonalFor_comp_iff hmix entropy, hmix]
+    exact isOrthogonalFor_mix_iff p (f a) (f b) (f c) hp₀ hp₁
 
 /-- A nonempty convex subset of an ensemble space, with the subspace topology and the restricted
 entropy, is an ensemble space. -/

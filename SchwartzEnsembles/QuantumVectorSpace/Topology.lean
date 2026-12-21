@@ -175,8 +175,9 @@ lemma one_le_toReal_meanSq {C : Module.End ℂ V} (h : IsStateSpace j X) (hC : C
 
 /-- `C ρ_a C† → C ρ C†` in trace norm, if `ρ_a → ρ` in trace norm and `M_C(ρ_a) → M_C(ρ)`. Here `C`
 satisfies `‖v‖ ≤ ‖C v‖`. -/
-private lemma tendsto_filtered_aux (h : IsStateSpace j X) {C : Module.End ℂ V} (hC : C ∈ algebra X)
-    (hC1 : ∀ v, ‖j v‖ ≤ ‖j (C v)‖) {l : Filter β} {u : β → Ensembles j X} {ρ : Ensembles j X}
+lemma tendsto_traceENorm_filtered_of_meanSq (h : IsStateSpace j X) {C : Module.End ℂ V}
+    (hC : C ∈ algebra X) (hC1 : ∀ v, ‖j v‖ ≤ ‖j (C v)‖) {l : Filter β}
+    {u : β → Ensembles j X} {ρ : Ensembles j X}
     (hlim : Tendsto (fun a => traceENorm ((u a).1 - ρ.1)) l (𝓝 0))
     (hM : Tendsto (fun a => meanSq j (j ∘ₗ C) (u a).1) l (𝓝 (meanSq j (j ∘ₗ C) ρ.1))) :
     Tendsto (fun a => traceENorm (filtered j (j ∘ₗ C) (u a).1 - filtered j (j ∘ₗ C) ρ.1)) l
@@ -223,7 +224,7 @@ theorem tendsto_traceENorm_filtered (h : IsStateSpace j X) (hA : A ∈ algebra X
   obtain ⟨C, hC, hb⟩ := h.exists_dominating {()} (A := fun _ => A) fun _ _ => hA
   obtain ⟨T, hT, hTC⟩ := exists_contraction (D := j ∘ₗ C) (B := j ∘ₗ A) fun v =>
     (hb v).2 () (Finset.mem_singleton_self _)
-  have h3 := h.tendsto_filtered_aux hC (fun v => (hb v).1) h1 (h2 C hC)
+  have h3 := h.tendsto_traceENorm_filtered_of_meanSq hC (fun v => (hb v).1) h1 (h2 C hC)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa using (ENNReal.Tendsto.const_mul h3 (a := ‖T‖ₑ * ‖star T‖ₑ) (.inr (by finiteness))))
     (fun _ => zero_le) fun a => ?_
