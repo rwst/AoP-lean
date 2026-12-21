@@ -53,12 +53,15 @@ given by an operator are exactly the means with a finite mean square, the moment
 the three examples: the density of positions at a point, the Wigner function at a point, and $X^3P+PX^3$.
 
 Section~\ref{sec:op3} is on the follow-up note on the ensemble space of a quantum vector space
-(\lean{book-problems/QM3/QM3-op3.tex}). It covers Theorem~1 to Proposition~14 so far: the topology $\tau_V$ is the topology of the
+(\lean{book-problems/QM3/QM3-op3.tex}). It covers all numbered statements of that note,
+Proposition~16 for the translations in position and momentum: the topology $\tau_V$ is the topology of the
 averages of all observables, the averages of the polynomials alone do not separate the ensembles, the positive and negative
 parts of a difference of ensembles are multiples of ensembles, the mixing distance is the trace distance, the differences of
 ensembles form a complete locally convex space, the ensembles of finite entropy over a quantum vector space satisfy the
-axioms of ensemble, mixture and entropy, they embed in a locally convex space if and only if the entropy condition holds, and
-an infinite mixture of them converges if and only if its partial mixtures form a bounded set. Statement
+axioms of ensemble, mixture and entropy, they embed in a locally convex space if and only if the entropy condition holds,
+an infinite mixture of them converges if and only if its partial mixtures form a bounded set, closed bounded sets are compact
+under the entropy condition, changes of frame act continuously, and the orthogonal subspaces form an orthomodular lattice if and
+only if the quantum vector space is a Hilbert space. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -888,10 +891,15 @@ and namespace. The files are \lean{Averages} (Theorem~1), \lean{HiddenPhase} (Ex
 \lean{PartsExample} (the oscillator example after Lemma~3), \lean{MixingDistance} (Corollary~4), \lean{DifferenceSpace}
 (Proposition~5), \lean{Axioms} (Theorem~6), \lean{AxiomsExamples} (Example~7), \lean{TopologyComparison} (the topologies
 $\tau_S$, $\tau_V$ and $\tau_{V,S}$ compared, from the text after Theorem~6), \lean{LocallyConvex} (Theorem~8), \lean{Mixtures}
-(Proposition~9(b), Theorem~11, Example~12 for every $V$), \lean{OscillatorMixture} (Example~12) and \lean{Integrals}
-(Proposition~14). The statements that hold in every ensemble space are in \lean{EnsembleSpace/Boundedness} (Proposition~9(a),
-Definition~10), \lean{EnsembleSpace/HalvingMixture} (the weights $2^{-k}$) and \lean{EnsembleSpace/RealLine} (Example~13), in the
-namespace \lean{EnsembleSpace}. The bound on the diagonal of a
+(Proposition~9(b), Theorem~11, Example~12 for every $V$), \lean{OscillatorMixture} (Example~12), \lean{Integrals}
+(Proposition~14), \lean{Compactness} (Proposition~15), \lean{Frames} (Proposition~16), \lean{PhaseSpaceFrames} (its assumptions for
+the translations in position and momentum), \lean{OrthogonalSubspaces} (Proposition~17(a), (b)) and \lean{SharpTest}
+(Proposition~17(c)). The statements that hold in every ensemble space are in \lean{EnsembleSpace/Boundedness} (Proposition~9(a),
+Definition~10), \lean{EnsembleSpace/HalvingMixture} (the weights $2^{-k}$), \lean{EnsembleSpace/RealLine} (Example~13),
+\lean{EnsembleSpace/MaximumEntropy} (the largest entropy on a compact convex set) and \lean{EnsembleSpace/OrthogonalSubspace} (orthogonal
+subspaces), in the namespace \lean{EnsembleSpace}. Density operators of bounded energy are treated in
+\lean{ForPhyslib/QuantumMechanics/EnergyCompactness}, and the theorem of Amemiya and Araki in
+\lean{ForMathlib/Analysis/InnerProductSpace/Orthomodular}. The bound on the diagonal of a
 trace-class operator in an orthonormal family is in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/TraceClass/Diagonal}. Theorem~5 of
 QM3-op1, item~2, is now also stated with a bound that holds only eventually (\lean{IsObservable.tendsto_expectation_of_eventually});
 the earlier form is a corollary. Two general tools are new: \lean{ForMathlib/Geometry/Convex/Set}, a convex structure pulled
@@ -1000,6 +1008,34 @@ Proposition~14 & \lean{IsStateSpace.meanSq_barycenter}, \lean{IsStateSpace.isEns
 \bottomrule
 \end{tabularx}
 \end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op3 & Lean \\
+\midrule
+Proposition~15, $\mathcal D(V)$ with $\tau_V$ & \lean{IsStateSpace.isCompact_ensembles_iff},
+  \lean{IsStateSpace.exists_subseq_tendsto_ensembles} \\
+Proposition~15, with the bounded sets of the book & \lean{IsStateSpace.isCompact_iff_isBoundedAround} \\
+Proposition~15, $M_A\le c_A$ & \lean{IsStateSpace.isCompact_setOf_mean_le}, \lean{IsStateSpace.isMixConvex_setOf_mean_le} \\
+Proposition~15, the largest entropy & \lean{IsStateSpace.existsUnique_finiteEntropy_max} \\
+its converse (not in the note) & \lean{IsStateSpace.entropyCondition_iff_isCompact} \\
+Proposition~16, the assumptions & \lean{IsFrameAction}; for the translations in position and momentum
+  \lean{IsPhaseSpaceInvariant.isFrameAction}, \lean{isFrameAction_schwartz} \\
+Proposition~16 & \lean{IsFrameAction.continuous_act}, \lean{IsFrameAction.act_mix}, \lean{IsFrameAction.entropy_act} \\
+Proposition~16, $\mathcal D_S(V)$ with $\tau_{V,S}$ & \lean{IsFrameAction.continuous_actFinite}, \lean{IsFrameAction.actFinite_mix} \\
+$U^\perp$, orthogonal subspaces & \lean{EnsembleSpace.orthogonalSet}, \lean{EnsembleSpace.IsOrthogonalSubspace} \\
+orthomodular & \lean{EnsembleSpace.IsOrthomodular} \\
+$F^\perp$ and $\mathcal D(F)$ for $F\subseteq V$ & \lean{orthocomplement}, \lean{IsStateSpace.ensemblesIn} \\
+Proposition~17(a) & \lean{IsStateSpace.isOrthogonalSubspace_iff}, \lean{IsStateSpace.orthogonalSet_ensemblesIn},
+  \lean{IsStateSpace.ensemblesIn_subset_iff} \\
+Proposition~17(b) & \lean{IsStateSpace.isOrthomodular_iff} \\
+the theorem of Amemiya and Araki & \lean{Submodule.completeSpace_tfae_orthomodular}, \lean{orthomodular_iff_surjective} \\
+Proposition~17(c) & \lean{lt_and_inf_eq_bot_leftHalf}, \lean{mem_orthocomplement_leftHalf}; for the ensembles
+  \lean{ensemblesIn_ssubset_and_inter_eq_empty} \\
+the entropy condition excludes (b) & \lean{IsStateSpace.not_isOrthomodular} \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \paragraph{Differences from the note.}
 \begin{itemize}
@@ -1071,11 +1107,36 @@ Proposition~14 & \lean{IsStateSpace.meanSq_barycenter}, \lean{IsStateSpace.isEns
   Hermite functions, and the mean energy is $(n+\frac12P_n)/P_n$ as in the note.
 \item \emph{Proposition~14.} The last statement is proved for sequences of ensembles that converge to $\bar\rho$ in trace norm, and
   includes that $\bar\rho$ is then in $\mathcal D(V)$.
+\item \emph{Proposition~15.} The proof is the one of the note, with the estimate~(1) for the projector $E_L$. The compactness in
+  trace norm is proved for every Hamiltonian with finitely many eigenvalues below every bound. For $\mathcal D(V)$ ``bounded'' means that
+  every $M_A$ is bounded; for $\mathcal D_S(V)$ it is the notion of the book. $V\ne0$ is assumed in the second case. The largest
+  entropy is found in every ensemble space, on every compact convex set that is not empty.
+\item \emph{Proposition~16.} Lean assumes what the note derives from the Lie group in the first line of its proof:
+  $U(g)^\dagger X_aU(g)=\sum_bc_{ab}(g)X_b$ on $V$ with continuous $c_{ab}$, $U(g)V\subseteq V$, and that $g\mapsto U(g)\psi$ is
+  continuous for $\psi\in V$. Then $G$ can be any topological space. For the translations in position and momentum together with
+  the phases the assumption is proved for every $V$ of Proposition~14 of QM3-op1, with
+  $U(a,b,t)^\dagger X_iU(a,b,t)=X_i-a_i$ and $U(a,b,t)^\dagger P_iU(a,b,t)=P_i+\hbar b_i$. The proof uses only the group law and that
+  the observables are the derivatives of $U$ at the unit element. By induction on $A\in\mathcal A$,
+  $\|AU(g)v\|\le f(g)\|Cv\|$ with a continuous $f$.
+\item \emph{Proposition~17(a).} $V$ need not be a subset of $\mathcal H$: $F^\perp$ is taken in $V$ with the inner product of $\mathcal H$.
+  The zero subspace belongs to the empty set of ensembles. $V\ne0$ is assumed.
+\item \emph{Proposition~17(b).} The note cites Amemiya and Araki. Lean proves their theorem for every real or complex inner
+  product space, as follows. \emph{Orthomodularity implies $F+F^\perp=V$} for $F=F^{\perp\perp}$. Let $\psi\in V$ and
+  $G=(F\cup\{\psi\})^{\perp\perp}$. If $G\cap F^\perp=0$, then $G=F\ni\psi$. Otherwise take $f\ne0$ in $G\cap F^\perp$. Every $g\in F^\perp$ with
+  $\bk\psi g=0$ is orthogonal to $G$, so $\bk fg=0$. So $\bk f\cdot$ and $\bk\psi\cdot$ are proportional on $F^\perp$, and
+  $\psi-cf\in F^{\perp\perp}=F$. \emph{$F+F^\perp=V$ implies $V=\mathcal H$.} Let $x\in\mathcal H$. As $V$ is dense, there is $y\in V$ with
+  $z=y-x$ orthogonal to $x$. A dense subspace is still dense after finitely many linear conditions. So there are $a_n\to x$ and
+  $b_n\to z$ in $V$ with $\bk{a_m}{b_n}=0$ for all $m,n$. For $F=\{b_n\}^\perp$ let $y=k+k'$ with $k\in F$ and $k'\in F^\perp$. Then $x-k$ is
+  orthogonal to $F$ and to $F^\perp$, so to $V$, and $x=k\in V$.
+\item \emph{Proposition~17(c)} uses the first of these two steps instead of the density of $F^\perp$ in $L^2(-\infty,0)$. If
+  $G\cap F^\perp\ne0$, then $\psi=f+g$ with $f\in F$ and $g\in F^\perp$. Both are zero at $x=0$, because they are continuous, so $\psi(0)=0$.
+  This is proved in $\Sch(\R^d)$ for the half-space $x_i<0$, and for every set $s$ with $F^{\perp\perp}=F$ in place of the
+  half-space: the orthocomplement of the functions that vanish on $s$ are the functions that vanish outside the closure of $s$.
 \end{itemize}
 
-\paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Proposition~14. Theorem~1 does not need
+\paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Proposition~17. Theorem~1 does not need
 the estimate~(1): weak convergence of density operators to a density operator is already convergence in trace norm. The
-estimate is still needed for Proposition~15. In Example~2 the argument works for any two wave packets that vanish on two open
+estimate is used for Proposition~15. In Example~2 the argument works for any two wave packets that vanish on two open
 sets whose union is the whole space; disjoint closed supports are enough.
 
 Theorem~6(b) has a converse that the note uses in Example~7 but does not state: $\tau_{V,S}=\tau_V$ on $\mathcal D_S(V)$ if and only
@@ -1091,16 +1152,29 @@ Definition~10, in general. And $\mathcal D_S(V)$ is mixture complete in the sens
 are bounded. The note shows that this fails for infinite dimension under the entropy condition; one unbounded observable is
 enough, also when the entropy condition fails, as for the momentum alone.
 
+Proposition~15 has a converse: if every closed bounded subset of $\mathcal D_S(V)$ is compact for $\tau_{V,S}$, then $V$ satisfies the entropy
+condition. Otherwise the sequence above, which converges to $\rho$ in $\tau_V$ and has entropies that converge to $S(\rho)+1$, is
+bounded, and no subsequence converges in $\tau_{V,S}$. For $\mathcal D(V)$ with $\tau_V$ the entropy condition is sufficient but not
+necessary. By the proof it is enough that $A^\dagger A$ has finitely many eigenvalues below every bound for some
+$A\in\mathcal A$. An example without the entropy condition is a single defining observable with the eigenvalues $\log\log k$,
+$k\ge3$. The example is not formalized.
+
+The theorem that the note cites for Proposition~17(b) has a proof of half a page, given above, and its first step also proves
+Proposition~17(c): if $\psi\notin F+F^\perp$, then $G\cap F^\perp=0$. So (c) needs no density argument, and every closed
+$F$ with $F+F^\perp\ne V$ gives an example like~(c).
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op3: Proposition~15 and the statements after it are not formalized yet. The remarks after Theorem~8 on the third open
+\item QM3-op3, Proposition~16 for other Lie groups than the phase-space translations: that the adjoint action has the form
+  $\sum_bc_{ab}(g)X_b$ with continuous coefficients is an assumption there. Of the text after Propositions~15 and~17, the wave packets
+  that are shifted further and further, the infinite mean kinetic energy after the sharp test, and the filters with a smooth
+  edge are not stated.
+\item QM3-op3, other statements: the remarks after Theorem~8 on the third open
   item of ES1 and after Proposition~14 on the approximations of ES3 are not stated. That $W(\mathcal S)$ consists of the
-  self-adjoint Schwartz operators of the literature is not stated, and Eq.~(3) is proved for $A_1=A_2$ only. Of Theorem~1 to
-  Corollary~4, the estimate~(1)
-  is not needed and not stated, the entropy statement of Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after
+  self-adjoint Schwartz operators of the literature is not stated, and Eq.~(3) is proved for $A_1=A_2$ only. The entropy statement of Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after
   Lemma~3 the oscillator enters only through its eigenvalues.
 \item QM3-op2, Examples~11 to~13: the numerical values ($0.5642$, and $3.6$, $12.0$, $45.9$ for the mean square of $H_g$ in a
   box), the kink of the states in the domain of $H_g$, the counting in a window $|x-x_0|<\epsilon$ and its numbers of
