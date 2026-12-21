@@ -46,10 +46,11 @@ positive generator $N$ do not characterize the ensembles, even if its powers gen
 momentum map $V$ to itself, then $V$ is the Schwartz space.
 
 Section~\ref{sec:op2} is on the follow-up note on statistical quantities
-(\lean{book-problems/QM3/QM3-op2.tex}), so far on Lemma~1 to Proposition~10: the form of all statistical quantities on the
+(\lean{book-problems/QM3/QM3-op2.tex}). It covers all numbered statements of that note: the form of all statistical quantities on the
 ensembles over a quantum vector space, the conjecture of the book for the density operators of a separable Hilbert space, the
 effects of a random variable, that every statistical quantity is the mean of the outcomes of a measurement, that the quantities
-given by an operator are exactly the means with a finite mean square, the moments of generators, and the densities at a point. Statement
+given by an operator are exactly the means with a finite mean square, the moments of generators, the densities at a point, and
+the three examples: the density of positions at a point, the Wigner function at a point, and $X^3P+PX^3$. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -639,8 +640,13 @@ it fails for the ground state $h_0$.
 Statement numbers in this section are those of QM3-op2. The setting is that of Section~\ref{sec:op1}, with the same directory
 and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \lean{Topology} (Lemma~1),
 \lean{StatisticalQuantity} (Theorem~2 to Remark~4), \lean{RandomVariable} (Definition~5 and Lemma~6), \lean{Means}
-(Theorem~7), \lean{Spread} (Theorem~8), \lean{Moments} (Corollary~9) and \lean{DensityAtPoint} (Proposition~10). The mean and the
-powers of a spectral measure are in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMoments}.
+(Theorem~7), \lean{Spread} (Theorem~8), \lean{Moments} (Corollary~9), \lean{DensityAtPoint} (Proposition~10),
+\lean{PositionDensity}, \lean{FormOperator} and \lean{PointInteraction} (Example~11), \lean{WignerAtPoint} (Example~12),
+\lean{CubicDeficiency} and \lean{CubicGenerator} (Example~13). The mean and the
+powers of a spectral measure are in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMoments}, the mean of
+$T^\dagger T$ in \lean{.../SpectralForm}, the reflection about a point of phase space in
+\lean{ForPhyslib/QuantumMechanics/PhaseSpaceReflection}, and $|\psi(x_0)|^2\le\|\psi\|\,\|\psi'\|$ in
+\lean{ForMathlib/Analysis/Distribution/SchwartzSpace/PointBound}.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -701,6 +707,41 @@ Corollary~9, $\int\lambda^{2k}d\mu_\rho=M_{X^k}(\rho)$ & \lean{IsStateSpace.lint
 Proposition~10, $F$ & \lean{IsStateSpace.exists_density} \\
 Proposition~10, observable iff $e=\bk w\cdot$ & \lean{IsStateSpace.density_isObservable_iff} \\
 Proposition~10, infinite mean square & \lean{IsStateSpace.density_lintegral_eq_top} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op2 & Lean \\
+\midrule
+Example~11, $|\psi(x_0)|^2\le\|\psi\|\,\|\psi'\|$ & \lean{SchwartzMap.norm_sq_le_norm_toLp_mul},
+  \lean{abs_mul_norm_sq_evalAt_le} \\
+Example~11, $\rho(x_0,x_0)$ & \lean{exists_positionDensity}; $\psi\mapsto\psi(x_0)$ is continuous on $V$,
+  \lean{continuous_evalAt} \\
+Example~11, $\rho(x_0,x_0)\le\frac1\hbar E[P^2|\rho]^{1/2}$ & \lean{positionDensity_le} \\
+Example~11, not an observable & \lean{positionDensity_not_isObservable}, \lean{positionDensity_lintegral_eq_top} \\
+Example~11, $H_g$ & \lean{pointHamiltonian}, self-adjoint by \lean{isSelfAdjoint_formHamiltonian}; the random variable
+  \lean{pointRV} \\
+Example~11, $\rho(x_0,x_0)=(E[H_g|\rho]-E[H_0|\rho])/g$ & \lean{positionDensity_eq_div}, from \lean{integral_pointRV} \\
+Example~11, $\psi(x_0)\ne0$ gives $\psi\notin D(H_g)$ & \lean{notMem_domain_pointHamiltonian} \\
+Example~11, the mean square of $H_g$ is infinite & \lean{lintegral_sq_pointRV} \\
+the form $\|A_0\psi\|^2+|e(\psi)|^2$ & \lean{formHamiltonian}$\;=\bar D^\dagger\bar D$, \lean{integral_formRV},
+  \lean{lintegral_sq_formRV} \\
+$\int\lambda\,d\mu_x=\|Tx\|^2$ for $T^\dagger T$ & \lean{WOTSpectralMeasure.integral_diagonalMeasure_eq_norm_sq} \\
+Example~12, $\Pi$ & \lean{QuantumMechanics.reflectionL2}, \lean{reflectionObs} \\
+Example~12, the values $\pm1$ & \lean{QuantumMechanics.isSelfAdjoint_reflectionL2},
+  \lean{QuantumMechanics.reflectionL2_mul_self}, \lean{IsSelfAdjoint.eq_sub_of_mul_self_eq_one} \\
+Example~12, a bounded observable & \lean{isObservable_reflection} \\
+Example~12, $W_\rho(x_0,p_0)=(\pi\hbar)^{-d}E[\Pi|\rho]$ & \lean{wignerFunction_eq_expectation};
+  for every decomposition, \lean{SchwartzEnsembles.hasSum_wignerFunction} \\
+Example~13, $T$ is an observable & \lean{isObservable_cubicOp} \\
+Example~13, the random variable & \lean{exists_isRandomVariable_cubicOp} \\
+Example~13, no self-adjoint extension & \lean{not_exists_isSelfAdjoint_extension_cubicOp} \\
+Example~13, $T^\dagger h=-\imath\hbar h$ & \lean{inner_cubicOp_cubicVec}, \lean{cubicVec_ne_zero},
+  \lean{CubicDeficiency.integral_Ioi_mul_cubicRoot} \\
+Example~13, $\ker(T^\dagger-\imath\hbar)=0$ & \lean{eq_zero_of_inner_cubicOp}, \lean{CubicDeficiency.ae_eq_zero_of_cubic} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -774,6 +815,35 @@ Proposition~10, infinite mean square & \lean{IsStateSpace.density_lintegral_eq_t
   $F$ is defined as $\operatorname{Re}\operatorname{tr}(G\,B\rho B^\dagger)$ with $e(\psi)=\bk u{B\psi}$ and $G=|u\rangle\langle u|$; then
   $F(\rho)=\sum_ip_i|e(\psi_i)|^2$ for every decomposition, so $F$ respects mixing (\lean{IsStateSpace.respectsMixing_of_hasSum}).
   The hypothesis $e\neq0$ is not used.
+\item \emph{Example~11, $\rho(x_0,x_0)$} is the $F$ of Proposition~10 with $e(\psi)=\psi(x_0)$ on $V=\Sch(\R)$, in Lean
+  $\Sch(\R^1)$ with $\R^1$ the Euclidean space of dimension one. The bound is $|\hbar|\,\rho(x_0,x_0)\le M_P(\rho)^{1/2}$, with
+  $M_P(\rho)=E[P^2|\rho]$. That $e$ is not $\bk w\cdot$: if $\bk w\psi=\psi(x_0)$, then $w$ is orthogonal to the smooth functions with compact support
+  in $\R\setminus\{x_0\}$, so $w=0$ almost everywhere, but a bump function with $\psi(x_0)=1$ gives $1=0$
+  (\lean{not_exists_inner_eq_evalAt}).
+\item \emph{Example~11, $H_g$.} The note cites Schm\"udgen for the operator of the form. Lean constructs it for every form
+  $\|A_0\psi\|^2+|e(\psi)|^2$ on a quantum vector space with $A_0$ symmetric and $|e(\psi)|^2\le c\,\|\psi\|\,\|A_0\psi\|$: $D\psi=(A_0\psi,e(\psi))$
+  is closable from $\Hil$ to $\Hil\oplus\mathbb C$, and $H_e=\bar D^\dagger\bar D$ is self-adjoint (von Neumann, TauCeti
+  \lean{LinearPMap.isSelfAdjoint_adjointComp}). For the spectral measure of $\bar D^\dagger\bar D$, $\int\lambda\,d\mu_x=\|\bar Dx\|^2$ on the
+  domain of $\bar D$ (\lean{SpectralForm}). So $E[H_e|\rho]=M_{A_0}(\rho)+F(\rho)$ for the spectral random variable of $H_e$
+  (Corollary~9). For $H_g$: $A_0=P/\sqrt{2m}$ and $e=\sqrt g\,\psi(x_0)$.
+\item \emph{Example~11, the spread.} The note shows $\psi\notin D(H_g)$ by the kink of the states in the domain. Lean does not
+  describe the domain. If $\psi\in V$ is in $D(H_g)$, then $\overline{e(\varphi)}e(\psi)=\bk\varphi{H_g\psi-A_0^\dagger A_0\psi}$ for
+  $\varphi\in V$, so $e(\psi)\ne0$ makes $e$ of the form $\bk w\cdot$, which it is not
+  (\lean{exists_inner_eq_of_mem_domain_formHamiltonian}). The infinite mean square of $H_g$ then follows from Theorem~8, as in
+  Proposition~10.
+\item \emph{Example~12} is stated with the wave vector $k_0=p_0/\hbar$ and the Wigner function of QM3 in $(x,k)$, which is $\hbar^d$
+  times the one in $(x,p)$: $W_\rho(x_0,k_0)=\pi^{-d}E[\Pi|\rho]$ with $(\Pi\psi)(x)=e^{2\imath\langle k_0,x-x_0\rangle}\psi(2x_0-x)$. That $\Pi$ has the
+  values $\pm1$ is $\Pi=P_+-P_-$ with the orthogonal projections $P_\pm=\frac12(1\pm\Pi)$, for every self-adjoint $\Pi$ with $\Pi^2=1$.
+\item \emph{Example~13.} The note cites QM2 for the missing self-adjoint extension. Lean proves it. $T\psi=-\imath\hbar(2x^3\psi'+3x^2\psi)$
+  (\lean{cubicOp_apply}). The function $h(x)=x^{-3/2}e^{-1/(4x^2)}$ for $x>0$, $h=0$ for $x\le0$, is square integrable and
+  $\bk{T\psi}h=-\imath\hbar\bk\psi h$ for $\psi\in V$, by an integration by parts on $(0,\infty)$; the boundary term $2t^3\bar\psi h$ vanishes at $0$ because
+  $h(0^+)=0$, and at $\infty$ because $t^3\psi\to0$ and $h\le4$. If $\bk{T\psi}u=\imath\hbar\bk\psi u$ for all $\psi\in V$, then $u=0$: the equation
+  $2t^3\psi'+3t^2\psi-\psi=f$ has the solution $\psi=h\int_0^tfw$, $w=1/(2t^3h)$, which has compact support if $\int fw=0$ on both
+  half-lines; so $\int fu=0$ for all such $f$, $u$ is a multiple of $w$ on each half-line, and $w$ is not square integrable at $0$.
+  A self-adjoint $B\supseteq T$ would make $B-\imath\hbar$ onto; with $Bx-\imath\hbar x=-2\imath\hbar h$ the vector $h-x$ is in
+  $\ker(T^\dagger-\imath\hbar)$, so $h=x$ and $Bh=-\imath\hbar h$, which a symmetric $B$ does not allow. TauCeti has the general lemma on
+  deficiency spaces, but in a module that cannot be imported together with \lean{ForMathlib/Analysis/InnerProductSpace/LinearPMap}
+  (both define \lean{LinearPMap.eq_of_le_of_isFormalAdjoint}); the argument is therefore written out.
 \end{itemize}
 
 \paragraph{What the formalization says about the note.} No error was found. In (b)~$\Rightarrow$~(c) the same $C$ can be kept:
@@ -795,12 +865,22 @@ the note goes from $\bk\psi{A_n\psi}\to b(\psi,\psi)$ to $\bk\varphi{A_n\psi}\to
 the means on the states $\varphi\pm\psi$ and $\varphi\pm i\psi$, which exist because $F$ is a mean on every ensemble. In
 Proposition~10 that $\sum_ip_i|e(\psi_i)|^2$ does not depend on the decomposition is left implicit; it is the trace formula above.
 
+No error was found in Examples~11 to~13. Two remarks. In Example~12, $\pi^dW(x_0,k_0)=\sum_ip_i\bk{\psi_i}{\Pi\psi_i}$ holds
+for every decomposition $\rho=\sum_ip_i|\psi_i\rangle\langle\psi_i|$ in $L^2(\R^d)$ and at every point (\lean{hasSum_wignerFunction}),
+so the Wigner function of a density operator is defined at every point, independently of the decomposition; QM3 has it as a
+function up to null sets. In Example~11 the domain of $H_g$ is not needed: that $\psi\in V$ with $\psi(x_0)\ne0$ is not in it follows
+from the form alone, for every $e$ that is not of the form $\bk w\cdot$.
+
 %======================================================================
 
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
-\item QM3-op2, Examples~11 to~13.
+\item QM3-op2, Examples~11 to~13: the numerical values ($0.5642$, and $3.6$, $12.0$, $45.9$ for the mean square of $H_g$ in a
+  box), the kink of the states in the domain of $H_g$, the counting in a window $|x-x_0|<\epsilon$ and its numbers of
+  preparations, that the density of positions is the integral of the Wigner function over the momenta, that the random
+  variable of Example~13 is a measurement on the particle and an auxiliary system (it is the dilation of Theorem~8), and that
+  $T$ generates no unitary group.
 \item QM3-op1, Proposition~14 for other Lie groups than the phase-space translations. The statements on $\Delta$ need a
   theorem of Nelson that is in none of the libraries.
 \item QM3-op1, steps and remarks: the convergence $\|B(\rho_j-\rho)\|_1\to0$ in the proof of Theorem~5, item~2; in
