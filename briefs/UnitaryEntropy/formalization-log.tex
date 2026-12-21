@@ -1177,6 +1177,12 @@ Forward derivative, invariant core without bounded differences: on $\ell^2(\math
   is not essentially self-adjoint &
   \lean{jacobi_counterexample}, \lean{not_isEssentiallySelfAdjoint_jacobi},
   \lean{not_boundedDifference_jacobi} \\
+Two-sided derivative, invariant core without bounded differences, on the Schwartz space: the chirped
+  free evolution on $L^2(\mathbb{R})$ maps $\mathcal S(\mathbb{R})$ to itself with differentiable
+  orbits, and its Hamiltonian at $t_0 > 0$, conjugate to $p^2 - 2t_0x^4$, is not essentially
+  self-adjoint on $\mathcal S(\mathbb{R})$ &
+  \lean{chirp_counterexample}, \lean{not_isEssentiallySelfAdjoint_chirp},
+  \lean{not_boundedDifference_chirp} \\
 Howland: a strongly continuous unitary propagator $U(t,s)$ gives a strongly continuous unitary
   group $W$ on $L^2(\mathbb{R};E)$ with self-adjoint generator $K$ &
   \lean{UnitaryPropagator}, \lean{UnitaryPropagator.howlandGroup},
@@ -1512,9 +1518,34 @@ sequences.
   -\hbar u_0 = -\hbar \ne 0$ (\lean{not_isEssentiallySelfAdjoint_jacobi}). Since the other
   hypotheses hold, the bound $C\|\psi\|$ fails for every $C$ (\lean{not_boundedDifference_jacobi}).
 \end{itemize}
-This is the indeterminate case of a Jacobi matrix ($\sum 1/c_n < \infty$). The analogue for a
-Schr\"odinger operator, $G(t) = e^{it^2x^4}$ conjugating the free evolution with $D$ the Schwartz
-space and the generator at $t_0 > 0$ conjugate to $p^2 - 2t_0x^4$, is not formalized.
+This is the indeterminate case of a Jacobi matrix ($\sum 1/c_n < \infty$).
+
+The same happens for Schr\"odinger operators, with $D$ the Schwartz space
+(\lean{chirp_counterexample}, file \texttt{ChirpCounterexample.lean}). On $L^2(\mathbb{R})$ let
+$p = -i\,d/dx$, let $M(t)$ be multiplication by $e^{it^2x^4}$, and
+$U(t,s) = M(t)e^{-i(t-s)p^2}M(s)^{-1}$, $F(\tau) = U(t_0+\tau,t_0)$.
+\begin{itemize}
+\item $U$ is unitary, satisfies the composition law and is jointly strongly continuous
+  (\lean{chirpPropagator_mem_unitary}, \lean{chirpPropagator_mul},
+  \lean{continuous_chirpPropagator}). It maps Schwartz functions to Schwartz functions
+  (\lean{chirpPropagator_toLp}) and solves $i\,\partial_tU(t,s)f = H(t)U(t,s)f$ for
+  $f \in \mathcal S(\mathbb{R})$ (\lean{hasDerivAt_chirpPropagator}), by a product rule for strongly
+  continuous families of isometries (\lean{hasDerivAt_isometry_apply}).
+\item $H(t) = M(t)(p^2 - 2tx^4)M(t)^{-1} = (p - 4t^2x^3)^2 - 2tx^4$ on $\mathcal S(\mathbb{R})$
+  (\lean{chirpHamiltonian_eq}), and $t \mapsto H(t)f$ is continuous in the topology of
+  $\mathcal S(\mathbb{R})$ (\lean{continuous_chirpHamiltonian}). So the bounded differences cannot be
+  replaced by this continuity. On $\mathcal S(\mathbb{R})$ the two-sided Hamiltonian at $t_0$ is
+  $\hbar H(t_0)$ (\lean{twoSidedHamiltonian_chirp}).
+\item For $c = 9a^2 > 0$ and a smooth step $\chi$ from $0$ at $1$ to $1$ at $2$, the function
+  $\varphi = \chi x^{-1}e^{iax^3}$ and $\psi = -\varphi'' - cx^4\varphi$ are in $L^2(\mathbb{R})$, with
+  $\langle\psi, f\rangle = \langle\varphi, (p^2-cx^4)f\rangle$ for every Schwartz $f$ and
+  $\langle\psi,\varphi\rangle - \langle\varphi,\psi\rangle = 6ia$
+  (\lean{QuantumMechanics.exists_invertedQuartic_witness}, file
+  \lean{ForPhyslib/QuantumMechanics/InvertedQuartic.lean}). So the adjoint is not symmetric, and
+  for $t_0 > 0$ the restriction of the Hamiltonian to $\mathcal S(\mathbb{R})$ is not essentially
+  self-adjoint (\lean{not_isEssentiallySelfAdjoint_chirp}). The bound $C\|\psi\|$ fails here too
+  (\lean{not_boundedDifference_chirp}).
+\end{itemize}
 
 Not formalized: a relative bound $C(\|B\psi\| + \|\psi\|)$ in place of $C\|\psi\|$, which
 time-dependent unbounded potentials need.

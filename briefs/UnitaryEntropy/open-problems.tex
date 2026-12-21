@@ -145,7 +145,10 @@ propagator'').
     whose sum is the Jacobi matrix with zero diagonal and off-diagonal entries $2^n$, has the
     finitely supported sequences as a dense invariant subspace with differentiable orbits, and
     the forward generator restricted to it is not essentially self-adjoint
-    (\lean{jacobi_counterexample}, \lean{not_boundedDifference_jacobi}). Open: a relative
+    (\lean{jacobi_counterexample}, \lean{not_boundedDifference_jacobi}). The same happens on the
+    Schwartz space, for the free evolution conjugated by multiplication with $e^{it^2x^4}$
+    (\lean{chirp_counterexample}). There $t \mapsto H(t)f$ is even continuous in the topology of the
+    Schwartz space (\lean{continuous_chirpHamiltonian}). Open: a relative
     bound in place of a bounded difference, as for a time-dependent unbounded potential. The usual meaning of ``$U$ solves the
     Cauchy problem'' is not enough: dense subspaces $Y_t$ with $U(t,s)Y_s \subseteq Y_t$ on
     which $t \mapsto U(t,s)\psi$ is $C^1$ (Engel--Nagel, Def.~VI.9.2). In the example
