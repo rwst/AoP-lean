@@ -374,6 +374,142 @@ quantum: $\operatorname{tr}(\rho\,\Pi_A)$ for an observable &
   to $e$ is $\frac23$, but the infinite mixture $e + v$ of the $e + v_i$ has the fraction $\frac45$.
 \end{itemize}
 
+\section{Orthogonal and separate subspaces}
+
+Files \lean{OrthogonalSubspace}, \lean{SubspaceLattice}, \lean{InnerProductSubspace},
+\lean{CutTriangle}, \lean{ComplementaryCapacity}, \lean{ProbabilityRepresentation},
+\lean{ForMathlib/Order/Concept}, and the files \lean{Subspace} of the standard cases.
+
+Mathlib has the theory of the $R$-subspaces as formal concept
+analysis (\lean{Mathlib.Order.Concept}). There $U^R$ is \lean{upperPolar}~$R\ U$, the closure
+$\langle U \rangle_R$ is \lean{extentClosure}~$R\ U$, ``$U$ is an $R$-subspace'' is
+\lean{Order.IsExtent}~$R\ U$, and the lattice is \lean{Concept}~$X\ X\ R$. An element of the lattice is the
+pair of a subspace (the extent) and its complement (the intent). For orthogonality and separateness
+the lattices are \lean{OrthogonalSubspace}~$X$ and \lean{SeparateSubspace}~$X$. The names in the first
+table are not in the namespace \lean{EnsembleSpace}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Irreflexive symmetric relations}} \\
+\texttt{pm-es-rComplProps}, 1 to 3 & \lean{upperPolar_anti}, \lean{subset_upperPolar_lowerPolar},
+  \lean{upperPolar_lowerPolar_upperPolar} \\
+\texttt{pm-es-rComplProps}, 4 to 6 & \lean{upperPolar_eq_upperPolar_upperPolar_iff},
+  \lean{upperPolar_iUnion}, \lean{upperPolar_empty} \\
+\texttt{pm-es-symirreflproperties} & \lean{disjoint_upperPolar}, \lean{upperPolar_univ_of_irrefl},
+  \lean{upperPolar_union_upperPolar} \\
+$\bigcap$-structure, complete lattice & \lean{Order.IsExtent.iInter}, \lean{Order.IsExtent.univ};
+  the instance \lean{CompleteLattice} of \lean{Concept} \\
+the lattice is orthocomplemented & \lean{Concept.isCompl_compl}, \lean{Concept.compl_compl},
+  \lean{Concept.compl_le_compl_iff} \\
+de Morgan's laws & \lean{Concept.compl_sup'}, \lean{Concept.compl_inf'}; for arbitrary joins and
+  meets, \lean{Concept.compl_iSup'}, \lean{Concept.compl_iInf'} \\
+\texttt{pm-es-subspaceClosure} & \lean{extentClosure}, by its type a closure operator \\
+smallest $R$-subspace; $U = V^R \Leftrightarrow U^R = V$ &
+  \lean{Order.IsExtent.lowerPolar_upperPolar_subset}, \lean{Concept.eq_compl_comm'} \\
+inner product spaces & \lean{InnerProductSpace.image_upperPolar},
+  \lean{InnerProductSpace.image_extentClosure}, \lean{InnerProductSpace.isExtent_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Ensemble spaces}} \\
+\texttt{pm-es-subspacesContainHulls} & \lean{IsOrthogonalSubspace.convexHull_subset},
+  \lean{IsOrthogonalSubspace.sigmaHull_subset}, \lean{IsOrthogonalSubspace.closedHull_subset},
+  \lean{IsOrthogonalSubspace.hulls_eq} \\
+the $\perp$-lattice need not be orthomodular & \lean{CutTriangle.not_isOrthomodular} \\
+a $\perp\!\!\!\perp$-subspace need not be convex & \lean{CutTriangle.isSeparateSubspace_diagonal},
+  \lean{CutTriangle.not_isConvexSet_diagonal} \\
+the $\perp\!\!\!\perp$-subspaces form a complete Boolean algebra &
+  \lean{SeparateSubspace.instCompleteBooleanAlgebra} \\
+\texttt{pm-es-complementaryFraction\allowbreak Capacity}, 1 &
+  \lean{HasComplementaryCapacity.fractionCapacity_mix} \\
+the same, 2 & \lean{HasComplementaryCapacity.monodecomposable} \\
+the same, 3 & \lean{HasComplementaryCapacity.completeBooleanAlgebra},
+  \lean{HasComplementaryCapacity.toSeparate},
+  \lean{HasComplementaryCapacity.toSeparate_injective},
+  \lean{HasComplementaryCapacity.toSeparate_compl} \\
+\texttt{pm-es-probability\allowbreak Representation} &
+  \lean{HasSigmaAdditiveCapacity.exists_probabilityMeasure} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Standard cases}} \\
+classical: the $\perp$-subspaces are the events &
+  \lean{DiscreteClassical.isOrthogonalSubspace_iff},
+  \lean{DiscreteClassical.orthogonalSubspaceEquiv},
+  \lean{ContinuousClassical.isOrthogonalSubspace_iff} \\
+events that differ by a null set & \lean{ContinuousClassical.supportedOn_eq_iff} \\
+quantum: the $\perp$-subspaces are the closed subspaces of $\mathcal{H}$ &
+  \lean{Quantum.isOrthogonalSubspace_iff_prob}, \lean{Quantum.isOrthogonalSubspace_iff},
+  \lean{Quantum.orthogonalSubspaceEquiv} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Irreflexivity.} The complete lattice, the closure and de Morgan's laws need only a
+  symmetric relation. The book obtains de Morgan's laws from the complements in the lattice. They also
+  follow directly, since $U \mapsto U^R$ exchanges joins and meets.
+\item \emph{Boolean lattices.} An orthocomplemented lattice in which disjoint elements $c$, $d$ satisfy
+  $c \le d^R$ is distributive (\lean{Concept.completeBooleanAlgebra}). The book quotes this criterion.
+  In Lean it is proved.
+\item \emph{Borel sets.} The book asks whether the closure of a Borel set is a Borel set. For
+  orthogonality the answer is yes, for every set: $U^\perp$ is always closed, since orthogonality means
+  that the continuous function $MS$ is one (\lean{isClosed_orthogonalSet}).
+\item \emph{Convex sets that are not $\perp$-subspaces.} The book gives a segment in the Bloch ball. In
+  every space a set $\{e\}$ is an example, if $e$ is not an extreme point
+  (\lean{IsOrthogonalSubspace.isExtremePoint}).
+\item \emph{Discrete classical spaces.} The $\perp\!\!\!\perp$-subspaces are the events for every weight
+  of the entropy (\lean{DiscreteClassical.isSeparateSubspace_iff}).
+\item \emph{Continuous classical spaces.} The book approximates the elements of $A$ in $L^1$. In Lean the
+  set of the densities that vanish outside of $U$ is closed because it is an orthogonal complement. So
+  it contains $A$ if it contains a dense subset of $A$. The set $U$ must be measurable also in the
+  second half of the statement.
+\item \emph{Quantum spaces.} $A^\perp$ consists of the density operators with range in
+  $\bigcap_{\rho \in A} \ker \rho$, which is a closed subspace. The span of the supports is not needed.
+\item \emph{Fraction capacities zero and one.} For a $\perp$-subspace $A$ the ensembles with the
+  fraction capacity one are those in $A$, and the ensembles with the fraction capacity zero are those in
+  $A^{\perp\!\!\!\perp}$. Both hold in every ensemble space
+  (\lean{IsOrthogonalSubspace.fractionCapacity_eq_one_iff},
+  \lean{IsOrthogonalSubspace.fractionCapacity_eq_zero_iff}). So part~3 of
+  \texttt{pm-es-complementaryFractionCapacity} uses the assumption only to conclude that the fraction
+  capacity of $A^\perp$ is one if that of $A$ is zero.
+\item \emph{Which standard cases satisfy the assumptions.} The two classical spaces satisfy both
+  assumptions of \texttt{pm-es-probabilityRepresentation}
+  (\lean{DiscreteClassical.hasSigmaAdditiveCapacity},
+  \lean{DiscreteClassical.capacitySeparatesPoints}, and the same names in
+  \lean{ContinuousClassical}). A quantum space of dimension at least two does not satisfy
+  $\operatorname{fcap}_e(A) + \operatorname{fcap}_e(A^\perp) = 1$: for a pure state that is neither in
+  $A$ nor in $A^\perp$ both terms are zero (\lean{Quantum.not_hasComplementaryCapacity}).
+\item \emph{The Loomis--Sikorski theorem.} The book quotes it. Mathlib does not have it, so it is proved
+  in \lean{ForMathlib/MeasureTheory/MeasurableSpace/LoomisSikorski}
+  (\lean{BooleanAlgebra.exists_measurableSpace_surjective}), for Boolean algebras in which every
+  sequence has a least upper bound. The proof uses the Stone space and Baire's theorem.
+\item \emph{Extreme points.} That the fraction capacity of a $\perp$-subspace is zero or one for an
+  extreme point needs no assumption (\lean{IsExtremePoint.fractionCapacity_eq_zero_or_one}).
+\item \emph{The two lattices can differ.} The book remarks that under the assumptions of
+  \texttt{pm-es-probabilityRepresentation} the $\perp$-lattice need not be the
+  $\perp\!\!\!\perp$-lattice, without an example. Here is one. (It is not formalized.) Take the
+  probability densities on $[0, 1]$ of the form $s(x) + x\,t(x)$, where $s, t \ge 0$ have finitely many
+  values. They form a convex subset of a continuous classical space. It contains the restrictions of its
+  elements to all events, so its $\perp$-subspaces are the events, the fraction capacity is the
+  probability, and the assumptions hold. The densities $1$ and $2x$ are not orthogonal, but they are
+  separate. For suppose that $c = s + x\,t$ is a component of both. A part of $c$ can be subtracted from
+  $1$, so $1 - \varepsilon c = s' + x\,t'$ with $\varepsilon > 0$. On each set where the four functions
+  are constant $x\,(t' + \varepsilon t)$ is constant, so $t = 0$ almost everywhere. In the same way
+  $2x - \varepsilon c = s' + x\,t'$ gives $s = 0$. If the two lattices were equal, then the set of the
+  densities separate from $1$ would be an event. It contains $2x$, so it would be the whole space, but
+  it does not contain $1$.
+\item The lattices of the cut triangle, which the book lists completely, are formalized only as far as
+  the two counterexamples need them.
+\end{itemize}
+
 \section{Affine combinations}
 
 Files \lean{Segment}, \lean{AffineCombination}, \lean{DifferenceEquivalence}.
@@ -511,8 +647,7 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: orthogonal and separate subspaces as lattices, affine hulls and bases, most
-  of the finite-dimensional statements, the expectation form of the statistical quantities, the
+\item Not formalized yet: affine hulls and bases, most of the finite-dimensional statements, the expectation form of the statistical quantities, the
   uniqueness of the entropy, the entropic metric, and the Choquet representation.
 \end{itemize}
 
