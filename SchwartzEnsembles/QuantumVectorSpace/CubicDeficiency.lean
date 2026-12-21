@@ -20,8 +20,9 @@ equation `2t³ h' + 3t² h - h = 0` has the solution
 which vanishes at `0` with all derivatives and decays like `|t|^{-3/2}` at `±∞`. So `h`
 restricted to `t > 0` is square integrable, and `T† h = -iħ h`. The equation
 `2t³ψ' + 3t²ψ - ψ = f` with `f` smooth and supported away from `0` has the solution
-`ψ = h ∫₀ᵗ f w`, `w = 1/(2t³h)`, and `ψ` has compact support if `∫ f w = 0` on each half-line. The weight `w` grows like `|t|^{-3/2}` at `0`
-and is not square integrable there; this makes the other deficiency space zero.
+`ψ = h ∫₀ᵗ f w`, `w = 1/(2t³h)`, and `ψ` has compact support if `∫ f w = 0` on each half-line.
+The weight `w` grows like `|t|^{-3/2}` at `0` and is not square integrable there; this makes the
+other deficiency space zero.
 
 This file has the analysis on `ℝ`.
 

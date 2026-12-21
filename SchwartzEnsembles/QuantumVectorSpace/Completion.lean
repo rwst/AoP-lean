@@ -35,6 +35,7 @@ for which `A = C B`, the number `E[C B_c | σ] = tr (C B_c σ)` is continuous in
 
 * `forall_expectation_bounded_iff`: item 1, for any family of ensembles over `V`;
 * `isEnsemble_of_tendsto`, `IsObservable.tendsto_expectation`: item 2;
+  `IsObservable.tendsto_expectation_of_eventually`: the same with a bound that holds eventually;
 * `IsEnsemble.exists_seq_tendsto`: item 3;
 * `exists_seq_stateMixtures_tendsto`: item 4;
 * `definitions_tfae`: **the two definitions of the book coincide**, for every quantum vector space.
@@ -159,11 +160,11 @@ lemma meanSq_smul (h : IsStateSpace j X) (hσ : IsEnsemble j X σ) {A : Module.E
   ring
 
 /-- The expectation of an observable is continuous along ensembles over `V` that converge in the
-trace norm, if every `M_A` is bounded. -/
-theorem IsObservable.tendsto_expectation {A : V →ₗ[ℂ] H} (hA : IsObservable j A)
+trace norm, if every `M_A` is eventually bounded. -/
+theorem IsObservable.tendsto_expectation_of_eventually {A : V →ₗ[ℂ] H} (hA : IsObservable j A)
     (h : IsStateSpace j X) {l : Filter β} {ρ : β → H →L[ℂ] H} (hρ : ∀ a, IsEnsemble j X (ρ a))
     (hσ : IsEnsemble j X σ) (hlim : Tendsto (fun a => traceENorm (ρ a - σ)) l (𝓝 0))
-    (hM : ∀ A ∈ algebra X, ∃ D : ℝ≥0, ∀ a, meanSq j (j ∘ₗ A) (ρ a) ≤ D) :
+    (hM : ∀ A ∈ algebra X, ∃ D : ℝ≥0, ∀ᶠ a in l, meanSq j (j ∘ₗ A) (ρ a) ≤ D) :
     Tendsto (fun a => expectation j A (ρ a)) l (𝓝 (expectation j A σ)) := by
   obtain ⟨B, hB, hAB⟩ := hA.exists_norm_le h
   obtain ⟨B', hB', hadj⟩ := exists_adjoint h.inner_obs hB
@@ -172,8 +173,8 @@ theorem IsObservable.tendsto_expectation {A : V →ₗ[ℂ] H} (hA : IsObservabl
   -- a common bound for `M_{B†B}`
   obtain ⟨M₀, hM₀⟩ := hM _ hD
   set M : ℝ := max M₀ (meanSq j (j ∘ₗ (B' * B)) σ).toReal
-  have hM1 : ∀ a, (meanSq j (j ∘ₗ (B' * B)) (ρ a)).toReal ≤ M := fun a =>
-    (ENNReal.toReal_mono ENNReal.coe_ne_top (hM₀ a)).trans (le_max_left _ _)
+  have hM1 : ∀ᶠ a in l, (meanSq j (j ∘ₗ (B' * B)) (ρ a)).toReal ≤ M := hM₀.mono fun a ha =>
+    (ENNReal.toReal_mono ENNReal.coe_ne_top ha).trans (le_max_left _ _)
   have hM2 : (meanSq j (j ∘ₗ (B' * B)) σ).toReal ≤ M := le_max_right _ _
   -- the bounded approximations
   have hcl := isClosed_closureOp (B := j ∘ₗ B) (B' := j ∘ₗ B') h.denseRange hadj
@@ -209,8 +210,8 @@ theorem IsObservable.tendsto_expectation {A : V →ₗ[ℂ] H} (hA : IsObservabl
     nlinarith [Real.sqrt_nonneg M]
   have ht := ((tracePairing (S c)).continuous.tendsto _).comp
     ((tendsto_ofOperator_iff (fun a => (hρ a).1.isTraceClass) hσ.1.isTraceClass).2 hlim)
-  filter_upwards [Metric.tendsto_nhds.1 ht (ε / 3) (by positivity)] with a ha
-  have e1 := herr c hc _ (hρ a) (hM1 a)
+  filter_upwards [Metric.tendsto_nhds.1 ht (ε / 3) (by positivity), hM1] with a ha hMa
+  have e1 := herr c hc _ (hρ a) hMa
   have e2 := herr c hc _ hσ hM2
   rw [Function.comp_apply, dist_eq_norm] at ha
   rw [dist_eq_norm]
@@ -222,6 +223,16 @@ theorem IsObservable.tendsto_expectation {A : V →ₗ[ℂ] H} (hA : IsObservabl
         congr 1; abel
     _ ≤ _ := (norm_sub_le _ _).trans (add_le_add_left (norm_add_le _ _) _)
     _ < ε := by linarith
+
+/-- The expectation of an observable is continuous along ensembles over `V` that converge in the
+trace norm, if every `M_A` is bounded. -/
+theorem IsObservable.tendsto_expectation {A : V →ₗ[ℂ] H} (hA : IsObservable j A)
+    (h : IsStateSpace j X) {l : Filter β} {ρ : β → H →L[ℂ] H} (hρ : ∀ a, IsEnsemble j X (ρ a))
+    (hσ : IsEnsemble j X σ) (hlim : Tendsto (fun a => traceENorm (ρ a - σ)) l (𝓝 0))
+    (hM : ∀ A ∈ algebra X, ∃ D : ℝ≥0, ∀ a, meanSq j (j ∘ₗ A) (ρ a) ≤ D) :
+    Tendsto (fun a => expectation j A (ρ a)) l (𝓝 (expectation j A σ)) :=
+  hA.tendsto_expectation_of_eventually h hρ hσ hlim fun A hA' =>
+    (hM A hA').imp fun _ hD => Filter.Eventually.of_forall hD
 
 /-- **Theorem 5, item 2.** Let ensembles `ρₐ` over `V`, for instance a sequence in `D(V)`, converge
 to `σ` in the trace norm, and let the expectation of every observable on `V` be bounded along `ρₐ`.

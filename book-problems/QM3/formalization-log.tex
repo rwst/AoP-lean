@@ -23,7 +23,7 @@
 \newcommand{\Hil}{\mathcal H}
 \newcommand{\bk}[2]{\langle #1|#2\rangle}
 
-\title{Lean formalization of the notes on ensembles for quantum vector spaces (QM3, QM3-op1, QM3-op2):\\ log}
+\title{Lean formalization of the notes on ensembles for quantum vector spaces (QM3, QM3-op1, QM3-op2, QM3-op3):\\ log}
 \author{}
 \date{}
 
@@ -50,7 +50,12 @@ Section~\ref{sec:op2} is on the follow-up note on statistical quantities
 ensembles over a quantum vector space, the conjecture of the book for the density operators of a separable Hilbert space, the
 effects of a random variable, that every statistical quantity is the mean of the outcomes of a measurement, that the quantities
 given by an operator are exactly the means with a finite mean square, the moments of generators, the densities at a point, and
-the three examples: the density of positions at a point, the Wigner function at a point, and $X^3P+PX^3$. Statement
+the three examples: the density of positions at a point, the Wigner function at a point, and $X^3P+PX^3$.
+
+Section~\ref{sec:op3} is on the follow-up note on the ensemble space of a quantum vector space
+(\lean{book-problems/QM3/QM3-op3.tex}). It covers Theorem~1 to Corollary~4 so far: the topology $\tau_V$ is the topology of the
+averages of all observables, the averages of the polynomials alone do not separate the ensembles, the positive and negative
+parts of a difference of ensembles are multiples of ensembles, and the mixing distance is the trace distance. Statement
 numbers in the other sections are those of QM3.
 
 \section*{Setup}
@@ -873,9 +878,92 @@ from the form alone, for every $e$ that is not of the form $\bk w\cdot$.
 
 %======================================================================
 
+\section{QM3-op3: the ensemble space}\label{sec:op3}
+
+Statement numbers in this section are those of QM3-op3. The setting is that of Section~\ref{sec:op1}, with the same directory
+and namespace. The files are \lean{Averages} (Theorem~1), \lean{HiddenPhase} (Example~2), \lean{PositivePart} (Lemma~3),
+\lean{PartsExample} (the oscillator example after Lemma~3) and \lean{MixingDistance} (Corollary~4). The bound on the diagonal of a
+trace-class operator in an orthonormal family is in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/TraceClass/Diagonal}. Theorem~5 of
+QM3-op1, item~2, is now also stated with a bound that holds only eventually (\lean{IsObservable.tendsto_expectation_of_eventually});
+the earlier form is a corollary.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+QM3-op3 & Lean \\
+\midrule
+the topology of the averages & \lean{averageTopology} \\
+Theorem~1 & \lean{IsStateSpace.topology_eq_averageTopology} \\
+Theorem~1, the averages are continuous for $\tau_V$ & \lean{IsStateSpace.continuous_expectation} \\
+Theorem~1, $|\varphi\rangle\langle\varphi|$ is an observable with the average $\bk\varphi{\rho\varphi}$ &
+  \lean{isObservable_proj}, \lean{IsStateSpace.expectation_proj} \\
+Example~2, polynomials preserve supports & \lean{apply_mem_vanishingOn}, \lean{inner_apply_eq_zero} \\
+Example~2, $\varphi_1,\varphi_2$ & \lean{exists_separated_pair}; $\psi_\theta$ is \lean{phaseState} \\
+Example~2, $\bk{\psi_\theta}{A\psi_\theta}$ does not depend on $\theta$ & \lean{inner_phaseState_apply} \\
+Example~2, the average $\cos\theta$ & \lean{inner_phaseState_flip}; the observable \lean{flipOp}, \lean{isObservable_flipOp} \\
+Example~2, not $\mathsf T_0$ & \lean{not_t0Space_polyTopology}; the topology \lean{polyTopology} \\
+the average in a pure ensemble & \lean{IsStateSpace.expectation_proj_apply} \\
+Lemma~3, $T_+=\sum_it_i|\psi_i\rangle\langle\psi_i|$ with $T\psi_i=t_i\psi_i$ & \lean{exists_posPart_decomposition} \\
+Lemma~3, $AT$ is trace class & \lean{IsStateSpace.exists_isProduct_sub} \\
+Lemma~3, Eq.~(2) & \lean{IsStateSpace.meanSq_posPart_le} \\
+Lemma~3, multiples of ensembles & \lean{IsStateSpace.isEnsemble_inv_smul_posPart} \\
+Lemma~3, the entropy, for $T=\rho-\sigma$ & \lean{QuantumMechanics.vonNeumannEntropy_inv_smul_posPart_ne_top} \\
+$\sum_{i\in F}\operatorname{re}\bk{e_i}{Ke_i}\le\|K\|_1$ & \lean{ProbabilisticTheory.TraceClass.sum_re_inner_le_traceNorm},
+  \lean{ProbabilisticTheory.TraceClass.tsum_ofReal_re_inner_le} \\
+the example after Lemma~3, $T_+=\sin2\alpha\,\rho_\chi$ & \lean{posPart_proj_sub_proj} \\
+the example, the means of $N$ & \lean{IsStateSpace.expectation_parts} \\
+the example, the ratio and its growth & \lean{parts_ratio}, \lean{tendsto_parts_ratio} \\
+Corollary~4 & \lean{IsStateSpace.mixingDistance_ensembleSet}, \lean{IsStateSpace.mixingDistance_finiteEntropySet} \\
+Corollary~4, the least dilution is attained & \lean{IsPartClosed.hides_mixingDistance} \\
+$\mathcal D(V)$ and $\mathcal D_S(V)$ as convex sets & \lean{ensembleSet}, \lean{finiteEntropySet},
+  \lean{IsStateSpace.isPartClosed_ensembleSet}, \lean{IsStateSpace.isPartClosed_finiteEntropySet} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Theorem~1, the averages are continuous.} The note uses Theorem~2 of QM3-op2. Lean uses Theorem~5 of QM3-op1: the
+  average of an observable is continuous along ensembles that converge in trace norm, if the means $M_C$ are bounded. The bound
+  is needed only on a neighbourhood, so that theorem is now stated with a bound that holds eventually.
+\item \emph{Theorem~1, the trace distance.} The note cuts off with a projector $E$ of finite rank and estimates the rest with~(1).
+  Lean takes the averages $\bk w{\rho w}$ of the projectors $|w\rangle\langle w|$, gets every matrix element $\bk u{\rho v}$ by
+  polarization, and applies the non-commutative Scheff\'e lemma (\lean{QuantumMechanics.tendsto_traceENorm_of_tendsto_inner}):
+  density operators whose matrix elements converge converge in trace norm. The estimate~(1) is not needed.
+\item \emph{Example~2} is proved in every dimension $d\ge1$. The two wave packets are bump functions on balls of radius~1 with
+  centres at distance~3. The topology of the averages of the polynomials is the coarsest one in which $E[A|\rho]$ is continuous
+  for every $A\in\mathcal A$. The pure ensembles of $\psi_0$ and $\psi_\pi$ have the same neighbourhoods in it, and they are different
+  because the bounded observable has the averages $1$ and $-1$ in them.
+\item \emph{Lemma~3.} The note takes the eigenvectors of $T$. Lean takes a decomposition of the positive operator $T_+$ and gets
+  $T\psi_i=t_i\psi_i$ from $T_-T_+=0$. The vectors $v_i\in V$ with $jv_i=\psi_i$ are taken from the trace-class extension $K$ of
+  $A^\dagger AT$, so that $K\psi_i=t_i\,j(A^\dagger Av_i)$ needs no injectivity of $j$. The sum of the diagonal elements
+  $\bk{\psi_i}{K\psi_i}$ over an orthonormal family is at most $\|K\|_1$: over a finite set it is $\operatorname{tr}(QK)$ with the
+  projector $Q=\sum_{i\in F}|\psi_i\rangle\langle\psi_i|$ of norm at most~1. The entropy statement is the lemma for density
+  operators that was used for the mixing distance of $D(\Hil)$; it is proved for $T=\rho-\sigma$, with the projector onto the
+  positive part instead of the min-max principle, and that is the case Corollary~4 uses.
+\item \emph{The example after Lemma~3} is proved for an observable $N$ on any $V$ with two orthonormal eigenvectors $e_0,e_1$ in $V$,
+  and with $c=\cos\alpha$, $s=\sin\alpha$: $T_+=cs\,|e_0+e_1\rangle\langle e_0+e_1|=\sin2\alpha\,\rho_\chi$, by the uniqueness of the
+  positive and negative parts (\lean{CFC.posPart_negPart_unique}). The ratio $(\nu_0+\nu_n)/(4\sqrt{\nu_0\nu_n})$ is proved as an identity
+  of real numbers, and its growth for $\nu_0=\frac12$, $\nu_n=n+\frac12$. That $h_0,h_n$ are eigenvectors of the oscillator is not
+  restated here.
+\item \emph{Corollary~4} is proved once, for every convex set of density operators that contains the normalized positive part
+  $(\rho-\sigma)_+/T(\rho,\sigma)$ of the difference of any two of its elements (\lean{IsPartClosed}). $\mathcal D(V)$ and $\mathcal D_S(V)$ are
+  such sets by Lemma~3. They are taken as sets of operators with the mixing of operators; the topologies come with Theorem~6.
+\end{itemize}
+
+\paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Corollary~4. Theorem~1 does not need
+the estimate~(1): weak convergence of density operators to a density operator is already convergence in trace norm. The
+estimate is still needed for Proposition~15. In Example~2 the argument works for any two wave packets that vanish on two open
+sets whose union is the whole space; disjoint closed supports are enough.
+
+%======================================================================
+
 \section{Not formalized}\label{sec:not}
 
 \begin{itemize}
+\item QM3-op3: Proposition~5 and the statements after it are not formalized yet. Of Theorem~1 to Corollary~4, the estimate~(1)
+  is not needed and not stated, the entropy statement of Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after
+  Lemma~3 the oscillator enters only through its eigenvalues.
 \item QM3-op2, Examples~11 to~13: the numerical values ($0.5642$, and $3.6$, $12.0$, $45.9$ for the mean square of $H_g$ in a
   box), the kink of the states in the domain of $H_g$, the counting in a window $|x-x_0|<\epsilon$ and its numbers of
   preparations, that the density of positions is the integral of the Wigner function over the momenta, that the random
