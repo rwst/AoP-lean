@@ -28,7 +28,8 @@ distance and all means `M_A` are continuous; and `τ_VS`, which contains both.
 
 * `IsStateSpace.exists_tendsto_toDensity_tendsto_mean`: `τ_VS` is finer than `τ_S`;
 * `IsStateSpace.lt_induced_toDensity`: strictly;
-* `IsStateSpace.exists_entropy_ge`: ensembles whose entropy is large compared to a mean;
+* `IsStateSpace.exists_finite_mixture_entropy_ge`, `IsStateSpace.exists_entropy_ge`: ensembles whose
+  entropy is large compared to a mean;
 * `IsStateSpace.exists_tendsto_toEnsembles_tendsto_entropy`: the entropy is not continuous for
   `τ_V`;
 * `IsStateSpace.isEmbedding_toEnsembles_iff`: `τ_VS = τ_V` iff the entropy condition holds.
@@ -91,13 +92,13 @@ lemma tendsto_toEnsembles_iff {l : Filter β} {u : β → h.FiniteEntropyEnsembl
   exact and_congr Iff.rfl (forall₂_congr fun A hA =>
     (ENNReal.tendsto_toReal_iff (fun a => (u a).2.1.2 A hA) (ρ.2.1.2 A hA)).symm)
 
-variable {q : ℕ → I} (hq : Tendsto (fun n => (q n : ℝ)) atTop (𝓝 0))
-  (τ : ℕ → h.FiniteEntropyEnsembles) (ρ : h.FiniteEntropyEnsembles)
+variable {l : Filter β} {q : β → I} (hq : Tendsto (fun n => (q n : ℝ)) l (𝓝 0))
+  (τ : β → h.FiniteEntropyEnsembles) (ρ : h.FiniteEntropyEnsembles)
 include hq
 
 /-- A small portion of other ensembles changes an ensemble little, for the mixing distance. -/
 lemma tendsto_mixingDistance_mix :
-    Tendsto (fun n => mixingDistance (h.toDensity (mix (q n) (τ n) ρ)) (h.toDensity ρ)) atTop
+    Tendsto (fun n => mixingDistance (h.toDensity (mix (q n) (τ n) ρ)) (h.toDensity ρ)) l
       (𝓝 0) := by
   refine squeeze_zero (fun _ => mixingDistance_nonneg _ _) (fun n => ?_) hq
   rw [toDensity_mix, mixingDistance_comm, mix_symm]
@@ -106,14 +107,14 @@ lemma tendsto_mixingDistance_mix :
 /-- The entropy of the mixtures converges to `S(ρ) + c`, if the entropy `qₙ S(τₙ)` of the portions
 converges to `c`. -/
 lemma tendsto_finiteEntropy_mix {c : ℝ}
-    (hc : Tendsto (fun n => (q n : ℝ) * h.finiteEntropy (τ n)) atTop (𝓝 c)) :
-    Tendsto (fun n => h.finiteEntropy (mix (q n) (τ n) ρ)) atTop (𝓝 (h.finiteEntropy ρ + c)) := by
+    (hc : Tendsto (fun n => (q n : ℝ) * h.finiteEntropy (τ n)) l (𝓝 c)) :
+    Tendsto (fun n => h.finiteEntropy (mix (q n) (τ n) ρ)) l (𝓝 (h.finiteEntropy ρ + c)) := by
   have h1 : Tendsto (fun n => (q n : ℝ) * h.finiteEntropy (τ n) + (1 - q n) * h.finiteEntropy ρ)
-      atTop (𝓝 (h.finiteEntropy ρ + c)) := by
+      l (𝓝 (h.finiteEntropy ρ + c)) := by
     have := hc.add ((hq.const_sub 1).mul_const (h.finiteEntropy ρ))
     rwa [sub_zero, one_mul, add_comm] at this
   have h2 : Tendsto (fun n => Real.binEntropy (q n) + ((q n : ℝ) * h.finiteEntropy (τ n) +
-      (1 - q n) * h.finiteEntropy ρ)) atTop (𝓝 (h.finiteEntropy ρ + c)) := by
+      (1 - q n) * h.finiteEntropy ρ)) l (𝓝 (h.finiteEntropy ρ + c)) := by
     have := ((Real.binEntropy_continuous.tendsto 0).comp hq).add h1
     rwa [Real.binEntropy_zero, zero_add] at this
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le h1 h2 (fun n => ?_) fun n => ?_
@@ -125,15 +126,77 @@ lemma tendsto_finiteEntropy_mix {c : ℝ}
 omit hq in
 /-- The mean of the mixtures converges to `M_A(ρ) + c`, if the part `qₙ M_A(τₙ)` of the portions
 converges to `c`. -/
-lemma tendsto_mean_mix (hq : Tendsto (fun n => (q n : ℝ)) atTop (𝓝 0)) {A : Module.End ℂ V}
+lemma tendsto_mean_mix (hq : Tendsto (fun n => (q n : ℝ)) l (𝓝 0)) {A : Module.End ℂ V}
     (hA : A ∈ algebra X) {c : ℝ}
-    (hc : Tendsto (fun n => (q n : ℝ) * h.mean A (τ n)) atTop (𝓝 c)) :
-    Tendsto (fun n => h.mean A (mix (q n) (τ n) ρ)) atTop (𝓝 (h.mean A ρ + c)) := by
+    (hc : Tendsto (fun n => (q n : ℝ) * h.mean A (τ n)) l (𝓝 c)) :
+    Tendsto (fun n => h.mean A (mix (q n) (τ n) ρ)) l (𝓝 (h.mean A ρ + c)) := by
   simp only [h.mean_mix hA]
   have := hc.add ((hq.const_sub 1).mul_const (h.mean A ρ))
   rwa [sub_zero, one_mul, add_comm] at this
 
+omit hq τ ρ in
+/-- **Small portions with small means.** Let `B₀, B₁, … ∈ 𝒜` be as in Lemma 1 of `QM3-op1`. If
+`qₖ (M_{B_k}(τₖ) + 1) → 0`, then the mixtures `qₖ τₖ + (1 - qₖ) ρ` converge to `ρ` in `τ_V`. -/
+lemma tendsto_toEnsembles_mix {B : ℕ → Module.End ℂ V} (hB : ∀ k, B k ∈ algebra X)
+    (hmono : ∀ v, Monotone fun k => ‖j (B k v)‖)
+    (hdom : ∀ A ∈ algebra X, ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ v, ‖j (A v)‖ ≤ C * ‖j (B k v)‖)
+    {q : ℕ → I} {τ : ℕ → h.FiniteEntropyEnsembles}
+    (hqB : Tendsto (fun k => (q k : ℝ) * (h.mean (B k) (τ k) + 1)) atTop (𝓝 0))
+    (ρ : h.FiniteEntropyEnsembles) :
+    Tendsto (fun k => h.toEnsembles (mix (q k) (τ k) ρ)) atTop (𝓝 (h.toEnsembles ρ)) := by
+  have hq : Tendsto (fun k => (q k : ℝ)) atTop (𝓝 0) :=
+    squeeze_zero (fun k => (q k).2.1) (fun k => le_mul_of_one_le_right (q k).2.1
+      (by linarith [h.mean_nonneg (B k) (τ k)])) hqB
+  refine h.tendsto_toEnsembles_iff.2 ⟨h.tendsto_mixingDistance_mix hq τ ρ, fun A hA => ?_⟩
+  obtain ⟨k₀, C, hC, hAC⟩ := hdom A hA
+  -- `M_A(τₖ) ≤ C² M_{B_k}(τₖ)` for `k ≥ k₀`
+  have hle : ∀ k ≥ k₀, h.mean A (τ k) ≤ C ^ 2 * h.mean (B k) (τ k) := fun k hk =>
+    h.mean_le hA (hB k) (fun v => (hAC v).trans (by gcongr; exact hmono v hk)) (τ k)
+  rw [← add_zero (h.mean A ρ)]
+  refine h.tendsto_mean_mix τ ρ hq hA (squeeze_zero'
+    (.of_forall fun k => mul_nonneg (q k).2.1 (h.mean_nonneg _ _))
+    ((eventually_ge_atTop k₀).mono fun k hk => ?_) (by simpa using hqB.const_mul (C ^ 2)))
+  calc (q k : ℝ) * h.mean A (τ k) ≤ q k * (C ^ 2 * (h.mean (B k) (τ k) + 1)) := by
+        refine mul_le_mul_of_nonneg_left ((hle k hk).trans ?_) (q k).2.1
+        gcongr
+        linarith
+    _ = C ^ 2 * (q k * (h.mean (B k) (τ k) + 1)) := by ring
+
 omit hq
+
+/-- The mean of `A† A` in a pure ensemble is `‖A v‖²`. -/
+lemma mean_pureEnsemble {A : Module.End ℂ V} (hA : A ∈ algebra X) (v : V) (hv : ‖j v‖ = 1) :
+    h.mean A (h.pureEnsemble v hv) = ‖j (A v)‖ ^ 2 := by
+  obtain ⟨B', hB'⟩ := h.exists_formal_adjoint hA
+  change (meanSq j (j ∘ₗ A) (Wigner.proj (j v))).toReal = _
+  rw [meanSq_proj h.denseRange hB', enormSq_closureOp h.denseRange hB', ENNReal.toReal_pow,
+    toReal_eNorm]
+  rfl
+
+/-- A pure ensemble has the entropy zero. -/
+lemma finiteEntropy_pureEnsemble (v : V) (hv : ‖j v‖ = 1) :
+    h.finiteEntropy (h.pureEnsemble v hv) = 0 := by
+  change (vonNeumannEntropy (Wigner.proj (j v))).toReal = 0
+  rw [vonNeumannEntropy_proj hv, ENNReal.toReal_zero]
+
+omit [CompleteSpace H] in
+/-- If `A ∈ 𝒜` is unbounded, there are unit vectors in `V` with `‖A v‖²` as large as desired. -/
+lemma exists_le_norm_sq {A : Module.End ℂ V} (hA : A ∈ algebra X)
+    (hAu : ∀ C : ℝ, ∃ v, C * ‖j v‖ < ‖j (A v)‖) (K : ℝ) :
+    ∃ v, ‖j v‖ = 1 ∧ K ≤ ‖j (A v)‖ ^ 2 := by
+  obtain ⟨v, hv⟩ := hAu (|K| + 1)
+  have hv0 : 0 < ‖j v‖ := by
+    refine (norm_nonneg _).lt_of_ne' fun h0 => ?_
+    have h1 : j (A v) = j (A 0) := h.apply_eq_apply hA (by rw [norm_eq_zero.1 h0, map_zero])
+    rw [h0, h1] at hv
+    simp at hv
+  refine ⟨((‖j v‖⁻¹ : ℝ) : ℂ) • v, ?_, ?_⟩
+  · rw [map_smul, norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne']
+  · rw [map_smul, map_smul, norm_smul, Complex.norm_real, norm_inv, norm_norm]
+    have h1 : |K| + 1 ≤ ‖j v‖⁻¹ * ‖j (A v)‖ := by
+      rw [inv_mul_eq_div, le_div_iff₀ hv0]
+      exact hv.le
+    nlinarith [abs_nonneg K, le_abs_self K]
 
 /-! ### `τ_VS` is strictly finer than `τ_S` -/
 
@@ -145,27 +208,7 @@ theorem exists_tendsto_toDensity_tendsto_mean {A : Module.End ℂ V} (hA : A ∈
       Tendsto (fun n => h.toDensity (u n)) atTop (𝓝 (h.toDensity ρ)) ∧
         Tendsto (fun n => h.mean A (u n)) atTop (𝓝 (h.mean A ρ + 1)) := by
   -- unit vectors with `‖A vₙ‖² ≥ n + 1`
-  have hv : ∀ n : ℕ, ∃ v, ‖j v‖ = 1 ∧ (n + 1 : ℝ) ≤ ‖j (A v)‖ ^ 2 := fun n => by
-    obtain ⟨v, hv⟩ := hAu (n + 1)
-    have hv0 : 0 < ‖j v‖ := by
-      refine (norm_nonneg _).lt_of_ne' fun h0 => ?_
-      have h1 : j (A v) = j (A 0) := h.apply_eq_apply hA (by rw [norm_eq_zero.1 h0, map_zero])
-      rw [h0, h1] at hv
-      simp at hv
-    refine ⟨((‖j v‖⁻¹ : ℝ) : ℂ) • v, ?_, ?_⟩
-    · rw [map_smul, norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hv0.ne']
-    · rw [map_smul, map_smul, norm_smul, Complex.norm_real, norm_inv, norm_norm]
-      have h1 : (n + 1 : ℝ) ≤ ‖j v‖⁻¹ * ‖j (A v)‖ := by
-        rw [inv_mul_eq_div, le_div_iff₀ hv0]
-        exact hv.le
-      nlinarith [n.cast_nonneg (α := ℝ)]
-  choose v hv1 hvA using hv
-  have hM : ∀ n, h.mean A (h.pureEnsemble (v n) (hv1 n)) = ‖j (A (v n))‖ ^ 2 := fun n => by
-    obtain ⟨B', hB'⟩ := h.exists_formal_adjoint hA
-    change (meanSq j (j ∘ₗ A) (Wigner.proj (j (v n)))).toReal = _
-    rw [meanSq_proj h.denseRange hB', enormSq_closureOp h.denseRange hB', ENNReal.toReal_pow,
-      toReal_eNorm]
-    rfl
+  choose v hv1 hvA using fun n : ℕ => h.exists_le_norm_sq hA hAu (n + 1)
   have hpos : ∀ n, 0 < ‖j (A (v n))‖ ^ 2 := fun n => lt_of_lt_of_le (by positivity) (hvA n)
   have hle : ∀ n : ℕ, (‖j (A (v n))‖ ^ 2)⁻¹ ≤ 1 / ((n : ℝ) + 1) := fun n => by
     rw [one_div]
@@ -176,13 +219,10 @@ theorem exists_tendsto_toDensity_tendsto_mean {A : Module.End ℂ V} (hA : A ∈
     squeeze_zero (fun n => (q n).2.1) hle tendsto_one_div_add_atTop_nhds_zero_nat
   refine ⟨fun n => mix (q n) (h.pureEnsemble (v n) (hv1 n)) ρ,
     Quantum.tendsto_iff.2 ⟨h.tendsto_mixingDistance_mix hq _ ρ, ?_⟩, ?_⟩
-  · have h0 : ∀ n, h.finiteEntropy (h.pureEnsemble (v n) (hv1 n)) = 0 := fun n => by
-      change (vonNeumannEntropy (Wigner.proj (j (v n)))).toReal = 0
-      rw [vonNeumannEntropy_proj (hv1 n), ENNReal.toReal_zero]
-    simpa using! h.tendsto_finiteEntropy_mix hq (fun n => h.pureEnsemble (v n) (hv1 n)) ρ (c := 0)
-      (by simp [h0])
+  · simpa using! h.tendsto_finiteEntropy_mix hq (fun n => h.pureEnsemble (v n) (hv1 n)) ρ (c := 0)
+      (by simp [h.finiteEntropy_pureEnsemble])
   · refine h.tendsto_mean_mix _ ρ hq hA (tendsto_const_nhds.congr fun n => ?_)
-    rw [hM]
+    rw [h.mean_pureEnsemble hA]
     exact (inv_mul_cancel₀ (hpos n).ne').symm
 
 /-- **`τ_VS` is strictly finer than `τ_S`**, if some `A ∈ 𝒜` is unbounded. -/
@@ -199,11 +239,14 @@ theorem lt_induced_toDensity [Nontrivial H] {A : Module.End ℂ V} (hA : A ∈ a
 
 /-! ### The entropy is not continuous for `τ_V` without the entropy condition -/
 
-/-- If the entropy condition fails, there are ensembles over `V` whose entropy is larger than any
-given multiple of the mean `M_B`, plus any constant. -/
-theorem exists_entropy_ge (hc : ¬ EntropyCondition j X) {B : Module.End ℂ V} (hB : B ∈ algebra X)
-    {c : ℝ} (hc0 : 0 ≤ c) (K : ℝ) :
-    ∃ ρ : h.FiniteEntropyEnsembles, c * h.mean B ρ + K ≤ h.finiteEntropy ρ := by
+/-- If the entropy condition fails, there are finite mixtures of orthonormal states in `V` whose
+entropy is larger than any given multiple of the mean `M_B`, plus any constant. -/
+theorem exists_finite_mixture_entropy_ge (hc : ¬ EntropyCondition j X) {B : Module.End ℂ V}
+    (hB : B ∈ algebra X) {c : ℝ} (hc0 : 0 ≤ c) (K : ℝ) :
+    ∃ (n : ℕ) (v : Fin n → V) (p : Fin n → ℝ) (ρ : h.FiniteEntropyEnsembles),
+      (∀ i, ‖j (v i)‖ = 1) ∧ (∀ i, 0 < p i) ∧ ∑ i, p i = 1 ∧
+        ρ.1 = ∑ i, (p i : ℂ) • Wigner.proj (j (v i)) ∧
+          h.mean B ρ = ∑ i, p i * ‖j (B (v i))‖ ^ 2 ∧ c * h.mean B ρ + K ≤ h.finiteEntropy ρ := by
   have hA : (((√c : ℝ) : ℂ) • B) ∈ algebra X := Subalgebra.smul_mem _ hB _
   obtain ⟨n, v, p, hv, hp, hp1, hS⟩ := exists_mixture_of_gibbsSum_eq_top
     (not_not.1 fun hZ => hc ⟨_, hA, hZ⟩) K
@@ -225,12 +268,14 @@ theorem exists_entropy_ge (hc : ¬ EntropyCondition j X) {B : Module.End ℂ V} 
       ENNReal.ofReal_sum_of_nonneg fun i _ => mul_nonneg (hp i).le (sq_nonneg _)]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [ENNReal.ofReal_mul (hp i).le, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-  refine ⟨⟨ρ, ⟨hρ, fun A hA => by rw [hM A hA]; exact ENNReal.ofReal_ne_top⟩,
-    by rw [hSρ]; exact ENNReal.ofReal_ne_top⟩, ?_⟩
+  have hMB : (meanSq j (j ∘ₗ B) ρ).toReal = ∑ i, p i * ‖j (B (v i))‖ ^ 2 := by
+    rw [hM B hB, ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ =>
+      mul_nonneg (hp i).le (sq_nonneg _))]
+  refine ⟨n, v, p, ⟨ρ, ⟨hρ, fun A hA => by rw [hM A hA]; exact ENNReal.ofReal_ne_top⟩,
+    by rw [hSρ]; exact ENNReal.ofReal_ne_top⟩, hv.1, hp, hp1, rfl, hMB, ?_⟩
   change c * (meanSq j (j ∘ₗ B) ρ).toReal + K ≤ (vonNeumannEntropy ρ).toReal
-  rw [hM B hB, hSρ, ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ =>
-    mul_nonneg (hp i).le (sq_nonneg _)), ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ =>
-      Real.negMulLog_nonneg (hp i).le (hp1' i))]
+  rw [hMB, hSρ, ENNReal.toReal_ofReal (Finset.sum_nonneg fun i _ =>
+    Real.negMulLog_nonneg (hp i).le (hp1' i))]
   refine le_trans (le_of_eq ?_) hS
   congr 1
   rw [Finset.mul_sum]
@@ -238,6 +283,14 @@ theorem exists_entropy_ge (hc : ¬ EntropyCondition j X) {B : Module.End ℂ V} 
   rw [LinearMap.comp_apply, LinearMap.smul_apply, map_smul, norm_smul, Complex.norm_real, mul_pow,
     Real.norm_eq_abs, sq_abs, Real.sq_sqrt hc0]
   ring
+
+/-- If the entropy condition fails, there are ensembles over `V` whose entropy is larger than any
+given multiple of the mean `M_B`, plus any constant. -/
+theorem exists_entropy_ge (hc : ¬ EntropyCondition j X) {B : Module.End ℂ V} (hB : B ∈ algebra X)
+    {c : ℝ} (hc0 : 0 ≤ c) (K : ℝ) :
+    ∃ ρ : h.FiniteEntropyEnsembles, c * h.mean B ρ + K ≤ h.finiteEntropy ρ := by
+  obtain ⟨-, -, -, ρ, -, -, -, -, -, h1⟩ := h.exists_finite_mixture_entropy_ge hc hB hc0 K
+  exact ⟨ρ, h1⟩
 
 /-- **Without the entropy condition the entropy is not continuous for `τ_V`**: every `ρ ∈ D_S(V)` is
 the limit in `τ_V` of ensembles whose entropies converge to `S(ρ) + 1`. -/
@@ -259,24 +312,12 @@ theorem exists_tendsto_toEnsembles_tendsto_entropy (hc : ¬ EntropyCondition j X
     tendsto_inv_atTop_zero.comp (tendsto_pow_atTop_atTop_of_one_lt (by norm_num))
   have hq : Tendsto (fun k => (q k : ℝ)) atTop (𝓝 0) :=
     squeeze_zero (fun k => (q k).2.1) (fun k => inv_anti₀ (by positivity) (hS1 k)) hgeo
-  refine ⟨fun k => mix (q k) (τ k) ρ, h.tendsto_toEnsembles_iff.2
-    ⟨h.tendsto_mixingDistance_mix hq τ ρ, fun A hA => ?_⟩, ?_⟩
-  · obtain ⟨k₀, C, hC, hAC⟩ := hdom A hA
-    -- `M_A(τₖ) ≤ C² M_{B_k}(τₖ)` for `k ≥ k₀`
-    have hle : ∀ k ≥ k₀, h.mean A (τ k) ≤ C ^ 2 * h.mean (B k) (τ k) := fun k hk =>
-      h.mean_le hA (hB k) (fun v => (hAC v).trans (by gcongr; exact hmono v hk)) (τ k)
-    rw [← add_zero (h.mean A ρ)]
-    refine h.tendsto_mean_mix τ ρ hq hA (squeeze_zero'
-      (.of_forall fun k => mul_nonneg (q k).2.1 (h.mean_nonneg _ _))
-      ((eventually_ge_atTop k₀).mono fun k hk => ?_) (by simpa using hgeo.const_mul (C ^ 2)))
-    have h1 : (q k : ℝ) * h.mean (B k) (τ k) ≤ ((4 : ℝ) ^ k)⁻¹ := by
-      change (h.finiteEntropy (τ k))⁻¹ * _ ≤ _
-      rw [inv_mul_le_iff₀ (hS0 k), ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-      nlinarith [hS k, pow_pos (by norm_num : (0 : ℝ) < 4) k]
-    calc (q k : ℝ) * h.mean A (τ k) ≤ q k * (C ^ 2 * h.mean (B k) (τ k)) :=
-          mul_le_mul_of_nonneg_left (hle k hk) (q k).2.1
-      _ = C ^ 2 * (q k * h.mean (B k) (τ k)) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (sq_nonneg C)
+  refine ⟨fun k => mix (q k) (τ k) ρ, h.tendsto_toEnsembles_mix hB hmono hdom
+    (squeeze_zero (fun k => mul_nonneg (q k).2.1 (by linarith [h.mean_nonneg (B k) (τ k)]))
+      (fun k => ?_) hgeo) ρ, ?_⟩
+  · change (h.finiteEntropy (τ k))⁻¹ * _ ≤ _
+    rw [inv_mul_le_iff₀ (hS0 k), ← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
+    exact hS k
   · refine h.tendsto_finiteEntropy_mix hq τ ρ (tendsto_const_nhds.congr fun k => ?_)
     exact (inv_mul_cancel₀ (hS0 k).ne').symm
 
