@@ -42,7 +42,8 @@ formalized for these notes; see the section ``Foundations from the book'' in
 
 \begin{itemize}
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}. The general files use no other
-  library. \lean{RefutedConjectures} uses two models, whose files import TauCeti.
+  library. \lean{RefutedConjectures} and the files on the standard cases use models that import
+  TauCeti.
 \item Build: \texttt{lake build EnsembleSpace} in the project root.
 \item The results in the tables were checked with \texttt{\#print axioms}. They depend on no axioms
   beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so have no \lean{sorry}.
@@ -59,7 +60,7 @@ into which the ensembles embed by a map $j$ that respects mixtures.
 
 \section{Components and separateness}
 
-Files \lean{Component}, \lean{Separate}.
+Files \lean{Component}, \lean{Separate}, \lean{InternalPoint}.
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
 \toprule
@@ -67,6 +68,12 @@ Book & Lean \\
 \midrule
 component, common component, separate, extreme point & \lean{IsComponent},
   \lean{HasCommonComponent}, \lean{Separate}, \lean{IsExtremePoint} \\
+\texttt{pm-es-internalPointsConvex} & \lean{isConvexSet_isInternal},
+  \lean{IsInternal.of_isComponent} \\
+properties of components and separateness, 1 to 3 & \lean{IsComponent.refl},
+  \lean{IsComponent.not_separate}, \lean{not_separate_self}, \lean{Separate.symm} \\
+the same, 4 to 6 & \lean{IsExtremePoint.separate}, \lean{IsInternal.not_separate},
+  \lean{Separate.not_isInternal} \\
 \texttt{pm-es-separateExtendsMixtures} & \lean{Separate.mix}, \lean{Separate.of_isComponent} \\
 decomposability & \lean{IsDecomposable}, \lean{IsSeparatelyDecomposable},
   \lean{IsMultidecomposable} \\
@@ -75,6 +82,59 @@ monodecomposable $\Leftrightarrow$ mixtures preserve separateness & \lean{monode
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\paragraph{Differences from the book.} A mixture is an internal point as soon as one of its
+components is. Two criteria are added for the standard cases. An ensemble of least entropy is an
+extreme point (\lean{isExtremePoint_of_forall_entropy_le}). If separate ensembles are orthogonal,
+then mixtures preserve separateness (\lean{preservesSeparateness_of_orthogonal}).
+
+\section{Separateness in the standard cases}
+
+The spaces are the probability distributions on a finite set (\lean{FiniteClassical}), those on a
+countable set with a finite weighted entropy (\lean{DiscreteClassical}; the weight one gives the
+Shannon entropy), the probability densities of finite entropy (\lean{ContinuousClassical}), the
+density matrices (\lean{FiniteQuantum}) and the density operators of finite entropy on a separable
+Hilbert space (\lean{Quantum}). Each has a file \lean{Separate}, and the names below are in the
+namespace of the space.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+classical: separate $\Leftrightarrow$ mutually singular & \lean{separate_iff}; for measures,
+  \lean{ContinuousClassical.separate_iff_mutuallySingular} \\
+classical: mixtures preserve separateness & \lean{preservesSeparateness} \\
+quantum: mixtures do not preserve separateness & \lean{not_preservesSeparateness};
+  \lean{FiniteQuantum.not_preservesSeparateness_iff} \\
+all five spaces are separately decomposable & \lean{separatelyDecomposable} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Common component of two densities.} The book normalizes $\min(\rho_a, \rho_b)$. For this
+  to be an ensemble, its entropy must be finite, which the book does not check. It is true, and also
+  for the rest $\rho_a - \min(\rho_a, \rho_b)$: if $0 \le x \le y$, then
+  $|x \log x| \le y + |y \log y|$. So every part $f$ of a density $a$, $0 \le f \le a$, gives a
+  component of $a$ (\lean{ContinuousClassical.exists_isComponent}).
+\item \emph{Quantum spaces.} The statement that mixtures do not preserve separateness needs a
+  Hilbert space of dimension at least two. In dimension one there is a single ensemble, and the
+  statement is false. For density matrices the condition on the dimension is necessary and
+  sufficient.
+\item \emph{Continuous classical spaces.} The book uses that there are no extreme points, so that
+  the measure has no atoms. This is not needed. If $e = p\,a + \bar p\,b$ with $a \ne b$, the sets
+  $\{a > b\}$ and $\{a \le b\}$ both have a positive probability in $e$, and $e$ is a mixture of its
+  restrictions to them.
+\item \emph{Discrete and quantum spaces.} One outcome, or one eigenstate, is split off. It exists
+  because a decomposable ensemble is not an extreme point, and so its entropy is not zero. In
+  infinite dimension this also shows that both parts have finite entropy.
+\item In the quantum spaces the two ensembles of the decomposition are orthogonal, as in the book's
+  proof (\lean{isOrthogonallyDecomposable}).
+\item Added: except in the continuous classical case, the extreme points are the ensembles of
+  entropy zero (\lean{isExtremePoint_iff}). For density operators these are the pure states
+  (\lean{Quantum.isExtremePoint_iff_pureState}).
+\end{itemize}
 
 \section{Orthogonality}
 
@@ -235,8 +295,6 @@ internal points (\lean{tendsto_of_tendsto_embed}).
   orthogonal hulls, orthogonal and separate subspaces as lattices, affine hulls and bases, most of
   the finite-dimensional statements, the expectation form of the statistical quantities, the
   uniqueness of the entropy, the entropic metric, and the Choquet representation.
-\item Not formalized yet for the standard cases: the statements on separateness and decomposability
-  in classical and quantum ensemble spaces.
 \end{itemize}
 
 \end{document}
