@@ -82,14 +82,14 @@ open problems of the book, treated in general in \cite{ES4} and \cite{ES1}.
   (Theorem~\ref{thm:averages}). The averages of the polynomials of position and momentum alone do not even
   distinguish all states (Example~\ref{ex:phase}).
 \item \emph{The axioms.} $\Dens(V)$ with $\tau_V$ is an ensemble space if and only if $\tr e^{-A^\dagger A}<\infty$ for some polynomial $A$
-  of the defining observables. Otherwise the ensembles of finite entropy form an ensemble space, if the entropy is added to the topology
-  (Theorem~\ref{thm:axioms}).
+  of the defining observables. Otherwise the ensembles of finite entropy form an ensemble space, if the entropy is added to the topology,
+  and it has to be added: the averages alone do not determine it (Theorem~\ref{thm:axioms}).
 \item \emph{Embedding.} Under the same condition the ensemble space is a closed convex set in a complete locally convex space,
   with a continuous entropy. Without it there is no such embedding (Theorem~\ref{thm:convex}).
 \item \emph{Infinite mixtures.} $\sum_ip_i\rho_i$ converges if and only if $\sum_ip_iM_A(\rho_i)<\infty$ for every polynomial $A$. The
-  definition of mixture completeness in \cite{ES4}, which bounds only the entropy, has to be changed. The
+  definition of mixture completeness in \cite{ES4}, which bounds only the entropy, holds only if $V$ is a Hilbert space, and has to be changed. The
   new one uses the book's notion of a bounded set (Definition~\ref{def:mc}, Theorem~\ref{thm:mixtures}).
-\item \emph{Compactness and frames.} If the entropy is finite, closed bounded sets of ensembles are compact
+\item \emph{Compactness and frames.} All closed bounded sets of ensembles are compact if and only if the entropy condition holds
   (Proposition~\ref{prop:compact}). Changes of frame act continuously (Proposition~\ref{prop:frames}).
 \item \emph{Subspaces.} The orthogonal subspaces of $\Dens(V)$ form an orthomodular lattice only if $V$ is a Hilbert space. For $\Sch$ the
   failure is explicit (Proposition~\ref{prop:subspaces}).
@@ -269,7 +269,8 @@ Let $V$ be a quantum vector space.
 \begin{enumerate}
 \item[(a)] $\DS(V)$ with $\tauVS$ satisfies the axioms of ensemble, mixture and entropy.
 \item[(b)] If $V$ satisfies the entropy condition, then $\DS(V)=\Dens(V)$ and $\tauVS=\tau_V$. If not, $\Dens(V)$ contains ensembles of infinite entropy and is not an ensemble
-  space for any topology.
+  space for any topology. Moreover, for every $\rho\in\DS(V)$ there are $\rho_k\in\DS(V)$ with $\rho_k\to\rho$ in $\tau_V$ and $S(\rho_k)\to S(\rho)+1$. So
+  $\tauVS=\tau_V$ on $\DS(V)$ if and only if the entropy condition holds.
 \item[(c)] Every topology on $\DS(V)$ that satisfies the axioms and in which $M_A$ is continuous for every $A\in\Alg$ contains $\tauVS$.
 \end{enumerate}
 \end{theorem}
@@ -287,7 +288,17 @@ The algebraic properties are those of operators.
 preservation of orthogonality are inequalities and equations between finitely many ensembles of finite entropy. They hold in $\DS(V)$ because they hold for all density
 operators of finite entropy. Orthogonal means, as there, that the eigenstates of $\rho$ and of $\sigma$ with non-zero weights are orthogonal.
 
-(b) is (iv), since $\tau_V$ is metrizable. Without the entropy condition the entropy is not a real function on $\Dens(V)$.
+(b) The first statement is (iv), since $\tau_V$ is metrizable. Let the entropy condition fail. Then the entropy is not a real function on $\Dens(V)$. For every
+$C\in\Alg$ and every $\kappa>0$ there is a mixture $\tau=\sum_ip_i\rho_{v_i}$ of finitely many orthonormal states $v_i\in V$ with
+\begin{equation}\label{eq:spread}
+S(\tau)\ge\kappa\,\big(M_C(\tau)+1\big),
+\end{equation}
+by \cite[Proof of Thm.~9, step~1]{QM3op1} for $A=\sqrt\kappa\,C$. Take such $\tau_k$ for the $B_k$ of (i) and $\kappa=4^k$, and mix it into $\rho$ with the portion
+$q_k=1/S(\tau_k)\le4^{-k}$, $\rho_k=(1-q_k)\rho+q_k\tau_k$. The trace distance of $\rho_k$ and $\rho$ is at most $q_k$. If $\|Av\|\le c\,\|B_jv\|$ on $V$, then
+$q_kM_A(\tau_k)\le c^2q_kM_{B_k}(\tau_k)\le c^24^{-k}$ for $k\ge j$, so $M_A(\rho_k)\to M_A(\rho)$. Hence $\rho_k\to\rho$ in $\tau_V$. But $q_kS(\tau_k)=1$, and therefore
+\[
+(1-q_k)S(\rho)+1\le S(\rho_k)\le(1-q_k)S(\rho)+1+I(q_k)\qquad\chk .
+\]
 
 (c) By the axioms $MS$ is continuous. Let $\rho_j\to\rho$ in the given topology. Then $MS(\rho_j,\rho)\to0$, and
 $\frac12\Dmix(\rho_j,\rho)^2\le MS(\rho_j,\rho)$ \cite[Prop.~17]{ES4} gives $\Dmix(\rho_j,\rho)\to0$. The topology has a countable base, so sequences decide
@@ -307,7 +318,8 @@ ensembles of finite entropy are an ensemble space, but only with the entropy as 
 
 \paragraph{Meaning.} The axiom of entropy asks that the variability of a preparation can be verified. Under the entropy condition this is
 not an additional demand: who knows the averages to a sufficient precision knows the entropy. The reason is that an admixture of small probability can carry much entropy only if it is spread over many
-independent states, and then it changes the mean of some polynomial.
+independent states, and then it changes the mean of some polynomial. Without the entropy condition, no finite set of averages, however precise,
+fixes the entropy of any ensemble of finite entropy better than to one unit.
 
 $\tau_V$ is strictly finer than the topology $\tauS$ of $\Dmix$ and $S$, as soon as some $A\in\Alg$ is unbounded. Take $\psi_j\in V$ with
 $\|\psi_j\|=1$ and $q_j=\|A\psi_j\|^{-2}\to0$, and $\rho_j=(1-q_j)\rho+q_j\rho_{\psi_j}$. Then $\Dmix(\rho_j,\rho)\le q_j\to0$ and
@@ -333,28 +345,27 @@ For a quantum vector space $V$ the following are equivalent.
 (a)$\Rightarrow$(b) is Proposition~\ref{prop:W} with $\tauVS=\tau_V$. (b)$\Rightarrow$(c) is clear: the intersections of convex neighbourhoods with the convex image are convex.
 
 (c)$\Rightarrow$(a). Let the entropy condition fail, and let $K\subseteq\DS(V)$ be convex and contain a $\tauVS$-neighbourhood of $\rho_0$. We show that the entropy is unbounded on $K$. Then $K$
-is not contained in the neighbourhood $S<S(\rho_0)+1$, which contradicts (c). By (i) and (iii) there are $C\in\Alg$ with $\|v\|\le\|Cv\|$ and $\delta>0$ such that $K$ contains all $\rho$ with
-$\|C(\rho-\rho_0)C^\dagger\|_1<\delta$ and $|S(\rho)-S(\rho_0)|<\delta$.
+is not contained in the neighbourhood $S<S(\rho_0)+1$, which contradicts (c).
 
-\emph{Many states at low cost.} Let $\kappa>0$ and $E_0>0$ be given. We claim that there are $E\ge E_0$ and at least $e^{\kappa E}$ orthonormal states $\varphi_s\in V$ with
-$\|C\varphi_s\|^2\le E$. The condition fails for $A=\sqrt{2\kappa}\,C$. So for every $L$ there is a finite-dimensional space $F\subseteq V$ on which the form $\|Cv\|^2$ has eigenvalues $\mu_s$ with
-$\sum_se^{-2\kappa\mu_s}>e^L$ \cite[Proof of Thm.~9, step~1]{QM3op1}. If for every integer $E\ge E_0$ fewer than $e^{\kappa E}$ of the $\mu_s$ were at most $E$, then, with $E_0$ an integer,
+\emph{Small portions of single states.} By (i) and (iii) there are $C\in\Alg$ and $\delta>0$ such that $K$ contains all $\rho$ with
+$\|C(\rho-\rho_0)C^\dagger\|_1<\delta$ and $|S(\rho)-S(\rho_0)|<\delta$. For a state $v\in V$ and $0\le t\le1$ let $\rho=(1-t)\rho_0+t\rho_v$. Then
 \[
-\sum_se^{-2\kappa\mu_s}\le e^{\kappa E_0}+\sum_{E>E_0}e^{\kappa E}e^{-2\kappa(E-1)}\qquad\chk,
+\|C(\rho-\rho_0)C^\dagger\|_1\le t\,\big(\|Cv\|^2+M_C(\rho_0)\big),\qquad|S(\rho)-S(\rho_0)|\le t\,S(\rho_0)+I(t)\qquad\chk .
 \]
-which does not depend on $F$. For large $L$ this is a contradiction. The $\varphi_s$ are eigenstates of the form on $F$.
+So there is $\epsilon$ with $0<\epsilon\le1$, depending only on $K$, such that $(1-t)\rho_0+t\rho_v\in K$ whenever $t\,(\|Cv\|^2+1)\le\epsilon$.
 
-\emph{Mixing them in.} Let $n\ge e^{\kappa E}$ be the number of these states, $t=\frac{\delta}{2(E+M_C(\rho_0))}$ and $\rho_s=(1-t)\rho_0+t\rho_{\varphi_s}$. Then
-$\|C(\rho_s-\rho_0)C^\dagger\|_1\le t(E+M_C(\rho_0))<\delta$ and $|S(\rho_s)-S(\rho_0)|\le tS(\rho_0)+I(t)$, which is less than $\delta$ if $E_0$ is large. So all $\rho_s$ are in $K$,
-and so is their equal mixture $(1-t)\rho_0+t\,\frac1n\sum_s\rho_{\varphi_s}$. Its entropy is at least
+\emph{Mixing them.} Let $\kappa>0$, and let $\tau=\sum_ip_i\rho_{v_i}$ be as in~\eqref{eq:spread}. Admix each $v_i$ to $\rho_0$ with a portion that is inversely proportional to its cost,
+$t_i=\epsilon/(\|Cv_i\|^2+1)$. The ensembles $(1-t_i)\rho_0+t_i\rho_{v_i}$ are in $K$. Select them with the probabilities $w_i=t\,p_i/t_i$, where
+$\frac1t=\sum_i\frac{p_i}{t_i}=\frac1\epsilon\big(M_C(\tau)+1\big)$. Since $\sum_iw_it_i=t$, the result is
 \[
-(1-t)S(\rho_0)+t\log n\ge(1-t)S(\rho_0)+\frac{\delta\,\kappa E}{2(E+M_C(\rho_0))}\ge(1-t)S(\rho_0)+\tfrac14\delta\kappa\qquad\chk
+\sum_iw_i\big((1-t_i)\rho_0+t_i\rho_{v_i}\big)=(1-t)\rho_0+t\,\tau\in K\qquad\chk .
 \]
-for $E\ge M_C(\rho_0)$. $\delta$ depends only on $K$, and $\kappa$ is arbitrary.
+Its entropy is at least $t\,S(\tau)\ge\epsilon\kappa$, and $\kappa$ is arbitrary.
 \end{proof}
 
 \paragraph{Meaning.} In a locally convex space, closeness is stable under mixing: if each of many preparations is close to $\rho_0$, so is any selection among them. For the
-entropy this fails when a preparation can choose among very many independent states at a small cost in all means. It holds when the cost of entropy has no upper limit. So the entropy condition is what makes the entropy compatible
+entropy this fails when a preparation can choose among very many independent states at a small cost in all means. In the proof every single selected ensemble is
+close to $\rho_0$, because a costly state enters with a small portion, but the selection as a whole has an entropy as large as we like. Under the entropy condition this cannot happen, because much entropy has a large cost in some mean. So the entropy condition is what makes the entropy compatible
 with the linear structure. This also answers the third open item of \cite{ES1}, if the ensembles are restricted to those over $V$. That item
 asks for an admissible topology that is finer than $\tauS$ and locally convex, and names finite means of unbounded quantities as the candidate. For the set of all density
 operators of finite entropy the question stays open.
@@ -409,13 +420,20 @@ the $m_n$ with weights bounded below, so their entropies are bounded, since $S$ 
 by Theorem~\ref{thm:averages}. The last requirement follows from the first by Proposition~\ref{prop:bounded}(b).
 \end{proof}
 
-\paragraph{Comparison with the definition in \cite{ES4}.} There a space is called mixture complete if every mixture converges whose partial mixtures have bounded \emph{entropy} \cite[Def.~14]{ES4}. For $V=\Hil$ the two definitions say the same, because
-the bounded sets are those of bounded entropy. If $V$ satisfies the entropy condition and has infinite dimension, the old definition fails:
+\paragraph{Comparison with the definition in \cite{ES4}.} There a space is called mixture complete if every mixture converges whose partial mixtures have bounded \emph{entropy} \cite[Def.~14]{ES4}. This asks for more
+than Definition~\ref{def:mc}, in every ensemble space, because the entropy is bounded on every bounded set $U$. To see this take $p<1$ such that $|S-S(\ens)|<1$ on $p\ens+\bar pU$. For $\ens[a]\in U$ the
+concavity and the upper variability bound give
+\[
+\bar p\,S(\ens[a])\le\bar p\,S(\ens)+1\qquad\text{and}\qquad\bar p\,S(\ens[a])\ge\bar p\,S(\ens)-1-I(p)\qquad\chk .
+\]
+For $\DS(V)$ the two definitions agree only in one case: $\DS(V)$ is mixture complete in the sense of \cite{ES4} if and only if all defining observables are bounded. If they are bounded, so is every $A\in\Alg$, and
+$M_A\le\|A\|^2$. Then the first requirement of Theorem~\ref{thm:mixtures} always holds. Moreover, the topology of $V$ is then the one of the norm. $V$ is complete in it, so $V=\Hil$. If some observable is unbounded, the old definition fails:
 
 \begin{example}[High levels with small probabilities]\label{ex:levels}
 Prepare the oscillator level $h_{2^k}$ with the probability $2^{-k}$, $k\ge1$. The partial mixtures have entropies of at most $2\log2$, that is, two bits. But
 $E[N|m_n]=\frac1{P_n}\big(n+\frac12P_n\big)\ge n$ \chk. The preparation needs two random bits on average and an infinite mean energy. It is not an ensemble over $\Sch$, and
-its partial mixtures are not bounded in $\tau_V$. In general some defining observable is unbounded \cite[Cor.~10(1)]{QM3op1}, and states $\psi_k\in V$ with $\|A\psi_k\|^2\ge2^k$ take the place of the $h_{2^k}$.
+its partial mixtures are not bounded in $\tau_V$. The same works for every $V$ with an unbounded defining observable $A$, whether or not the entropy condition holds: states $\psi_k\in V$ with
+$\|A\psi_k\|^2\ge2^k$ take the place of the $h_{2^k}$, and $M_A(m_n)\ge n$.
 \end{example}
 
 Remark~22 of \cite{ES4} notes this difficulty and proposes to bound the means of all required quantities. Definition~\ref{def:mc} does this without naming them.
@@ -443,17 +461,27 @@ By \cite[Thm.~5]{ES3} the approximations over partitions with cells of small tra
 \begin{proposition}\label{prop:compact}
 Let $V$ satisfy the entropy condition. A subset of $\Dens(V)$ is compact for $\tau_V$ if and only if it is closed and bounded. In particular, for given numbers $c_A\ge0$ the ensembles with $M_A\le c_A$ for all $A\in\Alg$
 form a compact convex set, and if there are any, exactly one of them has the largest entropy.
+
+Conversely, if every closed bounded subset of $\DS(V)$ with $\tauVS$ is compact, then $V$ satisfies the entropy condition.
 \end{proposition}
 
 \begin{proof}
 A compact set is closed, and the continuous functions $M_A$ are bounded on it. Conversely let $\rho_j$ be a sequence in a closed bounded set. Take $A$ with $\tr e^{-A^\dagger A}<\infty$ and let $E_L$ be the projector on
 $A^\dagger A\le L$. It has finite rank, and $\tr(1-E_L)\rho_j\le L^{-1}M_A(\rho_j)$. By~\eqref{eq:gentle}, $\|\rho_j-E_L\rho_jE_L\|_1$ is small for large $L$, for all $j$ together. For each $L$ the
 $E_L\rho_jE_L$ are in a bounded set of finite dimension. So a subsequence converges in trace norm, and by (iii) it converges in $\tau_V$ to an element of $\Dens(V)$. The set with $M_A\le c_A$ is closed and bounded. $S$ is continuous and strictly concave on it.
+
+For the converse let the entropy condition fail. Take $\rho_k\to\rho$ in $\tau_V$ with $S(\rho_k)\to S(\rho)+1$ from Theorem~\ref{thm:axioms}(b), and let $U$ be the closure of $\{\rho_k\}$ in $\tauVS$. $S$ and every $M_A$ are bounded on
+the $\rho_k$, and so on $U$, because they are continuous. By Proposition~\ref{prop:bounded}(b), $U$ is bounded. If it were compact, a subsequence of the $\rho_k$ would converge in $\tauVS$. The limit would be $\rho$, since the
+subsequence converges to $\rho$ in $\tau_V$, and the entropies would converge to $S(\rho)$.
 \end{proof}
 
 \paragraph{Meaning.} Finite bounds on the defining observables leave only finitely many independent states to every finite precision. So maxima of the entropy exist, and the theorems of Choquet that the book quotes for compact convex sets apply to
-these sets of ensembles. Without the entropy condition this fails. For momentum alone, wave packets that are shifted further and further in space have the same means $M_A$ and no limit. On all of $D(\Hil)$ the pure ensembles of an orthonormal basis
+these sets of ensembles. Without the entropy condition this fails: the averages can settle while a part of the entropy, carried by ever smaller portions, does not. Often there is no limit even for the averages. For momentum alone, wave packets that are shifted further and further in space have the same means $M_A$ and no limit. On all of $D(\Hil)$ the pure ensembles of an orthonormal basis
 are a bounded sequence without a limit.
+
+If one asks only for the averages, a weaker condition is enough. The proof shows that a closed subset of $\Dens(V)$ on which every $M_A$ is bounded is compact for $\tau_V$, if for some $A\in\Alg$ there are finitely many independent states with
+$A^\dagger A\le L$, for every $L$. An example without the entropy condition is a single defining observable with the values $\log\log k$, $k=3,4,\dots$, on the states of an orthonormal basis. For every polynomial $q$ we have
+$|q(\log\log k)|^2\le\log k$ for large $k$, so the sum of the $e^{-|q(\log\log k)|^2}\ge\frac1k$ is infinite \chk.
 
 $\Dens(V)$ itself is not bounded, unless all defining observables are bounded. In its section on boundedness in finite dimension the book gives an example of this kind with classical Schwartz sequences.
 
@@ -494,14 +522,30 @@ For a subspace $F\subseteq V$ let $F^\ortho=\{v\in V:\bk vf=0\text{ for }f\in F\
 
 \begin{proof}
 (a) Two ensembles are orthogonal if and only if their eigenstates with non-zero weights are. So $U^\ortho=\Dens(F_U^\ortho)$, where $F_U\subseteq V$ is spanned by the eigenstates of the elements of $U$. Since $\Dens(F)$ contains the pure ensembles of $F$,
-$\Dens(F)^\ortho=\Dens(F^\ortho)$. Both statements follow. (b) is the theorem of Amemiya and Araki: for an inner product space $V$ the lattice of the subspaces with $F=F^{\ortho\ortho}$ is orthomodular if and only if $V$ is complete as a normed space \cite{AmemiyaAraki}.
+$\Dens(F)^\ortho=\Dens(F^\ortho)$. Both statements follow.
 
-(c) $F^\ortho$ is the set of the $g\in\Sch(\R)$ that vanish for $x>0$, and $F=F^{\ortho\ortho}$. Let $\psi_-$ be the restriction of $\psi$ to $x<0$, continued by zero. Then $(F\cup\{\psi\})^\ortho$ consists of the $g\in F^\ortho$ with $\bk{\psi_-}g=0$. Such $g$ are dense in the
-orthogonal complement of $\psi_-$ in $L^2(-\infty,0)$: $F^\ortho$ is dense in $L^2(-\infty,0)$, and the kernel of a continuous functional on a dense subspace is dense in its kernel. So $f\in G$ means that $f=c\,\psi$ for $x<0$ with a number $c$. If also $f\in F^\ortho$, then $f=0$ for $x>0$. Since $f$ is continuous at
-$0$ and $\psi(0)\ne0$, $c=0$ and $f=0$. But $\psi\in G$ is not in $F$.
+(b) By (a) the question is whether the subspaces $F=F^{\ortho\ortho}$ of $V$ form an orthomodular lattice. That this holds only for a complete $V$ is the theorem of Amemiya and Araki \cite{AmemiyaAraki}. We give a short proof. If
+$V=\Hil$, then $F+F^\ortho=V$ by the projection theorem. For $F\subseteq G$ this gives $G=F+(G\cap F^\ortho)$. Conversely, let the lattice be orthomodular.
+
+\emph{Step 1: $F+F^\ortho=V$ for every $F=F^{\ortho\ortho}$.} Let $\psi\in V$ and $G=(F\cup\{\psi\})^{\ortho\ortho}$. If $G\cap F^\ortho=\{0\}$, then $G$ is generated by $F$ alone, so $G=F$ and $\psi\in F$. Otherwise let $f\ne0$ be in $G\cap F^\ortho$. Every
+$g\in F^\ortho$ with $\bk\psi g=0$ is in $(F\cup\{\psi\})^\ortho$, so it is orthogonal to $f\in G$. So on $F^\ortho$ the linear form $\bk f\cdot$ vanishes where $\bk\psi\cdot$ does, and it is not zero, since $\bk ff\ne0$. Hence
+$\bk\psi g=\bk{cf}g$ for all $g\in F^\ortho$, with a number $c$. This says $\psi-cf\in F^{\ortho\ortho}=F$, and $\psi=(\psi-cf)+cf$.
+
+\emph{Step 2: $V=\Hil$.} Let $x\in\Hil$, $x\ne0$. $V$ is dense, so there is $d\in V$ with $\bk xd\ne0$, and a multiple $y$ of $d$ satisfies $\bk xy=\bk xx$. So $z=y-x$ is orthogonal to $x$. We claim that there are sequences $a_n\to x$ and
+$b_n\to z$ in $V$ with $\bk{a_m}{b_n}=0$ for all $m$ and $n$. A dense subspace is still dense after finitely many linear conditions: if $u_j\to u$ and $\bk wu=0$, and $\bk we\ne0$ for some $e$ in the subspace, then
+$u_j-\frac{\bk w{u_j}}{\bk we}\,e\to u$ satisfies the condition. So we can choose in turn $a_n\in V$ close to $x$ and orthogonal to $z,b_1,\dots,b_{n-1}$, and $b_n\in V$ close to $z$ and orthogonal to $x,a_1,\dots,a_n$.
+
+Let $F=\{b_1,b_2,\dots\}^\ortho$, taken in $V$. It contains the $a_n$, and $F=F^{\ortho\ortho}$. By step~1, $y=k+k'$ with $k\in F$ and $k'\in F^\ortho$. For $f\in F$ we have $\bk fz=\lim\bk f{b_n}=0$, so $\bk fx=\bk fy=\bk fk$. For $f'\in F^\ortho$ we have
+$\bk{f'}x=\lim\bk{f'}{a_n}=0=\bk{f'}k$. So $x-k$ is orthogonal to $F+F^\ortho=V$. Since $V$ is dense, $x=k\in V$.
+
+(c) $F^\ortho$ is the set of the $g\in\Sch(\R)$ that vanish for $x>0$, and $F=F^{\ortho\ortho}$. $\psi\in G$ is not in $F$, because it is continuous and $\psi(0)\ne0$. If $G\cap F^\ortho\ne\{0\}$, then $\psi=f+g$ with $f\in F$ and $g\in F^\ortho$, as in
+step~1. Both functions are continuous and vanish on one side of $0$, so $\psi(0)=f(0)+g(0)=0$, a contradiction.
 \end{proof}
 
-\paragraph{Meaning.} In (c), $F$ contains the states that are found at $x>0$ with certainty. A state $\psi$ that extends across $x=0$ is not a superposition of a state in $F$ and a state orthogonal to $F$, because the two pieces have a jump at $x=0$ and are not Schwartz functions. The sharp test ``is $x>0$?'' would turn
+\paragraph{Meaning.} $F+F^\ortho=V$ says that every state of $V$ is a superposition of a state in $F$ and a state orthogonal to $F$, both in $V$. So the lattice is orthomodular exactly if every sharp test ``is the state in $F$?'' takes the states of $V$ to states of
+$V$, and this is so only in a Hilbert space. Every $F=F^{\ortho\ortho}$ and $\psi\in V$ with $\psi\notin F+F^\ortho$ give an example like~(c).
+
+In (c), $F$ contains the states that are found at $x>0$ with certainty. A state $\psi$ that extends across $x=0$ is not a superposition of a state in $F$ and a state orthogonal to $F$, because the two pieces have a jump at $x=0$ and are not Schwartz functions. The sharp test ``is $x>0$?'' would turn
 $\psi$ into such a piece. Its mean kinetic energy is infinite. So the test is not a process that takes ensembles over $\Sch$ to ensembles over $\Sch$, although the probability of its outcome is a statistical quantity. A test with a smooth edge, with the filter $\psi\mapsto\chi\psi$ for a smooth bounded function $\chi$ with
 bounded derivatives, is such a process.
 
@@ -509,9 +553,9 @@ By \cite[Cor.~10(1)]{QM3op1}, $V\ne\Hil$ under the entropy condition in infinite
 
 \section{What is settled and what is not}\label{sec:settled}
 
-\paragraph{Settled.} The third open item of \cite{QM3}, for every quantum vector space. The topology is that of the averages (Theorem~\ref{thm:averages}). The axioms hold on the ensembles of finite entropy, and on all ensembles exactly under the entropy condition (Theorem~\ref{thm:axioms}). The mixing distance is the trace distance
+\paragraph{Settled.} The third open item of \cite{QM3}, for every quantum vector space. The topology is that of the averages (Theorem~\ref{thm:averages}). The axioms hold on the ensembles of finite entropy, and on all ensembles exactly under the entropy condition. The same condition decides whether the averages determine the entropy (Theorem~\ref{thm:axioms}) and whether closed bounded sets are compact (Proposition~\ref{prop:compact}). The mixing distance is the trace distance
 (Corollary~\ref{cor:Dmix}). The embedding in a locally convex space exists exactly under the entropy condition (Theorem~\ref{thm:convex}). The convergence of infinite mixtures and integrals is decided by the means $M_A$ (Theorem~\ref{thm:mixtures}, Proposition~\ref{prop:integrals}). The orthogonal subspaces
-are known, and they are not orthomodular (Proposition~\ref{prop:subspaces}).
+are known, and they form an orthomodular lattice only if $V$ is a Hilbert space (Proposition~\ref{prop:subspaces}).
 
 \paragraph{Consequences for the companion notes.} The first is now carried out there, the other two are not.
 \begin{enumerate}

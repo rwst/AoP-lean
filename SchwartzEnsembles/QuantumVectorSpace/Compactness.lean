@@ -18,11 +18,12 @@ Proposition 15 of the note "The ensemble space of a quantum vector space"
 **Proposition 15.** Let `V` satisfy the entropy condition. A subset of `D(V)` is compact for `τ_V`
 if and only if it is closed and bounded. In particular, for given numbers `c_A` the ensembles with
 `M_A ≤ c_A` for all `A ∈ 𝒜` form a compact convex set, and if there are any, exactly one of them has
-the largest entropy.
+the largest entropy. Conversely, if every closed bounded subset of `D_S(V)` with `τ_VS` is compact,
+then `V` satisfies the entropy condition.
 
-**The converse.** The entropy condition is also necessary, for `D_S(V)` with `τ_VS`. Without it
-there is a sequence in `D_S(V)` that converges in `τ_V` to some `ρ`, while its entropies converge to
-`S(ρ) + 1`. The sequence is bounded, and no subsequence converges in `τ_VS`.
+**The converse.** Without the entropy condition there is a sequence in `D_S(V)` that converges in
+`τ_V` to some `ρ`, while its entropies converge to `S(ρ) + 1`. The sequence is bounded, and no
+subsequence converges in `τ_VS`.
 
 **The proof.** Let `tr e^{-A† A} < ∞`. Then `A† A` has finitely many eigenvalues below every bound,
 and a sequence of density operators with bounded `M_A` has a subsequence that converges in trace

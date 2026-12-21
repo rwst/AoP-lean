@@ -29,8 +29,7 @@ entropy is not bounded on `K`. There are `B ∈ 𝒜` and `0 < δ ≤ 1` such th
 `τ = ∑ᵢ pᵢ |vᵢ⟩⟨vᵢ|` of states in `V` whose entropy is larger than any multiple of `M_B(τ) + 1`.
 Take the portions `tᵢ = δ / (‖B vᵢ‖² + 1)` and mix the states `tᵢ |vᵢ⟩⟨vᵢ| + (1 - tᵢ) ρ₀ ∈ K` with
 weights proportional to `pᵢ / tᵢ`. The result is `t τ + (1 - t) ρ₀` with `t = δ / (M_B(τ) + 1)`. It
-is in `K`, and its entropy is at least `t S(τ)`. The note takes the same portion of many states
-below one energy `E` instead, and counts them; with unequal portions no count is needed.
+is in `K`, and its entropy is at least `t S(τ)`.
 
 ## Main results
 

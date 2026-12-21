@@ -144,30 +144,53 @@ for j in (10, 10**3, 10**5):
     assert abs((1 - q)*0.25 + q*(j + 0.5)**2 - 1.25) <= 0.25*q + TOL
 print('ok   tau_V is strictly finer than the topology of distance and entropy')
 
-# ------------------------------------------------------------------ embedding: layers, and mixing in many states
+# ------------------------------------------------------------------ small portions that carry one unit of entropy
 for _ in range(200):
-    kap, E0 = rng.uniform(0.2, 2), int(rng.integers(1, 6))
-    mu, count = [], 0
-    for E in range(E0, E0 + 25):                      # as many eigenvalues as allowed, as small as allowed
-        allowed = math.ceil(math.exp(kap*E)) - 1
-        mu.append((allowed - count, 0 if E == E0 else E - 1))
-        count = allowed
-    lhs = sum(k*math.exp(-2*kap*m) for k, m in mu)
-    rhs = math.exp(kap*E0) + sum(math.exp(kap*E - 2*kap*(E - 1)) for E in range(E0 + 1, E0 + 400))
-    assert lhs <= rhs*(1 + TOL)
+    dim = int(rng.integers(6, 30))
+    rho, tau = density(dim, int(rng.integers(1, 6))), density(dim, dim)
+    q = 1/S(tau)
+    assert q < 1
+    s = S((1 - q)*rho + q*tau)
+    assert (1 - q)*S(rho) + 1 - TOL <= s <= (1 - q)*S(rho) + 1 + I(q) + TOL
+print('ok   (1-q) S(rho) + 1 <= S((1-q) rho + q tau) <= (1-q) S(rho) + 1 + I(q) for q = 1/S(tau)')
+
+# ------------------------------------------------------------------ embedding: portions inversely proportional to the cost
 for _ in range(200):
-    dim = 40
-    n = int(rng.integers(5, 30))
-    rho0, t = density(dim, 6), rng.uniform(0.01, 0.5)
-    phi = np.linalg.qr(cplx(dim, n))[0]
-    avg = phi @ phi.conj().T/n
-    assert S((1 - t)*rho0 + t*avg) >= (1 - t)*S(rho0) + t*math.log(n) - 1e-7
-    one = (1 - t)*rho0 + t*np.outer(phi[:, 0], phi[:, 0].conj())
-    assert abs(S(one) - S(rho0)) <= t*S(rho0) + I(t) + 1e-7
-for _ in range(200):
-    E, M, dl, kap = rng.uniform(5, 50), rng.uniform(1, 5), rng.uniform(0.01, 1), rng.uniform(0.1, 20)
-    assert dl*kap*E/(2*(E + M)) >= dl*kap/4 - TOL
-print('ok   few states below every E bound the sum; entropy of the mixture with n states')
+    dim, n = 30, int(rng.integers(2, 20))
+    rho0, C = density(dim, 6), cplx(dim, dim)*rng.uniform(0.1, 1)
+    v = np.linalg.qr(cplx(dim, n))[0]
+    p = rng.dirichlet(np.ones(n))
+    eps = rng.uniform(0.01, 1)
+    pure = [np.outer(v[:, i], v[:, i].conj()) for i in range(n)]
+    cost = [mean(C, r_) + 1 for r_ in pure]
+    ti = [eps/c_ for c_ in cost]
+    for a, r_ in zip(ti, pure):
+        one = (1 - a)*rho0 + a*r_
+        assert trace_norm(C @ (one - rho0) @ C.conj().T) <= a*(mean(C, r_) + mean(C, rho0))*(1 + TOL)
+        assert abs(S(one) - S(rho0)) <= a*S(rho0) + I(a) + TOL
+    tau = sum(a*r_ for a, r_ in zip(p, pure))
+    t = eps/(mean(C, tau) + 1)
+    w = [t*a/b for a, b in zip(p, ti)]
+    assert abs(sum(w) - 1) < TOL and abs(sum(a*b for a, b in zip(w, ti)) - t) < TOL
+    mixed = sum(a*((1 - b)*rho0 + b*r_) for a, b, r_ in zip(w, ti, pure))
+    assert np.allclose(mixed, (1 - t)*rho0 + t*tau)
+    assert S(mixed) >= t*S(tau) - TOL
+print('ok   selection of the portions t_i with the weights t p_i/t_i gives (1-t) rho_0 + t tau')
+
+# ------------------------------------------------------------------ the entropy on a bounded set
+for _ in range(400):
+    dim, e, a = rnd()
+    p = rng.uniform(0, 0.999)
+    d = abs(S(p*e + (1 - p)*a) - S(e))                # the text has d < 1
+    assert (1 - p)*S(a) <= (1 - p)*S(e) + d + TOL
+    assert (1 - p)*S(a) >= (1 - p)*S(e) - d - I(p) - TOL
+print('ok   bounds of the entropy on a set that is bounded around e')
+
+# ------------------------------------------------------------------ the values log log k: compact, but no entropy condition
+y = sp.symbols('y', positive=True)                    # y = log log k, log k = e^y
+for m in (1, 2, 5):
+    assert sp.limit((1 + y**m)**2*sp.exp(-y), y, sp.oo) == 0
+print('ok   |q(log log k)|^2 = o(log k) for polynomials q')
 
 # ------------------------------------------------------------------ high levels with small probabilities; the real line
 for n in (1, 2, 5, 20, 40):

@@ -1018,7 +1018,7 @@ Proposition~15, $\mathcal D(V)$ with $\tau_V$ & \lean{IsStateSpace.isCompact_ens
 Proposition~15, with the bounded sets of the book & \lean{IsStateSpace.isCompact_iff_isBoundedAround} \\
 Proposition~15, $M_A\le c_A$ & \lean{IsStateSpace.isCompact_setOf_mean_le}, \lean{IsStateSpace.isMixConvex_setOf_mean_le} \\
 Proposition~15, the largest entropy & \lean{IsStateSpace.existsUnique_finiteEntropy_max} \\
-its converse (not in the note) & \lean{IsStateSpace.entropyCondition_iff_isCompact} \\
+Proposition~15, the converse & \lean{IsStateSpace.entropyCondition_iff_isCompact} \\
 Proposition~16, the assumptions & \lean{IsFrameAction}; for the translations in position and momentum
   \lean{IsPhaseSpaceInvariant.isFrameAction}, \lean{isFrameAction_schwartz} \\
 Proposition~16 & \lean{IsFrameAction.continuous_act}, \lean{IsFrameAction.act_mix}, \lean{IsFrameAction.entropy_act} \\
@@ -1086,13 +1086,7 @@ the entropy condition excludes (b) & \lean{IsStateSpace.not_isOrthomodular} \\
   $\mathcal D_S(V)$.
 \item \emph{Example~7.} The Schwartz space is taken in every dimension $d\ge1$. For a Hilbert space the defining observables are
   any family of symmetric operators that are defined everywhere, and so bounded.
-\item \emph{Theorem~8, (c)$\Rightarrow$(a).} The note finds at least $e^{\kappa E}$ orthonormal states with $\|C\varphi_s\|^2\le E$, by
-  counting eigenvalues, and mixes the same portion $t$ of each into $\rho_0$. Lean takes unequal portions and needs no count. Let
-  $K$ be a convex neighbourhood of $\rho_0$. There are $B\in\mathcal A$ and $0<\delta\le1$ such that $K$ contains
-  $t\rho_v+(1-t)\rho_0$ whenever $t\,(\|Bv\|^2+1)\le\delta$. If the entropy condition fails, there are finite mixtures
-  $\tau=\sum_ip_i\rho_{v_i}$ with $S(\tau)\ge\kappa(M_B(\tau)+1)$ for every $\kappa$, by step~1 in the proof of Theorem~9 of QM3-op1. With
-  $t_i=\delta/(\|Bv_i\|^2+1)$ and the weights $p_i/t_i$, normalized, the mixture of the $t_i\rho_{v_i}+(1-t_i)\rho_0$ is
-  $t\tau+(1-t)\rho_0$ with $t=\delta/(M_B(\tau)+1)$. It is in $K$, and its entropy is at least $tS(\tau)\ge\delta\kappa$. The
+\item \emph{Theorem~8} is proved as in the note, with the portions $t_i=\epsilon/(\|Cv_i\|^2+1)$. The
   equivalence is stated with a fourth item: every ensemble has arbitrarily small convex neighbourhoods. In~(b) the vector space is
   taken from the universe of $\mathcal H$; (b)$\Rightarrow$(c) is proved for every universe. $V\ne0$ is assumed here and in the
   statements on mixture completeness.
@@ -1120,18 +1114,12 @@ the entropy condition excludes (b) & \lean{IsStateSpace.not_isOrthomodular} \\
   $\|AU(g)v\|\le f(g)\|Cv\|$ with a continuous $f$.
 \item \emph{Proposition~17(a).} $V$ need not be a subset of $\mathcal H$: $F^\perp$ is taken in $V$ with the inner product of $\mathcal H$.
   The zero subspace belongs to the empty set of ensembles. $V\ne0$ is assumed.
-\item \emph{Proposition~17(b).} The note cites Amemiya and Araki. Lean proves their theorem for every real or complex inner
-  product space, as follows. \emph{Orthomodularity implies $F+F^\perp=V$} for $F=F^{\perp\perp}$. Let $\psi\in V$ and
-  $G=(F\cup\{\psi\})^{\perp\perp}$. If $G\cap F^\perp=0$, then $G=F\ni\psi$. Otherwise take $f\ne0$ in $G\cap F^\perp$. Every $g\in F^\perp$ with
-  $\bk\psi g=0$ is orthogonal to $G$, so $\bk fg=0$. So $\bk f\cdot$ and $\bk\psi\cdot$ are proportional on $F^\perp$, and
-  $\psi-cf\in F^{\perp\perp}=F$. \emph{$F+F^\perp=V$ implies $V=\mathcal H$.} Let $x\in\mathcal H$. As $V$ is dense, there is $y\in V$ with
-  $z=y-x$ orthogonal to $x$. A dense subspace is still dense after finitely many linear conditions. So there are $a_n\to x$ and
-  $b_n\to z$ in $V$ with $\bk{a_m}{b_n}=0$ for all $m,n$. For $F=\{b_n\}^\perp$ let $y=k+k'$ with $k\in F$ and $k'\in F^\perp$. Then $x-k$ is
-  orthogonal to $F$ and to $F^\perp$, so to $V$, and $x=k\in V$.
-\item \emph{Proposition~17(c)} uses the first of these two steps instead of the density of $F^\perp$ in $L^2(-\infty,0)$. If
-  $G\cap F^\perp\ne0$, then $\psi=f+g$ with $f\in F$ and $g\in F^\perp$. Both are zero at $x=0$, because they are continuous, so $\psi(0)=0$.
-  This is proved in $\Sch(\R^d)$ for the half-space $x_i<0$, and for every set $s$ with $F^{\perp\perp}=F$ in place of the
-  half-space: the orthocomplement of the functions that vanish on $s$ are the functions that vanish outside the closure of $s$.
+\item \emph{Proposition~17(b)} is proved as in the note. The theorem of Amemiya and Araki is stated for every real or complex inner
+  product space, with a third equivalent condition, $F+F^\perp=V$ for every $F=F^{\perp\perp}$. The conditions on the sequences $a_n$, $b_n$
+  are kept in one relation between the pairs (\lean{exists_seq_of_forall_finset_exists} of Mathlib).
+\item \emph{Proposition~17(c)} is proved in $\Sch(\R^d)$ for the half-space $x_i<0$, and for every set $s$ with $F^{\perp\perp}=F$ in
+  place of the half-space: the orthocomplement of the functions that vanish on $s$ are the functions that vanish outside the
+  closure of $s$.
 \end{itemize}
 
 \paragraph{What the formalization says about the note.} No error was found in Theorem~1 to Proposition~17. Theorem~1 does not need
@@ -1139,29 +1127,19 @@ the estimate~(1): weak convergence of density operators to a density operator is
 estimate is used for Proposition~15. In Example~2 the argument works for any two wave packets that vanish on two open
 sets whose union is the whole space; disjoint closed supports are enough.
 
-Theorem~6(b) has a converse that the note uses in Example~7 but does not state: $\tau_{V,S}=\tau_V$ on $\mathcal D_S(V)$ if and only
-if the entropy condition holds. If it fails, the entropy is continuous for $\tau_V$ in no ensemble of $\mathcal D_S(V)$: by step~1 in
-the proof of Theorem~9 of QM3-op1 there are ensembles $\sigma_k$ with $S(\sigma_k)\ge4^k(M_{B_k}(\sigma_k)+1)$, and the mixtures of $\rho$ with
-the portion $1/S(\sigma_k)$ of $\sigma_k$ converge to $\rho$ in $\tau_V$, while their entropies converge to $S(\rho)+1$. So the entropy condition
-is exactly the condition under which the averages determine the entropy continuously. This is what the last sentence of
-Example~7, on the momentum alone, means.
-
-Two comparisons with ES4 are sharper in Lean than in the note. In every ensemble space the entropy is bounded, above and below,
-on every bounded set. So a space that is mixture complete in the sense of ES4 is mixture complete in the sense of
-Definition~10, in general. And $\mathcal D_S(V)$ is mixture complete in the sense of ES4 if and only if all defining observables
-are bounded. The note shows that this fails for infinite dimension under the entropy condition; one unbounded observable is
-enough, also when the entropy condition fails, as for the momentum alone.
-
-Proposition~15 has a converse: if every closed bounded subset of $\mathcal D_S(V)$ is compact for $\tau_{V,S}$, then $V$ satisfies the entropy
-condition. Otherwise the sequence above, which converges to $\rho$ in $\tau_V$ and has entropies that converge to $S(\rho)+1$, is
-bounded, and no subsequence converges in $\tau_{V,S}$. For $\mathcal D(V)$ with $\tau_V$ the entropy condition is sufficient but not
-necessary. By the proof it is enough that $A^\dagger A$ has finitely many eigenvalues below every bound for some
-$A\in\mathcal A$. An example without the entropy condition is a single defining observable with the eigenvalues $\log\log k$,
-$k\ge3$. The example is not formalized.
-
-The theorem that the note cites for Proposition~17(b) has a proof of half a page, given above, and its first step also proves
-Proposition~17(c): if $\psi\notin F+F^\perp$, then $G\cap F^\perp=0$. So (c) needs no density argument, and every closed
-$F$ with $F+F^\perp\ne V$ gives an example like~(c).
+Five results were found during the formalization and are now in the note.
+\begin{itemize}
+\item Theorem~6(b), the converse: $\tau_{V,S}=\tau_V$ on $\mathcal D_S(V)$ only if the entropy condition holds, because otherwise every
+  $\rho\in\mathcal D_S(V)$ is the limit in $\tau_V$ of ensembles whose entropies converge to $S(\rho)+1$. The first version used this in
+  Example~7 without stating it.
+\item Theorem~8, a shorter proof of (c)$\Rightarrow$(a). The first version counted the states below one energy and mixed the same
+  portion of each into $\rho_0$. With portions that are inversely proportional to the cost no count is needed.
+\item The comparison with ES4: in every ensemble space the entropy is bounded, above and below, on every bounded set, and
+  $\mathcal D_S(V)$ is mixture complete in the sense of ES4 if and only if all defining observables are bounded. The first version
+  showed that this fails for infinite dimension under the entropy condition.
+\item Proposition~15, the converse.
+\item Proposition~17(b), a proof of the theorem of Amemiya and Araki, which the first version cited. Its first step also proves~(c).
+\end{itemize}
 
 %======================================================================
 
@@ -1171,11 +1149,13 @@ $F$ with $F+F^\perp\ne V$ gives an example like~(c).
 \item QM3-op3, Proposition~16 for other Lie groups than the phase-space translations: that the adjoint action has the form
   $\sum_bc_{ab}(g)X_b$ with continuous coefficients is an assumption there. Of the text after Propositions~15 and~17, the wave packets
   that are shifted further and further, the infinite mean kinetic energy after the sharp test, and the filters with a smooth
-  edge are not stated.
+  edge are not stated. Also not stated: that $V=\mathcal H$ if all defining observables are bounded (text after Theorem~11), and the
+  example with the values $\log\log k$ (text after Proposition~15); the compactness in trace norm that the example uses is
+  \lean{QuantumMechanics.exists_subseq_tendsto_of_energy_le}.
 \item QM3-op3, other statements: the remarks after Theorem~8 on the third open
   item of ES1 and after Proposition~14 on the approximations of ES3 are not stated. That $W(\mathcal S)$ consists of the
-  self-adjoint Schwartz operators of the literature is not stated, and Eq.~(3) is proved for $A_1=A_2$ only. The entropy statement of Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after
-  Lemma~3 the oscillator enters only through its eigenvalues.
+  self-adjoint Schwartz operators of the literature is not stated, and Eq.~(3) is proved for $A_1=A_2$ only. The entropy statement of
+  Lemma~3 is proved for $T=\rho-\sigma$ only, and in the example after Lemma~3 the oscillator enters only through its eigenvalues.
 \item QM3-op2, Examples~11 to~13: the numerical values ($0.5642$, and $3.6$, $12.0$, $45.9$ for the mean square of $H_g$ in a
   box), the kink of the states in the domain of $H_g$, the counting in a window $|x-x_0|<\epsilon$ and its numbers of
   preparations, that the density of positions is the integral of the Wigner function over the momenta, that the random

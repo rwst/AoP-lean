@@ -25,7 +25,7 @@ ensembles in `D_S(V)` whose eigenstates with non-zero weight are in `F`.
   subspaces of `V`.
 * (b) The lattice is orthomodular if and only if `V = H`.
 
-For (b) the note cites the theorem of Amemiya and Araki. It is proved in
+Statement (b) is the theorem of Amemiya and Araki. It is proved in
 `Submodule.completeSpace_iff_orthomodular`.
 
 By Corollary 10 (1) of `QM3-op1`, `V ≠ H` if `V` satisfies the entropy condition and `H` has
