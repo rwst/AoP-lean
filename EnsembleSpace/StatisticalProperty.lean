@@ -18,7 +18,7 @@ entropy among those with `F = x`. The *equation of state* `x ↦ S(ψ(x))` is st
 
 ## Main definitions
 
-* `EnsembleSpace.IsStatisticalProperty F`;
+* `EnsembleSpace.IsStatisticalProperty F`, `EnsembleSpace.IsStatisticalQuantity F`;
 * `EnsembleSpace.IsCoarseGraining F ψ`, `EnsembleSpace.equationOfState ψ`.
 
 ## Main results
@@ -52,6 +52,23 @@ quantity. -/
 structure IsStatisticalProperty (F : X → Q) : Prop where
   continuous : Continuous F
   map_mix (p : I) (a b : X) : F (mix p a b) = mix p (F a) (F b)
+
+/-- A statistical quantity: a real-valued statistical property. The mixture of two real numbers is
+their weighted average. -/
+structure IsStatisticalQuantity (F : X → ℝ) : Prop where
+  continuous : Continuous F
+  map_mix (p : I) (a b : X) : F (mix p a b) = p * F a + σ p * F b
+
+/-- A statistical quantity is a statistical property with values in the real line. -/
+lemma isStatisticalQuantity_iff_isStatisticalProperty {F : X → ℝ} :
+    letI := ConvexSpace.ofModule (R := ℝ) (M := ℝ)
+    IsStatisticalQuantity F ↔ IsStatisticalProperty F := by
+  let := ConvexSpace.ofModule (R := ℝ) (M := ℝ)
+  have h (p : I) (x y : ℝ) : mix p x y = p * x + σ p * y := by
+    rw [mix, convexCombPair_eq_sum]
+    rfl
+  exact ⟨fun hF ↦ ⟨hF.1, fun p a b ↦ (hF.2 p a b).trans (h p _ _).symm⟩,
+    fun hF ↦ ⟨hF.1, fun p a b ↦ (hF.2 p a b).trans (h p _ _)⟩⟩
 
 end Property
 

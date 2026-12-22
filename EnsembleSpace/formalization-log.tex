@@ -710,7 +710,8 @@ File \lean{StatisticalProperty}.
 \toprule
 Book & Lean \\
 \midrule
-statistical property & \lean{IsStatisticalProperty} \\
+statistical property, statistical quantity & \lean{IsStatisticalProperty},
+  \lean{IsStatisticalQuantity} \\
 quantities $F_i$ collected into one property & \lean{isStatisticalProperty_pi_iff} \\
 coarse graining, equation of state & \lean{IsCoarseGraining}, \lean{equationOfState} \\
 the equation of state is strictly concave & \lean{IsCoarseGraining.equationOfState_mix_ge},
@@ -721,6 +722,70 @@ the equation of state is strictly concave & \lean{IsCoarseGraining.equationOfSta
 
 \paragraph{Differences from the book.} Families are collected for properties with any values, and
 the converse is included. The strict concavity does not use that $F$ is continuous.
+
+\section{Statistical quantities as expectations}
+
+Files \lean{BoundedQuantity}, and \lean{Expectation} in \lean{DiscreteClassical},
+\lean{ContinuousClassical} and \lean{Quantum}; \lean{ContinuousClassical/UnboundedQuantity}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+bounded statistical quantities are the expectations of bounded random variables, discrete case &
+  \lean{DiscreteClassical.isStatisticalQuantity_and_mem_Icc_iff} \\
+the same, continuous case & \lean{ContinuousClassical.isStatisticalQuantity_and_mem_Icc_iff} \\
+bounded statistical quantities are the expectations of bounded observables &
+  \lean{Quantum.isStatisticalQuantity_and_abs_le_iff},
+  \lean{Quantum.isStatisticalQuantity_and_mem_Icc_iff} \\
+bounded statistical quantities separate ensembles &
+  \lean{exists_isStatisticalQuantity_ne} in each of the three cases \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{A gap in the proofs.} The book extends a statistical quantity $F$ to $L^1$, or to the
+  trace class, by its values at the normalized positive and negative parts, and says that $F$ is defined
+  on all probability densities, or on all density operators. But it is defined only on those of finite
+  entropy, because the entropy of an ensemble is a real number. The positive part of a general element of
+  $L^1$ can have infinite entropy. The statements are true. In Lean, $F$ is extended from the
+  differences of ensembles instead (\lean{exists_strongDual_add_const}): the mixing distance is half the
+  norm, so $|F(a) - F(b)| \le M\,\|a - b\|$ for $|F| \le M$, and by the Hahn--Banach theorem
+  $F(a) = \varphi(a) + c$ with a continuous linear functional $\varphi$ and a constant $c$. The duality
+  theorems give a random variable $f$, or an observable $O$. The values of $F$ at the uniform
+  distributions on sets of finite volume are the means of $f$, and those at the pure states are
+  $\langle\psi, O\psi\rangle$. This gives the bounds of $f$ and $O$.
+\item \emph{Any interval.} The bounds can be any $[lo, hi]$, not only $[-M, M]$. For $[0, 1]$ the
+  observables are the effects $0 \le O \le 1$.
+\item \emph{Discrete case.} The random variable is $f(i) = F(\delta_i)$. The proof is elementary and uses
+  no duality theorem (\lean{DiscreteClassical.eq_expectation_of_affine}).
+\item \emph{Uniqueness.} The random variable is unique, in the continuous case up to null sets
+  (\lean{DiscreteClassical.expectation_injective},
+  \lean{ContinuousClassical.ae_eq_of_expectation_eq}), and so is the observable
+  (\lean{Quantum.eq_of_expectation_eq}).
+\item \emph{Continuity.} A bounded affine function is the expectation of a random variable or an
+  observable even if it is not assumed to be continuous. So it is continuous.
+\item \emph{Is ``bounded'' needed?} Not in the discrete and the quantum case: there every statistical
+  quantity is bounded (\lean{exists_abs_le_of_isStatisticalQuantity} in both cases), so the
+  statistical quantities are exactly the expectations of the bounded random variables, or of the bounded
+  observables (\lean{DiscreteClassical.isStatisticalQuantity_iff},
+  \lean{Quantum.isStatisticalQuantity_iff}). The reason is that these spaces are mixture complete. If
+  $|F(e_i)| \ge 2^{i}$ for pure states $e_i$, $i \ge 1$, the mixture $\sum_i 2^{-i} e_i$ exists, and
+  $F$ would have to be finite on it. The general form is
+  \lean{MixtureComplete.exists_abs_le_of_abs_entropy_le}. A particle number without an upper bound,
+  for instance, is therefore not a statistical quantity on the full space.
+
+  In the continuous case the condition is needed. If $f \ge 0$ and $\int e^{f} d\mu < \infty$, the
+  expectation of $f$ is finite for every density of finite entropy, and it is a statistical quantity
+  (\lean{isStatisticalQuantity_expectation_of_integrable_exp}). On the unit interval
+  $f(x) = -\frac12 \log x$ is an unbounded example
+  (\lean{exists_isStatisticalQuantity_not_bounded}).
+\item \emph{Separation.} The quantities used have values in $[0,1]$: the probability of one outcome, of
+  an event, and of ``yes'' in a projective measurement. In the quantum case the book uses the
+  expectation of $\rho - \sigma$ instead of a projector.
+\end{itemize}
 
 \section{Conjectures}\label{sec:conj}
 
@@ -780,8 +845,8 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: the expectation form of the statistical quantities, the uniqueness of the
-  entropy, the entropic metric, and the Choquet representation.
+\item Not formalized yet: the uniqueness of the entropy, the entropic metric, and the Choquet
+  representation.
 \end{itemize}
 
 \end{document}

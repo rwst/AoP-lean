@@ -6,6 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Fatou's lemma for the Bochner integral of non-negative functions
@@ -14,6 +15,9 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 * `MeasureTheory.integrable_of_tendsto_ae_of_integral_le`: the almost everywhere limit of
   non-negative integrable functions with bounded integrals is integrable.
+* `MeasureTheory.tendsto_integral_of_tendsto_integral_add`: if two sequences of non-negative
+  functions converge almost everywhere and the integrals of their sums converge to the integral of
+  the sum of the limits, the integrals of each sequence converge to the integral of its limit.
 -/
 
 public section
@@ -42,5 +46,41 @@ theorem integrable_of_tendsto_ae_of_integral_le {α : Type*} [MeasurableSpace α
         let ⟨n, hn⟩ := hb'.exists
         hn.trans (hb n)
     _ < ∞ := ENNReal.ofReal_lt_top
+
+/-- If the integrals of `f n + g n` converge to the integral of `F + G` for non-negative functions
+with `f n → F` and `g n → G` almost everywhere, the integrals of `f n` converge to the integral
+of `F`. -/
+theorem tendsto_integral_of_tendsto_integral_add {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f g : ℕ → α → ℝ} {F G : α → ℝ} (hf : ∀ n, Integrable (f n) μ) (hg : ∀ n, Integrable (g n) μ)
+    (hF : Integrable F μ) (hG : Integrable G μ) (hf₀ : ∀ n, 0 ≤ᵐ[μ] f n) (hg₀ : ∀ n, 0 ≤ᵐ[μ] g n)
+    (hF₀ : 0 ≤ᵐ[μ] F) (hG₀ : 0 ≤ᵐ[μ] G)
+    (hfF : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (F x)))
+    (hgG : ∀ᵐ x ∂μ, Tendsto (fun n ↦ g n x) atTop (𝓝 (G x)))
+    (h : Tendsto (fun n ↦ ∫ x, (f n x + g n x) ∂μ) atTop (𝓝 (∫ x, (F x + G x) ∂μ))) :
+    Tendsto (fun n ↦ ∫ x, f n x ∂μ) atTop (𝓝 (∫ x, F x ∂μ)) := by
+  -- by dominated convergence, the integrals of the minimum with the limit converge
+  have key {f : ℕ → α → ℝ} {F : α → ℝ} (hf : ∀ n, Integrable (f n) μ) (hF : Integrable F μ)
+      (hf₀ : ∀ n, 0 ≤ᵐ[μ] f n) (hF₀ : 0 ≤ᵐ[μ] F)
+      (hfF : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (F x))) :
+      Tendsto (fun n ↦ ∫ x, min (f n x) (F x) ∂μ) atTop (𝓝 (∫ x, F x ∂μ)) := by
+    refine tendsto_integral_of_dominated_convergence F (fun n ↦ ((hf n).inf hF).1) hF
+      (fun n ↦ ?_) ?_
+    · filter_upwards [hf₀ n, hF₀] with x h₁ h₂
+      rw [Real.norm_of_nonneg (le_min h₁ h₂)]
+      exact min_le_right _ _
+    · filter_upwards [hfF] with x hx
+      simpa using hx.min (tendsto_const_nhds (x := F x))
+  have hm := key hf hF hf₀ hF₀ hfF
+  have hm' := key hg hG hg₀ hG₀ hgG
+  have hle {f : α → ℝ} {F : α → ℝ} (hf : Integrable f μ) (hF : Integrable F μ) :
+      ∫ x, min (f x) (F x) ∂μ ≤ ∫ x, f x ∂μ :=
+    integral_mono (hf.inf hF) hf fun x ↦ min_le_left _ _
+  rw [integral_add hF hG] at h
+  have hu := h.sub hm'
+  rw [add_sub_cancel_right] at hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hm hu (fun n ↦ hle (hf n) hF) fun n ↦ ?_
+  have h₁ := hle (hg n) hG
+  simp only [integral_add (hf n) (hg n)]
+  linarith
 
 end MeasureTheory
