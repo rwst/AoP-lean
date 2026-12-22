@@ -1,0 +1,457 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-\do\/\do\_\do\.}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\ortho}{\perp}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\chk}{\emph{(checked)}}
+
+\title{How many orthogonal ensembles fix the entropy?}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The book \emph{Assumptions of Physics} proves that the entropy of the mixing coefficients must be the
+Shannon entropy if some ensemble space has infinitely many orthogonal ensembles. We show that three are
+enough, and that two are not: for a classical system with two states, and for a qubit, the linear entropy
+satisfies every axiom. The reason is physical. With three mutually exclusive ensembles a random selection
+can be made in two stages, in different orders, and the entropy must not depend on the order. With two
+there is only one stage. The proof does not use that the entropy is continuous. This leads to an answer
+to a question in a footnote of the book: in finite dimension the continuity of the entropy follows from
+the other properties, in infinite dimension it does not. Finally, if the function $I$ is left open, the
+statement that no ensemble is orthogonal to itself needs a space with at least two ensembles. All
+results are exact. The uniqueness theorem and the example with two orthogonal ensembles are formalized
+in Lean.
+\end{abstract}
+
+\section{The problem and the answer}\label{sec:problem}
+
+The axiom of entropy (\lbl{pm-es-axiomEntropy}) requires a universal function $I(p,\bar p)$, the same for
+all ensemble spaces, with
+\begin{equation}\label{eq:bounds}
+p\,S(\ens[a])+\bar p\,S(\ens[b])\ \le\ S(p\ens[a]+\bar p\ens[b])\ \le\ I(p,\bar p)+p\,S(\ens[a])+\bar p\,S(\ens[b]).
+\end{equation}
+The left side is an equality only for $\ens[a]=\ens[b]$ or $p\in\{0,1\}$. If the right side is an
+equality for one $p\in(0,1)$, it is one for all $p\in[0,1]$, and $\ens[a]$ and $\ens[b]$ are called
+orthogonal, $\ens[a]\ortho\ens[b]$. Mixtures preserve orthogonality: $\ens[a]\ortho\ens[b]$ and
+$\ens[a]\ortho\ens[c]$ if and only if $\ens[a]\ortho p\ens[b]+\bar p\ens[c]$. The axiom does not say what
+$I$ is. That is the content of a theorem:
+\begin{quote}
+\textbf{Uniqueness of entropy} (\lbl{pm-es-entropyUnique}). If there exists an ensemble space with an
+infinite set of orthogonal ensembles, then $I(p,\bar p)=-\kappa(p\log p+\bar p\log\bar p)$ with
+$\kappa>0$.
+\end{quote}
+The book's proof finds $I=\kappa\log n$ for $n$ equal coefficients, then the formula for rational
+coefficients, then the general case by continuity. It uses $n$ orthogonal ensembles for every $n$. The
+theorem is correct. We ask what it really needs.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{Three orthogonal ensembles are enough} (Theorem~\ref{thm:three}). The entropy of one mixture
+  of three ensembles, computed in two ways, gives an equation for $I$ whose only concave solutions are the
+  multiples of the Shannon entropy.
+\item \emph{Two are not enough} (Proposition~\ref{prop:two}). For a classical system with two states, and
+  for a qubit, the linear entropy satisfies the whole axiom with $I(p,\bar p)=4\kappa\,p\bar p$. So these
+  systems alone do not determine the entropy. It is fixed only because $I$ is the same for all ensemble
+  spaces, and some of them have three orthogonal ensembles.
+\item \emph{Continuity is not needed for the theorem}, because concavity supplies what the proof uses.
+  The footnote to the axiom asks whether continuity is redundant. In finite dimension it is
+  (Proposition~\ref{prop:cont}). In infinite dimension it is not (Proposition~\ref{prop:discont}).
+\item \emph{A small edge case} (Lemma~\ref{lem:pos}). A space with a single ensemble allows $I=0$, and
+  this ensemble is then orthogonal to itself. The book's proof that $\ens[a]\ortho\ens[a]$ never holds
+  uses $I>0$, and this needs a space with at least two ensembles.
+\end{enumerate}
+Formulas marked \chk{} are verified by \texttt{ESC4-check.py}. Section~\ref{sec:settled} lists what is
+formalized in Lean.
+
+\section{Notation and units}\label{sec:not}
+
+We use the conventions of the book: $\bar p=1-p$, ensembles are $\ens,\ens[a],\dots\in\Ens$, logarithms
+are in base two. We write $I(p)$ for $I(p,\bar p)$. The problem is about statistics only: no dimensional
+constant such as $c$ or $\hbar$ enters, and the only unit is that of the entropy. It is carried by
+$\kappa$. For $\kappa=1$ bit the entropy is in bits.
+\begin{center}
+\begin{tabular}{>{$}l<{$}p{10.2cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens,\ens[a],\ens[b],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ x,\ y & mixing coefficient: probability that a procedure is selected & 1\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p) & largest entropy that a random selection with probabilities $(p,\bar p)$ can add & bit\\
+\kappa & unit of the entropy, $\kappa=I(\frac12)$ & bit\\
+\ens[a]\ortho\ens[b] & mutually exclusive: the selection adds all of $I(p)$ & --\\
+G(u,v) & entropy added when amounts $u$ and $v$ of two orthogonal ensembles are pooled, times the total
+  amount $u+v$ & bit\\
+k(s)=G(1,s) & the same for one unit of the first and $s$ units of the second & bit\\
+r & Bloch vector of a qubit, $|r|\le1$ & 1\\
+\hline
+\end{tabular}
+\end{center}
+
+\section{One ensemble: \texorpdfstring{$I$}{I} may vanish}\label{sec:one}
+
+\begin{lemma}\label{lem:pos}
+If one ensemble space has two distinct ensembles, then $I(p)>0$ for $p\in(0,1)$, and in every ensemble
+space no ensemble is orthogonal to itself. If every ensemble space had only one ensemble, $I=0$ would
+satisfy the axiom, and each ensemble would be orthogonal to itself.
+\end{lemma}
+
+\begin{proof}
+Let $\ens[a]\ne\ens[b]$ and $p\in(0,1)$. The left inequality in~\eqref{eq:bounds} is strict, so the two
+together give $0<I(p)$. In any space $S(p\ens[a]+\bar p\ens[a])=S(\ens[a])<I(p)+S(\ens[a])$. So the
+upper bound is not reached, and $\ens[a]$ is not orthogonal to itself. If $\Ens=\{\ens[a]\}$, all three
+terms of~\eqref{eq:bounds} are equal to $S(\ens[a])$ for $I=0$, and the other requirements are
+satisfied trivially.
+\end{proof}
+
+A laboratory with a single procedure has nothing to select from. The strict inequality in the book's
+proof of irreflexivity (\lbl{pm-es-orthoProps}) is the statement $I(p)>0$. It does not follow from the
+axiom for the space alone. It is correct once $I$ is known to be the Shannon entropy, or as soon as there
+is a second ensemble anywhere.
+
+\section{Three orthogonal ensembles fix the entropy}\label{sec:three}
+
+\begin{theorem}\label{thm:three}
+If there is an ensemble space with three distinct pairwise orthogonal ensembles, then
+$I(p)=-\kappa(p\log p+\bar p\log\bar p)$ for all $p\in[0,1]$, with $\kappa>0$. The continuity of
+the entropy and of mixing is not used.
+\end{theorem}
+
+\subsection{Two orders of selection}
+
+Let $\ens[a],\ens[b],\ens[c]$ be the three ensembles. Three properties of $I$ come from the pair
+$\ens[a]\ortho\ens[b]$ alone.
+\begin{itemize}
+\item $I(0)=I(1)=0$: put $p=0$ and $p=1$ in the equality for orthogonal ensembles.
+\item $I(\bar p)=I(p)$: the mixture $p\ens[b]+\bar p\ens[a]$ is $\bar p\ens[a]+p\ens[b]$, so its entropy
+  is $I(\bar p)+pS(\ens[b])+\bar pS(\ens[a])$. By the upper bound $I(\bar p)\le I(p)$ for every $p$, and
+  so also $I(p)\le I(\bar p)$.
+\item $I$ is concave on $[0,1]$ and therefore continuous on $(0,1)$: by orthogonality
+  $I(p)=S(p\ens[a]+\bar p\ens[b])-pS(\ens[a])-\bar pS(\ens[b])$. The first term is concave in $p$ because
+  $S$ is, and the others are linear.
+\end{itemize}
+
+Now let $x,y>0$ with $z=1-x-y>0$. The mixture $x\ens[a]+y\ens[b]+z\ens[c]$ can be prepared in two ways.
+\begin{enumerate}
+\item Select between $\ens[a]$ and the rest with probabilities $(x,\bar x)$, then in the rest between
+  $\ens[b]$ and $\ens[c]$.
+\item Select between $\ens[b]$ and the rest with probabilities $(y,\bar y)$, then in the rest between
+  $\ens[a]$ and $\ens[c]$.
+\end{enumerate}
+Mixtures preserve orthogonality, so $\ens[a]$ is orthogonal to the first rest and $\ens[b]$ to the second.
+Every stage adds the full $I$:
+\[
+\begin{aligned}
+S&=I(x)+\bar x\,I\!\left(\tfrac y{\bar x}\right)+xS(\ens[a])+yS(\ens[b])+zS(\ens[c])\\
+ &=I(y)+\bar y\,I\!\left(\tfrac x{\bar y}\right)+xS(\ens[a])+yS(\ens[b])+zS(\ens[c]).
+\end{aligned}
+\]
+The resulting ensemble is the same, so
+\begin{equation}\label{eq:fei}
+I(x)+\bar x\,I\!\left(\frac y{\bar x}\right)=I(y)+\bar y\,I\!\left(\frac x{\bar y}\right).
+\end{equation}
+This is known in the literature as the \emph{fundamental equation of information} \cite{AD}. The
+mathematical fact that its regular solutions are the multiples of the Shannon entropy goes back to
+Tverberg~\cite{Tverberg}. What we add to the book is that the axiom of entropy gives this equation, with
+enough regularity, from three ensembles. We include a proof. Its first step, to
+integrate the equation, is Tverberg's.
+
+\subsection{Solving the equation}
+
+\emph{Amounts instead of probabilities.} Let $G(u,v)=(u+v)\,I\!\left(\frac u{u+v}\right)$ for amounts
+$u,v>0$, for instance numbers of runs. Multiplying~\eqref{eq:fei} by the total amount $u+v+w$, with
+$I(\bar p)=I(p)$, gives \chk
+\[
+G(u,v)+G(u+v,w)=G(v,w)+G(u,v+w):
+\]
+it does not matter whether $w$ is added to the pool of $u$ and $v$, or $u$ to the pool of $v$ and $w$.
+Let $k(s)=G(1,s)=(1+s)\,I\!\left(\frac1{1+s}\right)$. Then $G(u,v)=u\,k(v/u)$, and with the amounts
+$1,b,c$
+\begin{equation}\label{eq:k}
+k(b)+(1+b)\,k\!\left(\frac c{1+b}\right)=b\,k\!\left(\frac cb\right)+k(b+c),\qquad b,c>0 .
+\end{equation}
+
+\emph{Step 1: $k$ is continuously differentiable.} $k$ is continuous. Integrate~\eqref{eq:k} over
+$c\in[1,2]$ and change variables:
+\[
+k(b)=\int_{1+b}^{2+b}k\,ds+b^2\int_{1/b}^{2/b}k\,ds-(1+b)^2\int_{1/(1+b)}^{2/(1+b)}k\,ds .
+\]
+The right side is continuously differentiable in $b$, because $k$ is continuous. So $k$ is too.
+
+\emph{Step 2: products become sums.} Differentiate~\eqref{eq:k} with respect to $c$:
+\[
+k'\!\left(\frac c{1+b}\right)=k'\!\left(\frac cb\right)+k'(b+c).
+\]
+Let $L(x)=k'\!\left(\frac1{x-1}\right)$ for $x>1$. With $x=\frac{b+c}c$ and $y=\frac{1+b+c}{b+c}$ the
+three arguments are $\frac1{xy-1}$, $\frac1{x-1}$ and $\frac1{y-1}$ \chk. Every pair $x,y>1$ occurs. So
+$L(xy)=L(x)+L(y)$. Then $t\mapsto L(2^t)$ is additive and continuous for $t>0$, hence linear, and
+$L(x)=\kappa\log x$. This means $k'(s)=\kappa\log\frac{1+s}s$.
+
+\emph{Step 3: the constant.} Integration gives
+$k(s)=\kappa\big((1+s)\log(1+s)-s\log s\big)+C$ \chk. From $G(u,v)=G(v,u)$ we have $k(s)=s\,k(1/s)$.
+The first part has this property \chk, so $C=sC$ for all $s$, and $C=0$. Finally
+$I(x)=x\,k(\bar x/x)=-\kappa(x\log x+\bar x\log\bar x)$ \chk{} for $x\in(0,1)$, and $I(0)=I(1)=0$.
+Since $\kappa=I(\frac12)$, Lemma~\ref{lem:pos} gives $\kappa>0$. This proves Theorem~\ref{thm:three}.\qed
+
+\begin{corollary}\label{cor:n}
+Under the hypothesis of Theorem~\ref{thm:three}, for any number $n$ of pairwise orthogonal ensembles in any
+ensemble space
+$S\big(\sum_ip_i\ens[a]_i\big)=-\kappa\sum_ip_i\log p_i+\sum_ip_iS(\ens[a]_i)$.
+\end{corollary}
+
+\begin{proof}
+Induction on $n$. Let all $p_i>0$ and split off $\ens[a]_1$. It is orthogonal to the rest, whose
+coefficients are $p_i/\bar p_1$. The selection of $\ens[a]_1$ adds $I(p_1)$, the rest adds
+$-\kappa\bar p_1\sum_{i\ge2}\frac{p_i}{\bar p_1}\log\frac{p_i}{\bar p_1}$, and the sum is
+$-\kappa\sum_ip_i\log p_i$ \chk.
+\end{proof}
+
+So the formula of the book for many ensembles follows from the one for two, and three ensembles
+determine both.
+
+\section{Two orthogonal ensembles do not}\label{sec:two}
+
+\begin{proposition}\label{prop:two}
+Let $\Ens$ be the space of a classical system with two states, or of a qubit, with its usual mixing and
+topology. The \emph{linear entropy}
+\[
+S(\ens[a])=2\kappa\Big(1-\sum_ia_i^2\Big)\quad\text{or}\quad S(\rho)=2\kappa\,(1-\tr\rho^2)
+\]
+is continuous and satisfies the axiom of entropy with
+\begin{equation}\label{eq:lin}
+I(p)=4\kappa\,p\bar p .
+\end{equation}
+Two ensembles are orthogonal for this entropy if and only if they are orthogonal for the usual one: they
+are the two states, or two orthogonal pure states. The function~\eqref{eq:lin} is not a multiple of the
+Shannon entropy.
+\end{proposition}
+
+\begin{proof}
+Both spaces are balls. Write $\ens[a]=\big(\frac{1+r}2,\frac{1-r}2\big)$ with $r\in[-1,1]$, or
+$\rho=\frac12(1+r\cdot\sigma)$ with the Bloch vector $r\in\mathbb R^3$, $|r|\le1$. In both cases
+$S=\kappa(1-|r|^2)$ \chk, and $r$ mixes linearly. For ensembles $r$ and $s$
+\begin{equation}\label{eq:gain}
+S(pr+\bar ps)=p\,S(r)+\bar p\,S(s)+\kappa\,p\bar p\,|r-s|^2\qquad\chk .
+\end{equation}
+\emph{Bounds.} The last term is positive unless $r=s$ or $p\in\{0,1\}$. Since $|r-s|\le2$, it is at most
+$4\kappa\,p\bar p$.
+
+\emph{Orthogonality.} Equality for one $p\in(0,1)$ means $|r-s|=2$, and then equality holds for all $p$.
+In a ball of radius one $|r-s|=2$ means $|r|=1$ and $s=-r$.
+
+\emph{Mixtures.} If $r$ is orthogonal to $s$ and to $t$, then $s=t=-r$, and any mixture of the two is
+$-r$. Conversely let $r$ be orthogonal to $ps+\bar pt$. Then
+$4=|r-ps-\bar pt|^2\le p|r-s|^2+\bar p|r-t|^2\le4$, so both distances are $2$.
+
+\emph{Not Shannon.} Both functions vanish at $0$ and have the value $\kappa$ at $\frac12$ if the units
+agree. At $\frac14$ they are $\frac34\kappa$ and
+$\big(2-\frac34\log3\big)\kappa$. These are equal only if $2^5=3^3$, which is false \chk.
+\end{proof}
+
+With the units fixed by $I(\frac12)=\kappa$, the two candidates differ:
+\begin{center}
+\begin{tabular}{lcccc}
+\hline
+$p$ & $1/2$ & $1/4$ & $1/10$ & $1/100$\\
+\hline
+Shannon, $I(p)/\kappa$ \chk & $1$ & $0.8113$ & $0.4690$ & $0.0808$\\
+linear, $4p\bar p$ \chk & $1$ & $0.7500$ & $0.3600$ & $0.0396$\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Why two are not enough.} Equation~\eqref{eq:fei} says that a selection made in stages has the
+same total entropy in every order. This needs three alternatives that exclude each other. With two there
+is one selection and nothing to compare. A laboratory that can prepare only a qubit cannot decide between
+the two entropies by the axiom: they have the same orthogonal pairs, and both increase in every proper mixture.
+
+\paragraph{What goes wrong with three.} Use $4p\bar p$ in~\eqref{eq:fei} with $x=\frac12$,
+$y=\frac14$. The left side is $\frac32$, the right side $\frac{17}{12}$ \chk. The same can be seen in the
+space of three outcomes with $S=2\kappa(1-\sum_ia_i^2)$. For $i\ne j$ the outcomes $\delta_i$, $\delta_j$ add
+$4\kappa p\bar p$. But $\delta_1$ and the equal mixture of $\delta_2$ and $\delta_3$ add only
+$3\kappa p\bar p$ \chk. So $\delta_1$ is orthogonal to both outcomes and not to their mixture. Mixtures do not
+preserve orthogonality, and the axiom excludes the linear entropy.
+
+\paragraph{What this says about the qubit.} The entropy $-\tr\rho\log\rho$ of a qubit does not follow from the
+qubit. It follows because the same $I$ must serve for systems with three exclusive states. A pair of qubits,
+which has four orthogonal pure states, is sufficient. So the word ``universal'' in the axiom is essential: it
+carries the entropy from the larger systems to the smallest ones.
+
+\section{Is continuity a separate requirement?}\label{sec:cont}
+
+A footnote to the axiom says that there ``may be a chance that this requirement is redundant''. It
+mentions that concave functions of real variables are continuous, that the proofs fail at the extreme points,
+and that ``the upper variability bound may fix this''. We assume here that $I$ is the Shannon entropy,
+which by Theorem~\ref{thm:three} needs no continuity. What matters is that $I(p)\to0$ for $p\to0$.
+
+\begin{proposition}[Finite dimension: redundant]\label{prop:cont}
+Let $\Ens$ be a convex subset of a finite-dimensional real vector space, with the usual topology or a finer
+one, and let $S:\Ens\to\mathbb R$ satisfy~\eqref{eq:bounds}. Then $S$ is continuous.
+\end{proposition}
+
+\begin{proof}
+It is enough to consider the usual topology. A concave function is continuous on the relative interior of
+$\Ens$. Let $\ens[a]$ be a point of the relative interior and $\ens[b]_n\to\ens[b]$ in $\Ens$. For
+$p\in(0,1)$ the mixtures $p\ens[a]+\bar p\ens[b]_n$ and their limit $p\ens[a]+\bar p\ens[b]$ are in the
+relative interior, so
+\begin{equation}\label{eq:int}
+S(p\ens[a]+\bar p\ens[b]_n)\to S(p\ens[a]+\bar p\ens[b]).
+\end{equation}
+By~\eqref{eq:bounds}
+\begin{equation}\label{eq:unif}
+\big|S(p\ens[a]+\bar p\ens[b]_n)-p\,S(\ens[a])-\bar p\,S(\ens[b]_n)\big|\le I(p),
+\end{equation}
+and the same holds for $\ens[b]$. For $p=\frac12$, \eqref{eq:int} and~\eqref{eq:unif} show that the numbers
+$S(\ens[b]_n)$ are bounded. Let $M$ be a bound for them and for $S(\ens[b])$. Then~\eqref{eq:unif} gives
+\[
+|S(\ens[b]_n)-S(p\ens[a]+\bar p\ens[b]_n)|\le I(p)+p\,(|S(\ens[a])|+M)
+\]
+for all $n$, and the same for $\ens[b]$. With~\eqref{eq:int},
+$\limsup_n|S(\ens[b]_n)-S(\ens[b])|\le2I(p)+2p\,(|S(\ens[a])|+M)$. This holds for every $p\in(0,1)$, and
+the right side tends to $0$ for $p\to0$.
+\end{proof}
+
+So the upper variability bound does fix the problem at the extreme points, as the footnote suspects.
+Physically: adding a small amount $p$ of a noisy ensemble $\ens[a]$ moves every ensemble into the
+interior, and changes its entropy by a small amount that is \emph{uniform} in the ensemble. Strictness and
+orthogonality are not used. The same argument on a single segment shows that $p\mapsto
+S(p\ens[a]+\bar p\ens[b])$ is continuous on $[0,1]$ in every ensemble space, of any dimension.
+
+\begin{proposition}[Infinite dimension: independent]\label{prop:discont}
+The probability distributions of finite Shannon entropy on countably many outcomes, with the topology of the
+total variation, satisfy the axioms of ensemble and mixture and every part of the axiom of entropy except
+continuity.
+\end{proposition}
+
+\begin{proof}
+The topology comes from a separable norm, so it is $T_0$ and second countable, and mixing is
+continuous. Concavity, the upper bound and the two requirements on orthogonality do not refer to the
+topology, and the book proves them for the Shannon entropy. The space is closed under mixing by the upper
+bound. The entropy is not continuous, by the example of the book
+(\lbl{pm-es-lessonEntropyContinuity}): with probability $1-\frac1n$ take a fixed outcome $\delta_0$, with
+probability $\frac1n$ one of $2^n$ other outcomes, all equally likely. The distance from $\delta_0$ is
+$\frac1n$. The entropy is $I(\frac1n)+\frac1n\cdot n$ bits \chk, which tends to one bit, while
+$S(\delta_0)=0$.
+\end{proof}
+
+The proof of Proposition~\ref{prop:cont} fails here because the space of infinitely many outcomes has no
+interior: \eqref{eq:unif} still holds, but there is no $\ens[a]$ for which~\eqref{eq:int} holds for all
+sequences. So the requirement of continuity has physical content only in infinite dimension. There it
+excludes the topology of the total variation, in which rare events with a very large number of cases are
+invisible although they carry a finite entropy.
+
+\section{Checks against the book}\label{sec:checks}
+
+\begin{enumerate}
+\item \emph{The book's theorem.} An infinite set of orthogonal ensembles contains three, so
+  \lbl{pm-es-entropyUnique} is a special case of Theorem~\ref{thm:three} and Corollary~\ref{cor:n}. For
+  $p_i=\frac1n$ the corollary gives $\kappa\log n$, the first step of the book's proof \chk.
+\item \emph{The unit.} $I(\frac12)=\kappa$. This is the book's corollary that the maximum of $I$ determines the
+  unit, with $\kappa=1$ for bits. The linear entropy shows that this value fixes the unit but not the
+  function, if only two orthogonal ensembles exist.
+\item \emph{Which standard spaces have three orthogonal ensembles.} Discrete classical spaces with at least
+  three outcomes, continuous classical spaces (three disjoint regions), and quantum spaces of dimension at
+  least three. The exceptions are the two spaces of Proposition~\ref{prop:two} and the space of one
+  ensemble.
+\item \emph{Mixtures preserve orthogonality.} This part of the axiom is what makes~\eqref{eq:fei} valid.
+  The book asks in a footnote whether it is independent of the others. The space of three outcomes with the
+  linear entropy does not answer this. It satisfies~\eqref{eq:bounds} with $I=4\kappa p\bar p$ and
+  violates only this part \chk, but the axiom needs the same $I$ for all spaces. If a space with three orthogonal
+  ensembles exists, $I$ is the Shannon entropy, and the example is excluded.
+\end{enumerate}
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Exact.} Three distinct pairwise orthogonal ensembles in one space determine $I$ up to the unit. Two do not. The
+number is therefore sharp. Continuity is redundant in finite dimension and independent in infinite
+dimension.
+
+\emergencystretch=5em
+\paragraph{Status of the proofs.} The following statements are formalized in Lean, in the directory
+\texttt{EnsembleSpace} of this repository (namespace \texttt{EnsembleSpace}). The proofs there depend only on
+the standard axioms of Lean.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\hline
+statement & Lean theorem\\
+\hline
+\multicolumn{2}{l}{\emph{File} \lean{EntropyUniqueness.lean}}\\
+Lemma~\ref{lem:pos}, one ensemble & \lean{IsEntropy.zero_of_subsingleton}\\
+Theorem~\ref{thm:three} & \lean{IsEntropy.exists_eq_mul_binEntropy}\\
+the book's form & \lean{IsEntropy.exists_eq_mul_binEntropy_of_infinite}\\
+Corollary~\ref{cor:n} & \lean{IsEntropy.map_finMix_eq}\\
+\hline
+\multicolumn{2}{l}{\emph{File} \lean{LinearEntropy.lean}}\\
+Proposition~\ref{prop:two} & \lean{LinearEntropy.isEntropy}, \lean{LinearEntropy.isOrthogonalWith_iff},\\
+ & \lean{LinearEntropy.not_eq_mul_binEntropy}\\
+\hline
+\multicolumn{2}{l}{\emph{File} \lean{DiscreteClassical/EntropyDiscontinuity.lean}}\\
+Prop.~\ref{prop:discont}, example & \lean{DiscreteClassical.not_continuous_weightedEntropy}\\
+\hline
+\end{tabular}
+\end{center}
+In Lean Corollary~\ref{cor:n} assumes continuity, which the proof here does not use. The solution of~\eqref{eq:fei} is \lean{Real.exists_eq_mul_binEntropy}, in the directory
+\lean{ForMathlib/Analysis/SpecialFunctions}, file \lean{BinaryEntropyCharacterization.lean}. Proposition~\ref{prop:two} is
+formalized for a ball of radius $\frac12$ and the entropy $-|x|^2$. With $x=r/2$ this is the entropy used here up to a
+positive factor and a constant. The identification of the ball with the two physical systems is by hand. So are the rest of
+Lemma~\ref{lem:pos}, Proposition~\ref{prop:cont} and the verification of the other axioms in Proposition~\ref{prop:discont}.
+The script checks the formulas and not the limit arguments.
+
+\paragraph{Conditional.} No step is approximate. Proposition~\ref{prop:cont} assumes that the topology of $\Ens$ is at least
+as fine as that of the vector space. The book proves this for ensemble spaces
+(\lbl{pm-es-affineEmbeddingContFinDim}), but among its axioms is the continuity of the entropy, and we have not
+checked whether that proof can do without it.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{All entropies for two orthogonal ensembles.} We know two functions $I$ for spaces with orthogonal pairs but
+  no three pairwise orthogonal ensembles: the Shannon entropy and $4\kappa p\bar p$. Which functions are possible?
+\item \emph{Differentiability.} The footnote also asks whether differentiability is an independent requirement. We
+  have not treated this.
+\item \emph{Independence of ``mixtures preserve orthogonality''.} The question is open for the Shannon entropy as $I$.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} In \lbl{pm-es-entropyUnique} replace ``an infinite set of orthogonal ensembles'' by
+``three distinct pairwise orthogonal ensembles'', and add the remark that a two-state system or a qubit alone also
+admits the linear entropy. In the footnote on continuity, say that continuity follows from the other
+properties in finite dimension and does not in infinite dimension, by the example of
+\lbl{pm-es-lessonEntropyContinuity}. In the proof of irreflexivity in \lbl{pm-es-orthoProps}, refer to $I(p,\bar p)>0$, which
+follows from the uniqueness theorem.
+
+\begin{thebibliography}{9}
+\sloppy
+\bibitem{AD} J. Acz\'el and Z. Dar\'oczy, \emph{On Measures of Information and Their Characterizations}, Academic Press
+  (1975).
+\bibitem{Tverberg} H. Tverberg, \emph{A new derivation of the information function}, Math. Scand. \textbf{6} (1958),
+  297--298.
+\end{thebibliography}
+
+\end{document}
