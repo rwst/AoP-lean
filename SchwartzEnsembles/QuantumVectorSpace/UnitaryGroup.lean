@@ -46,6 +46,19 @@ variable {V H : Type*} [AddCommGroup V] [Module ℂ V] [NormedAddCommGroup H]
 lemma conj_inv_I_mul (ħ : ℝ) : (starRingEnd ℂ) (I * ħ)⁻¹ = -(I * ħ)⁻¹ := by
   rw [map_inv₀, map_mul, conj_I, conj_ofReal, neg_mul, inv_neg]
 
+/-- A unitary group element as a linear isometry equivalence. Its inverse is `U (-t)`. -/
+def groupEquiv [CompleteSpace H] (U : StronglyContinuousUnitaryGroup H) (t : ℝ) : H ≃ₗᵢ[ℂ] H :=
+  Unitary.linearIsometryEquiv ⟨U t, U.mem_unitary t⟩
+
+lemma groupEquiv_apply [CompleteSpace H] (U : StronglyContinuousUnitaryGroup H) (t : ℝ) (x : H) :
+    groupEquiv U t x = U t x := rfl
+
+lemma groupEquiv_symm_apply [CompleteSpace H] (U : StronglyContinuousUnitaryGroup H) (t : ℝ)
+    (x : H) : (groupEquiv U t).symm x = U (-t) x := by
+  rw [LinearIsometryEquiv.symm_apply_eq, groupEquiv_apply]
+  change x = (U t * U (-t)) x
+  rw [← U.map_add, add_neg_cancel, U.map_zero, one_apply_eq_self]
+
 /-! ### Solutions of the Schrödinger equation -/
 
 /-- **The norm of a solution is constant**: if `x' = S x / (i ħ)` with a symmetric operator `S`,

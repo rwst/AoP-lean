@@ -69,19 +69,6 @@ structure IsFieldSystem (ħ : ℝ) (j : V →ₗ[ℂ] H) (B : E →ₗ[ℝ] E �
   weyl (f g : E) (s t : ℝ) :
     U f s * W g t = cexp ((I * ħ)⁻¹ * (s * (t * B f g) : ℝ)) • (W g t * U f s)
 
-/-- A unitary group element as a linear isometry equivalence. Its inverse is `U (-t)`. -/
-def groupEquiv (U : StronglyContinuousUnitaryGroup H) (t : ℝ) : H ≃ₗᵢ[ℂ] H :=
-  Unitary.linearIsometryEquiv ⟨U t, U.mem_unitary t⟩
-
-lemma groupEquiv_apply (U : StronglyContinuousUnitaryGroup H) (t : ℝ) (x : H) :
-    groupEquiv U t x = U t x := rfl
-
-lemma groupEquiv_symm_apply (U : StronglyContinuousUnitaryGroup H) (t : ℝ) (x : H) :
-    (groupEquiv U t).symm x = U (-t) x := by
-  rw [LinearIsometryEquiv.symm_apply_eq, groupEquiv_apply]
-  change x = (U t * U (-t)) x
-  rw [← U.map_add, add_neg_cancel, U.map_zero, one_apply_eq_self]
-
 /-- If `V` is mapped to itself by the group `U`, and `U t` commutes with `A` on `V`, then `U t` is a
 symmetry of `A`. -/
 lemma isSymmetryOf_groupEquiv {U : StronglyContinuousUnitaryGroup H}

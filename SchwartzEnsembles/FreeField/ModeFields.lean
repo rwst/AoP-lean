@@ -8,6 +8,7 @@ module
 public import EnsembleSpace.DiscreteClassical.InfiniteEntropy
 public import SchwartzEnsembles.FreeField.FieldsAlone
 public import SchwartzEnsembles.FreeField.ModeSpace
+public import SchwartzEnsembles.QuantumVectorSpace.ControlledAction
 public import SchwartzEnsembles.QuantumVectorSpace.EntireVectors
 
 /-!
@@ -42,6 +43,7 @@ and `aⱼ A Ω = 0`, and `‖a†ⱼ χ‖ = ‖χ‖` if `aⱼ χ = 0`.
 ## Main results
 
 * `modeGroup_mul_modeGroup`: the Weyl relations on Fock space;
+* `isControlledAction_modeGroup`: the field translations act continuously on the ensembles;
 * `isFieldSystem_mode`: **Proposition 4 (1)**, the fields over the finite combinations of the modes
   and their translations;
 * `norm_apply_oneParticle`: **Proposition 4 (2)**;
@@ -244,6 +246,29 @@ theorem modeField_modeGroup (hħ : 0 < ħ) (z w : ι →₀ ℂ) (t : ℝ) {ψ �
       modeGroup hħ z t (modeIncl ι (modeField ħ w ψ)) +
         ((t * symplForm w z : ℝ) : ℂ) • modeGroup hħ z t (modeIncl ι ψ) :=
   (exists_modeGroup hħ z).choose_spec.2 w t ψ χ hχ
+
+/-- **The translations act continuously on the ensembles over `V₀`**: they satisfy the assumptions
+of `ControlledAction`, because they shift the fields by numbers. -/
+theorem isControlledAction_modeGroup (hħ : 0 < ħ) (z : ι →₀ ℂ) :
+    IsControlledAction (modeIncl ι) (modeObs ι ħ) (groupEquiv (modeGroup hħ z)) := by
+  have hF : ∀ (w : ι →₀ ℂ), modeField ħ w ∈ algebra (modeObs ι ħ) →
+      ∃ F : ℝ → Module.End ℂ (modeSpace ι), IsControlled (modeIncl ι) (modeObs ι ħ) F ∧
+        ∀ t ψ χ, modeIncl ι χ = groupEquiv (modeGroup hħ z) t (modeIncl ι ψ) →
+          modeIncl ι (modeField ħ w χ) =
+            groupEquiv (modeGroup hħ z) t (modeIncl ι (F t ψ)) := fun w hw => by
+    refine ⟨fun t => (1 : ℂ) • modeField ħ w + ((t * symplForm w z : ℝ) : ℂ) • 1,
+      (isControlled_smul hw continuous_const).add (isStateSpace_mode hħ)
+        (isControlled_smul (one_mem _) (by fun_prop)), fun t ψ χ hχ => ?_⟩
+    rw [modeField_modeGroup hħ z w t hχ, one_smul, LinearMap.add_apply, map_add, map_add,
+      LinearMap.smul_apply, map_smul, map_smul]
+    rfl
+  refine .of_exists_eq (isStateSpace_mode hħ) (fun ψ => (modeGroup hħ z).continuous_apply _)
+    (fun t ψ => (isGeneratedOn_modeGroup hħ z).exists_eq t ψ) fun a => ?_
+  cases a with
+  | field j => exact hF _ (Algebra.subset_adjoin ⟨.field j, rfl⟩)
+  | momentum j => exact hF _ (Algebra.subset_adjoin ⟨.momentum j, rfl⟩)
+  | one => exact ⟨fun _ => (1 : ℂ) • 1, isControlled_smul (one_mem _) continuous_const,
+      fun t ψ χ hχ => by simpa [modeObs] using hχ⟩
 
 /-- Every field `Φ(z)`, with finitely many modes, is a generator on `V₀`. -/
 theorem isSelfAdjoint_modeField (hħ : 0 < ħ) (z : ι →₀ ℂ) :
