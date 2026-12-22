@@ -547,6 +547,139 @@ it is an equivalence relation & \lean{equivalence_diffEquiv} \\
 \item Property~1 needs only $r \ne 0$.
 \end{itemize}
 
+\section{Affine hulls, bases and the dimension}
+
+Files \lean{AffineHull}, \lean{AffineBasis}, \lean{AlgebraicInterior}, \lean{SimplexBoundary},
+\lean{DiscreteClassical/AffineHull}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+affine set, affine hull, closed affine hull & \lean{IsAffineSet}, \lean{affineHull},
+  \lean{closedAffineHull} \\
+$\operatorname{ahull}(A) \subseteq \operatorname{cahull}(A)$ &
+  \lean{affineHull_subset_closedAffineHull} \\
+both hulls are closures & by their type \lean{ClosureOperator}; \lean{affineHull_eq_self},
+  \lean{closedAffineHull_eq_self} \\
+$\bigcap$-structures, complete lattices & instances \lean{CompleteLattice} of
+  \lean{affineHull.Closeds} and \lean{closedAffineHull.Closeds}; \lean{coe_sInf_closeds} \\
+\texttt{pm-es-closureAffine\allowbreak Counterexample} &
+  \lean{DiscreteClassical.not_isAffineSet_closure_meanOne},
+  \lean{DiscreteClassical.closure_affineHull_ne} \\
+internal, external and boundary points relative to $A$ & \lean{IsInternalIn}, \lean{IsExternalIn},
+  \lean{algebraicBoundary} \\
+affinely independent, affine basis & \lean{IsAffinelyIndependent}, \lean{IsAffineBasis} \\
+every ensemble space admits an affine basis & \lean{exists_isAffineBasis} \\
+\texttt{pm-es-affineBasisSingleExchange} & \lean{IsAffineBasis.exists_insert} \\
+\texttt{pm-es-affineBasisExchange} & \lean{IsAffineBasis.exists_union} \\
+all affine bases have the same cardinality & \lean{IsAffineBasis.mk_eq_mk} \\
+independent sets are not larger than a basis & \lean{IsAffinelyIndependent.mk_le_mk} \\
+affine dimension & \lean{affineDim}, \lean{IsAffinelyIndependent.affineDim_add_one} \\
+two ensembles are on only one line & \lean{IsLine}, \lean{existsUnique_isLine} \\
+affine hull and span in $V_a$ & \lean{embed_image_affineHull} \\
+independence, spanning sets and bases in $V_a$ & \lean{isAffinelyIndependent_iff_embed},
+  \lean{affineHull_eq_univ_iff_embed}, \lean{isAffineBasis_iff_embed} \\
+$\dim(\mathcal{E}) = \dim(V_a)$ & \lean{affineDim_univ} \\
+a finite-dimensional space has an internal point & \lean{exists_isInternal}; for convex subsets,
+  \lean{exists_isInternalIn} \\
+it has an affine embedding $\iota_a$ with $a$ internal & \lean{exists_isInternal} with
+  \lean{embed_mix}, \lean{embed_injective} \\
+simplexes and their boundaries are compact & \lean{IsSimplex.isCompact},
+  \lean{IsSimplex.isCompact_algebraicBoundary} \\
+boundary, interior and exterior of a simplex &
+  \lean{IsAffinelyIndependent.algebraicBoundary_convexHull},
+  \lean{IsAffinelyIndependent.algebraicInterior_convexHull},
+  \lean{IsAffinelyIndependent.algebraicExterior_convexHull} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Two ensembles are enough.} The book defines an affine set as one that is closed under finite
+  affine combinations, and writes the condition for two ensembles. For affine combinations it is not
+  obvious that this is the same, since the partial sums of $\sum_i r_i e_i$ need not be ensembles. It is
+  the same (\lean{IsAffineSet.mem_of_mem_span}): the terms with positive coefficients are a multiple
+  $1 + s$ of a mixture $b$, the others are $-s$ times a mixture $c$, and both are in the set, so
+  $\sum_i r_i e_i = (1 + s)\,b - s\,c$ is.
+\item \emph{Affine independence is linear independence.} Ensembles have mass one in $W$, so they are
+  affinely independent if and only if they are linearly independent in $W$
+  (\lean{isAffinelyIndependent_iff}). The affine bases are the linear bases of $W$ that consist of
+  ensembles (\lean{IsAffineBasis.toBasis}). So the theorems on bases are those of linear algebra.
+\item \emph{No internal points.} The book relates the affine notions of $\mathcal{E}$ to the linear ones
+  of $V_a$ for an internal point $a$, and concludes that the dimensions are equal. Then it shows that a
+  finite-dimensional space has an internal point. In Lean $V$ is defined without an internal point, and
+  the statements hold for every $a$ in the set in question. So $\dim(\mathcal{E}) = \dim(V)$ holds
+  also for the spaces of infinite dimension that have no internal points.
+\item \emph{Exchange.} The set $A$ that is removed from the basis has as many elements as $S$. The book's
+  proof shows this but does not state it.
+\item \emph{Equal cardinality.} The book first compares an independent set $S$ with a finite set $T$ whose
+  affine hull is the whole space, and refers to the exchange of elements of a basis. But $T$ need not
+  be a basis. The statement is true, also for infinite $T$ (\lean{IsAffinelyIndependent.mk_le_mk}).
+\item \emph{Dimension.} It is defined for every set, as the dimension of the span of the differences of its
+  elements, and is a cardinal number. ``Finite-dimensional'' means that it is less than $\aleph_0$; for
+  the whole space this is the same as finite dimension of $W$ (\lean{affineDim_univ_lt_aleph0_iff}).
+\item \emph{Internal points relative to a convex set $A$.} It is enough that every $a \in A$ is a
+  component of $e$ with the rest in $A$ (\lean{isInternalIn_iff}). For $A = \mathcal{E}$ this is the
+  internal point of the section on components (\lean{isInternalIn_univ_iff}).
+\item \emph{The closure of an affine set.} The book takes all distributions on a countable set with the
+  topology of $\ell^1$. Here only those of finite entropy are ensembles, and the topology is finer, so
+  that the entropy is continuous. The example still works, since the entropy of
+  $(1 - \frac1k)\,x_0 + \frac1k\,x_k$ tends to zero.
+\end{itemize}
+
+\section{Finite dimension}
+
+Files \lean{Boundedness}, \lean{SimplexBoundary}, \lean{AffineSubset}, \lean{FiniteDimension},
+\lean{AffineEmbedding}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-convergenceToOneIs\allowbreak Boundedness} & \lean{isBoundedAround_iff_seq} \\
+\texttt{pm-es-internalPointSimplex} & \lean{IsInternalIn.exists_isSimplex} \\
+\texttt{pm-es-simplexEntropicNeighborhood} & \lean{IsSimplex.exists_entropicBall_inter_subset},
+  \lean{IsSimplex.mem_nhdsWithin_affineHull} \\
+\texttt{pm-es-finiteDimensionalEntropic\allowbreak Neighborhood} &
+  \lean{IsInternalIn.exists_entropicBall_inter_subset} \\
+\texttt{pm-es-finiteDimensionalAffine\allowbreak Boundedness} & \lean{IsInternalIn.isBoundedAround},
+  \lean{IsInternal.isBoundedAround_univ} \\
+a line is a bounded interval & \lean{IsLine.exists_affine_bijection} \\
+\texttt{pm-es-passThroughSimplexBoundary} &
+  \lean{IsAffinelyIndependent.mix_mem_algebraicBoundary},
+  \lean{IsSimplex.exists_mix_mem_algebraicBoundary} \\
+\texttt{pm-es-affineSetsClosed} & \lean{IsAffineSet.isClosed} \\
+\texttt{pm-es-affineFunctionalContinuous} & \lean{continuous_of_affine_of_finiteDimensional} \\
+\texttt{pm-es-affineEmbeddingContFinDim} & \lean{continuous_of_affine_of_finiteDimensional},
+  \lean{isEmbedding_of_affine} \\
+the embedding of the algebraic interior & \lean{isEmbedding_of_affine_isInternal} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item The proofs in \lean{AffineSubset} are the book's. As there, the ensemble space can have infinite
+  dimension; only the affine subset has finite dimension. A consequence is that the closed affine hull
+  of a set of finite dimension is its affine hull (\lean{closedAffineHull_eq_affineHull}).
+\item \emph{Neighborhoods.} The simplex in the neighborhood $U$ is found by applying
+  \texttt{pm-es-internalPointSimplex} to the contracted simplex, instead of showing that the contraction of
+  a simplex is a simplex.
+\item \emph{Lines.} The book uses fractions. In Lean the bound comes from the mixing distance $D$: if
+  $c = a + t\,(b - a)$ in $W$, then $|t|\,D(a, b) = D(a, c) \le 1$. So the coordinate $t$ is between
+  $-1/D(a,b)$ and $1/D(a,b)$.
+\item \emph{Continuity of affine functions.} The proof in \lean{FiniteDimension} is not the book's. It does
+  not use that affine subsets are closed, but the inverse of the embedding at the internal points. The
+  values can be in any topological vector space.
+\item \emph{Topological embeddings.} The second half of \texttt{pm-es-affineEmbeddingContFinDim} has a
+  converse: the embedding into $V$ is a topological embedding if and only if the affine functions
+  generate the topology (\lean{isEmbedding_embed_iff}). It is one if the space is compact
+  (\lean{isEmbedding_of_affine_of_compactSpace}). These statements replace the conjecture that this holds
+  for every finite-dimensional space, which is false (Section~\ref{sec:conj}).
+\end{itemize}
+
 \section{The mixing entropy along a segment}
 
 File \lean{Segment}.
@@ -589,7 +722,7 @@ the equation of state is strictly concave & \lean{IsCoarseGraining.equationOfSta
 \paragraph{Differences from the book.} Families are collected for properties with any values, and
 the converse is included. The strict concavity does not use that $F$ is continuous.
 
-\section{Conjectures}
+\section{Conjectures}\label{sec:conj}
 
 The chapter states five conjectures up to the section ``Examples''. All are settled: three are true
 and two are false.
@@ -647,8 +780,8 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: affine hulls and bases, most of the finite-dimensional statements, the expectation form of the statistical quantities, the
-  uniqueness of the entropy, the entropic metric, and the Choquet representation.
+\item Not formalized yet: the expectation form of the statistical quantities, the uniqueness of the
+  entropy, the entropic metric, and the Choquet representation.
 \end{itemize}
 
 \end{document}

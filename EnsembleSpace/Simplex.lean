@@ -5,9 +5,8 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
+public import EnsembleSpace.AffineBasis
 public import EnsembleSpace.ChoquetSimplex
-public import Mathlib.Geometry.Convex.Hull
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 import Mathlib.RingTheory.Artinian.Module
 
@@ -35,14 +34,10 @@ decomposition if `0 < c_i < 1`.
 
 ## Main definitions
 
-* `EnsembleSpace.affineHull A`: the ensembles that are affine combinations of ensembles in `A`.
-* `EnsembleSpace.IsAffinelyIndependent A`: no element of `A` is in the affine hull of the others.
 * `EnsembleSpace.IsSimplex Δ`: `Δ` is the hull of a finite nonempty affinely independent set.
 
 ## Main results
 
-* `EnsembleSpace.isAffinelyIndependent_iff`: affine independence is linear independence in the
-  linear extension, because all ensembles have mass one.
 * `EnsembleSpace.convexHull_setOf_isExtremePoint`: a finite-dimensional separately decomposable
   space is the hull of its extreme points.
 * `EnsembleSpace.linearIndependent_isExtremePoint`: if mixtures preserve separateness, the extreme
@@ -63,49 +58,11 @@ variable {X : Type*} [ConvexSpace ℝ X]
 local notation "j" => LinearExtension.of ℝ
 local notation "m" => LinearExtension.mass ℝ X
 
-/-! ### Affine hull and simplexes -/
-
-/-- The affine hull: the ensembles that are affine combinations of ensembles in `A`. -/
-def affineHull (A : Set X) : Set X := {e | j e ∈ affineSpan ℝ (j '' A)}
-
-/-- No ensemble of `A` is an affine combination of the others. -/
-def IsAffinelyIndependent (A : Set X) : Prop := ∀ a ∈ A, a ∉ affineHull (A \ {a})
+/-! ### Simplexes -/
 
 /-- A simplex: the hull of a finite nonempty set of affinely independent ensembles. -/
 def IsSimplex (Δ : Set X) : Prop :=
   ∃ A : Set X, A.Finite ∧ A.Nonempty ∧ IsAffinelyIndependent A ∧ Δ = convexHull ℝ A
-
-/-- All ensembles have mass one, so an ensemble in the linear span is in the affine span. -/
-lemma mem_affineHull_iff {A : Set X} {e : X} :
-    e ∈ affineHull A ↔ j e ∈ Submodule.span ℝ (j '' A) := by
-  refine ⟨fun h ↦ affineSpan_subset_span h, fun h ↦ ?_⟩
-  obtain ⟨c, hcA, hc⟩ := (Finsupp.mem_span_image_iff_linearCombination ℝ).1 h
-  have h1 : ∑ a ∈ c.support, c a = 1 := by
-    have := congrArg m hc
-    simpa [Finsupp.linearCombination_apply, Finsupp.sum, map_sum] using this
-  have := affineCombination_mem_affineSpan_image h1
-    (s' := A) (p := (j : X → LinearExtension ℝ X)) (fun a ha haA ↦ absurd (hcA ha) haA)
-  rwa [Finset.affineCombination_eq_linear_combination _ _ _ h1,
-    show ∑ a ∈ c.support, c a • j a = j e from hc] at this
-
-/-- Affine independence of ensembles is linear independence in the linear extension. -/
-theorem isAffinelyIndependent_iff {A : Set X} :
-    IsAffinelyIndependent A ↔ LinearIndependent ℝ fun a : A ↦ j (a : X) := by
-  rw [linearIndependent_iff_notMem_span]
-  have himg (a : A) : (fun a : A ↦ j (a : X)) '' (univ \ {a}) = j '' (A \ {(a : X)}) := by
-    ext w
-    constructor
-    · rintro ⟨b, ⟨-, hb⟩, rfl⟩
-      exact ⟨b, ⟨b.2, fun h ↦ hb (Subtype.ext h)⟩, rfl⟩
-    · rintro ⟨b, ⟨hb, hba⟩, rfl⟩
-      exact ⟨⟨b, hb⟩, ⟨trivial, fun h ↦ hba (congrArg Subtype.val h)⟩, rfl⟩
-  constructor
-  · intro h a
-    rw [himg, ← mem_affineHull_iff]
-    exact h a a.2
-  · intro h a ha
-    rw [mem_affineHull_iff, ← himg ⟨a, ha⟩]
-    exact h ⟨a, ha⟩
 
 /-! ### The space is the hull of its extreme points -/
 
