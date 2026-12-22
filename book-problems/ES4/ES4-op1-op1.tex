@@ -113,11 +113,9 @@ spaces, the other half of the first open item of \cite{ES4}.
 \end{enumerate}
 Every formula marked \chk{} is verified by \texttt{ES4-op1-op1-check.py}: identities in exact
 arithmetic, inequalities between logarithms at 50 decimal digits.
-Example~\ref{ex:budget}, Remark~\ref{rem:roles} and the statements from Definition~\ref{def:split} to
-Theorem~\ref{thm:sep} are also checked in Lean~4 (\texttt{EnsembleSpace/\allowbreak Budget} and
-\texttt{EnsembleSpace/\allowbreak CommonSplit} in this repository). The file
-\texttt{formalization-log.tex} next to this note records the correspondence and the steps that are
-not formalized, among them the numerical values in Example~\ref{ex:budget}(e).
+The numbered statements are also checked in Lean~4 (\texttt{EnsembleSpace} in this repository). The
+file \texttt{formalization-log.tex} next to this note records the correspondence and the few steps
+that are not formalized, among them the numerical values in Example~\ref{ex:budget}(e).
 
 \section{Notation, units, and what is used}
 
@@ -672,7 +670,9 @@ face of the convex set of all probability densities: it contains the components,
 there, of its elements (compare \lbl{pm-es-componentialSet}). The classical spaces with finite
 entropy are closed under selection (V8). So are the ensembles with finite entropy and finite mean
 of a quantity $N\ge0$ of \cite[Remark~22]{ES4}, and the distributions with finitely many
-outcomes. Example~\ref{ex:budget} is not: $\delta_{b_n}\le\ens[a]_n/\varepsilon_n$.
+outcomes. Example~\ref{ex:budget} is not: $\delta_{b_n}\le\ens[a]_n/\varepsilon_n$. By
+Theorem~\ref{thm:face}(c) it cannot be represented by other probability densities so that it is, since
+$D$ would be continuous.
 
 \begin{theorem}\label{thm:face}
 Let a convex set $\Ens$ of probability densities be closed under selection, and let it carry an

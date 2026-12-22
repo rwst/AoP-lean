@@ -597,6 +597,14 @@ Remark~2, $N = 0$ & \lean{Budget.mixingDistance_eq_tvDist_of_eq_zero} \\
 \multicolumn{2}{@{}l@{}}{\emph{Files} \lean{Budget/Rational}, \lean{Budget/Discrete}} \\
 Example~1, the answer & \lean{exists_isReducible_not_continuous_mixingDistance} \\
 Remark~2, (C) alone & \lean{Budget.not_isReducible_of_discreteTopology} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Statement & Lean \\
 \midrule
 \multicolumn{2}{@{}l@{}}{\emph{File} \lean{CommonSplit}} \\
 Definition~4 & \lean{IsCommonSplit} \\
@@ -614,6 +622,41 @@ Theorem~10 & \lean{le_mixingEntropy_of_hasSeparatingSplit},
 \end{tabularx}
 \end{center}
 
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Statement & Lean \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{Selection}} \\
+condition (H) & \lean{SelectionRep} \\
+Theorem~11(a) & \lean{SelectionRep.mixingDistance_eq} \\
+Theorem~11(b) & \lean{SelectionRep.separate_iff} \\
+Theorem~11(c) & \lean{SelectionRep.hasSeparatingSplit}, \lean{SelectionRep.le_mixingEntropy},
+  \lean{SelectionRep.continuous_mixingDistance}, \lean{SelectionRep.isReducible} \\
+Corollary~12 & \lean{SelectionRep.tfae} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{SelectionExamples}} \\
+examples of (H) & \lean{ContinuousClassical.selectionRep}, \lean{DiscreteClassical.selectionRep},
+  \lean{DiscreteClassical.FiniteMean.selectionRep} \\
+the weighted entropy, after Corollary~12 & \lean{DiscreteClassical.not_forall_le_mixingEntropy} \\
+Example~1 is not closed under selection & \lean{Budget.isEmpty_selectionRep} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{CompactReducible}} \\
+Proposition~13, extreme points & \lean{IsReducible.finite_setOf_isExtremePoint},
+  \lean{IsReducible.orthogonal_of_isExtremePoint} \\
+Proposition~13, the homeomorphism & \lean{IsReducible.coord}, \lean{IsReducible.coord_mix},
+  \lean{IsReducible.coord_extremePoint} \\
+Proposition~13, $S$ and $D$ & \lean{IsReducible.entropy_eq}, \lean{IsReducible.mixingDistance_eq},
+  \lean{IsReducible.continuous_mixingDistance} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{ConvergentTail}} \\
+Remark~3 & \lean{ConvergentTail.isReducible}, \lean{ConvergentTail.isExtremePoint_iff},
+  \lean{ConvergentTail.tendsto_approx}, \lean{ConvergentTail.half_le_mixingDistance},
+  \lean{ConvergentTail.not_mixtureComplete} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \paragraph{Differences from the note.}
 \begin{itemize}
 \item \emph{Example~1 is more general.} The Lean statements are those of the paragraph ``Other sites and
@@ -627,6 +670,21 @@ Theorem~10 & \lean{le_mixingEntropy_of_hasSeparatingSplit},
   $N_b \ge 1$, and $\varepsilon = 1/(2N_b)$, the distance is $D = \frac12(1 - a(b))$. The note's numbers are the case
   $a(b_n) = \frac3{10}4^{-n}$. That particular $a$, its entropy and the bound $MS \le 2^{-n-1}$ are not
   in Lean; $MS \to 0$ is.
+\item \emph{Theorem~11: spaces of densities.} In the note $\mathcal E$ is a convex set of densities. In
+  Lean it is any ensemble space with an injective map to the densities of a measure $\mu$ that respects
+  mixtures and whose image is closed under selection (\lean{SelectionRep}). Nothing is assumed about
+  $\mu$, and the entropy and the topology are any that satisfy the axioms.
+\item \emph{Example~1 and (H).} The note shows that Example~1, as it is given, is not closed under
+  selection. By Theorem~11(c) more is true: a reducible space whose $D$ is not continuous has no
+  representation by densities, for any measure, that is closed under selection
+  (\lean{IsReducible.isEmpty_selectionRep}).
+\item \emph{Proposition~13.} That mixtures preserve separateness in a reducible space
+  (\lean{IsReducible.preservesSeparateness}) gives the affine independence of the extreme points, by the
+  argument for finite-dimensional simplexes. In the note the coefficients are unique by cancellation. The
+  homeomorphism is obtained in the other direction: the coefficients respect mixtures, so they are
+  continuous on the finite-dimensional space.
+\item \emph{Remark~3.} The outcomes are numbered from $0$. The entropy of $a_n$ is bounded by
+  the upper variability bound instead of being computed.
 \item \emph{Changes to the note.} The formalization led to three changes. Definition~4 no longer has an
   exception for parts with the coefficient zero: all four orthogonalities are required, which is no
   restriction. Proposition~6(a) has a shorter proof, that of \lean{le_of_mix_eq_mix}: it is the book's
@@ -1909,7 +1967,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
 \item ES4 Section~7, after Theorem~18: that $S_{\max}(U)/U \to 0$ follows from the inequality
   $S \le \beta\langle N\rangle + e^{-1}Z(\beta)$, which is formalized, but is not stated in Lean.
 \item The section ``Checks against the book'' of all three notes.
-\item ES4-op1-op1: Remark~3, Theorem~11, Corollary~12 and Proposition~13.
+\item ES4-op1-op1: the numerical values in Example~1(e), the formula for $S(a_n)$ in Remark~3, and, after
+  condition~(H), the distributions with finitely many outcomes.
 \end{itemize}
 
 \paragraph{Problems found in the notes.} One statement was wrong and has been corrected. After ES4
