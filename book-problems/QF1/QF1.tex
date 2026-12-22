@@ -32,6 +32,7 @@
 \newcommand{\Alg}{\mathcal{A}}
 \newcommand{\Tst}{\mathcal{F}}
 \newcommand{\Fin}{F}
+\newcommand{\FW}{F_{\mathrm W}}
 \newcommand{\ev}{\Theta}
 \newcommand{\bk}[2]{\langle #1|#2\rangle}
 \newcommand{\ket}[1]{|#1\rangle}
@@ -62,6 +63,8 @@ $S\le1.0642\,E[D|\rho]^{3/4}$. So the ensembles over $V$ form an ensemble space,
 on all ensembles exactly when a single particle of it has.
 The number of states of $V$ in a bounded range of $D$ grows faster than every power of the range, so the count condition that guarantees eigenstates fails, and in fact no field configuration has an eigenstate on $V$. The test functionals of white noise analysis form a
 smaller space. It satisfies the count condition and has an eigenstate for every field configuration that is a tempered distribution, but it does not contain the thermal states and the squeezed states of a single mode.
+Both spaces are completions of the domain that is used in the axioms of Wightman. That domain does not decide between them, and with the energy as the additional observable it leads to a space without finite entropy. The field at
+a point has a finite average on all ensembles over $V$, but no operator on $V$: its outcomes have an infinite spread on every ensemble, also in the vacuum.
 \end{abstract}
 
 \section{The question and the answer}
@@ -73,6 +76,7 @@ definition, expects that for a field theory the defining observables are ``at le
 \item[(Q1)] Which observables define the free field? Are the fields themselves enough?
 \item[(Q2)] Do the ensembles over the resulting space have a finite entropy, as the axiom of entropy (\lbl{pm-es-axiomEntropy}) asks?
 \item[(Q3)] Does the space satisfy the count condition of \cite{QM2}, and are there eigenstates of the field?
+\item[(Q4)] How is the space related to the domains of quantum field theory, and what is the field at a point?
 \end{enumerate}
 The notes \cite{QM3op1,QM3op3} answer (Q2) in general: the entropy is finite on all ensembles over $V$ if and only if $\tr e^{-A^\dagger A}$ is finite for some polynomial
 $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the observables and to compute this trace. (Q3) asks for more than finite entropy.
@@ -98,15 +102,20 @@ $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the ob
 \item \emph{A smaller space has it.} With the product $G$ of $h$ over the particles in place of the sum $D$ one gets the space $V_G$ of white noise analysis. It has the same $n$-particle states, the same fields and the count condition. It does not contain thermal and squeezed states of
   a mode (Proposition~\ref{prop:VG}, Theorem~\ref{thm:power}, Example~\ref{ex:lost}).
 \item \emph{Eigenstates of the field.} On $V_G$ every field configuration that is a tempered distribution has an eigenstate, and these give the wave function of a state over the configurations. On $V$ there is none for any configuration (Theorem~\ref{thm:eigenfields}).
+\item \emph{Time and frames.} For $m>0$ the time evolution, all changes of the inertial frame and the field translations by Schwartz functions map $V$ onto $V$ and $V_G$ onto $V_G$. This is the subject of the note \cite{QF1op1}.
+\item \emph{Wightman's domain.} The states obtained from the vacuum by polynomials of the averaged fields form a common dense subspace of $V$, of $V_G$ and of the space $V_H$ of the states on which all powers of the energy are finite. Which of them is the completion depends on
+  the observable that is added to the fields. $V_H$ does not have finite entropy (Propositions~\ref{prop:VH} and~\ref{prop:wightman}).
+\item \emph{The field at a point} is a statistical quantity in the sense of the book: its average is finite, continuous in the ensemble and smooth in the point. It is not an observable. Every measurement with this average has an infinite spread on every ensemble
+  (Proposition~\ref{prop:point}).
 \end{enumerate}
 Formulas marked \chk{} were verified with the script \texttt{QF1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is
-cited. Not treated yet are the time evolution and the changes of frame (section~\ref{sec:settled}).
+cited.
 
 \paragraph{What is known.} The space $V$ is not new. It is the largest space of test vectors over the Schwartz space of Kristensen, Mejlbo and Poulsen \cite[Thms.~3.32,
 3.41]{KMP1}, who treat one dimension, and in the language of Baez, Segal and Zhou the space of regular vectors of the second quantization of a
 one-particle operator \cite[\S7.3]{BSZ}. That the fields act continuously on it is in both \cite[Lem.~3.42]{KMP1}, \cite[Thm.~7.3]{BSZ}. That $V$ is not nuclear is in \cite[App.~B]{KMP1}. The space $V_G$, its nuclearity and its eigenstates
-of the field are known from white noise analysis \cite{KuoPotthoffStreit,Obata}. We have not found in the literature what
-is said here on the entropy (Theorems~\ref{thm:entropy} and~\ref{thm:second}, Corollary~\ref{cor:ensembles}), on the fields alone (section~\ref{sec:alone}), on the spaces that contain $V$ (Theorem~\ref{thm:nopower}(2)) and on the missing eigenstates (Theorem~\ref{thm:eigenfields}(2)).
+of the field are known from white noise analysis \cite{KuoPotthoffStreit,Obata}. The space $V_H$ is used as a domain of the fields in \cite[\S7.4]{BSZ} and \cite{FredenhagenHertel}. That the free field at a point is not an operator, but has finite matrix elements between suitable states, is well known \cite{KMP1,Grossmann}. We have not found in the literature what
+is said here on the entropy (Theorems~\ref{thm:entropy} and~\ref{thm:second}, Corollary~\ref{cor:ensembles}), on the fields alone (section~\ref{sec:alone}), on the spaces that contain $V$ (Theorem~\ref{thm:nopower}(2)), on the missing eigenstates (Theorem~\ref{thm:eigenfields}(2)), and on the spread of the field at a point (Proposition~\ref{prop:point}(3)).
 
 \section{Setting, notation and units}\label{sec:setting}
 
@@ -166,6 +175,7 @@ $n_h(E)$ & number of modes with $h_j\le E$ & 1\\
 $\Phi_j$, $\Pi_j$ & amplitude of the field in the mode $j$, and its conjugate & (J\,s)$^{1/2}$\\
 $\varphi(\x)$ & the field at a fixed time; $\varphi(g)=\int\varphi(\x)g(\x)\,d^3x$ & J$^{1/2}$\,s\,m$^{-3/2}$\\
 $\pi(\x)$ & its conjugate, the rate of change of $\varphi(\x)$ & J$^{1/2}$\,m$^{-3/2}$\\
+$\varphi_\rho(\x)$ & average of the field at the point $\x$ in the ensemble $\rho$ (section~\ref{sec:point}) & of $\varphi(\x)$\\
 $\dG(b)$ & sum of the one-particle observable $b$ over all particles & of $b$\\
 $N$ & number of particles & 1\\
 $D$ & sum of $h$ over all particles & 1\\
@@ -174,6 +184,7 @@ $\Gamma(b)$, $G$ & product of the one-particle observable $b$ over all particles
 $\Fin$ & the finite linear combinations of the $\ket n$: finitely many particles in finitely many modes & \\
 $V$, $\Alg$ & a quantum vector space; the polynomials of its defining observables & \\
 $V_G$ & the white noise space (section~\ref{sec:power}) & \\
+$V_H$, $\FW$ & the states on which all powers of $H$ are finite; Wightman's domain (section~\ref{sec:qft}) & \\
 $V'$, $V_G'$ & the continuous linear functionals on $V$ and on $V_G$ & \\
 $y$, $\ev_y$ & values of the $\Phi_j$; the eigenstate with these values, relative to the vacuum & (J\,s)$^{1/2}$, 1\\
 $\bar A$, $T_A$ & closure of $A\in\Alg$; the positive self-adjoint operator $A^*\bar A$, equal to $A^\dagger A$ on $V$ & of $A$, $A^2$\\
@@ -448,7 +459,7 @@ By Proposition~\ref{prop:V}(2) every $M_A$ is bounded by a multiple of the mean 
 Theorem~11 for (5).
 \end{proof}
 
-In (4) the set with the bounds $c_k$ is not empty: the vacuum is in it, if all $c_k\ge0$.
+In (4) the set with the bounds $c_k$ is not empty if $c_0\ge1$ and $c_k\ge0$ for $k\ge1$: the vacuum is in it.
 
 \begin{example}[Ensembles over $V$, and one that is not]\label{ex:ensembles}
 \emph{Thermal states of $D$.} $e^{-\beta D}/Z(\beta)$ is in $\Dens(V)$ for every $\beta>0$, since $\tr D^ke^{-\beta D}<\infty$.
@@ -746,40 +757,248 @@ eigenstates of all $\Phi_j$ & none & one for every real tempered distribution
 Two requirements exclude each other here. If $V$ is to contain all states with finite moments of the number, momentum and position of the particles, there is no power law, by Theorem~\ref{thm:nopower}(2), and no field configuration has an amplitude that is continuous on these states, by Theorem~\ref{thm:eigenfields}(2). If every configuration is to have an amplitude, some of these states must be given up, and
 $V_G$ gives up even the thermal states of a single mode. The axioms on ensembles do not decide between them, because both spaces satisfy these axioms.
 
+\section{Comparison with quantum field theory}\label{sec:qft}
+
+Schwartz spaces appear in quantum field theory in another role. In the axioms of Wightman the field is averaged over space and time with a function $F\in\Sch(\R^4)$. Such an $F$ describes the apparatus: where, when and with which weight it responds. $V$ is
+a space of states. It describes the preparations. For the free field the two roles are related, because $F$ determines the state $\varphi[F]\Omega$ of one particle. In this section $m>0$.
+
+\subsection{The domain of Wightman}
+
+For $F\in\Sch(\R^4)$ let $\varphi[F]=\int\varphi(t,F(t,\cdot))\,dt$ be the field averaged with $F$, where $\varphi(t,g)=e^{-\frac{Ht}{\imath\hbar}}\varphi(g)\,e^{\frac{Ht}{\imath\hbar}}$, and $\varphi(g)$ is linear in complex $g$. By \cite[Thm.~8(4)]{QF1op1}
+\begin{equation}\label{eq:wF}
+\varphi[F]=\sqrt{\tfrac\hbar2}\,\big(a^\dagger(w_F)+a(w_{\overline F})\big),\qquad
+\hat w_F(\p)=\frac{\omega^{-1/2}}{(2\pi\hbar)^{3/2}}\int e^{\frac{\p\cdot\x-\hbar\omega t}{\imath\hbar}}F(t,\x)\,dt\,d^3x ,
+\end{equation}
+and $w_F\in\Sch$. The axioms ask for a dense subspace that contains the vacuum and that the $\varphi[F]$ and the changes of frame map to itself \cite[\S9.1]{BLT}. The smallest candidate is the set $\FW$ of the finite sums of the states
+$\varphi[F_1]\cdots\varphi[F_k]\Omega$ with $k\ge0$ and $F_i\in\Sch(\R^4)$. We call it \emph{Wightman's domain}. It is natural to ask whether it is a quantum vector space, and how it is related to $V$ and $V_G$. A third space enters the comparison. Let
+\[
+V_H=\{\psi\in\Hil:\ \|H^k\psi\|<\infty\text{ for all }k\}.
+\]
+
+\begin{proposition}[The energy as the additional observable]\label{prop:VH}
+\begin{enumerate}
+\item $V_H$ is a quantum vector space with the defining observables $H$, $I$ and $\Phi(f)$, $\Pi(f)$, where $f$ runs through the functions $\omega^ie_j$ with $i\ge0$, $j\ge1$. The powers of $1+H/mc^2$ generate its topology. For all real $f\in\Sch$, $\Phi(f)$ and $\Pi(f)$ map $V_H$ to $V_H$ continuously.
+\item The time evolution and all changes of frame map $V_H$ onto $V_H$.
+\item The entropy condition fails for $V_H$, and so does the count condition.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Every particle has at least the energy $mc^2$, so $N\le H/mc^2$. For $f\in\Sch$ we have $\|a(f)\psi\|\le\|f\|\,\|N^{1/2}\psi\|$ and $\|a^\dagger(f)\psi\|\le\|f\|\,\|(N+1)^{1/2}\psi\|$. All $\omega^if$ are in $\Sch$, and
+\[H^ka^\dagger(f)=\sum_i\binom ki\,a^\dagger\big((\hbar\omega)^if\big)\,H^{k-i}.\]
+ The same holds for $a(f)$ with
+$-\hbar\omega$ in place of $\hbar\omega$. So polynomials of the observables are bounded by powers of $1+H/mc^2$. The commutators are those in the proof of Proposition~\ref{prop:time}. They lead from $f$ to $\omega f$, so the observables listed, which are countably many, span a Lie algebra. The powers of $H$ are closed operators, so $V_H$ is complete.
+That it is separable will follow from Proposition~\ref{prop:wightman}(3), whose proof does not use it.
+
+(2) The displacements in space and time commute with $H$. A Lorentz transformation $u$ turns the multiplication by $E_\p=\hbar\omega$ into the multiplication by the energy $E_{\mathbf q}$ in another frame, and $E_{\mathbf q}\le e^\eta E_\p$ for a boost with the rapidity $\eta$. These functions of the momenta commute, so
+$\|H^k\Gamma(u)^\dagger\psi\|\le e^{k\eta}\|H^k\psi\|$.
+
+(3) Take the states of one particle $a^\dagger(g_s)\Omega$ of Remark~\ref{rem:energy}. They are orthonormal, their momenta are bounded, and $\|(1+H/mc^2)^ka^\dagger(g_s)\Omega\|$ does not depend on $s$, because the $g_s$ differ by displacements. By (1) $\|A\,a^\dagger(g_s)\Omega\|$ is bounded in $s$ for every $A$ in the algebra. So the entropy condition fails by
+Lemma~\ref{lem:far}. $H$ maps $V$ to $V$ continuously, so $V\subseteq V_H$, and the count condition fails by Theorem~\ref{thm:nopower}(2).
+\end{proof}
+
+\begin{proposition}[Wightman's domain]\label{prop:wightman}
+\begin{enumerate}
+\item $\FW$ is the set of the finite sums of the states $a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$ with $n\ge0$ and $f_i\in\Sch$. The fields $\varphi(g)$, $g\in\Sch$ complex, at one fixed time are enough to obtain all of them from the vacuum.
+\item The fields, $H$, $D$ and $G$ map $\FW$ to $\FW$. So do the time evolution and all changes of frame. The field translation \cite[Thm.~10]{QF1op1} by a function $f\ne0$ in $\Sch$ does not.
+\item With the space $\Fin$ of the finite linear combinations of the $\ket n$,
+\[
+\Fin\subset\FW\subset V_G\subset V\subset V_H ,
+\]
+and no two of these are equal. $\FW$ is dense in $V_G$, in $V$ and in $V_H$, each with its own topology.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $a^\dagger(w)$ adds a factor to a product $a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$, and
+\[
+a(w)\,a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega=\sum_i\bk w{f_i}\prod_{i'\ne i}a^\dagger(f_{i'})\,\Omega\qquad\chk .
+\]
+So by \eqref{eq:wF} the states in $\FW$ are sums of such products. For the converse we first show that every $f\in\Sch$ is a $w_F$. Let $\eta$ be a smooth function on $\R$ that vanishes outside a bounded set, with $\eta(0)=1$. The function $(2\pi\hbar)^{3/2}\omega^{1/2}\hat f(\p)\,\eta\big(\frac{E-\hbar\omega}{mc^2}\big)$ is in $\Sch(\R^4)$, because $\omega$ is a smooth
+function of $\p$ for $m>0$. So it is the integral in \eqref{eq:wF}, with $E$ in place of $\hbar\omega$, for some $F\in\Sch(\R^4)$. For $E=\hbar\omega$ this gives $w_F=f$. Now $\varphi[F_1]\cdots\varphi[F_n]\Omega$ with $w_{F_i}=f_i$ is $(\hbar/2)^{n/2}a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$ plus products with fewer factors, and the statement follows by induction on $n$.
+For the fields at a fixed time $w=\omega^{-1/2}g$, which also takes every value in $\Sch$.
+
+(2) $[H,a^\dagger(f)]=a^\dagger(\hbar\omega f)$, $[D,a^\dagger(f)]=a^\dagger(hf)$ and $G\,a^\dagger(f)=a^\dagger(hf)\,G$. A product $\Gamma(u)$ with a $u$ that maps $\Sch$ to $\Sch$ replaces every $f_i$ by $uf_i$; the changes of frame are of this kind \cite[Thm.~8]{QF1op1}. The translation of the vacuum by $f\ne0$ is a coherent state, whose number of particles is not bounded.
+
+(3) The modes are in $\Sch$. So $\Fin\subseteq\FW$, and one particle in a state that is not a finite combination of modes shows that they are different. The states in $\FW$ have a bounded number $n$ of particles, and their $n$-particle parts are in $\Sch(\R^{3n})$, so they are in $V_G$. The coherent states are in $V_G$ and not in $\FW$. $V_G\ne V$ by Example~\ref{ex:lost}. $V\subseteq V_H$ was
+shown above, and one particle with bounded momentum in a state $f\notin\Sch$ is in $V_H$ and not in $V$.
+
+$\Fin$ is dense in $V$ and in $V_G$, so $\FW$ is. For $V_H$ let $Q_R$ be the projector on the states with at most $R$ particles whose momenta are all at most $R$ (in a fixed unit). It commutes with $H$, so $Q_R\psi\to\psi$ in $V_H$ for $\psi\in V_H$. The part of $Q_R\psi$ with $n$ particles can be approximated in $\Hil$ by sums of symmetric products of smooth functions that
+vanish for $|\p|>2R$. These are in $\FW$, and on the states with momenta at most $2R$ and at most $R$ particles $H$ is bounded. So the approximation holds in $V_H$ too. One can choose the products from a countable set, so $V_H$ is separable.
+\end{proof}
+
+\paragraph{Meaning.} Wightman's domain is not a quantum vector space, because it is not complete. The axioms leave open how it is to be completed, and for their purpose this does not matter. For ensembles it does. A mixture of infinitely many states, or a limit of preparations, needs a complete space, and the completion depends on which averages are asked to be finite.
+Next to the fields one can ask it for
+\begin{itemize}
+\item the sum $D$ of the squared momenta and positions. The completion is $V$, with finite entropy;
+\item the product $G$. The completion is $V_G$, with finite entropy and with eigenstates of the field;
+\item the energy $H$. The completion is $V_H$, and there are ensembles with infinite entropy, since nothing limits the position of a particle;
+\item nothing. The completion contains all states for which the number of particles has finite moments, since a polynomial of the fields is bounded by a power of $1+N$. Again some ensembles have an infinite entropy, by the remark that follows Proposition~\ref{prop:alone}.
+\end{itemize}
+So the fields and their vacuum do not determine the state space. The missing information is what a preparation can limit. The fields themselves do not contain it, and the energy alone contains only a part of it. Table~\ref{tab:qft} collects the comparison.
+
+\begin{table}[!tp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+ & $\FW$ (Wightman) & $V_G$ & $V$ & $V_H$\\\hline
+observable next to the fields & none & $G$ & $D$ & $H$\\
+complete & no & yes & yes & yes\\
+states of one particle & $\Sch$ & $\Sch$ & $\Sch$ & all moments of the energy finite\\
+number of particles & bounded & falls off faster than exponentials & falls off faster than powers & as for $V$\\
+fields act & yes & yes & yes & yes\\
+time evolution, frames & yes & yes & yes & yes\\
+field translations, $f\in\Sch$ & no & yes & yes & yes\\
+finite entropy & --- & yes & yes & no\\
+count condition & --- & yes & no & no\\
+eigenstates of all $\Phi_j$ & --- & for tempered distributions & none & none
+\end{tabular}
+\caption{Wightman's domain and three completions, for $m>0$. The first row names the observable whose powers, together with the fields, give the topology. Time evolution, frames and field translations: \cite[Thms.~5, 8, 10]{QF1op1}, and for $V_H$ Proposition~\ref{prop:VH}(2) and the proof of \cite[Thm.~10]{QF1op1}
+with $H/mc^2$ and $\hbar\omega/mc^2$ in place of $D$ and $h$. An eigenstate of all $\Phi_j$ on $V_H$ would also be one on $V$, which is dense in $V_H$.}\label{tab:qft}
+\end{table}
+
+\begin{remark}[$V$ as a space of smooth states]\label{rem:smooth}
+By the spectral theorem $\psi\in V$ if and only if $s\mapsto e^{-\imath sD}\psi$ can be differentiated any number of times. In this case the same holds for the field translations $W(sf)$, $f\in\Sch$, because $W(f)$ acts on $V$ and the derivative of $W(sf)\psi$ is $(a^\dagger(f)-a(f))W(sf)\psi$ in the topology of $V$ \cite[Thms.~3, 10]{QF1op1}. So $V$ consists of
+the states that change smoothly under all these transformations. It is the analogue of \cite[Prop.~14]{QM3op1} for infinitely many observables. That one generator determines the smooth states is a general theorem for unitary representations whose generators are bounded below in a suitable sense \cite[Thm.~3.1]{NSZ}.
+\end{remark}
+
+\subsection{How many states are there in a bounded region?}
+
+Quantum field theory has its own version of the requirement that a bounded range of the observables contains finitely many states. It limits the energy and the region of space. Haag and Swieca estimate the number of states with energy at most $E$ in a region of radius $r$ as $(Er/\hbar c)^{3E/\kappa}$, where $\kappa$ is the smallest energy of a particle, and require
+that the corresponding set of states is compact \cite[Eq.~(38)]{HaagSwieca}. The argument is that of Theorem~\ref{thm:second}: there are at most $E/\kappa$ particles, and each has about $(Er/\hbar c)^3$ states. In \eqref{eq:count} $D$ takes the place of the energy and of the region. Buchholz and Wichmann sharpen the condition. They apply $e^{-\beta H}$ to the states that
+are localized in the region, and ask that the resulting set has a finite index, which is a substitute for a trace and is at most $e^{Cr^3\beta^{-n}}$ with constants $C$ and $n$. They prove this for the free field with $m>0$ \cite[Eq.~(2.7), Appendix]{BuchholzWichmann}. On all states $e^{-\beta H}$ does not have a finite trace, as in Example~\ref{ex:ensembles}.
+
+There are two differences. In these conditions the region is one of the arguments $\x$ of the field, here of the positions of the particles. And they are conditions on the energy and on certain sets of states, while the entropy condition concerns the defining observables and all their ensembles. $V$ satisfies it because the position is one of the quantities that are asked to have finite averages.
+
+The size of the entropy is the same. Take a gas of the particles of our field in a ball of radius $r$, with a temperature so high that $k_BT$ is large against $mc^2$ and $\hbar c/r$. By the law of Stefan and Boltzmann, for one kind of particle without polarization, its entropy and the bound \eqref{eq:PX} are
+\begin{equation}\label{eq:gas}
+S\approx1.4446\,\Big(\frac{rE}{\hbar c}\Big)^{3/4},\qquad
+1.7898\,\Big(\frac{\sqrt{XP}}\hbar\Big)^{3/4}\approx1.6849\,\Big(\frac{rE}{\hbar c}\Big)^{3/4}\qquad\chk ,
+\end{equation}
+where $E$ is the mean energy, and $X$ and $P$ are computed for particles that are evenly distributed in the ball and have Planck's distribution of momenta. So the bound by the moments of position and momentum exceeds the entropy of this gas by $17\%$ only.
+
+\subsection{The field at a point}\label{sec:point}
+
+In the classical theory the field has a value $\varphi(\x)$ at every point. In the quantum theory only the averages $\varphi(g)$ are operators. In the axiomatic theory one says that $\varphi(\x)$ is not defined on any state \cite[p.~245]{BLT}. The book has a place for it. A \emph{statistical quantity} is a continuous map from the ensembles to the real numbers that respects mixing, and it need not come from
+an operator \cite{QM3op2}.
+
+For a tempered distribution $\zeta$ let $\zeta_j=\zeta(e_j)$ and $\|h^{-k}\zeta\|^2=\sum_jh_j^{-2k}|\zeta_j|^2$. This is finite for some $k\ge1$. Let $a(\zeta)=\sum_j\overline{\zeta_j}\,a_j$. For the point $\x$ let $\zeta_\x=\omega^{-1/2}\delta_\x$, that is,
+\[
+\hat\zeta_\x(\p)=\frac{\omega^{-1/2}}{(2\pi\hbar)^{3/2}}\,e^{\frac{\p\cdot\x}{\imath\hbar}} .
+\]
+Then $\varphi(\x)$ is formally $\Phi(\zeta_\x)$. The norm $\|\zeta_\x\|$ is infinite, since $\int d^3p/\omega$ is.
+
+\begin{proposition}[The field at a point]\label{prop:point}
+Let $m>0$.
+\begin{enumerate}
+\item If $\|h^{-k}\zeta\|$ is finite, the series $a(\zeta)\psi$ converges in $V$ for $\psi\in V$, and
+\begin{equation}\label{eq:azeta}
+\|a(\zeta)\psi\|\le\|h^{-k}\zeta\|\,\|D^k\psi\|\qquad\chk .
+\end{equation}
+\item For $\rho=\sum_ip_i\rho_{\psi_i}\in\Dens(V)$ let
+\[
+\varphi_\rho(\x)=\sqrt{2\hbar}\;\mathrm{Re}\sum_ip_i\bk{\psi_i}{a(\zeta_\x)\psi_i} .
+\]
+This is a statistical quantity on $\Dens(V)$ for every $\x$. It is a smooth function of $\x$, bounded together with all its derivatives, and $E[\varphi(g)|\rho]=\int g(\x)\,\varphi_\rho(\x)\,d^3x$ for real $g\in\Sch$. Moreover
+\begin{equation}\label{eq:pointbound}
+|\varphi_\rho(\x)|\le\frac{E\big[\dG\big((\hbar\omega)^3\big)\big|\rho\big]^{1/2}}{\sqrt{4\pi\hbar\,mc^5}}\qquad\chk .
+\end{equation}
+\item There is no observable $A$ on $V$ with $\varphi_\rho(\x)=E[A|\rho]$ for all $\rho\in\Dens(V)$. If the outcomes of a measurement have the mean $\varphi_\rho(\x)$ on every ensemble $\rho$ over $V$, then their mean square is infinite on every ensemble over $V$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By the Cauchy--Schwarz inequality
+\[
+\sum_j|\zeta_j|\,\|a_j\psi\|\le\|h^{-k}\zeta\|\,\Big(\sum_jh_j^{2k}\,\|a_j\psi\|^2\Big)^{1/2}=\|h^{-k}\zeta\|\,\bk\psi{\dG(h^{2k})\psi}^{1/2} ,
+\]
+and $\dG(h^{2k})\le D^{2k}$ by \eqref{eq:noD}. Since $D^ra_j\psi=a_j(D-h_j)^r\psi$ and $0\le D-h_j\le D$ on the states with a particle in the mode $j$, we have $\|D^ra_j\psi\|\le\|a_jD^r\psi\|$. So the same estimate with $D^r\psi$ in place of $\psi$ shows that the series converges in $V$.
+
+(2) By (1), $|\varphi_\rho(\x)|\le\sqrt{2\hbar}\,\|h^{-k}\zeta_\x\|\sum_ip_i\|\psi_i\|\,\|D^k\psi_i\|$, which is at most a multiple of $1+E[D^{2k}|\rho]$. The map $\rho\mapsto\varphi_\rho(\x)$ respects mixing, so it is a statistical quantity by \cite[Thm.~2]{QM3op2}. The estimate in (1) holds also for the multiplication operator $b=(\hbar\omega)^s$ in place of $h^k$:
+$\|a(\zeta)\psi\|\le\|b^{-1}\zeta\|\,\bk\psi{\dG(b^2)\psi}^{1/2}$. For $s=\frac32$
+\[
+\|(\hbar\omega)^{-3/2}\zeta_\x\|^2=\frac\hbar{(2\pi\hbar)^3}\int\frac{d^3p}{(c^2\p^2+m^2c^4)^2}=\frac\hbar{(2\pi\hbar)^3}\,\frac{\pi^2}{mc^5}=\frac1{8\pi\hbar^2mc^5}\qquad\chk .
+\]
+With $\sum_ip_i\|\psi_i\|\,\|a(\zeta_\x)\psi_i\|\le(\sum_ip_i\|a(\zeta_\x)\psi_i\|^2)^{1/2}$ this gives \eqref{eq:pointbound}. The coherent states of $f=(\hbar\omega)^{-3}\zeta_\x$, cut off at large momenta, come arbitrarily close to equality \chk. A derivative with respect to $\x$ multiplies $\hat\zeta_\x$ by a component of $\p/\imath\hbar$. For large $s$ the norm $\|(\hbar\omega)^{-s}\zeta_\x\|$ stays finite with any number of such factors and does not depend on $\x$, and the difference quotients converge in it.
+So $\varphi_\rho$ is smooth and its derivatives are bounded. Finally $\int g(\x)\,\zeta_\x\,d^3x=\omega^{-1/2}g$, and $\varphi(g)=\Phi(\omega^{-1/2}g)$.
+
+(3) Suppose that for some $\psi\neq0$ in $V$ there is a number $c$ with
+\[
+|b(\chi,\psi)|\le c\,\|\chi\|\quad\text{for all }\chi\in V,\qquad b(\chi,\psi)=\sqrt{\tfrac\hbar2}\,\big(\bk\chi{a(\zeta_\x)\psi}+\bk{a(\zeta_\x)\chi}\psi\big) .
+\]
+$b$ is the form of the statistical quantity $\varphi_\rho(\x)$. The first term is bounded by a multiple of $\|\chi\|$, so the second is too: $|\bk{a(\zeta_\x)\chi}\psi|\le c'\|\chi\|$. Let $P_M$ be the projector on the states without particles in the modes $j>M$, and $\zeta^M=\sum_{j\le M}\zeta_je_j$ with $\zeta=\zeta_\x$. Take $\chi=a^\dagger(\zeta^M)P_M\psi$. This state is in $V$ and
+$P_M\chi=\chi$, so $a(\zeta_\x)\chi=a(\zeta^M)\chi$, and this has no particles in the modes $j>M$ either. Hence $\bk{a(\zeta_\x)\chi}\psi=\bk{a(\zeta^M)\chi}{P_M\psi}=\|\chi\|^2$, and $\|\chi\|\le c'$. But by \eqref{eq:afbound} $\|\chi\|\ge\|\zeta^M\|\,\|P_M\psi\|$ \chk. For $M\to\infty$ the second factor tends to $\|\psi\|$ and the first to $\|\zeta_\x\|=\infty$. This is a contradiction.
+
+By \cite[Thm.~8]{QM3op2} a statistical quantity is given by an observable on $V$ if and only if its form has such a bound for every $\psi\in V$. This proves the first statement. In the proof of that theorem the bound for a single $\psi$ follows if a measurement with this mean has a finite mean square on the ensemble $\rho_\psi$ alone. So the mean square is infinite on every $\rho_\psi$ with $\psi\in V$, and on every
+ensemble that contains such a state.
+\end{proof}
+
+\paragraph{Meaning.} $\varphi_\rho(\x)$ is the classical field that belongs to the ensemble. It has a value at every point, and this value can be verified to every finite precision. What does not exist is a measurement of the value with a finite spread. This is stronger than for the density of positions at a point \cite[Prop.~10]{QM3op2}, where the spread is infinite only if the density is not zero. Here it is infinite also in the
+vacuum, where $\varphi_\rho=0$.
+
+An apparatus of the size $\epsilon$ shows the same. Let $g_\epsilon$ be the normalized Gaussian weight with the width $\epsilon$ around $\x$. The mean of $\varphi(g_\epsilon)$ differs from $\varphi_\rho(\x)$ by about $\frac{\epsilon^2}2\nabla^2\varphi_\rho(\x)$. In the vacuum its mean square is
+\begin{equation}\label{eq:vacuum}
+\bk\Omega{\varphi(g_\epsilon)^2\,\Omega}=\frac\hbar2\,\|\omega^{-1/2}g_\epsilon\|^2\approx\frac\hbar{8\pi^2c\,\epsilon^2}\qquad\text{for }\epsilon\ll\frac\hbar{mc}\qquad\chk ,
+\end{equation}
+and in every other ensemble over $V$ it differs from this by an amount that stays bounded for $\epsilon\to0$, by (1). So for a precision $\delta$ one has to choose $\epsilon$ proportional to $\delta^{1/2}$, and the number of preparations that is needed grows like $1/(\epsilon^2\delta^2)$, that is, like $\delta^{-3}$ and not like $\delta^{-2}$. For the density of positions in one dimension the power is
+$\frac52$ \cite[Ex.~11]{QM3op2}.
+
+The spread appears only if the measurement is sharp in space and in time. An average over space at one time is enough to avoid it, as $\varphi(g)$ shows. An average over time at one point is enough too. With a weight $\chi\in\Sch(\R)$ it is an observable on $V$: in place of $\hat\zeta_\x$ there is $\hat\zeta_\x(\p)\int\chi(t)e^{\imath\omega t}dt$, and for $m>0$ this is a function in $\Sch$. A general form of this is in \cite[Thm.~7.5]{BSZ}.
+
+By (1) products $a(\zeta)a(\zeta')\psi$ are in $V$ too. So the averages of the products of fields at a point in normal order, with all $a^\dagger$ to the left of all $a$, are statistical quantities on $\Dens(V)$. For example the average of $\varphi(\x)^2$ in normal order in the state $\psi$ is $\hbar\,\big(\mathrm{Re}\bk\psi{a(\zeta_\x)^2\psi}+\|a(\zeta_\x)\psi\|^2\big)$. The density of the energy above the vacuum is of this kind.
+
 \section{What is settled and what is not}\label{sec:settled}
 
 \paragraph{Settled.} The fields alone do not give finite entropy (Corollary~\ref{cor:fields}, Proposition~\ref{prop:alone}). With $D$ they define a quantum vector space, the first example of a field in this framework (Proposition~\ref{prop:V}). It can be described without $D$ (Proposition~\ref{prop:intrinsic}). Its ensembles have a finite entropy
 with an explicit bound (Theorem~\ref{thm:entropy}), and form an ensemble space (Corollary~\ref{cor:ensembles}). The reason is a property of one particle (Theorem~\ref{thm:second}). For $m>0$ the fields at a fixed time and the energy act on $V$ (Proposition~\ref{prop:time}).
-The count condition fails for $V$ and holds for the smaller space $V_G$ (Theorems~\ref{thm:nopower} and~\ref{thm:power}). $V_G$ has the eigenstates of the field, $V$ does not (Theorem~\ref{thm:eigenfields}).
+The count condition fails for $V$ and holds for the smaller space $V_G$ (Theorems~\ref{thm:nopower} and~\ref{thm:power}). $V_G$ has the eigenstates of the field, $V$ does not (Theorem~\ref{thm:eigenfields}). Both spaces are the same at all times and in all inertial frames \cite{QF1op1}. Both are completions of
+Wightman's domain, which by itself does not determine the space (Proposition~\ref{prop:wightman}). The energy cannot replace $D$ (Proposition~\ref{prop:VH}). The field at a point is a statistical quantity with infinite spread (Proposition~\ref{prop:point}).
 
-\paragraph{Not treated yet.}
+\paragraph{Consequences for the companion notes.}
 \begin{enumerate}
-\item \emph{Time evolution and frames.} $H$ maps $V$ to $V$ and $V_G$ to $V_G$. This does not yet say that the evolution generated by $H$ does. The same question arises for the Poincar\'e group and the field translations.
-\item \emph{Comparison} with the domains used in quantum field theory.
+\item \cite{QM2}: for countably many commuting generators the count condition cannot be replaced by finite entropy (Theorem~\ref{thm:eigenfields}(2)).
+\item \cite{QM3op1}: its third open item asks whether $V$ should be invariant under the groups of the defining observables. Here it is, and also under groups whose generators are not polynomials of them \cite{QF1op1}.
+\item \cite{QM3op2}: the field at a point is a second example, next to the density of positions, of a statistical quantity that has no operator. It is the first for which the spread is infinite on every ensemble.
 \end{enumerate}
 
 \paragraph{Open.}
 \begin{enumerate}
-\item \emph{Which space.} The assumptions of the book that are used here admit both $V$ and $V_G$. A requirement that every state with finite moments of $D$ can be prepared excludes $V_G$. A requirement that the values of all fields together have amplitudes excludes $V$ and admits $V_G$. Whether the book implies one of them is open.
+\item \emph{Which space.} The assumptions of the book that are used here admit both $V$ and $V_G$. A requirement that every state with finite moments of $D$ can be prepared excludes $V_G$. A requirement that the values of all fields together have amplitudes excludes $V$ and admits $V_G$. Whether the book implies one of them is open. The time evolution and the changes of frame do not decide it.
 \item \emph{Eigenstates and entropy.} Does \cite[Thm.~4]{QM2} hold for finitely many commuting generators if the count condition is replaced by finite entropy?
+\item \emph{A part of the field.} $V$ describes the whole field. Which ensembles describe the fields in a bounded region of space, and do they have a finite entropy? The conditions of \cite{HaagSwieca,BuchholzWichmann} refer to this case.
+\item \emph{Other fields.} The massless field, for which $V$ is not preserved in time, and fields with interaction are discussed in \cite{QF1op1}. For particles that obey the exclusion principle every $n_j$ is $0$ or $1$. Then the sum over the occupation numbers in \eqref{eq:Z} has fewer terms, so \eqref{eq:S} still holds if the spin of the particles has a fixed direction. What the defining observables are in this case we have not
+  worked out.
 \end{enumerate}
+
+\paragraph{Suggestion for the book.} Use the free field as the example of a quantum vector space with countably many defining observables. The defining observables are the amplitudes $\Phi_j$, $\Pi_j$ of the modes, and one observable that limits the number, the momenta and the positions of the particles together. The example shows that the last one cannot be omitted, and that
+finite entropy is a requirement of its own, which neither the commutation relations nor the energy guarantee.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
 \bibitem{BSZ} J.~C.~Baez, I.~E.~Segal and Z.~Zhou, \emph{Introduction to Algebraic and Constructive Quantum Field Theory}, Princeton University Press (1992).
+\bibitem{BLT} N.~N.~Bogolubov, A.~A.~Logunov and I.~T.~Todorov, \emph{Introduction to Axiomatic Quantum Field Theory}, Benjamin, Reading (1975).
+\bibitem{BuchholzWichmann} D.~Buchholz and E.~H.~Wichmann, \emph{Causal independence and the energy-level density of states in local quantum field theory}, Commun. Math. Phys. \textbf{106} (1986) 321--344. Numbering as in the preprint DESY 86-011.
 \bibitem{Derezinski} J.~Derezi\'nski, \emph{Introduction to representations of the canonical commutation and anticommutation relations}, arXiv:math-ph/0511030 (2005).
+\bibitem{FredenhagenHertel} K.~Fredenhagen and J.~Hertel, \emph{Local algebras of observables and pointlike localized fields}, Commun. Math. Phys. \textbf{80} (1981) 555--561.
+\bibitem{Grossmann} A.~Grossmann, \emph{Fields at a point}, Commun. Math. Phys. \textbf{4} (1967) 203--216.
+\bibitem{HaagSwieca} R.~Haag and J.~A.~Swieca, \emph{When does a quantum field theory describe particles?}, Commun. Math. Phys. \textbf{1} (1965) 308--320.
 \bibitem{KMP1} P.~Kristensen, L.~Mejlbo and E.~Thue Poulsen, \emph{Tempered distributions in infinitely many dimensions I. Canonical field operators}, Commun. Math. Phys. \textbf{1} (1965) 175--214.
 \bibitem{KuoPotthoffStreit} H.-H.~Kuo, J.~Potthoff and L.~Streit, \emph{A characterization of white noise test functionals}, Nagoya Math. J. \textbf{121} (1991) 185--194.
 \bibitem{MeiseVogt} R.~Meise and D.~Vogt, \emph{Introduction to Functional Analysis}, Clarendon Press, Oxford (1997).
+\bibitem{NSZ} K.-H.~Neeb, H.~Salmasian and C.~Zellner, \emph{Smoothing operators and $C^*$-algebras for infinite dimensional Lie groups}, arXiv:1505.02659v2 (2017).
 \bibitem{Nelson1959} E.~Nelson, \emph{Analytic vectors}, Ann. of Math. \textbf{70} (1959) 572--615.
 \bibitem{NewtonWigner} T.~D.~Newton and E.~P.~Wigner, \emph{Localized states for elementary systems}, Rev. Mod. Phys. \textbf{21} (1949) 400--406.
 \bibitem{Obata} N.~Obata, \emph{White noise delta functions and continuous version theorem}, Nagoya Math. J. \textbf{129} (1993) 1--22.
+\bibitem{QF1op1} R.~Stephan, \emph{The free massive scalar field: time evolution and changes of frame},
+  \texttt{book-problems/QF1/QF1-op1.tex} in this repository (2026).
 \bibitem{QM2} R.~Stephan, \emph{The spectral theorem on Fréchet spaces}, note on the open problem
   \lbl{rp-qm-spectralTheoremFrechet}, \texttt{book-problems/QM2.tex} in this repository (2026).
 \bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem
   \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3/QM3.tex} in this repository (2026).
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of
   \cite{QM3}, \texttt{book-problems/QM3/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op2} R.~Stephan, \emph{Statistical quantities and observables}, note on the second open item of
+  \cite{QM3}, \texttt{book-problems/QM3/QM3-op2.tex} in this repository (2026).
 \bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third open item of
   \cite{QM3}, \texttt{book-problems/QM3/QM3-op3.tex} in this repository (2026).
 \bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics

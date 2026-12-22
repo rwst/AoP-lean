@@ -542,4 +542,96 @@ for _ in range(3):
     assert same(back, Pi(0, v))
 print('ok   i^N Phi_j i^-N = Pi_j')
 
+# ------------------------------------------------------------------ Wightman's domain, the field at a point
+# a(w) on a product of creation operators; ||a^+(f) psi||^2 = ||a(f) psi||^2 + ||f||^2 ||psi||^2 (exact)
+def up_f(f, v):
+    return add(*[scale(c, up(j, v)) for j, c in enumerate(f)])
+
+
+def down_f(f, v):
+    return add(*[scale(c, down(j, v)) for j, c in enumerate(f)])
+
+
+def nrm2(v):
+    return sum(c**2*math.prod(math.factorial(nj) for nj in n) for n, c in v.items())
+
+
+def rand_real(m):
+    return {tuple(random.randint(0, 3) for _ in range(m)): Fraction(random.randint(-9, 9), 4) for _ in range(6)}
+
+
+vac = {(0, 0, 0): 1}
+for _ in range(20):
+    fs = [[random.randint(-3, 3) for _ in range(3)] for _ in range(4)]
+    w = [random.randint(-3, 3) for _ in range(3)]
+    prod = vac
+    for f in fs:
+        prod = up_f(f, prod)
+    rhs = {}
+    for i in range(4):
+        q = vac
+        for i1 in range(4):
+            if i1 != i:
+                q = up_f(fs[i1], q)
+        rhs = add(rhs, scale(sum(z*y for z, y in zip(w, fs[i])), q))
+    assert same(down_f(w, prod), rhs)
+    v = rand_real(3)
+    assert nrm2(up_f(w, v)) == nrm2(down_f(w, v)) + sum(z*z for z in w)*nrm2(v)
+    # ||a(zeta) psi||^2 <= ||h^-k zeta||^2 ||D^k psi||^2
+    lv = (3, 5, 7)
+    for k in (1, 2, 3):
+        Dk = {n: c*sum(hj*nj for hj, nj in zip(lv, n))**k for n, c in v.items()}
+        assert nrm2(down_f(w, v)) <= sum(Fraction(z*z, hj**(2*k)) for z, hj in zip(w, lv))*nrm2(Dk)
+print('ok   a(w) on products; ||a^+(f) psi||; ||a(zeta) psi|| <= ||h^-k zeta|| ||D^k psi||')
+
+# the constant of the bound for the mean field at a point: int d^3p/(c^2p^2+m^2c^4)^2 = pi^2/(m c^5)
+P_, m_, c_ = sp.symbols('p m c', positive=True)
+J4 = sp.integrate(4*sp.pi*sp.Symbol('q', positive=True)**2/(1 + sp.Symbol('q', positive=True)**2)**2,
+                  (sp.Symbol('q', positive=True), 0, sp.oo))
+J4 = sp.simplify(J4*(m_*c_)**3/(m_*c_**2)**4)          # p = m c q
+assert sp.simplify(J4 - sp.pi**2/(m_*c_**5)) == 0
+nz = hb/(2*sp.pi*hb)**3*J4                              # ||(hbar w)^(-3/2) zeta_x||^2
+assert sp.simplify(nz - 1/(8*sp.pi*hb**2*m_*c_**5)) == 0
+assert sp.simplify(2*hb*nz - 1/(4*sp.pi*hb*m_*c_**5)) == 0
+# coherent states with f = E^-3 zeta_0, cut off at large p: mean field at 0 and the bound (hbar = m = c = 1).
+# The ratio tends to 1, so the constant is the best one (numerical)
+for cut in (5, 50, 500):
+    A3 = mp.quad(lambda q: 4*mp.pi*q**2/(1 + q**2)**2, [0, 1, 5, cut])/(2*mp.pi)**3
+    mean = mp.sqrt(2)*A3                                # sqrt(2 hbar) <zeta, f>,  <f, E^3 f> = A3
+    bound = mp.sqrt(A3)/mp.sqrt(4*mp.pi)
+    assert mean <= bound
+    last = mean/bound
+assert 0.99 < last < 1
+# a Gaussian one-particle function (numerical)
+for wd in (0.3, 1, 3):
+    g_ = lambda q: mp.exp(-wd**2*q**2/2)
+    mean = mp.sqrt(2)*mp.quad(lambda q: 4*mp.pi*q**2*(1 + q**2)**-0.25*g_(q), [0, 1/wd, 30/wd])/(2*mp.pi)**1.5
+    e3 = mp.quad(lambda q: 4*mp.pi*q**2*(1 + q**2)**1.5*g_(q)**2, [0, 1/wd, 30/wd])
+    assert mean <= mp.sqrt(e3/(4*mp.pi))
+print('ok   |phi_rho(x)| <= (4 pi hbar m c^5)^(-1/2) E[dGamma((hbar w)^3)]^(1/2), sharp constant')
+
+# ||zeta_x|| is infinite: int_{p<L} d^3p/w grows like L^2; vacuum mean square of phi(g_eps) (numerical, hbar=m=c=1)
+def cutn(L):
+    return mp.quad(lambda q: 4*mp.pi*q**2/mp.sqrt(1 + q**2), [0, 1, L])/(2*mp.pi)**3
+
+
+assert 3.9 < cutn(200)/cutn(100) < 4.1
+rat = []
+for eps in (mp.mpf('0.1'), mp.mpf('0.01'), mp.mpf('0.001')):
+    val = mp.quad(lambda q: 4*mp.pi*q**2/mp.sqrt(1 + q**2)*mp.exp(-eps**2*q**2), [0, 1, 1/eps, 12/eps])/(2*mp.pi)**3/2
+    rat.append(val*8*mp.pi**2*eps**2)
+assert abs(rat[2] - 1) < 1e-4 and abs(rat[2] - 1) < abs(rat[1] - 1) < abs(rat[0] - 1)
+print('ok   vacuum mean square of phi(g_eps): ratio to hbar/(8 pi^2 c eps^2) =', [mp.nstr(z, 6) for z in rat])
+
+# hot gas in a ball (r = hbar = c = k_B T = 1): entropy, and the bound by X and P
+vol = 4*mp.pi/3
+bose = [vol/(2*mp.pi**2)*mp.quad(lambda q: q**k/mp.expm1(q), [0, 1, 10, 80]) for k in (2, 3, 4)]   # N, E, P
+logZg = -vol/(2*mp.pi**2)*mp.quad(lambda q: q**2*mp.log(-mp.expm1(-q)), [0, 1, 10, 80])
+assert abs(bose[1] - 3*logZg) < 1e-12
+Sg = (bose[1] + logZg)/bose[1]**0.75
+Xg = bose[0]*mp.mpf(3)/5                                # mean square distance 3/5 r^2 in the ball
+Bg = mp.mpf(4)/3*(mp.pi**4/240)**0.25*2**0.75*mp.sqrt(Xg*bose[2])**0.75/bose[1]**0.75
+assert abs(Sg - 1.4446) < 5e-5 and abs(Bg - 1.6849) < 5e-5 and abs(Bg/Sg - 1.166) < 5e-4
+print('ok   hot gas in a ball: S = 1.4446 (rE/hbar c)^(3/4), bound 1.6849, ratio', mp.nstr(Bg/Sg, 5))
+
 print('all checks passed')
