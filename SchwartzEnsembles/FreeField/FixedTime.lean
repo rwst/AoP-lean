@@ -28,8 +28,8 @@ is bijective. Lengths are in units of the length `ℓ` in `h = ℓ² p²/ħ² + 
 
 `φ(g)` and `π(g)` are observables on `V`: symmetric, continuous, and with self-adjoint closure. The
 frequencies cancel in the commutator, `[φ(g), π(g')] = iħ ∫ g g' d³x`. This is the first equation
-of (16) of the note. The two others contain the energy `H = dΓ(ħω)` of the field, which is not
-diagonal in the modes and is not in the mode model. Their content for one particle is
+of (16) of the note. The two others contain the energy `H = dΓ(ħω)` of the field and are proved in
+`SchwartzEnsembles.FreeField.FieldDynamics`. Their content for one particle is
 `ω² g = -c² ∇² g + (m c²/ħ)² g` (`omegaPos_two`).
 
 ## Main definitions

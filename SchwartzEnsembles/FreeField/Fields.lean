@@ -75,7 +75,7 @@ private lemma commutator_ladder {a b a' b' : Module.End ℂ W} {z w s : ℂ}
     module
   rw [h5, h1, h2, h3, h4, sub_self, sub_self, add_zero, add_zero, ← sub_smul, smul_smul]
 
-private lemma commutator_sum {a b a' b' d : Module.End ℂ W} {s : ℂ} (h1 : a * d - d * a = a')
+lemma commutator_sum {a b a' b' d : Module.End ℂ W} {s : ℂ} (h1 : a * d - d * a = a')
     (h2 : d * b - b * d = b') : (s • (a + b)) * d - d * (s • (a + b)) =
       I • ((-I * s) • (a' - b')) := by
   have h3 : I * (-I * s) = s := by rw [← mul_assoc, mul_neg, I_mul_I, neg_neg, one_mul]
