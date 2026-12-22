@@ -1,0 +1,880 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\ens}[1][e]{\mathsf{#1}}
+\newcommand{\Ens}{\mathcal{E}}
+\newcommand{\ortho}{\perp}
+\newcommand{\pk}[1]{\mathbin{+_{#1}}}
+\newcommand{\chk}{\emph{(checked)}}
+\newcommand{\tauS}{\tau_{S}}
+\newcommand{\mean}[1]{\langle N\rangle_{#1}}
+
+\title{The mixing distance in reducible ensemble spaces}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The mixing distance $D$ of the completeness note \cite{ES4} is the least amount of other
+preparations, relative to the ensembles themselves, that must be mixed into two ensembles to
+make them the same ensemble. The note \cite{ES4op1} showed that $D$ need not be continuous for
+the topology $\tau$ of an ensemble space, and left open whether it is continuous in every
+reducible ensemble space, the candidate of the book \emph{Assumptions of Physics} for
+classical systems. We answer this in the book's framework. It is not. A source
+that reaches countably many sites with finite resolution and with a bounded mean cost gives a
+reducible ensemble space. It is a part of the discrete classical space, with the standard
+entropy and topology, and it is mixture complete. In it a preparation with a rare and costly
+outcome converges to the same preparation without that outcome, although half of the budget is
+spent on the difference and no dilution weaker than one to two hides it. So reducibility gives
+neither the continuity of $D$ nor a Pinsker-type inequality. What the axioms do give is a bound
+for every yes/no question that two preparations answer by themselves: the mixing entropy of the
+preparations is at least that of the two answers, and the mixing distance is at least the
+difference of the probabilities of ``yes''. In particular mutually exclusive preparations have
+the mixing distance one. Hence $D$ is continuous, with the same
+inequality $MS\ge1-I(\frac{1+D}2)$ as in the standard cases, whenever the difference of two
+ensembles can be split off by such a question. This is so in every reducible ensemble space of
+probability distributions that is closed under selection on the outcome, and there the
+inequality is equivalent to ``separate ensembles are orthogonal''. In the example the costly
+outcome cannot be selected, because it is not a preparation on its own. A compact reducible
+ensemble space is a finite classical one.
+\end{abstract}
+
+\section{The question and the answer}
+
+The book takes the topology $\tau$ of an ensemble space to be the one of the verifiable
+statements about a preparation. The completeness note \cite{ES4} adds the mixing distance
+$D(\ens[a],\ens[b])$, the least dilution that hides the difference between $\ens[a]$ and
+$\ens[b]$, which is defined by mixing alone. The note \cite{ES4op1} showed that $D$ need not be
+continuous for $\tau$: there are ensemble spaces in which experimentally close preparations
+are not close for $D$. None of its examples is reducible. The book calls an ensemble space
+reducible if every decomposable ensemble is a mixture of two separate ensembles and separate
+ensembles are orthogonal (\lbl{pm-es-reducibility}); this is its candidate for the
+classical case. In a reducible space, ensembles that converge to $\ens[a]$ eventually have a
+component in common with $\ens[a]$ \cite[Prop.~10]{ES4op1}. The first open item of
+\cite{ES4op1} asked: \emph{is $D$ continuous for $\tau$ in every reducible ensemble space?} It
+added that continuity would follow from a Pinsker-type inequality $MS\ge\psi(D)$ for reducible
+spaces, the other half of the first open item of \cite{ES4}.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{No.} There is a part of the discrete classical ensemble space, closed under mixing,
+  with the standard entropy and topology, that is reducible and mixture complete and contains
+  ensembles $\ens[a]_n\to\ens[a]$ in $\tau$ with $D(\ens[a]_n,\ens[a])\to\frac12$
+  (Example~\ref{ex:budget}). Its mixing distance is known in closed form. It becomes continuous
+  when the topology is refined by one quantity, the mean cost.
+\item \emph{No Pinsker-type inequality.} In the example $MS(\ens[a]_n,\ens[a])\to0$. So
+  reducibility does not imply $MS\ge\psi(D)$ for any increasing $\psi$ that is positive on
+  $(0,1]$.
+\item \emph{What reducibility lacks.} It provides some common component and some decomposition
+  into mutually exclusive parts. It does not provide the part of a preparation that carries its
+  difference from another one. In the example that part is a single costly outcome, which is
+  not an ensemble (Section~\ref{sec:meaning}).
+\item \emph{What the axioms give.} If two ensembles are split by one yes/no question into
+  mutually exclusive parts, with probabilities $\alpha$ and $\beta$ of ``yes'', then
+  $MS\ge I(\frac{\alpha+\beta}2)-\frac12I(\alpha)-\frac12I(\beta)\ge1-I(\frac{1+|\alpha-\beta|}2)$
+  and $D\ge|\alpha-\beta|$, in every ensemble space (Theorem~\ref{thm:split},
+  Proposition~\ref{prop:parts}). In particular orthogonal ensembles have $D=1$.
+\item \emph{When $D$ is continuous.} If every pair of ensembles has such a split that also
+  separates the surplus of one from the surplus of the other, then $D=\alpha-\beta$,
+  $MS\ge1-I(\frac{1+D}2)$, the inequality of the standard cases, and $D$ is continuous
+  (Theorem~\ref{thm:sep}). This holds
+  in every reducible ensemble space of probability distributions that is closed under
+  selection on the outcome, whatever its entropy and topology; there $D$ is the total variation
+  distance, and the inequality is equivalent to ``separate ensembles are orthogonal''
+  (Theorem~\ref{thm:face}, Corollary~\ref{cor:equiv}).
+\item \emph{Compact spaces.} A compact reducible ensemble space is a simplex with finitely many
+  pairwise orthogonal extreme points, a finite classical space up to the entropies of the
+  extreme points (Proposition~\ref{prop:compact}). So the example cannot be made compact.
+\end{enumerate}
+Every formula marked \chk{} is verified by \texttt{ES4-op1-op1-check.py}: identities in exact
+arithmetic, inequalities between logarithms at 50 decimal digits.
+
+\section{Notation, units, and what is used}
+
+We use the conventions of the chapter \emph{Ensemble spaces} and of \cite{ES4,ES4op1}.
+Ensembles are $\ens,\ens[a],\ens[b],\ens[x],\dots\in\Ens$; $p\ens[a]+\bar p\ens[b]$ is a
+mixture, $\bar p=1-p$. Logarithms are in base two and entropies are in bits.
+$\ens[a]\ortho\ens[b]$ means orthogonal (mutually exclusive); \emph{separate} means without a
+common component. $\ens[a]\pk k\ens[c]=\tfrac1{1+k}\ens[a]+\tfrac k{1+k}\ens[c]$ is the mixture
+of $\ens[a]$ and $\ens[c]$ in the proportion $1:k$.
+\begin{table}[t]
+\centering
+\begin{tabular}{>{$}l<{$}p{9.6cm}l}
+\hline
+\text{symbol} & physical meaning & units\\
+\hline
+\ens[a],\ens[b],\ens[x],\dots & ensemble: all outputs of a preparation procedure & --\\
+p,\ \kappa,\ \lambda,\ k & mixing coefficient & 1\\
+\tau & topology of $\Ens$: the verifiable statements & --\\
+D(\ens[a],\ens[b]) & mixing distance: least relative amount of other preparations that
+  makes $\ens[a]$ and $\ens[b]$ the same ensemble & 1, in $[0,1]$\\
+S(\ens) & entropy: variability of the instances of $\ens$ & bit\\
+I(p),\ H(q) & entropy of the random selection with probabilities $(p,\bar p)$, or $(q_i)$
+  & bit\\
+MS(\ens[a],\ens[b]) & mixing entropy, increase of $S$ in the equal mixture & bit, in $[0,1]$\\
+\psi(u) & $1-I(\frac{1+u}2)$: least mixing entropy of two preparations that a yes/no question
+  tells apart with a difference $u$ of the probabilities & bit\\
+\alpha,\ \beta & probabilities of ``yes'' for two ensembles in a common split & 1\\
+X,\ G,\ B & the sites (outcomes); the free sites; the costly sites $b_1,b_2,\dots$
+  (Example~\ref{ex:budget}) & --\\
+\ens[x](i),\ \ens[x](A) & probability that $\ens[x]$ gives outcome $i$; an outcome in the set
+  $A$ & 1\\
+\ens[x]|_A & $\ens[x]$ with only the instances kept whose outcome is in $A$ & --\\
+N_i & cost of a run with outcome $i$, for instance an energy, in units of the budget & 1\\
+\mean{\ens[x]} & mean cost of $\ens[x]$: the fraction of the budget that it uses & 1\\
+\mean{u} & $\sum_iN_iu(i)$ for a non-negative function $u$ on $X$: cost carried by $u$ & 1\\
+\varepsilon_n & $2^{-n-1}$: probability of the costly outcome $b_n$ in $\ens[a]_n$ & 1\\
+T & total variation distance of two distributions & 1\\
+\hline
+\end{tabular}
+\end{table}
+The table lists the symbols. For a real function $w$ on $X$, $w^+=\max(w,0)$ and $w^-=\max(-w,0)$ are its positive and
+negative parts.
+
+\paragraph{From the book.} The axioms of ensemble, mixture and entropy. The axiom of entropy
+includes that mixtures preserve orthogonality: $\ens[a]\ortho\ens[b]$ and
+$\ens[a]\ortho\ens[c]$ if and only if $\ens[a]\ortho p\ens[b]+\bar p\ens[c]$, for $p\in(0,1)$
+(\lbl{pm-es-axiomEntropy}). Orthogonal ensembles are separate (\lbl{pm-es-orthoProps}). The
+mixing entropy is continuous for $\tau$ in both arguments, vanishes only for equal ensembles
+and equals one bit exactly for orthogonal ensembles. A component of $\ens[a]$ is an ensemble
+$\ens[c]$ with $\ens[a]=p\ens[c]+\bar p\ens[d]$ for some $p\in(0,1]$ and $\ens[d]\in\Ens$. An
+ensemble is decomposable if it is a mixture, with a coefficient in $(0,1)$, of two distinct
+ensembles; otherwise it is an extreme point. Ensemble spaces are cancellative
+(\lbl{pm-es-ensembleSpaceCancellative}). In the classical spaces two ensembles are orthogonal
+if and only if their supports are disjoint.
+
+\paragraph{From the companion notes.}
+\begin{enumerate}
+\item[(V1)] $D$ is a metric on every ensemble space \cite[Def.~1, Cor.~5]{ES4}.
+\item[(V2)] \emph{Common components.}
+  $D(p\ens+\bar p\ens[c],\,p\ens+\bar p\ens[d])\le\bar p\,D(\ens[c],\ens[d])$
+  \cite[Prop.~2(c)]{ES4}.
+\item[(V3)] \emph{Tests.} If $F:\Ens\to[0,1]$ respects mixing (is affine), then
+  $|F(\ens[a])-F(\ens[b])|\le D(\ens[a],\ens[b])$ \cite[Prop.~2(e)]{ES4}. $F$ need not be
+  continuous. $D$ is the largest such difference \cite[Prop.~6]{ES4op1}.
+\item[(V4)] For pairwise orthogonal ensembles,
+  $S(\sum_iq_i\ens_i)=H(q)+\sum_iq_iS(\ens_i)$ \cite[Prop.~11]{ES4}.
+\item[(V5)] In the standard classical spaces $D$ is the total variation distance and
+  $\psi(D)\le MS\le D$ with $\psi(u)=1-I(\frac{1+u}2)$. $\psi$ is convex and increasing,
+  $\psi(0)=0$, $\psi(1)=1$ and $\psi(u)\ge\frac{u^2}{2\ln2}$ \cite[Prop.~16, 17]{ES4}.
+\item[(V6)] $\Ens$ is \emph{mixture complete} if every infinite mixture whose partial mixtures
+  have bounded entropy converges \cite[Def.~14]{ES4}. The discrete classical space is mixture
+  complete, and the limit of $\sum_jp_j\ens_j$ is the distribution
+  $i\mapsto\sum_jp_j\ens_j(i)$ \cite[Thm.~19]{ES4}.
+\item[(V7)] $D$ is continuous for $\tau$ if and only if $\ens[a]_n\to\ens[a]$ in $\tau$ implies
+  $D(\ens[a]_n,\ens[a])\to0$. This follows from
+  \[
+  \textbf{(P)}\qquad MS(\ens[a],\ens[b])\ge\psi\big(D(\ens[a],\ens[b])\big)\quad
+  \text{for an increasing }\psi\text{ with }\psi>0\text{ on }(0,1],
+  \]
+  and it implies that every bounded quantity that respects mixing is a statistical quantity
+  \cite[Prop.~7]{ES4op1}.
+\item[(V8)] \emph{Domination.} For $u>0$ and $0<\theta\le1$,
+  $-(\theta u)\log(\theta u)=\theta(-u\log u)+u(-\theta\log\theta)$ \chk. Hence a probability
+  distribution that is at most a multiple of one with finite entropy has finite entropy
+  \cite[proof of Prop.~16]{ES4}.
+\end{enumerate}
+
+\section{A reducible ensemble space in which the mixing distance is not continuous}
+\label{sec:ex}
+
+\begin{example}[Finite resolution and a budget]\label{ex:budget}
+Let $X$ be the set of rational numbers between $0$ and $1$. Let $G\subset X$ be the dyadic
+ones, $m/2^j$, and let $b_1,b_2,\dots$ be the others, in any order without repetition. Put
+$N_i=0$ for $i\in G$ and $N_{b_k}=2^k$. A subset of $X$ is \emph{open} if with each of its
+points it contains all rational numbers of some interval around it. In the discrete classical
+ensemble space over $X$, with the standard entropy and the topology $\tauS$, let $\Ens$ be the
+set of the ensembles $\ens[x]$ such that
+\begin{enumerate}
+\item[(R)] the set of the possible outcomes $\{i:\ens[x](i)>0\}$, the support, is open;
+\item[(C)] $\mean{\ens[x]}=\sum_iN_i\,\ens[x](i)<1$.
+\end{enumerate}
+With the entropy and the topology of the classical space, $\Ens$ satisfies the axioms of
+ensemble, mixture and entropy, and $S\ge0$. Moreover:
+\begin{enumerate}
+\item[(a)] every mixture of countably many ensembles of $\Ens$ that has finite entropy is in
+  $\Ens$, and $\Ens$ is mixture complete;
+\item[(b)] two ensembles of $\Ens$ are separate if and only if their supports are disjoint, that
+  is, if and only if they are orthogonal;
+\item[(c)] every ensemble of $\Ens$ is a mixture of two orthogonal ensembles of $\Ens$; there are
+  no extreme points. By (b) and (c), $\Ens$ is reducible;
+\item[(d)] for all $\ens[x],\ens[y]\in\Ens$, with $T$ their total variation distance,
+  \[
+  D(\ens[x],\ens[y])=\max\big\{T,\ \mean{(\ens[x]-\ens[y])^+},\ \mean{(\ens[x]-\ens[y])^-}\big\}
+  \qquad\chk;
+  \]
+\item[(e)] there are $\ens[a]_n\to\ens[a]$ in $\tau$ with
+  $D(\ens[a]_n,\ens[a])=\frac12\big(1-\frac3{10}4^{-n}\big)\to\frac12$ and
+  $MS(\ens[a]_n,\ens[a])\le2^{-n-1}$ \chk;
+\item[(f)] $D$ is continuous for the topology generated by $\tau$ and the quantity
+  $\mean{\cdot}$. With this topology $\Ens$ still satisfies the axioms and is reducible and
+  mixture complete.
+\end{enumerate}
+\end{example}
+
+\begin{proof}[Verification]
+\emph{The space.} $\mean{\cdot}$ respects mixing, and the support of a mixture with
+coefficient in $(0,1)$ is the union of the two supports. Unions of open sets are open. So
+$\Ens$ is closed under mixing. A subspace of a $\mathsf T_0$ second countable space is one,
+mixing restricted to $\Ens$ is continuous, and the conditions on the entropy, including that
+mixtures preserve orthogonality, quantify over ensembles and their mixtures, which stay in
+$\Ens$. Hence the axioms hold, as soon as $\Ens$ is not empty.
+
+\emph{Cheap ensembles.} Every non-empty open set $U$ contains infinitely many points of $G$,
+because the dyadic numbers are dense. Let $g_1,g_2,\dots$ be the points of $U\cap G$ and let
+$0<\delta\le1$. Put $r(g_j)=2^{-j}/Z$ and $r(b_k)=\delta\,4^{-k}/Z$ for $b_k\in U$, with
+$Z=1+\delta\sum_{b_k\in U}4^{-k}$, and $r=0$ outside $U$. Then $r$ is a probability
+distribution with support $U$ and
+$\mean r=\frac\delta Z\sum_{b_k\in U}2^k4^{-k}\le\delta$ \chk. Its entropy is finite: $-t\log t$
+increases on $[0,\frac1e]$, so the terms are at most $j2^{-j}$ for $j\ge2$ and $2k4^{-k}$. So
+\emph{for every non-empty open $U$ and every $\delta>0$ there is an ensemble of $\Ens$ with
+support $U$ and mean cost at most $\delta$.}
+
+(a) Let $\ens_j\in\Ens$, $p_j>0$, $\sum_jp_j=1$, and let $\ens[m]=\sum_jp_j\ens_j$ have
+finite entropy. Its support is the union of the supports, hence open, and
+$\mean{\ens[m]}=\sum_jp_j\mean{\ens_j}<\sum_jp_j=1$. So $\ens[m]\in\Ens$. If the partial
+mixtures of an infinite mixture have bounded entropy, they converge in the classical space to
+such an $\ens[m]$ (V6), hence in $\Ens$.
+
+(b) Ensembles with disjoint supports are orthogonal, and orthogonal ensembles are separate. Let
+the supports of $\ens[x],\ens[y]\in\Ens$ meet, in the set $O$. $O$ is open and not empty, so it
+contains points of $G$. Let $u=\min(\ens[x],\ens[y])$ on $O$ and $g=\sum_{i\in O\cap G}u(i)>0$.
+Put $\tilde c=u$ on $O\cap G$, $\tilde c(b_k)=w_k\,u(b_k)$ for $b_k\in O$ with
+$w_k=\min\{1,\ g/(2\cdot4^k\,u(b_k))\}$, and $\tilde c=0$ outside $O$. Then
+$\mean{\tilde c}\le\sum_k2^k\,g/(2\cdot4^k)\le\frac g2$ \chk. Let $Z=\sum_i\tilde c(i)\in[g,1]$
+and $\ens[c]=\tilde c/Z$. The support of $\ens[c]$ is $O$, $\mean{\ens[c]}\le\frac g{2Z}\le\frac12$,
+and $\ens[c]\le\ens[x]/Z$, so $\ens[c]$ has finite entropy (V8). Hence $\ens[c]\in\Ens$. Let
+$0<\kappa<\min\{Z,\ 1-\mean{\ens[x]},\ 1-\mean{\ens[y]}\}$ and
+$\ens[x]'=(\ens[x]-\kappa\ens[c])/(1-\kappa)$. Since $\kappa\ens[c]\le\frac\kappa Z\ens[x]$, the
+support of $\ens[x]'$ is that of $\ens[x]$, its entropy is finite, and
+\[
+\mean{\ens[x]'}=\frac{\mean{\ens[x]}-\kappa\mean{\ens[c]}}{1-\kappa}\le\frac{\mean{\ens[x]}}{1-\kappa}<1
+\qquad\chk.
+\]
+So $\ens[x]=\kappa\ens[c]+\bar\kappa\ens[x]'$ in $\Ens$, and in the same way
+$\ens[y]=\kappa\ens[c]+\bar\kappa\ens[y]'$: $\ens[c]$ is a common component. If the supports
+are disjoint, a common component would vanish everywhere.
+
+(c) Let $\ens[x]\in\Ens$ with support $U$. For $A\subseteq X$ let
+$\nu(A)=\sum_{i\in A}(1-N_i)\,\ens[x](i)$, the part of the unused budget that the outcomes in $A$
+account for. The series converges absolutely, $\nu(U)=1-\mean{\ens[x]}>0$, and for
+$\ens[x](A)>0$
+\[
+1-\mean{\ens[x]|_A}=\frac{\nu(A)}{\ens[x](A)}\qquad\chk,
+\]
+so the ensemble $\ens[x]|_A=\ens[x]1_A/\ens[x](A)$ satisfies (C) if and only if $\nu(A)>0$.
+Choose $g\in U\cap G$ with $\ens[x](g)<\frac12\nu(U)$; there are infinitely many points to
+choose from, and their probabilities tend to zero. Choose a finite set $\Phi\subset U$ outside
+of which $\sum_i|1-N_i|\,\ens[x](i)<\frac12\ens[x](g)$. Choose irrational numbers $r_1<g<r_2$ so
+close to $g$ that the set $J$ of the rational numbers between them lies in $U$ and contains no
+point of $\Phi$ other than $g$. Then $|\nu(J)-\ens[x](g)|<\frac12\ens[x](g)$, because $N_g=0$.
+So $0<\nu(J)<\frac32\ens[x](g)<\nu(U)$ and $\nu(U\setminus J)>0$. $J$ and $U\setminus J$ are
+open, since the end points of $J$ are not in $X$. Hence $\ens[x]|_J$ and
+$\ens[x]|_{U\setminus J}$ are in $\Ens$, with finite entropy by (V8), they are orthogonal, and
+$\ens[x]=\ens[x](J)\,\ens[x]|_J+\ens[x](U\setminus J)\,\ens[x]|_{U\setminus J}$.
+
+(d) Let $w=\ens[x]-\ens[y]\ne0$, $A=\{w>0\}$ and $A'=\{w<0\}$. The maps
+$\ens\mapsto\ens(A)$, $\ens\mapsto\mean{\ens1_A}$ and $\ens\mapsto\mean{\ens1_{A'}}$
+respect mixing and have values in $[0,1]$, the last two because of (C). The first two are
+larger at $\ens[x]$ than at $\ens[y]$ by $T$ and by $\mean{w^+}$, and the third is larger at
+$\ens[y]$ by $\mean{w^-}$ \chk. By (V3), $D$ is at least the maximum $M$ of the three numbers.
+Conversely $M\le1$, and if $M=1$ there is nothing to show. Let $M<k\le1$,
+$\rho=1-\frac Tk>0$, and let $U$ be the union of the two supports. Choose an ensemble
+$\ens[r]\in\Ens$ with support $U$ and $\rho\mean{\ens[r]}<1-\frac Mk$, and put
+\[
+\ens[d]=\tfrac1kw^++\rho\,\ens[r],\qquad\ens[c]=\tfrac1kw^-+\rho\,\ens[r].
+\]
+Both are probability distributions with support $U$, since $w^+$ and $w^-$ have the sum $T$.
+Their entropy is finite by (V8), since $\ens[d]\le\frac2k(\frac12\ens[x]+\frac12\ens[r])$.
+$\mean{\ens[d]}=\frac1k\mean{w^+}+\rho\mean{\ens[r]}<1$, and likewise for $\ens[c]$. So
+$\ens[c],\ens[d]\in\Ens$, and $k(\ens[d]-\ens[c])=w$ is
+$\ens[x]\pk k\ens[c]=\ens[y]\pk k\ens[d]$ \chk. Hence $D\le k$ for every $k>M$.
+
+(e) Let $g_1,g_2,\dots$ be the points of $G$ in any order. Let $\ens[a](g_j)=\frac9{10}2^{-j}$
+and $\ens[a](b_k)=\frac3{10}4^{-k}$. The probabilities add up to one, the support is $X$,
+$\mean{\ens[a]}=\frac3{10}$ and
+$S(\ens[a])=I(\frac1{10})+\frac95+\frac1{10}(\frac83-\log3)\approx2.377$ bits \chk. Let
+\[
+\ens[a]_n=(1-\varepsilon_n)\,\ens[a]+\varepsilon_n\,\delta_{b_n},\qquad\varepsilon_n=2^{-n-1},
+\]
+where $\delta_{b_n}$ is the distribution that always gives $b_n$. It is not in $\Ens$, but
+$\ens[a]_n$ is: its support is $X$ and
+$\mean{\ens[a]_n}=\frac45-\frac3{10}\varepsilon_n<1$ \chk. With $w=\ens[a]_n-\ens[a]$ we have
+$w^+=\varepsilon_n(1-\ens[a](b_n))\,\delta_{b_n}$, so
+\[
+T=\varepsilon_n\big(1-\ens[a](b_n)\big),\qquad
+\mean{w^+}=\tfrac12\big(1-\ens[a](b_n)\big),\qquad
+\mean{w^-}=\tfrac3{10}\varepsilon_n\big(1-2^{-n}\big)\qquad\chk,
+\]
+and (d) gives the value of $D$. The entropy converges, because
+$-\varepsilon_nS(\ens[a])\le S(\ens[a]_n)-S(\ens[a])\le I(\varepsilon_n)$ by concavity and the
+upper variability bound \chk. With $T\to0$ this is $\ens[a]_n\to\ens[a]$ in $\tauS$. Finally
+$MS\le T$ in the classical space (V5), and $\Ens$ has the same entropy and the same mixtures.
+
+(f) The refined topology is the one that $\Ens$ has as the graph of $\mean{\cdot}$ in
+$\Ens\times\mathbb R$, so it is
+$\mathsf T_0$ and second countable; $S$ is continuous for it, and so is mixing, because
+$\mean{\cdot}$ respects mixing. Orthogonality, separateness and components do not depend on the
+topology, so (b) and (c) remain. For an infinite mixture with bounded entropies and limit
+$\ens[m]$, $\mean{\ens[m]_n}=\frac1{P_n}\sum_{j\le n}p_j\mean{\ens_j}\to\mean{\ens[m]}$, so it
+converges in the refined topology too. Let $\ens[x]_n\to\ens[x]$ in the refined topology. Then
+$T\to0$, each $N_i\ens[x]_n(i)$ converges to $N_i\ens[x](i)$, and the sums converge. For
+non-negative numbers with $\sum_iv_i<\infty$,
+$\sum_i|u_i-v_i|=2\sum_i(v_i-u_i)^++\sum_i(u_i-v_i)$ \chk, and the first sum on the right is
+dominated by $\sum_iv_i$. So $\sum_iN_i|\ens[x]_n(i)-\ens[x](i)|\to0$, and
+$D(\ens[x]_n,\ens[x])\to0$ by (d).
+\end{proof}
+
+\begin{remark}[Both conditions are needed, and neither alone is enough]\label{rem:roles}
+With (C) alone, $\ens[x]=\frac34\delta_g+\frac14\delta_{b_1}$ and
+$\ens[y]=\frac34\delta_{g'}+\frac14\delta_{b_1}$, $g\ne g'$ in $G$, have the mean cost
+$\frac12$ \chk. A common component would have to be $\delta_{b_1}$, with cost $2$. So they are
+separate and not orthogonal, and the space is not reducible. With (R) alone, that is with
+$N=0$, the space is reducible and mixture complete by the same arguments, and (d) gives
+$D=T$, which is continuous. The role of (R) is that two ensembles which share an outcome share
+a whole interval, and with it free sites, from which a common component can be made. The role of
+(C) is to provide a quantity that respects mixing, is bounded and is not continuous.
+\end{remark}
+
+\begin{remark}[A simpler example that is not mixture complete]\label{rem:tail}
+On the outcomes $1,2,\dots$ take the distributions $\ens[x]$ of finite entropy for which
+$2^i\,\ens[x](i)$ converges, to a limit $F(\ens[x])<1$, with the standard entropy and topology.
+$F$ respects mixing. Two ensembles that share an outcome $i$ have the common component
+$\delta_i$, since removing a small amount of $\delta_i$ multiplies $F$ by a factor close to one.
+An ensemble that is not some $\delta_i$ has an outcome $i$ with
+$0<\ens[x](i)<1-F(\ens[x])$, and is the mixture of $\delta_i$ and of
+$(\ens[x]-\ens[x](i)\delta_i)/(1-\ens[x](i))$, which are orthogonal. So the space is reducible,
+with the extreme points $\delta_i$. The ensembles
+$\ens[a]_n=(1-2^{-n-1})\,\delta_1+\sum_{i>n}2^{-i-1}\delta_i$ have $F=\frac12$,
+$T=2^{-n-1}$ from $\delta_1$ and $S(\ens[a]_n)=I(2^{-n-1})+2^{-n}\to0$ \chk. So
+$\ens[a]_n\to\delta_1$ in $\tau$, while $D(\ens[a]_n,\delta_1)\ge\frac12$ by (V3). This space is
+not mixture complete: the partial mixtures of $\sum_i2^{-i}\delta_i$ have at most two bits of
+entropy, and the limit has $2^i\,2^{-i}=1$.
+\end{remark}
+
+\section{What reducibility does not provide}\label{sec:meaning}
+
+\paragraph{Meaning of the example.} A source sends a particle to one of countably many sites,
+labelled by the rational numbers between $0$ and $1$. (R) says that it has finite resolution:
+with a site that it can reach it also reaches, with some probability, all sites near it. A run
+that ends at site $i$ costs $N_i$. The dyadic sites are free and lie arbitrarily close to
+every site; the other sites are costly without bound. (C) says that the source has a budget:
+the mean cost per run is below one unit. $\ens[a]$ is a preparation that reaches every site and
+uses $30\%$ of the budget. $\ens[a]_n$ is the same preparation, except that with probability
+$\varepsilon_n=2^{-n-1}$ the particle is sent to the site $b_n$, which costs $2^n$. This
+exception uses half of the budget, whatever $n$ is. Experimentally it disappears: the statistics
+of the outcome differ by $\varepsilon_n$, and so does the variability, up to
+$I(\varepsilon_n)$.
+
+No small dilution hides it. If $\ens[a]_n\pk k\ens[c]=\ens[a]\pk k\ens[d]$, the arrivals at
+$b_n$ show that $\ens[d]$ gives $b_n$ at least with the probability
+$\varepsilon_n(1-\ens[a](b_n))/k$. This costs $\ens[d]$ at least $\frac1{2k}(1-\ens[a](b_n))$,
+which must be below its own budget. Hence $k>\frac12(1-\ens[a](b_n))$: the preparation added to
+$\ens[a]$ must be at least about half as frequent as $\ens[a]$ itself. The test that separates
+the two preparations (V3) is ``which fraction of the budget is used?''. It respects mixing and
+it is the mean of the unbounded quantity $N$, which is not continuous for $\tauS$. By (f) the
+continuity of $D$ is here again the verifiability of one quantity, as for the unreliable
+channels of \cite[Ex.~4]{ES4op1}.
+
+\paragraph{What is missing.} Reducibility asks that two ensembles which are not mutually
+exclusive have \emph{some} common component, and that an ensemble has \emph{some} decomposition
+into mutually exclusive parts. $\ens[a]_n$ and $\ens[a]$ have many common components. In the
+classical space the largest one has the weight $1-T$, which tends to one, and what remains of
+$\ens[a]_n$ is $\delta_{b_n}$. In $\Ens$ this remainder does not exist, and a common component
+with the weight $\kappa$ in both ensembles has
+\[
+\kappa<\tfrac12+\tfrac3{10}\varepsilon_n\qquad\chk.
+\]
+For if $\ens[a]_n=\kappa\ens[c]+\bar\kappa\ens[a]_n'$ and
+$\ens[a]=\kappa\ens[c]+\bar\kappa\ens[a]'$, then $\mean{\ens[a]_n'}<1$ gives
+$\kappa(1-\mean{\ens[c]})<1-\mean{\ens[a]_n}$, and $\kappa\ens[c]\le\ens[a]$ gives
+$\kappa\mean{\ens[c]}\le\mean{\ens[a]}$. So the two ensembles never share more than about half,
+there is no largest common component, and the remainders are never separate. This is the case
+that \cite[Prop.~10]{ES4op1} left open: the ensembles keep a common component with their limit,
+and its weight does not tend to one. The rare outcome $b_n$ carries the whole difference, but
+``$\ens[a]_n$, given that the outcome is $b_n$'' is not a preparation of the source: it has no
+resolution and exceeds the budget. Reducibility does not ask that this part exists.
+Section~\ref{sec:cont} shows that this is the only thing missing.
+
+\section{A common split bounds the mixing entropy and the mixing distance}\label{sec:split}
+
+\begin{definition}\label{def:split}
+A \emph{common split} of two ensembles $\ens[a],\ens[b]$ consists of coefficients
+$\alpha,\beta\in[0,1]$ and ensembles with
+\[
+\ens[a]=\alpha\,\ens[a]_1+\bar\alpha\,\ens[a]_2,\qquad
+\ens[b]=\beta\,\ens[b]_1+\bar\beta\,\ens[b]_2,
+\]
+such that each of $\ens[a]_1,\ens[b]_1$ is orthogonal to each of $\ens[a]_2,\ens[b]_2$. A part
+with coefficient zero is left out, together with the conditions on it.
+\end{definition}
+
+\paragraph{Meaning.} A common split is a yes/no question that both preparations answer by
+themselves. The instances of $\ens[a]_1$ and $\ens[b]_1$ are the cases ``yes'', those of
+$\ens[a]_2$ and $\ens[b]_2$ the cases ``no'', and no case ``yes'' is a case ``no'', because the
+parts are mutually exclusive. $\alpha$ and $\beta$ are the probabilities of ``yes''. In a
+classical space every set $A$ of outcomes gives a common split, with $\ens[a]_1=\ens[a]|_A$ and
+$\alpha=\ens[a](A)$, provided that the parts are ensembles of the space. In quantum mechanics a
+projector that commutes with both density operators gives one.
+
+\begin{theorem}\label{thm:split}
+In every ensemble space, a common split of $\ens[a]$ and $\ens[b]$ gives
+\begin{equation}\label{eq:split}
+MS(\ens[a],\ens[b])\ \ge\ I\Big(\frac{\alpha+\beta}2\Big)-\frac12I(\alpha)-\frac12I(\beta)
+\ \ge\ \psi(|\alpha-\beta|)\ \ge\ \frac{(\alpha-\beta)^2}{2\ln2}\qquad\chk.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\mu=\frac{\alpha+\beta}2$. If $\mu=0$ or $\mu=1$, the middle terms vanish. Otherwise the
+equal mixture is
+\[
+\tfrac12\ens[a]+\tfrac12\ens[b]=\mu\,\ens[m]_1+\bar\mu\,\ens[m]_2,\qquad
+\ens[m]_1=\frac{\alpha\ens[a]_1+\beta\ens[b]_1}{\alpha+\beta},\quad
+\ens[m]_2=\frac{\bar\alpha\ens[a]_2+\bar\beta\ens[b]_2}{\bar\alpha+\bar\beta}.
+\]
+Mixtures preserve orthogonality: $\ens[a]_2$ is orthogonal to $\ens[a]_1$ and to $\ens[b]_1$,
+hence to $\ens[m]_1$; so is $\ens[b]_2$; hence $\ens[m]_1\ortho\ens[m]_2$. Orthogonal ensembles
+reach the upper variability bound, so
+\[
+S(\tfrac12\ens[a]+\tfrac12\ens[b])=I(\mu)+\mu S(\ens[m]_1)+\bar\mu S(\ens[m]_2),\quad
+S(\ens[a])=I(\alpha)+\alpha S(\ens[a]_1)+\bar\alpha S(\ens[a]_2),
+\]
+and the same for $\ens[b]$. Concavity gives
+$\mu S(\ens[m]_1)\ge\frac12\alpha S(\ens[a]_1)+\frac12\beta S(\ens[b]_1)$ and
+$\bar\mu S(\ens[m]_2)\ge\frac12\bar\alpha S(\ens[a]_2)+\frac12\bar\beta S(\ens[b]_2)$. Subtracting,
+$MS(\ens[a],\ens[b])-I(\mu)+\frac12I(\alpha)+\frac12I(\beta)$ is $\mu$ times the first concavity
+gap plus $\bar\mu$ times the second \chk, which is the first inequality. Its right side is the
+mixing entropy of the distributions $(\alpha,\bar\alpha)$ and $(\beta,\bar\beta)$ of the answer.
+Their total variation distance is $|\alpha-\beta|$, so the second and third inequalities are
+the classical case of (V5). In detail, with $u_1=\frac{|\alpha-\beta|}{\alpha+\beta}$ and
+$u_2=\frac{|\alpha-\beta|}{\bar\alpha+\bar\beta}$ the middle term is
+$\mu\,\psi(u_1)+\bar\mu\,\psi(u_2)$ \chk, $\mu u_1+\bar\mu u_2=|\alpha-\beta|$, and $\psi$ is
+convex.
+\end{proof}
+
+\paragraph{Meaning.} Select one of two preparations with equal probability. The mixing entropy
+is the information, in bits, that the output gives about which one was used
+\cite[after Prop.~17]{ES4}. The middle term of~\eqref{eq:split} is the information that the
+answer to the question gives. The theorem says that the answer cannot tell more than the output
+itself. It is the statement~(4) of \cite{ES4}, that a test does not increase the mixing
+entropy, for the questions that the preparations answer by themselves. There it was proved
+for every projective measurement of a quantum system, from the form of the entropy. Here it
+follows from the axioms alone, and no space of outcomes is needed: the question is given by the
+decompositions. The proof uses the direction of the axiom ``mixtures preserve orthogonality''
+that leads from the components to the mixture.
+
+The same questions bound the mixing distance, and for this one pair of mutually exclusive parts
+is enough.
+
+\begin{proposition}\label{prop:parts}
+In every ensemble space:
+\begin{enumerate}
+\item[(a)] if $\ens[g]\ortho\ens[h]$ are components of one ensemble $\ens[x]$, with the weights
+  $\mu$ and $\nu$, then $\mu+\nu\le1$;
+\item[(b)] if $\ens[a]=\alpha\ens[a]_1+\bar\alpha\ens[a]_2$ and
+  $\ens[b]=\beta\ens[b]_1+\bar\beta\ens[b]_2$ with $\ens[a]_1\ortho\ens[b]_2$, then
+  $D(\ens[a],\ens[b])\ge\alpha-\beta$. In particular $D(\ens[a],\ens[b])\ge|\alpha-\beta|$ for
+  every common split, and $D(\ens[a],\ens[b])=1$ for orthogonal ensembles.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Let $\ens[x]=\mu\ens[g]+\bar\mu\ens[e]=\nu\ens[h]+\bar\nu\ens[f]$, and for $0<t\le\frac12$
+mix the amount $t$ of $\ens[x]$ into $\ens[h]$, in the two ways:
+\[
+t\ens[x]+\bar t\ens[h]=\big(t\mu\,\ens[g]+\bar t\,\ens[h]\big)+t\bar\mu\,\ens[e]
+=(1-t\bar\nu)\,\ens[h]+t\bar\nu\,\ens[f]\qquad\chk.
+\]
+In the first form $\ens[g]$ and $\ens[h]$ are orthogonal, with the total weight
+$s=t\mu+\bar t$. Concavity and the equality in the upper variability bound give
+\[
+S(t\ens[x]+\bar t\ens[h])\ \ge\ s\,I\big(\tfrac{t\mu}s\big)+t\mu S(\ens[g])+\bar tS(\ens[h])
++t\bar\mu S(\ens[e]),\qquad s\,I\big(\tfrac{t\mu}s\big)\ge t\mu\log\tfrac1t-t\mu\qquad\chk.
+\]
+The second form and the upper variability bound give
+\[
+S(t\ens[x]+\bar t\ens[h])\ \le\ I(t\bar\nu)+(1-t\bar\nu)S(\ens[h])+t\bar\nu S(\ens[f]),\qquad
+I(t\bar\nu)\le t\bar\nu\log\tfrac1t+t\bar\nu\log\tfrac e{\bar\nu}\qquad\chk.
+\]
+All other terms differ by a constant times $t$. So $(\mu-\bar\nu)\log\frac1t$ stays bounded as
+$t\to0$, hence $\mu\le\bar\nu$. If $\mu=1$ or $\nu=1$ the terms with $\ens[e]$ or $\ens[f]$ are
+absent.
+(b) Let $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$, and call this ensemble $\ens[x]$. Then
+$\ens[a]_1$ is a component of $\ens[x]$ with the weight $\frac\alpha{1+k}$, and $\ens[b]_2$ is one
+with the weight $\frac{\bar\beta}{1+k}$. By (a), $\alpha+\bar\beta\le1+k$, that is
+$k\ge\alpha-\beta$ \chk. For a common split exchange the two ensembles if $\alpha<\beta$. For
+orthogonal ensembles take $\alpha=1$ and $\beta=0$.
+\end{proof}
+
+\paragraph{Meaning.} (a) Mutually exclusive parts of a preparation cannot add up to more than
+the whole. The proof is that of the book's proposition on the maximality of orthogonal components
+(\lbl{pm-es-orthogonalComponentMaximality}): a small amount $t$ of a preparation, mixed into
+something mutually exclusive, adds the entropy $t\log\frac1t$ per unit of its weight, which for
+small $t$ exceeds every other term. (b) If two preparations answer a question by themselves, no
+dilution smaller than the difference of the probabilities of ``yes'' hides their difference. In
+particular a dilution of one to one is needed to hide the difference between mutually exclusive
+preparations, in every ensemble space; the bound $MS\le\varphi(D)$ of \cite[Cor.~5]{ES4} gave
+only $D\ge0.294$. By (V3), $D$ is the largest difference that a test shows, where a test is
+defined on all ensembles. A common split is defined for two ensembles only, and (b) says that it
+shows at most as much.
+
+\begin{corollary}\label{cor:conv}
+If $\ens[a]_n\to\ens[a]$ in $\tau$, then $\alpha_n-\beta_n\to0$ for all common splits of
+$\ens[a]_n$ and $\ens[a]$: $|\alpha_n-\beta_n|\le\sqrt{2\ln2\;MS(\ens[a]_n,\ens[a])}$.
+\end{corollary}
+
+Experimentally close preparations give nearly the same probability to every answer that both of
+them decide. In Example~\ref{ex:budget} this reads $|\alpha_n-\beta_n|\le\sqrt{\ln2\;2^{-n}}$
+\chk{} for all common splits of $\ens[a]_n$ and $\ens[a]$, while $D\to\frac12$: there the
+mixing distance is larger than what the common splits show. In the classical space the question
+``is the outcome $b_n$?'' has $\alpha_n-\beta_n=T$, which tends to zero as well. The quantity
+that separates the two ensembles is not the probability of an answer but the mean of an
+unbounded quantity.
+
+\section{When the mixing distance is continuous}\label{sec:cont}
+
+\begin{definition}\label{def:sep}
+A common split of $\ens[a]$ and $\ens[b]$ with $\lambda=\alpha-\beta>0$ is \emph{separating} if
+there are ensembles $\ens[a]',\ens[b]'$ with
+\[
+\alpha\,\ens[a]_1=\beta\,\ens[b]_1+\lambda\,\ens[a]',\qquad
+\bar\beta\,\ens[b]_2=\bar\alpha\,\ens[a]_2+\lambda\,\ens[b]',
+\]
+that is, $\ens[a]_1=\frac\beta\alpha\ens[b]_1+\frac\lambda\alpha\ens[a]'$ and
+$\ens[b]_2=\frac{\bar\alpha}{\bar\beta}\ens[a]_2+\frac\lambda{\bar\beta}\ens[b]'$.
+\end{definition}
+
+\paragraph{Meaning.} Among the cases ``yes'', $\ens[a]$ contains all those of $\ens[b]$ and a
+surplus $\ens[a]'$. Among the cases ``no'', $\ens[b]$ contains all those of $\ens[a]$ and a
+surplus $\ens[b]'$. Both surpluses have the weight $\lambda$. The question separates what
+$\ens[a]$ has more than $\ens[b]$ from what $\ens[b]$ has more than $\ens[a]$. For two
+probability densities it is the question ``is the outcome in the set where the first density
+is larger?'', and the split is the Hahn decomposition of the difference of the two measures.
+
+\begin{proposition}\label{prop:sep}
+If $\ens[a]$ and $\ens[b]$ have a separating split, then
+\[
+D(\ens[a],\ens[b])=\lambda=\alpha-\beta\qquad\text{and}\qquad
+MS(\ens[a],\ens[b])\ge\psi\big(D(\ens[a],\ens[b])\big).
+\]
+\end{proposition}
+
+\begin{proof}
+$\ens[a]=\beta\ens[b]_1+\bar\alpha\ens[a]_2+\lambda\ens[a]'$ and
+$\ens[b]=\beta\ens[b]_1+\bar\alpha\ens[a]_2+\lambda\ens[b]'$ \chk. If $\lambda=1$, then
+$D\le1$. Otherwise the first two terms are a common component of weight $1-\lambda$, and (V2)
+gives $D\le\lambda\,D(\ens[a]',\ens[b]')\le\lambda$. Proposition~\ref{prop:parts}(b) gives
+$D\ge\lambda$. The second statement is Theorem~\ref{thm:split}.
+\end{proof}
+
+So for a separating split the mixing distance is the difference of the probabilities of
+``yes'', and the surpluses $\ens[a]'$, $\ens[b]'$ are at the mixing distance one from each
+other.
+
+\begin{theorem}\label{thm:sep}
+Let every two distinct ensembles of an ensemble space have a separating split. Then
+\[
+MS(\ens[a],\ens[b])\ \ge\ 1-I\Big(\frac{1+D(\ens[a],\ens[b])}2\Big)\ \ge\
+\frac{D(\ens[a],\ens[b])^2}{2\ln2}
+\]
+for all ensembles. So (P) holds with the function of the standard cases, $D$ is continuous for
+$\tau$, and every bounded quantity that respects mixing is a statistical quantity.
+\end{theorem}
+
+\begin{proof}
+Proposition~\ref{prop:sep}, the bound $\psi(u)\ge\frac{u^2}{2\ln2}$ of (V5), and (V7).
+\end{proof}
+
+The inequality cannot be improved, since it is attained in the classical space with two
+outcomes \cite[after Prop.~17]{ES4}. The decomposition
+$\ens[a]=\bar\lambda\ens[c]+\lambda\ens[a]'$, $\ens[b]=\bar\lambda\ens[c]+\lambda\ens[b]'$ with
+$\ens[a]'\ortho\ens[b]'$ alone gives only $MS\ge\lambda-I(\lambda)$, which is negative for
+$\lambda<0.773$ \cite[Prop.~10(a)]{ES4op1}. The loss came from the upper variability bound
+between the common part and the surpluses. A separating split removes it: the common part
+$\ens[c]$ is itself divided into the cases ``yes'' and ``no'', $\ens[b]_1$ and $\ens[a]_2$, and
+then the bound is $\psi(\lambda)$, which is positive and larger than $\lambda-I(\lambda)$ for all
+$0<\lambda<1$ \chk.
+
+The next theorem says when separating splits exist in a space of probability distributions.
+Let $(X,\mu)$ be a set with the counting measure, or any measure space, and let $\Ens$ be a
+convex set of probability densities for $\mu$. We say that $\Ens$ is \emph{closed under
+selection} if
+\begin{itemize}
+\item[(H)] with $\rho$ it contains every probability density $\sigma$ such that
+  $\sigma\le C\rho$ for some number $C$.
+\end{itemize}
+\paragraph{Meaning.} Keep an instance of the preparation $\rho$ with a probability
+$\theta(x)$ that depends on its outcome $x$, and discard it otherwise. What is kept has the
+density $\theta\rho/\!\int\theta\rho\,d\mu$, which is at most a multiple of $\rho$, and every
+$\sigma\le C\rho$ arises in this way with $\theta=\sigma/(C\rho)$. So (H) says that selecting
+instances by their outcome gives a preparation of the space. In the book's terms, $\Ens$ is a
+face of the convex set of all probability densities: it contains the components, taken
+there, of its elements (compare \lbl{pm-es-componentialSet}). The classical spaces with finite
+entropy are closed under selection (V8). So are the ensembles with finite entropy and finite mean
+of a quantity $N\ge0$ of \cite[Remark~22]{ES4}, and the distributions with finitely many
+outcomes. Example~\ref{ex:budget} is not: $\delta_{b_n}\le\ens[a]_n/\varepsilon_n$.
+
+\begin{theorem}\label{thm:face}
+Let a convex set $\Ens$ of probability densities be closed under selection, and let it carry an
+entropy and a topology that satisfy the axioms of ensemble, mixture and entropy. Then:
+\begin{enumerate}
+\item[(a)] $D$ is the total variation distance $T$;
+\item[(b)] two ensembles are separate if and only if their supports are disjoint;
+\item[(c)] if separate ensembles are orthogonal, every two distinct ensembles have a
+  separating split with $\lambda=D$. Then $MS\ge1-I(\frac{1+D}2)$, $D$ is continuous for
+  $\tau$, and $\Ens$ is reducible.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\rho_{\ens[a]}\ne\rho_{\ens[b]}$ be the densities, $A$ the set where
+$\rho_{\ens[a]}>\rho_{\ens[b]}$, and $w=\rho_{\ens[a]}-\rho_{\ens[b]}$. Then
+$T=\int w^+d\mu=\int w^-d\mu=\ens[a](A)-\ens[b](A)>0$.
+
+(a) The probability of $A$ respects mixing and has values in $[0,1]$, so $D\ge T$ by (V3).
+The densities $w^+/T\le\rho_{\ens[a]}/T$ and $w^-/T\le\rho_{\ens[b]}/T$ are in $\Ens$ by (H),
+and $w=T(w^+/T-w^-/T)$ is the defining equation of $D$ with $k=T$.
+
+(b) A common component is at most a multiple of each of the two densities, so the supports
+meet in a set of non-zero measure. Conversely let them meet, and let
+$\theta=\int\min(\rho_{\ens[a]},\rho_{\ens[b]})\,d\mu>0$. Then
+$\min(\rho_{\ens[a]},\rho_{\ens[b]})/\theta$ is in $\Ens$ by (H), and so are
+$(\rho_{\ens[a]}-\frac12\min(\rho_{\ens[a]},\rho_{\ens[b]}))/(1-\frac\theta2)$ and the same for
+$\ens[b]$. So there is a common component, of weight $\frac\theta2$.
+
+(c) Let $\alpha=\ens[a](A)$ and $\beta=\ens[b](A)$, so $\alpha-\beta=T$, $\alpha>0$ and
+$\bar\beta>0$. The parts $\ens[a]_1=\ens[a]|_A$, $\ens[a]_2=\ens[a]|_{X\setminus A}$,
+$\ens[b]_1=\ens[b]|_A$, $\ens[b]_2=\ens[b]|_{X\setminus A}$ are in $\Ens$ by (H), as far as their
+coefficients are not zero. Those with index $1$ live on $A$, those with index $2$ outside. By
+(b) they are separate, hence orthogonal. So this is a common split. It is separating with
+$\ens[a]'=w^+/T$ and $\ens[b]'=w^-/T$, because $\alpha\rho_{\ens[a]_1}-\beta\rho_{\ens[b]_1}=w1_A=w^+$
+and $\bar\beta\rho_{\ens[b]_2}-\bar\alpha\rho_{\ens[a]_2}=-w1_{X\setminus A}=w^-$ \chk.
+Theorem~\ref{thm:sep} gives the inequality and the continuity. A decomposable ensemble has a
+support that can be divided into two parts of non-zero probability. Its restrictions to the
+parts are in $\Ens$ and separate, so $\Ens$ is reducible.
+\end{proof}
+
+\paragraph{Meaning.} Let the experimenter be able to select instances by their outcome, and let
+preparations without a common part be mutually exclusive. Then the least dilution that hides
+the difference between two preparations is the largest difference of the probabilities of an
+event, and the variability gained by mixing them is at least that of the best yes/no question.
+Nothing else about the entropy is used: not its formula, and not the topology. For the standard
+entropy this is the lower bound of Briët and Harremoës \cite[Prop.~17]{ES4}, now also for every
+part of the classical spaces that is closed under selection, with every topology that satisfies
+the axioms.
+
+\begin{corollary}\label{cor:equiv}
+Let a convex set $\Ens$ of probability densities be closed under selection, with an entropy and
+a topology that satisfy the axioms. The following are equivalent:
+\begin{enumerate}
+\item[(i)] separate ensembles are orthogonal;
+\item[(ii)] $MS\ge1-I(\frac{1+D}2)$ for all ensembles;
+\item[(iii)] $MS(\ens[a],\ens[b])=1$ bit whenever $D(\ens[a],\ens[b])=1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) gives (ii) by Theorem~\ref{thm:face}(c). (ii) gives (iii) because $\psi(1)=1$ and
+$MS\le1$. Let (iii) hold and let $\ens[a],\ens[b]$ be separate. Their supports are disjoint
+(Theorem~\ref{thm:face}(b)), so $D=T=1$ (Theorem~\ref{thm:face}(a)), so $MS=1$, which is
+orthogonality.
+\end{proof}
+
+So for these spaces the second requirement of reducibility \emph{is} the Pinsker-type
+inequality. In every ensemble space orthogonal ensembles have $D=1$
+(Proposition~\ref{prop:parts}); (iii) is the converse. The space with the weighted entropy of \cite[Ex.~23]{ES4} is closed under
+selection, its point distributions are separate and not orthogonal, and (ii) fails there, as it
+must.
+
+\begin{proposition}[Compact reducible spaces]\label{prop:compact}
+Let a reducible ensemble space $\Ens$ be compact for $\tau$. Then it has finitely many extreme
+points $\ens[u]_1,\dots,\ens[u]_n$, they are pairwise orthogonal, and
+$q\mapsto\sum_iq_i\ens[u]_i$ is a homeomorphism, respecting mixtures, of the probability
+distributions on $n$ outcomes onto $\Ens$, with
+$S(\sum_iq_i\ens[u]_i)=H(q)+\sum_iq_iS(\ens[u]_i)$. $D$ is the total variation distance of the
+coefficients, and it is continuous.
+\end{proposition}
+
+\begin{proof}
+\emph{No infinite orthogonal sequence.} Pairwise orthogonal ensembles have mutual mixing
+entropy one bit. A compact second countable space is sequentially compact, and along a
+convergent subsequence the mixing entropy of consecutive terms would tend to zero.
+
+\emph{Finite mixtures of extreme points.} Suppose that $\ens[x]_0$ is not a finite mixture of
+pairwise orthogonal extreme points. It is not an extreme point, so by reducibility
+$\ens[x]_0=t\,\ens[x]_1+\bar t\,\ens[w]_1$ with $\ens[x]_1\ortho\ens[w]_1$. If both parts were
+finite mixtures of pairwise orthogonal extreme points, so would be $\ens[x]_0$: the extreme
+points of one part are orthogonal to those of the other, by the direction of ``mixtures
+preserve orthogonality'' that leads from the mixture to the components. So one part, say
+$\ens[x]_1$, is not, and the argument repeats: $\ens[x]_k=t_k\ens[x]_{k+1}+\bar t_k\ens[w]_{k+1}$.
+Since $\ens[w]_k\ortho\ens[x]_k$, the same direction gives $\ens[w]_k\ortho\ens[w]_{k+1}$ and
+$\ens[w]_k\ortho\ens[x]_{k+1}$, and so on: the $\ens[w]_k$ are pairwise orthogonal, which was
+excluded.
+
+\emph{A simplex.} Two distinct extreme points have no common component, since a component of an
+extreme point is that point. So they are separate, hence orthogonal, hence there are finitely
+many. Every ensemble is a mixture of them. The coefficients are unique: if
+$\sum_iq_i\ens[u]_i=\sum_iq_i'\ens[u]_i$ with $q\ne q'$, cancelling the common part
+$\sum_i\min(q_i,q_i')\ens[u]_i$ leaves a mixture of the $\ens[u]_i$ with $q_i>q_i'$ equal to a
+mixture of those with $q_i<q_i'$, because ensemble spaces are cancellative; but these two are
+orthogonal, hence distinct. The entropy is (V4). The map is
+continuous, because mixing is, and it is a bijection of a compact space onto a Hausdorff space.
+In the coordinates $q$, $\Ens$ is the set of all distributions on $n$ outcomes, and $D$ is their
+total variation distance by Theorem~\ref{thm:face}(a).
+\end{proof}
+
+\paragraph{Meaning.} If every sequence of preparations has a subsequence that approaches a
+preparation, there can be only finitely many mutually exclusive ones. A reducible space then
+consists of the random selections among finitely many mutually exclusive preparations that
+cannot be decomposed, and these may have different entropies, as in the book's discussion of
+\lbl{pm-es-reducibility}. So the two examples of \cite{ES4op1} in compact spaces, the
+unreliable channels and the ball of $\ell^2$, could not have been reducible, and
+Example~\ref{ex:budget}, which is mixture complete, cannot be made compact.
+
+\section{Checks against the book and the companion notes}
+
+\begin{enumerate}
+\item The book's definition of reducibility (\lbl{pm-es-reducibility}) has two parts. Both hold
+  in Example~\ref{ex:budget}: (c) is separate decomposability, (b) is ``separateness implies
+  orthogonality''. The book's proof that the classical spaces are reducible is the case of
+  Theorem~\ref{thm:face}(b), (c) for the standard entropy.
+\item The book conjectures that every reducible ensemble space can be represented by a space
+  of probability measures. Example~\ref{ex:budget} is such a space. So the conjecture, if true,
+  does not make $D$ continuous: the space of measures need not be closed under selection.
+\item The book asks for ``a simplex without extreme points'' in the continuous case.
+  Example~\ref{ex:budget} has discrete outcomes, entropy bounded below, and no extreme point.
+  So the absence of extreme points is not tied to a continuum of outcomes.
+\item \cite[Prop.~10(b)]{ES4op1}: in a reducible space, ensembles that converge to $\ens[a]$
+  eventually have a component in common with $\ens[a]$, and $D<1$. In the example the common
+  components have weights below $\frac12+\frac3{10}\varepsilon_n$, and $D\to\frac12$.
+\item The book's proposition \lbl{pm-es-orthogonalComponentMaximality} and its consequence, the
+  additivity of the fraction capacity over mutual exclusivity, treat an ensemble that is a
+  mixture of two orthogonal parts: the fractions of the two parts add up to one.
+  Proposition~\ref{prop:parts}(a) is the inequality for an arbitrary ensemble: the largest
+  fractions of two orthogonal ensembles in it add up to at most one. In the classical and
+  quantum spaces Proposition~\ref{prop:parts}(b) is $D\ge\ens[a](A)-\ens[b](A)$ for the event, or
+  the projector, on which $\ens[a]_1$ lives \chk.
+\item \cite[Thm.~3]{ES4op1}: in a mixture complete space with entropy bounded below,
+  $D(\ens[m]_n,\ens[m])\le1-P_n$ for the partial mixtures of a convergent mixture. With (d) of
+  the example: $\ens[m]-\ens[m]_n=(1-P_n)(\ens[t]_n-\ens[m]_n)$, so the positive part is at most
+  $(1-P_n)\ens[t]_n$ and carries a cost below $1-P_n$; the negative part likewise \chk. The
+  sequence $\ens[a]_n$ is not a sequence of partial mixtures.
+\item For $N=0$ the formula (d) is $D=T$, the value in the classical space \cite[Prop.~16]{ES4},
+  although the space is smaller; by \cite[Prop.~2(g)]{ES4} a smaller space has a mixing distance
+  at least as large, and here it is equal.
+\item \eqref{eq:split} in a classical space, with the split given by a set $A$ of outcomes, is
+  the statement that merging outcomes does not increase the Jensen--Shannon divergence \chk.
+  With $A$ the set where the first density is larger it is the lower bound of
+  \cite[Prop.~17]{ES4}.
+\item In quantum mechanics a common split is given by a projector that commutes with both
+  density operators, and \eqref{eq:split} is then the case of \cite[eq.~(4)]{ES4} for such
+  projectors. Quantum spaces are not reducible, and two density operators that do not commute
+  need not have a separating split; there $MS\ge\psi(D)$ was proved from the form of the entropy.
+\end{enumerate}
+
+\section{What is settled and what is not}\label{sec:settled}
+
+\paragraph{Exact, in every ensemble space.} The bounds for a common split
+(Theorem~\ref{thm:split}, Proposition~\ref{prop:parts}, Corollary~\ref{cor:conv}), among them
+$D=1$ for orthogonal ensembles; the consequences of separating splits
+(Proposition~\ref{prop:sep}, Theorem~\ref{thm:sep}); the structure of compact reducible spaces
+(Proposition~\ref{prop:compact}). \emph{In spaces of probability densities closed under
+selection:} $D=T$, the description of separateness, and the equivalence of ``separate ensembles
+are orthogonal'' with the Pinsker-type inequality (Theorem~\ref{thm:face},
+Corollary~\ref{cor:equiv}). \emph{The example:} it satisfies the axioms, is reducible and
+mixture complete, and has the stated mixing distance (Example~\ref{ex:budget}). The only cited
+inputs are the results (V1)--(V8) of the companion notes. No step is approximate.
+
+\paragraph{The question.} $D$ is not continuous for $\tau$ in every reducible ensemble space,
+not even in a mixture complete one with the standard entropy and topology. Reducibility does
+not imply (P). Both hold if in addition every two ensembles have a separating split, and in
+particular in the reducible spaces of probability densities that are closed under selection.
+
+\paragraph{Consequences for the companion notes, not yet carried out there.}
+\begin{enumerate}
+\item \cite{ES4op1}: its abstract, item~6 of its summary and its first open item say that the
+  question for reducible spaces is open. It is answered by Example~\ref{ex:budget}. Its
+  Proposition~10(a) is complemented by Proposition~\ref{prop:sep}.
+\item \cite{ES4}: its first open item asks whether reducibility implies (P) and whether $D$ is
+  continuous in every reducible ensemble space. Neither is the case. A requirement on
+  preparations that does give (P), which that item asks for, is closure under selection
+  together with ``separate ensembles are orthogonal''.
+\item \cite{ES3}: its assumption (C), the continuity of $D$, does not follow from
+  reducibility. Its weaker assumptions hold in Example~\ref{ex:budget}: by (d), $D$ is at most
+  $\sum_i(\frac12+N_i)|\ens[x](i)-\ens[y](i)|$, the norm of a separable space, and $D$ is the
+  maximum of a continuous function and two sums of non-negative continuous functions, hence
+  lower semicontinuous and Borel.
+\item \cite{ES1}: the entropic distance $G$ of that note satisfies $G\ge\min\{\frac1e,2D\}$
+  \cite[Thm.~16(a), Prop.~10(b)]{ES1}. So $G$ is not continuous for $\tau$ wherever $D$ is not:
+  in \cite[Ex.~4]{ES4op1} and in Example~\ref{ex:budget}, where $S\ge0$. This answers the first
+  open item of \cite{ES1} in the negative.
+\end{enumerate}
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{An intrinsic condition.} Theorem~\ref{thm:sep} asks for separating splits, and
+  Theorem~\ref{thm:face} finds them when the ensembles are given as densities. Which condition
+  on a reducible ensemble space, in the book's terms and without a representation by measures,
+  gives them? A candidate is a requirement that the part of an ensemble in each of the book's
+  orthogonal subspaces is again an ensemble, which would be the abstract form of selection. We
+  have not worked it out.
+\item \emph{Should closure under selection be required?} In Example~\ref{ex:budget} the missing
+  preparations are excluded by a bound on a mean and by the resolution. The first is the kind
+  of restriction considered in \cite[Remark~22]{ES4}: a bound on $\mean{\ens}$ is not inherited by
+  the selected parts, while its finiteness is. By (f) the continuity of $D$ returns when the
+  quantity is made verifiable.
+\item \emph{Splits and tests.} By Proposition~\ref{prop:parts}(b) the common splits of two
+  ensembles show at most $D$, and by Example~\ref{ex:budget} they can show much less, even in a
+  reducible space. In which ensemble spaces is $D$ the largest difference that a common split
+  shows? With Theorem~\ref{thm:split} this is what gives (P).
+\item The other open items of \cite{ES4op1}, on quantities, on lower semicontinuity and on
+  whether continuity should be required, stand. In Example~\ref{ex:budget} $D$ is lower
+  semicontinuous without compactness.
+\end{enumerate}
+
+\paragraph{Suggestion for the book.} In the open problem \emph{Classicality as reducibility},
+Example~\ref{ex:budget} shows that the definition of reducibility admits spaces of probability
+distributions in which a part of a preparation that an outcome singles out is not a
+preparation. If classical spaces are meant to allow selection on the outcome, this has to be
+asked in addition, and Theorem~\ref{thm:face} then gives the mixing distance, the Pinsker-type
+inequality and the continuity. Proposition~\ref{prop:compact} can be stated there: the compact
+reducible spaces are the finite classical ones.
+
+\begin{thebibliography}{9}
+\bibitem{ES1} R. Stephan, \emph{Affine and linear extensions of ensemble spaces}, note on the
+  open problem \lbl{pm-es-affineLinearExtensions}, \texttt{book-problems/ES1/ES1.tex} in this repository (2026).
+\bibitem{ES3} R. Stephan, \emph{Convex integrals of ensembles}, note on the open problem
+  \lbl{pm-es-ConvexIntegralProblem}, \texttt{book-problems/ES3/ES3.tex} in this repository (2026).
+\bibitem{ES4} R. Stephan, \emph{Completeness of ensemble spaces}, note on the open problem
+  \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
+\bibitem{ES4op1} R. Stephan, \emph{Is the mixing distance continuous?}, note on open item~1
+  of \cite{ES4}, \texttt{book-problems/ES4/ES4-op1.tex} in this repository (2026).
+\end{thebibliography}
+
+\end{document}
