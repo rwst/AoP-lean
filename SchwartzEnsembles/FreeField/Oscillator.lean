@@ -13,7 +13,7 @@ public import SchwartzEnsembles.Thermal
 /-!
 # The free scalar field: the oscillator modes in `ℝ³`
 
-The numbers in Theorem 9 of the note "A free scalar field as a quantum vector space"
+The numbers in Theorem 9 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`). The one-particle observable is `h = ℓ² p²/ħ² + x²/ℓ²` in `ℝ³`. It is
 twice the count operator of the Schwartz space, so its modes are the Hermite functions, labeled by
 `k ∈ ℕ³`, with the values `h k = 2 (k₁ + k₂ + k₃) + 3` (`modeValue`).

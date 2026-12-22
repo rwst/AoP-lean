@@ -11,7 +11,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.DiagonalSpace
 /-!
 # The free scalar field: the space `V` and the operators `a(f)`, `a†(f)`
 
-Definition 6 of the note "A free scalar field as a quantum vector space"
+Definition 6 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), and the bounds behind its Proposition 7.
 
 **The model.** Let `ι` be the set of the modes `eⱼ` of one particle, the eigenstates of a

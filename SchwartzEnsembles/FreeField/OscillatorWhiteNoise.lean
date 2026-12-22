@@ -14,7 +14,7 @@ public import SchwartzEnsembles.FreeField.WhiteNoisePower
 /-!
 # The two spaces of the free scalar field for the oscillator modes in `ℝ³`
 
-The numbers in Theorem 19 of the note "A free scalar field as a quantum vector space"
+The numbers in Theorem 19 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`). The one-particle observable is `h = ℓ² p²/ħ² + x²/ℓ²` in `ℝ³`, with
 the values `h k = 2 (k₁ + k₂ + k₃) + 3` (`modeValue`).
 

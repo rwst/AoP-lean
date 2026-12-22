@@ -12,7 +12,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.PowerLaw
 /-!
 # The free scalar field: the power law for the white noise space
 
-Theorem 19 of the note "A free scalar field as a quantum vector space"
+Theorem 19 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for countably many modes with values `h j ≥ c > 1` of the
 one-particle observable. The numbers for the oscillator in `ℝ³` are in
 `SchwartzEnsembles.FreeField.OscillatorWhiteNoise`.

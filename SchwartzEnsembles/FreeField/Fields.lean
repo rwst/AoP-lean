@@ -13,7 +13,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.Commutator
 /-!
 # The free scalar field: `V` is a quantum vector space
 
-Proposition 7 of the note "A free scalar field as a quantum vector space"
+Proposition 7 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for arbitrary values `h j ≥ c > 0` of the one-particle observable and
 countably many modes. See `SchwartzEnsembles.FreeField.Basic` for the model.
 

@@ -10,7 +10,7 @@ public import SchwartzEnsembles.FreeField.WhiteNoisePower
 /-!
 # The free scalar field: states in the white noise space, and states that are not
 
-Example 20 of the note "A free scalar field as a quantum vector space"
+Example 20 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), and the statements on coherent and squeezed states in its Example 12.
 The mode model is that of `SchwartzEnsembles.FreeField.Basic`, with values `h j ≥ c > 1` of the
 one-particle observable.

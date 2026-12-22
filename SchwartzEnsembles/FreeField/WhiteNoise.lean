@@ -12,9 +12,9 @@ public import SchwartzEnsembles.QuantumVectorSpace.SymmetricPolynomials
 /-!
 # The free scalar field: the white noise space
 
-Definition 17 and Proposition 18 (1)–(3) of the note "A free scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`), for countably many modes with values `h j ≥ c > 1` of the
-one-particle observable. See `SchwartzEnsembles.FreeField.Basic` for the model.
+Definition 17 and Proposition 18 (1)–(3) of the note "The free massive scalar field as a quantum
+vector space" (`book-problems/QF1/QF1.tex`), for countably many modes with values `h j ≥ c > 1` of
+the one-particle observable. See `SchwartzEnsembles.FreeField.Basic` for the model.
 
 The observable `G = Γ(h)` is the *product* of `h` over all particles. On the occupation number `n`
 it has the value `∏ⱼ hⱼ^{nⱼ}`, where `D` has the value `∑ⱼ nⱼ hⱼ`. The white noise space `V_G`

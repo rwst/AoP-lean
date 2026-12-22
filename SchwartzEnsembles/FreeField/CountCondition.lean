@@ -11,7 +11,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.PowerLaw
 /-!
 # The free scalar field: no power law
 
-Theorem 16 of the note "A free scalar field as a quantum vector space"
+Theorem 16 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for infinitely many modes with arbitrary values `h j ≥ c > 0`. The
 number of independent states with `D ≤ E` grows faster than every power of `E`, because each further
 mode contributes a factor proportional to `E`. So the space `V` of the field does not satisfy the

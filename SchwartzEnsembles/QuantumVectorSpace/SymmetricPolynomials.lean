@@ -17,7 +17,7 @@ observables are linear combinations of them. If this is not so, one can add the 
 polynomials of the defining observables: they are closed under `[·, ·] / iħ`, they have a countable
 basis, and to add them changes neither the algebra `𝒜` nor the topology.
 
-This is used in Definition 17 of the note "A free scalar field as a quantum vector space"
+This is used in Definition 17 of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`).
 
 ## Main definitions

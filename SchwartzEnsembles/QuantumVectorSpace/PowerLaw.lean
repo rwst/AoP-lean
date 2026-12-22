@@ -12,11 +12,12 @@ public import SchwartzEnsembles.QuantumVectorSpace.DiagonalSpace
 /-!
 # The power law for the number of states
 
-Lemma 15 of the note "A free scalar field as a quantum vector space" (`book-problems/QF1/QF1.tex`).
-Let `V` be a quantum vector space with a full generator `K`, and let `n_K(E)` be the number of
-independent states with `K ≤ E`. If `V`, *or any larger quantum vector space* with the same inner
-product and the same Hilbert completion, satisfies the count condition, then `n_K(E)` is bounded by
-a power of `E`. Conversely, if `n_K(E)` is bounded in this way, `V` satisfies the count condition.
+Lemma 15 of the note "The free massive scalar field as a quantum vector space"
+(`book-problems/QF1/QF1.tex`). Let `V` be a quantum vector space with a full generator `K`, and let
+`n_K(E)` be the number of independent states with `K ≤ E`. If `V`, *or any larger quantum vector
+space* with the same inner product and the same Hilbert completion, satisfies the count condition,
+then `n_K(E)` is bounded by a power of `E`. Conversely, if `n_K(E)` is bounded in this way, `V`
+satisfies the count condition.
 
 For the space `diagonalSpace a` of a diagonal observable, the count condition is equivalent to
 `∑ᵢ (1 + aᵢ)⁻ᵖ < ∞` for some `p`, and so is nuclearity.

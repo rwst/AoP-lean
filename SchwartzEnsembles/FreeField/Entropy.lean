@@ -12,9 +12,9 @@ public import SchwartzEnsembles.QuantumVectorSpace.DiagonalMoments
 /-!
 # The free scalar field: entropy and the ensemble space
 
-Theorem 9 (1)–(3), Theorem 10 and Corollary 11 of the note "A free scalar field as a quantum vector
-space" (`book-problems/QF1/QF1.tex`), for arbitrary values `h j ≥ c > 0` of the one-particle
-observable and countably many modes. The numbers for the oscillator in `ℝ³` are in
+Theorem 9 (1)–(3), Theorem 10 and Corollary 11 of the note "The free massive scalar field as a
+quantum vector space" (`book-problems/QF1/QF1.tex`), for arbitrary values `h j ≥ c > 0` of the
+one-particle observable and countably many modes. The numbers for the oscillator in `ℝ³` are in
 `SchwartzEnsembles.FreeField.Oscillator`.
 
 ## Main results
