@@ -50,7 +50,7 @@ globs = ["ForPhyslib.+"]
 name = "EnsembleSpace"
 globs = ["EnsembleSpace.+"]
 
-# Ensembles over the Schwartz space: the book-problem note QM3.
+# Ensembles over the Schwartz space: the book-problem note QM3. `FreeField/` is on the note QF1.
 [[lean_lib]]
 name = "SchwartzEnsembles"
 globs = ["SchwartzEnsembles.+"]
