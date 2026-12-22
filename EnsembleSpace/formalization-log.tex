@@ -762,6 +762,46 @@ the entropy is defined up to a positive factor & \lean{IsEntropy.const_mul} \\
   same for all spaces, one space with three pairwise orthogonal ensembles is enough for all of them.
 \end{itemize}
 
+\section{Continuity of the entropy in finite dimension}
+
+Files \lean{EntropyContinuity} and \lean{RaySegment}. A footnote to the axiom of entropy asks whether
+the requirement of continuity is redundant.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Statement & Lean \\
+\midrule
+the entropy is continuous, for a Hausdorff topology & \lean{IsEntropy.continuous_of_finiteDimensional},
+  \lean{IsEntropy.continuous_of_eq_mul_binEntropy} \\
+the entropy is continuous if and only if the topology is Hausdorff &
+  \lean{IsEntropy.continuous_iff_t2Space} \\
+the same, for a topology finer than that of the vector space & \lean{continuous_of_affine_of_bounds} \\
+a Hausdorff topology with continuous mixing is finer than that of the vector space &
+  \lean{continuous_of_affine_of_t2Space} \\
+a $T_0$ topology for which the entropy is not continuous & \lean{RaySegment.not_continuous_shannon} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \emph{The entropy.} Let $x_0$ be an interior point. $S$ is concave, hence continuous in the
+  interior. By the two variability bounds, $\bar p\,S(b)$ differs from
+  $S(p\,x_0 + \bar p\,b) - p\,S(x_0)$ by at most $I(p, \bar p)$, uniformly in $b$, and
+  $p\,x_0 + \bar p\,b$ is in the interior. Let $p \to 0$. Strictness and orthogonality are not used, only
+  $I(p, \bar p) \to 0$.
+\item \emph{The topology.} In a Hausdorff ensemble space of finite dimension, injective affine maps into a
+  finite-dimensional vector space are continuous. This was proved before with the entropy
+  (\lean{continuous_embed}). Here only the continuity of mixing is used. Cancellation does not need the
+  entropy either (\lean{eq_of_mix_eq_of_continuous_mix}).
+\item \emph{$T_0$ is not enough.} The axiom of ensemble asks only for a $T_0$ topology. Take the classical
+  system with two states, with the probability $x \in [0, 1]$ of the first state, and let the open sets be
+  the rays $\{x > q\}$. The topology is $T_0$ and second countable, mixing is continuous, and the Shannon
+  entropy satisfies the rest of its axiom (\lean{RaySegment.isEntropy}). But every open set that contains
+  $x = 0$ contains all ensembles, so every continuous real function is constant. So with the axioms of the
+  book the continuity of the entropy is not redundant, not even in dimension one. In finite dimension it
+  says exactly that the topology is Hausdorff.
+\end{itemize}
+
 \section{Statistical properties and the equation of state}
 
 File \lean{StatisticalProperty}.

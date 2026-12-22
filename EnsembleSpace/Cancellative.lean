@@ -26,6 +26,8 @@ Hausdorff.
 ## Main results
 
 * `EnsembleSpace.eq_of_mix_eq`: the cancellation property, for every `p > 0`.
+* `EnsembleSpace.isCancellativeConvexSpace_of_continuous_mix`: the entropy is not needed, only
+  a Hausdorff topology with continuous mixing;
 * `EnsembleSpace.instIsCancellativeConvexSpace`: ensemble spaces are cancellative convex spaces.
 * `EnsembleSpace.linearExtension_of_injective`: the canonical map into the linear extension is
   injective.
@@ -84,12 +86,14 @@ lemma exists_mix_eq_of_mix_eq {p : I} {a b e : X} (h : mix p a e = mix p b e) :
 
 end Algebra
 
-variable {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X] [EnsembleSpace X]
+section Hausdorff
 
-/-- Ensemble spaces are cancellative (`pm-es-ensembleSpaceCancellative`): if
-`p a + p̄ e = p b + p̄ e` with `p > 0`, then `a = b`. -/
-theorem eq_of_mix_eq {p : I} (hp : 0 < (p : ℝ)) {a b e : X} (h : mix p a e = mix p b e) :
-    a = b := by
+variable {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X] [T2Space X]
+
+/-- Cancellation needs only the continuity of mixing and a Hausdorff topology, not the entropy. -/
+theorem eq_of_mix_eq_of_continuous_mix
+    (hmix : Continuous fun q : I × X × X ↦ mix q.1 q.2.1 q.2.2) {p : I} (hp : 0 < (p : ℝ))
+    {a b e : X} (h : mix p a e = mix p b e) : a = b := by
   have h1p : 0 < 1 + (p : ℝ) := by linarith
   have hc : 0 ≤ (1 + (p : ℝ))⁻¹ := inv_nonneg.2 h1p.le
   have iter : ∀ n : ℕ, ∃ q : I, (p : ℝ) ≤ q ∧ 1 - (q : ℝ) ≤ (1 - p) * (1 + (p : ℝ))⁻¹ ^ n ∧
@@ -117,16 +121,34 @@ theorem eq_of_mix_eq {p : I} (hp : 0 < (p : ℝ)) {a b e : X} (h : mix p a e = m
     rw [mul_zero, sub_zero] at hgeo
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le hgeo tendsto_const_nhds
       (fun n ↦ by linarith [hbound n]) (fun n ↦ (q n).2.2)
-  have ha := ((continuous_mix_left a e).tendsto 1).comp hlim
-  have hb := ((continuous_mix_left b e).tendsto 1).comp hlim
+  have hc (a : X) : Continuous fun p : I ↦ mix p a e :=
+    hmix.comp (continuous_id.prodMk (continuous_const (y := (a, e))))
+  have ha := ((hc a).tendsto 1).comp hlim
+  have hb := ((hc b).tendsto 1).comp hlim
   rw [mix_one] at ha
   rw [mix_one] at hb
   exact tendsto_nhds_unique ha (by simpa [Function.comp_def, hq] using hb)
 
-instance (priority := 100) instIsCancellativeConvexSpace : IsCancellativeConvexSpace ℝ X where
+/-- A convex space with a Hausdorff topology and continuous mixing is cancellative. -/
+theorem isCancellativeConvexSpace_of_continuous_mix
+    (hmix : Continuous fun q : I × X × X ↦ mix q.1 q.2.1 q.2.2) :
+    IsCancellativeConvexSpace ℝ X where
   cancel {s t} hs ht hst x y z h := by
     rw [mix_eq_convexCombPair, mix_eq_convexCombPair] at h
-    exact eq_of_mix_eq hs h
+    exact eq_of_mix_eq_of_continuous_mix hmix hs h
+
+end Hausdorff
+
+variable {X : Type*} [ConvexSpace ℝ X] [TopologicalSpace X] [EnsembleSpace X]
+
+/-- Ensemble spaces are cancellative (`pm-es-ensembleSpaceCancellative`): if
+`p a + p̄ e = p b + p̄ e` with `p > 0`, then `a = b`. -/
+theorem eq_of_mix_eq {p : I} (hp : 0 < (p : ℝ)) {a b e : X} (h : mix p a e = mix p b e) :
+    a = b :=
+  eq_of_mix_eq_of_continuous_mix continuous_mix hp h
+
+instance (priority := 100) instIsCancellativeConvexSpace : IsCancellativeConvexSpace ℝ X :=
+  isCancellativeConvexSpace_of_continuous_mix continuous_mix
 
 /-- An ensemble space embeds into its linear extension, a real vector space, by a map that sends
 mixtures to weighted sums. -/

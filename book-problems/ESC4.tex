@@ -43,11 +43,13 @@ enough, and that two are not: for a classical system with two states, and for a 
 satisfies every axiom. The reason is physical. With three mutually exclusive ensembles a random selection
 can be made in two stages, in different orders, and the entropy must not depend on the order. With two
 there is only one stage. The proof does not use that the entropy is continuous. This leads to an answer
-to a question in a footnote of the book: in finite dimension the continuity of the entropy follows from
-the other properties, in infinite dimension it does not. Finally, if the function $I$ is left open, the
+to a question in a footnote of the book, whether the continuity of the entropy is redundant. In finite
+dimension it follows from the other properties if the topology is Hausdorff, and only then. The $T_0$
+topology of the axioms is not enough. In infinite dimension it does not follow even for a Hausdorff
+topology. Finally, if the function $I$ is left open, the
 statement that no ensemble is orthogonal to itself needs a space with at least two ensembles. All
-results are exact. The uniqueness theorem and the example with two orthogonal ensembles are formalized
-in Lean.
+results are exact. The uniqueness theorem, the example with two orthogonal ensembles and the results on
+continuity in finite dimension are formalized in Lean.
 \end{abstract}
 
 \section{The problem and the answer}\label{sec:problem}
@@ -81,8 +83,11 @@ theorem is correct. We ask what it really needs.
   systems alone do not determine the entropy. It is fixed only because $I$ is the same for all ensemble
   spaces, and some of them have three orthogonal ensembles.
 \item \emph{Continuity is not needed for the theorem}, because concavity supplies what the proof uses.
-  The footnote to the axiom asks whether continuity is redundant. In finite dimension it is
-  (Proposition~\ref{prop:cont}). In infinite dimension it is not (Proposition~\ref{prop:discont}).
+  The footnote to the axiom asks whether continuity is redundant. In finite dimension it is equivalent to
+  the Hausdorff property: different ensembles have disjoint neighborhoods (Proposition~\ref{prop:cont}).
+  The axiom of ensemble asks only for $T_0$, and then continuity is not redundant, not even for a
+  two-state system (Proposition~\ref{prop:ray}). In infinite dimension it is not redundant even for a
+  Hausdorff topology (Proposition~\ref{prop:discont}).
 \item \emph{A small edge case} (Lemma~\ref{lem:pos}). A space with a single ensemble allows $I=0$, and
   this ensemble is then orthogonal to itself. The book's proof that $\ens[a]\ortho\ens[a]$ never holds
   uses $I>0$, and this needs a space with at least two ensembles.
@@ -311,12 +316,43 @@ mentions that concave functions of real variables are continuous, that the proof
 and that ``the upper variability bound may fix this''. We assume here that $I$ is the Shannon entropy,
 which by Theorem~\ref{thm:three} needs no continuity. What matters is that $I(p)\to0$ for $p\to0$.
 
-\begin{proposition}[Finite dimension: redundant]\label{prop:cont}
-Let $\Ens$ be a convex subset of a finite-dimensional real vector space, with the usual topology or a finer
-one, and let $S:\Ens\to\mathbb R$ satisfy~\eqref{eq:bounds}. Then $S$ is continuous.
+\begin{proposition}[Finite dimension: equivalent to Hausdorff]\label{prop:cont}
+Let $\Ens$ be a convex subset of a finite-dimensional real vector space $V$, with a topology for which
+mixing is continuous, and let $S:\Ens\to\mathbb R$ satisfy~\eqref{eq:bounds}.
+\begin{enumerate}
+\item If the topology is Hausdorff, it is at least as fine as the usual topology of $V$.
+\item If the topology is at least as fine as the usual one, $S$ is continuous.
+\end{enumerate}
+So for a Hausdorff topology $S$ is continuous. Conversely, if the axioms hold with a continuous $S$, the
+topology is Hausdorff.
 \end{proposition}
 
-\begin{proof}
+\begin{proof}[Proof of 1]
+We may assume that $\Ens$ has interior points in $V$. Let $\ens[a]$ be one.
+
+\emph{Convergence in $V$ to an interior point $\ens[c]$ implies convergence in $\Ens$.} Choose a simplex in
+$\Ens$ with $\ens[c]$ in its interior. Mixing is continuous, so the simplex is the image of the compact set of
+coefficients under a continuous map into $\Ens$. This map is also continuous into $V$ and injective, and both
+spaces are Hausdorff. So on the simplex the two topologies agree.
+
+\emph{Convergence in $\Ens$ implies convergence in $V$.} The axioms make the topology second countable, so
+sequences suffice (the proof in Lean uses filters and does not need this). Let $\ens[b]_n\to\ens[b]$ in $\Ens$. We
+do not know yet that the $\ens[b]_n$ are bounded in $V$, so we mix with a coefficient that depends on $n$:
+\[
+t_n=\frac1{2(1+|\ens[b]_n-\ens[a]|)},\qquad
+\ens[c]_n=t_n\ens[b]_n+\bar t_n\ens[a],\qquad |\ens[c]_n-\ens[a]|<\tfrac12 .
+\]
+For a subsequence $t_n\to t$ and $\ens[c]_n\to\ens[c]$ in $V$. As $t_n\le\frac12$, the point $\ens[c]$ is
+halfway between $\ens[a]$ and a point of the closure of $\Ens$, so it is an interior point, and
+$\ens[c]_n\to\ens[c]$ also in $\Ens$. The continuity of mixing gives $\ens[c]_n\to t\ens[b]+\bar t\ens[a]$
+in $\Ens$. Limits in a Hausdorff space are unique, so $\ens[c]=t\ens[b]+\bar t\ens[a]$. If $t$ were $0$,
+then $\ens[c]=\ens[a]$ and $t_n|\ens[b]_n-\ens[a]|\to0$, but
+$t_n|\ens[b]_n-\ens[a]|=\frac12-t_n\to\frac12$. So $t>0$, and
+$\ens[b]_n=\ens[a]+(\ens[c]_n-\ens[a])/t_n\to\ens[b]$ in $V$. This holds for a subsequence of every
+subsequence, and so for the sequence.
+\end{proof}
+
+\begin{proof}[Proof of 2]
 It is enough to consider the usual topology. A concave function is continuous on the relative interior of
 $\Ens$. Let $\ens[a]$ be a point of the relative interior and $\ens[b]_n\to\ens[b]$ in $\Ens$. For
 $p\in(0,1)$ the mixtures $p\ens[a]+\bar p\ens[b]_n$ and their limit $p\ens[a]+\bar p\ens[b]$ are in the
@@ -328,21 +364,44 @@ By~\eqref{eq:bounds}
 \begin{equation}\label{eq:unif}
 \big|S(p\ens[a]+\bar p\ens[b]_n)-p\,S(\ens[a])-\bar p\,S(\ens[b]_n)\big|\le I(p),
 \end{equation}
-and the same holds for $\ens[b]$. For $p=\frac12$, \eqref{eq:int} and~\eqref{eq:unif} show that the numbers
-$S(\ens[b]_n)$ are bounded. Let $M$ be a bound for them and for $S(\ens[b])$. Then~\eqref{eq:unif} gives
+and more precisely the expression between the bars is in $[0,I(p)]$. The same holds for $\ens[b]$. The
+difference of the two gives
 \[
-|S(\ens[b]_n)-S(p\ens[a]+\bar p\ens[b]_n)|\le I(p)+p\,(|S(\ens[a])|+M)
+\bar p\,|S(\ens[b]_n)-S(\ens[b])|\le I(p)+
+|S(p\ens[a]+\bar p\ens[b]_n)-S(p\ens[a]+\bar p\ens[b])| .
 \]
-for all $n$, and the same for $\ens[b]$. With~\eqref{eq:int},
-$\limsup_n|S(\ens[b]_n)-S(\ens[b])|\le2I(p)+2p\,(|S(\ens[a])|+M)$. This holds for every $p\in(0,1)$, and
-the right side tends to $0$ for $p\to0$.
+By~\eqref{eq:int} $\limsup_n|S(\ens[b]_n)-S(\ens[b])|\le I(p)/\bar p$ for every $p\in(0,1)$, and the right side
+tends to $0$ for $p\to0$.
 \end{proof}
+
+The converse is known: the book derives the Hausdorff property (\lbl{pm-es-Hausdorff}) from the axioms, which
+include the continuity of $S$.
 
 So the upper variability bound does fix the problem at the extreme points, as the footnote suspects.
 Physically: adding a small amount $p$ of a noisy ensemble $\ens[a]$ moves every ensemble into the
 interior, and changes its entropy by a small amount that is \emph{uniform} in the ensemble. Strictness and
 orthogonality are not used. The same argument on a single segment shows that $p\mapsto
 S(p\ens[a]+\bar p\ens[b])$ is continuous on $[0,1]$ in every ensemble space, of any dimension.
+
+\begin{proposition}[$T_0$ is not enough]\label{prop:ray}
+Take the classical system with two states, with ensembles $x\in[0,1]$, the probability of the first state, and
+the Shannon entropy. Let the open sets be the rays $\{x>q\}$, the empty set and the whole space. This satisfies
+the axioms of ensemble and mixture and every part of the axiom of entropy except continuity.
+\end{proposition}
+
+\begin{proof}
+For $x<y$ the ray $\{x'>x\}$ contains $y$ and not $x$, so the topology is $T_0$. The rays with rational $q$
+form a countable base. Mixing is continuous: if $px+\bar py>q$, this remains true if $p$ changes a little and
+$x$, $y$ decrease a little or increase by any amount. The remaining parts of the axiom of entropy do not refer to
+the topology. The only open set that contains $x=0$ is the whole space. So a continuous real function takes
+at every $x$ the value that it has at $x=0$, and the entropy is $0$ at $x=0$ and $\kappa$ at $x=\frac12$.
+\end{proof}
+
+In this topology an experiment can establish that the first state occurs with a probability larger than $q$, but
+never that its probability is smaller than some value. A statement about the variability needs both. So in
+finite dimension the continuity of the entropy says that any two ensembles can be told apart by two
+mutually exclusive verifiable statements. This has physical content, but it is not specific to the entropy: it is
+a requirement on the topology.
 
 \begin{proposition}[Infinite dimension: independent]\label{prop:discont}
 The probability distributions of finite Shannon entropy on countably many outcomes, with the topology of the
@@ -363,7 +422,8 @@ $S(\delta_0)=0$.
 
 The proof of Proposition~\ref{prop:cont} fails here because the space of infinitely many outcomes has no
 interior: \eqref{eq:unif} still holds, but there is no $\ens[a]$ for which~\eqref{eq:int} holds for all
-sequences. So the requirement of continuity has physical content only in infinite dimension. There it
+sequences. The topology of the total variation is Hausdorff. So in infinite dimension the requirement of
+continuity says more than the Hausdorff property. It
 excludes the topology of the total variation, in which rare events with a very large number of cases are
 invisible although they carry a finite entropy.
 
@@ -390,8 +450,9 @@ invisible although they carry a finite entropy.
 \section{What is settled and what is not}\label{sec:settled}
 
 \paragraph{Exact.} Three distinct pairwise orthogonal ensembles in one space determine $I$ up to the unit. Two do not. The
-number is therefore sharp. Continuity is redundant in finite dimension and independent in infinite
-dimension.
+number is therefore sharp. In finite dimension the entropy is continuous if and only if the topology is
+Hausdorff, given the other axioms. For a $T_0$ topology, and in infinite dimension also for a Hausdorff topology,
+continuity is independent.
 
 \emergencystretch=5em
 \paragraph{Status of the proofs.} The following statements are formalized in Lean, in the directory
@@ -413,6 +474,15 @@ Corollary~\ref{cor:n} & \lean{IsEntropy.map_finMix_eq}\\
 Proposition~\ref{prop:two} & \lean{LinearEntropy.isEntropy}, \lean{LinearEntropy.isOrthogonalWith_iff},\\
  & \lean{LinearEntropy.not_eq_mul_binEntropy}\\
 \hline
+\multicolumn{2}{l}{\emph{File} \lean{EntropyContinuity.lean}}\\
+Proposition~\ref{prop:cont}, part 1 & \lean{continuous_of_affine_of_t2Space}\\
+Proposition~\ref{prop:cont}, part 2 & \lean{continuous_of_affine_of_bounds}\\
+the equivalence & \lean{IsEntropy.continuous_iff_t2Space}\\
+\hline
+\multicolumn{2}{l}{\emph{File} \lean{RaySegment.lean}}\\
+Proposition~\ref{prop:ray} & \lean{RaySegment.isEntropy}, \lean{RaySegment.continuous_mix},\\
+ & \lean{RaySegment.not_continuous_shannon}\\
+\hline
 \multicolumn{2}{l}{\emph{File} \lean{DiscreteClassical/EntropyDiscontinuity.lean}}\\
 Prop.~\ref{prop:discont}, example & \lean{DiscreteClassical.not_continuous_weightedEntropy}\\
 \hline
@@ -422,13 +492,11 @@ In Lean Corollary~\ref{cor:n} assumes continuity, which the proof here does not 
 \lean{ForMathlib/Analysis/SpecialFunctions}, file \lean{BinaryEntropyCharacterization.lean}. Proposition~\ref{prop:two} is
 formalized for a ball of radius $\frac12$ and the entropy $-|x|^2$. With $x=r/2$ this is the entropy used here up to a
 positive factor and a constant. The identification of the ball with the two physical systems is by hand. So are the rest of
-Lemma~\ref{lem:pos}, Proposition~\ref{prop:cont} and the verification of the other axioms in Proposition~\ref{prop:discont}.
+Lemma~\ref{lem:pos} and the verification of the other axioms in Proposition~\ref{prop:discont}.
 The script checks the formulas and not the limit arguments.
 
-\paragraph{Conditional.} No step is approximate. Proposition~\ref{prop:cont} assumes that the topology of $\Ens$ is at least
-as fine as that of the vector space. The book proves this for ensemble spaces
-(\lbl{pm-es-affineEmbeddingContFinDim}), but among its axioms is the continuity of the entropy, and we have not
-checked whether that proof can do without it.
+\paragraph{Conditional.} No step is approximate. The equivalence in Proposition~\ref{prop:cont} uses that $I$ is
+the Shannon entropy. For part 2 it is enough that $I(p)\to0$ for $p\to0$.
 
 \paragraph{Open.}
 \begin{enumerate}
@@ -441,9 +509,10 @@ checked whether that proof can do without it.
 
 \paragraph{Suggestion for the book.} In \lbl{pm-es-entropyUnique} replace ``an infinite set of orthogonal ensembles'' by
 ``three distinct pairwise orthogonal ensembles'', and add the remark that a two-state system or a qubit alone also
-admits the linear entropy. In the footnote on continuity, say that continuity follows from the other
-properties in finite dimension and does not in infinite dimension, by the example of
-\lbl{pm-es-lessonEntropyContinuity}. In the proof of irreflexivity in \lbl{pm-es-orthoProps}, refer to $I(p,\bar p)>0$, which
+admits the linear entropy. In the axiom of ensemble, consider asking for a Hausdorff topology instead of $T_0$. In the
+footnote on continuity, say that in finite dimension the continuity of the entropy follows from the other axioms if
+the topology is Hausdorff, but not if it is only $T_0$, and that in infinite dimension it does not follow, by
+the example of \lbl{pm-es-lessonEntropyContinuity}. In the proof of irreflexivity in \lbl{pm-es-orthoProps}, refer to $I(p,\bar p)>0$, which
 follows from the uniqueness theorem.
 
 \begin{thebibliography}{9}
