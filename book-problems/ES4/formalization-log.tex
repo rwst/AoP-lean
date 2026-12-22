@@ -20,7 +20,7 @@
 
 \newcommand{\pk}[1]{\oplus_{#1}}
 
-\title{Lean formalization of the notes on ensemble space completeness (ES4, ES4-op1):\\ log}
+\title{Lean formalization of the notes on ensemble space completeness (ES4, ES4-op1,\\ ES4-op1-op1): log}
 \author{}
 \date{}
 
@@ -31,7 +31,9 @@
 This log records which statements of the note on ensemble space completeness
 (\lean{book-problems/ES4/ES4.tex}) and of its follow-up on the continuity of the mixing distance
 (\lean{book-problems/ES4/ES4-op1.tex}) were checked in Lean, where the formal version differs from
-the notes, and any problems found in them. It covers the general part of the notes: everything
+the notes, and any problems found in them. Of the note on reducible spaces
+(\lean{book-problems/ES4/ES4-op1-op1.tex}) it covers Example~1, Remark~2 and Definition~4 to Theorem~10
+(Section~\ref{sec:reducible}). It covers the general part of the notes: everything
 that holds in every ensemble space. The discrete and the continuous classical space and the
 quantum space of a system of any dimension are models in Lean, together with the
 weighted entropy of ES4 Example~23 and the counterexamples of ES4-op1 (Section~\ref{sec:models}). All
@@ -207,6 +209,8 @@ File & Content \\
 \bottomrule
 \end{tabularx}
 \end{center}
+The files for ES4-op1-op1 are listed in Section~\ref{sec:reducible}.
+
 New \lean{ForMathlib} material:
 \begin{itemize}
 \item \lean{ForMathlib/Geometry/Convex/ConvexSpace/Cancellative.lean}: cancellative convex spaces,
@@ -562,6 +566,74 @@ Proposition~10(b) & \lean{eventually_hasCommonComponent}, with
 \end{itemize}
 
 %======================================================================
+
+\section{ES4-op1-op1: reducible ensemble spaces}\label{sec:reducible}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Statement & Lean \\
+\midrule
+reducible (\texttt{pm-es-reducibility}) & \lean{IsReducible}, file \lean{Reducible} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{Budget/Basic}} \\
+Example~1, the space & \lean{Budget}, \lean{Budget.instEnsembleSpace}, \lean{Budget.entropy_nonneg} \\
+cheap ensembles & \lean{Budget.exists_cheap}, \lean{Budget.exists_full} \\
+Example~1(a) & \lean{Budget.exists_hasMixture_iff_summable}, \lean{Budget.mixtureComplete} \\
+Example~1(b) & \lean{Budget.separate_iff}, \lean{Budget.orthogonal_iff} \\
+Example~1(c) & \lean{Budget.exists_eq_mix_orthogonal}, \lean{Budget.not_isExtremePoint},
+  \lean{Budget.isReducible} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{Budget/MixingDistance}} \\
+Example~1(d) & \lean{Budget.mixingDistance_eq} \\
+Example~1(e) & \lean{Budget.mixingDistance_spike}, \lean{Budget.tendsto_spike},
+  \lean{Budget.exists_tendsto_mixingDistance} \\
+$D$ is not continuous; no inequality (P) & \lean{Budget.not_continuous_mixingDistance},
+  \lean{Budget.not_exists_pinsker} \\
+Example~1(f) & \lean{Budget.continuous_mixingDistance_refined}, \lean{Budget.isReducible_refined},
+  \lean{Budget.mixtureComplete_refined} \\
+Remark~2, $N = 0$ & \lean{Budget.mixingDistance_eq_tvDist_of_eq_zero} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Files} \lean{Budget/Rational}, \lean{Budget/Discrete}} \\
+Example~1, the answer & \lean{exists_isReducible_not_continuous_mixingDistance} \\
+Remark~2, (C) alone & \lean{Budget.not_isReducible_of_discreteTopology} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{File} \lean{CommonSplit}} \\
+Definition~4 & \lean{IsCommonSplit} \\
+Theorem~5 & \lean{IsCommonSplit.le_mixingEntropy}, \lean{log_two_sub_binEntropy_le_split},
+  \lean{IsCommonSplit.sq_div_two_le_mixingEntropy} \\
+Proposition~6 & \lean{add_le_one_of_orthogonal}, \lean{sub_le_mixingDistance},
+  \lean{IsCommonSplit.abs_sub_le_mixingDistance}, \lean{Orthogonal.mixingDistance_eq_one} \\
+Corollary~7 & \lean{IsCommonSplit.abs_sub_le}, \lean{tendsto_sub_of_isCommonSplit} \\
+Definition~8 & \lean{IsSeparatingSplit}, \lean{HasSeparatingSplit} \\
+Proposition~9 & \lean{IsSeparatingSplit.mixingDistance_eq}, \lean{HasSeparatingSplit.le_mixingEntropy} \\
+Theorem~10 & \lean{le_mixingEntropy_of_hasSeparatingSplit},
+  \lean{continuous_mixingDistance_of_hasSeparatingSplit},
+  \lean{continuous_of_affine_of_hasSeparatingSplit} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the note.}
+\begin{itemize}
+\item \emph{Example~1 is more general.} The Lean statements are those of the paragraph ``Other sites and
+  costs'' of the note: the outcomes are a countable topological space and $N \ge 0$ is any cost. The
+  example of the note is \lean{Budget (siteCost b)}, for every enumeration $b$ of the numbers that are
+  not dyadic.
+\item \emph{Cheap ensembles.} The note gives an explicit distribution, and in (b) damps the costly
+  outcomes one by one. In Lean both are one step: a distribution of finite mean cost with open support is
+  mixed with a single outcome $g$ of its support that has no cost.
+\item \emph{Example~1(e)} is formalized in the general form of the same paragraph: for any ensemble $a$ with $\langle N\rangle_a \le \frac12$ that contains $b$ with
+  $N_b \ge 1$, and $\varepsilon = 1/(2N_b)$, the distance is $D = \frac12(1 - a(b))$. The note's numbers are the case
+  $a(b_n) = \frac3{10}4^{-n}$. That particular $a$, its entropy and the bound $MS \le 2^{-n-1}$ are not
+  in Lean; $MS \to 0$ is.
+\item \emph{Changes to the note.} The formalization led to three changes. Definition~4 no longer has an
+  exception for parts with the coefficient zero: all four orthogonalities are required, which is no
+  restriction. Proposition~6(a) has a shorter proof, that of \lean{le_of_mix_eq_mix}: it is the book's
+  maximality of orthogonal components without one of its assumptions. The paragraph ``Other sites and
+  costs'' was added.
+\item Entropies are in nats.
+\end{itemize}
 
 \section{Models: the classical and the quantum spaces, and counterexamples}\label{sec:models}
 
@@ -1836,7 +1908,8 @@ Remark~8 in one statement & \lean{HilbertBall.exists_not_continuous_toMixingMetr
   \lean{ES4-check.py}.
 \item ES4 Section~7, after Theorem~18: that $S_{\max}(U)/U \to 0$ follows from the inequality
   $S \le \beta\langle N\rangle + e^{-1}Z(\beta)$, which is formalized, but is not stated in Lean.
-\item The section ``Checks against the book'' of both notes.
+\item The section ``Checks against the book'' of all three notes.
+\item ES4-op1-op1: Remark~3, Theorem~11, Corollary~12 and Proposition~13.
 \end{itemize}
 
 \paragraph{Problems found in the notes.} One statement was wrong and has been corrected. After ES4

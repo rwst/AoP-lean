@@ -113,6 +113,11 @@ spaces, the other half of the first open item of \cite{ES4}.
 \end{enumerate}
 Every formula marked \chk{} is verified by \texttt{ES4-op1-op1-check.py}: identities in exact
 arithmetic, inequalities between logarithms at 50 decimal digits.
+Example~\ref{ex:budget}, Remark~\ref{rem:roles} and the statements from Definition~\ref{def:split} to
+Theorem~\ref{thm:sep} are also checked in Lean~4 (\texttt{EnsembleSpace/\allowbreak Budget} and
+\texttt{EnsembleSpace/\allowbreak CommonSplit} in this repository). The file
+\texttt{formalization-log.tex} next to this note records the correspondence and the steps that are
+not formalized, among them the numerical values in Example~\ref{ex:budget}(e).
 
 \section{Notation, units, and what is used}
 
@@ -377,6 +382,27 @@ not mixture complete: the partial mixtures of $\sum_i2^{-i}\delta_i$ have at mos
 entropy, and the limit has $2^i\,2^{-i}=1$.
 \end{remark}
 
+\paragraph{Other sites and costs.} The proofs use little of the special form of $X$ and $N$. Let $X$ be
+any countable topological space, $N\ge0$ any cost, and $G=\{i:N_i=0\}$ the free sites, at least one.
+Then (R) and (C) define an ensemble space, and (a) holds. If $G$ is dense, (b), (d) and (f) hold,
+except for reducibility. For (c), and so for reducibility, it is enough that in addition points are
+closed, no point is isolated, and every neighbourhood of a point contains one that is open and closed.
+The intervals with irrational end points are such neighbourhoods. If $G$ is dense and $N$ is not
+bounded, $D$ is not continuous. The numbers in (e) are a special case: let
+$\mean{\ens[a]}\le\frac12$, let $b$ be a site with $N_b\ge1$ and $\ens[a](b)>0$, and spend half of the budget
+at $b$, that is, let $\ens[a]_b=(1-\varepsilon)\ens[a]+\varepsilon\delta_b$ with
+$\varepsilon=\frac1{2N_b}$. Then
+\[
+T=\varepsilon\big(1-\ens[a](b)\big),\qquad
+\mean{(\ens[a]_b-\ens[a])^+}=\tfrac12\big(1-\ens[a](b)\big),\qquad
+\mean{(\ens[a]_b-\ens[a])^-}=\varepsilon\mean{\ens[a]}-\tfrac12\ens[a](b)\qquad\chk,
+\]
+and the second number is the largest, so $D(\ens[a]_b,\ens[a])=\frac12(1-\ens[a](b))$ whatever $b$ costs.
+Along sites with $N_b\to\infty$ we have $\varepsilon\to0$ and $\ens[a](b)\to0$, so
+$\ens[a]_b\to\ens[a]$ in $\tauS$ and $D\to\frac12$. Neither the resolution of a real source nor the
+growth of the costs matters, only that there are free sites near every site and that the
+costs are not bounded.
+
 \section{What reducibility does not provide}\label{sec:meaning}
 
 \paragraph{Meaning of the example.} A source sends a particle to one of countably many sites,
@@ -430,8 +456,7 @@ $\alpha,\beta\in[0,1]$ and ensembles with
 \ens[a]=\alpha\,\ens[a]_1+\bar\alpha\,\ens[a]_2,\qquad
 \ens[b]=\beta\,\ens[b]_1+\bar\beta\,\ens[b]_2,
 \]
-such that each of $\ens[a]_1,\ens[b]_1$ is orthogonal to each of $\ens[a]_2,\ens[b]_2$. A part
-with coefficient zero is left out, together with the conditions on it.
+such that each of $\ens[a]_1,\ens[b]_1$ is orthogonal to each of $\ens[a]_2,\ens[b]_2$.
 \end{definition}
 
 \paragraph{Meaning.} A common split is a yes/no question that both preparations answer by
@@ -441,6 +466,12 @@ parts are mutually exclusive. $\alpha$ and $\beta$ are the probabilities of ``ye
 classical space every set $A$ of outcomes gives a common split, with $\ens[a]_1=\ens[a]|_A$ and
 $\alpha=\ens[a](A)$, provided that the parts are ensembles of the space. In quantum mechanics a
 projector that commutes with both density operators gives one.
+
+\paragraph{Parts with coefficient zero.} If a preparation always gives the same answer, one of its
+parts has the coefficient zero and does not matter. For $\alpha\ne\beta$ we then take for it the
+corresponding part of the other preparation, whose coefficient is not zero, and the four conditions
+of the definition reduce to those on the parts that occur. For $\alpha=\beta\in\{0,1\}$ both
+preparations always give the same answer, and the question says nothing.
 
 \begin{theorem}\label{thm:split}
 In every ensemble space, a common split of $\ens[a]$ and $\ens[b]$ gives
@@ -505,26 +536,28 @@ In every ensemble space:
 \end{proposition}
 
 \begin{proof}
-(a) Let $\ens[x]=\mu\ens[g]+\bar\mu\ens[e]=\nu\ens[h]+\bar\nu\ens[f]$, and for $0<t\le\frac12$
+(a) Let $\ens[x]=\mu\ens[g]+\bar\mu\ens[e]=\nu\ens[h]+\bar\nu\ens[f]$, and for $0<t<1$
 mix the amount $t$ of $\ens[x]$ into $\ens[h]$, in the two ways:
 \[
-t\ens[x]+\bar t\ens[h]=\big(t\mu\,\ens[g]+\bar t\,\ens[h]\big)+t\bar\mu\,\ens[e]
+t\ens[x]+\bar t\ens[h]=\mu\,\big(t\ens[g]+\bar t\ens[h]\big)+\bar\mu\,\big(t\ens[e]+\bar t\ens[h]\big)
 =(1-t\bar\nu)\,\ens[h]+t\bar\nu\,\ens[f]\qquad\chk.
 \]
-In the first form $\ens[g]$ and $\ens[h]$ are orthogonal, with the total weight
-$s=t\mu+\bar t$. Concavity and the equality in the upper variability bound give
+In the first form $\ens[g]$ and $\ens[h]$ are orthogonal, so
+$S(t\ens[g]+\bar t\ens[h])=I(t)+tS(\ens[g])+\bar tS(\ens[h])$. Concavity, used for the mixture with the
+coefficient $\mu$ and for $t\ens[e]+\bar t\ens[h]$, gives
 \[
-S(t\ens[x]+\bar t\ens[h])\ \ge\ s\,I\big(\tfrac{t\mu}s\big)+t\mu S(\ens[g])+\bar tS(\ens[h])
-+t\bar\mu S(\ens[e]),\qquad s\,I\big(\tfrac{t\mu}s\big)\ge t\mu\log\tfrac1t-t\mu\qquad\chk.
+S(t\ens[x]+\bar t\ens[h])\ \ge\ \mu I(t)+t\mu S(\ens[g])+t\bar\mu S(\ens[e])+\bar tS(\ens[h]),\qquad
+I(t)\ge t\log\tfrac1t.
 \]
 The second form and the upper variability bound give
 \[
 S(t\ens[x]+\bar t\ens[h])\ \le\ I(t\bar\nu)+(1-t\bar\nu)S(\ens[h])+t\bar\nu S(\ens[f]),\qquad
 I(t\bar\nu)\le t\bar\nu\log\tfrac1t+t\bar\nu\log\tfrac e{\bar\nu}\qquad\chk.
 \]
-All other terms differ by a constant times $t$. So $(\mu-\bar\nu)\log\frac1t$ stays bounded as
+All other terms differ by a constant times $t$. So $(\mu-\bar\nu)\log\frac1t$ is bounded above as
 $t\to0$, hence $\mu\le\bar\nu$. If $\mu=1$ or $\nu=1$ the terms with $\ens[e]$ or $\ens[f]$ are
 absent.
+
 (b) Let $\ens[a]\pk k\ens[c]=\ens[b]\pk k\ens[d]$, and call this ensemble $\ens[x]$. Then
 $\ens[a]_1$ is a component of $\ens[x]$ with the weight $\frac\alpha{1+k}$, and $\ens[b]_2$ is one
 with the weight $\frac{\bar\beta}{1+k}$. By (a), $\alpha+\bar\beta\le1+k$, that is
@@ -536,7 +569,8 @@ orthogonal ensembles take $\alpha=1$ and $\beta=0$.
 the whole. The proof is that of the book's proposition on the maximality of orthogonal components
 (\lbl{pm-es-orthogonalComponentMaximality}): a small amount $t$ of a preparation, mixed into
 something mutually exclusive, adds the entropy $t\log\frac1t$ per unit of its weight, which for
-small $t$ exceeds every other term. (b) If two preparations answer a question by themselves, no
+small $t$ exceeds every other term. The book assumes that $\ens[x]$ is a mixture of $\ens[h]$ and
+something orthogonal to it. Only the orthogonality of $\ens[g]$ and $\ens[h]$ is used. (b) If two preparations answer a question by themselves, no
 dilution smaller than the difference of the probabilities of ``yes'' hides their difference. In
 particular a dilution of one to one is needed to hide the difference between mutually exclusive
 preparations, in every ensemble space; the bound $MS\le\varphi(D)$ of \cite[Cor.~5]{ES4} gave
@@ -671,7 +705,8 @@ $\ens[b]$. So there is a common component, of weight $\frac\theta2$.
 (c) Let $\alpha=\ens[a](A)$ and $\beta=\ens[b](A)$, so $\alpha-\beta=T$, $\alpha>0$ and
 $\bar\beta>0$. The parts $\ens[a]_1=\ens[a]|_A$, $\ens[a]_2=\ens[a]|_{X\setminus A}$,
 $\ens[b]_1=\ens[b]|_A$, $\ens[b]_2=\ens[b]|_{X\setminus A}$ are in $\Ens$ by (H), as far as their
-coefficients are not zero. Those with index $1$ live on $A$, those with index $2$ outside. By
+coefficients are not zero. If $\beta=0$ we take $\ens[b]_1=\ens[a]_1$, and if $\bar\alpha=0$ we take
+$\ens[a]_2=\ens[b]_2$. Those with index $1$ live on $A$, those with index $2$ outside. By
 (b) they are separate, hence orthogonal. So this is a common split. It is separating with
 $\ens[a]'=w^+/T$ and $\ens[b]'=w^-/T$, because $\alpha\rho_{\ens[a]_1}-\beta\rho_{\ens[b]_1}=w1_A=w^+$
 and $\bar\beta\rho_{\ens[b]_2}-\bar\alpha\rho_{\ens[a]_2}=-w1_{X\setminus A}=w^-$ \chk.

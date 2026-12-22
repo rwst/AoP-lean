@@ -259,9 +259,9 @@ private lemma le_of_forall_binEntropy_le {p q K : ℝ} (hp₀ : 0 ≤ p) (hp₁ 
   rw [mul_div_cancel₀ _ hd.ne'] at h₁
   linarith [le_abs_self (negMulLog p + p - K)]
 
-/-- If `e = p a + p̄ b = q c + q̄ d` and `b` is orthogonal to `a` and `c`, then `q ≤ p`. -/
-theorem le_of_mix_eq_mix {c d : X} {p q : I} (h : mix p a b = mix q c d) (hab : Orthogonal a b)
-    (hcb : Orthogonal c b) : (q : ℝ) ≤ p := by
+/-- If `e = p a + p̄ b = q c + q̄ d` and `b` is orthogonal to `c`, then `q ≤ p`. -/
+theorem le_of_mix_eq_mix {c d : X} {p q : I} (h : mix p a b = mix q c d) (hcb : Orthogonal c b) :
+    (q : ℝ) ≤ p := by
   refine le_of_forall_binEntropy_le p.2.1 p.2.2 q.2.1 (K := q * entropy c + σ q * entropy d -
     p * entropy a - σ p * entropy b) fun t ht ↦ ?_
   lift t to I using ⟨ht.1.le, ht.2.le⟩
@@ -272,9 +272,10 @@ theorem le_of_mix_eq_mix {c d : X} {p q : I} (h : mix p a b = mix q c d) (hab : 
     simp only [of_mix, coe_symm_eq, Set.Icc.coe_mul] at h' ⊢
     linear_combination (norm := module) (t : ℝ) • h'
   have h₂ := entropy_mix_ge q (mix t c b) (mix t d b)
-  rw [← h₁, hab, hcb] at h₂
+  rw [← h₁, hcb] at h₂
   have h₃ := mul_le_mul_of_nonneg_left (entropy_mix_ge t d b) (σ q).2.1
-  simp only [coe_symm_eq, Set.Icc.coe_mul] at h₂ h₃ ⊢
+  have h₄ := entropy_mix_le (t * p) a b
+  simp only [coe_symm_eq, Set.Icc.coe_mul] at h₂ h₃ h₄ ⊢
   linarith
 
 /-- **Maximality of orthogonal components**: if `e = p a + p̄ b` with `a` in the hull of `A` and `b`
@@ -286,7 +287,7 @@ theorem fractionCapacity_eq_of_orthogonal {p : I} (ha : a ∈ convexHull ℝ A)
     OrthogonalSets.convexHull (B := {b}) (fun x hx _ hy ↦ hy ▸ hb x hx) x hx b
       (subset_convexHull_self rfl)
   exact le_antisymm (fractionCapacity_le_iff.2 fun c hc q d hd ↦
-    ENNReal.ofReal_le_ofReal (le_of_mix_eq_mix (he.symm.trans hd) (h a ha) (h c hc)))
+    ENNReal.ofReal_le_ofReal (le_of_mix_eq_mix (he.symm.trans hd) (h c hc)))
     (le_fractionCapacity ha p he)
 
 private lemma ofReal_add_ofReal_symm (p : I) : ENNReal.ofReal p + ENNReal.ofReal (σ p) = 1 := by

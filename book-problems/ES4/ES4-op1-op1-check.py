@@ -212,6 +212,22 @@ for trial in range(300):
 print(f'ok   (d) the three tests give T, <N>_(w+), <N>_(w-); for every k above their maximum M '
       f'there are c, d in the space with x +_k c = y +_k d ({n_d} cases)')
 
+# other sites and costs: half of the budget spent at one site b, any a with <N>_a <= 1/2
+n_s = 0
+while n_s < 200:
+    x = member()
+    b = random.choice([i for i in SITES if NN[i] >= 1])
+    if meanN(x) > half or x[b] == 0:
+        continue
+    ep = 1/(2*sp.Integer(NN[b]))
+    xb = [(1 - ep)*x[i] + (ep if i == b else 0) for i in SITES]
+    w = [xb[i] - x[i] for i in SITES]
+    assert meanN(xb) < 1 and tv(xb, x) == ep*(1 - x[b])
+    assert meanN(pos(w)) == half*(1 - x[b]) and meanN(neg(w)) == ep*meanN(x) - half*x[b]
+    assert max(tv(xb, x), meanN(pos(w)), meanN(neg(w))) == half*(1 - x[b])
+    n_s += 1
+print(f'ok   half of the budget spent at one costly site b: D = (1 - a(b))/2 ({n_s} cases)')
+
 # (e) the ensembles a and a_n
 j = sp.symbols('j', integer=True, positive=True)
 S2 = lambda f, var: sp.summation(f, (var, 1, sp.oo))
@@ -352,23 +368,17 @@ gv, hv, fv = [sp.Matrix(sp.symbols(f'{s}0:{dim}')) for s in ('g', 'h', 'f')]
 xv = nu_*hv + (1 - nu_)*fv
 ev = (xv - mu_*gv)/(1 - mu_)                               # x = mu g + (1-mu) e
 lhs = t*xv + (1 - t)*hv
-assert sp.simplify(lhs - ((t*mu_*gv + (1 - t)*hv) + t*(1 - mu_)*ev)) == sp.zeros(dim, 1)
+assert sp.simplify(lhs - (mu_*(t*gv + (1 - t)*hv) + (1 - mu_)*(t*ev + (1 - t)*hv))) == sp.zeros(dim, 1)
 assert sp.simplify(lhs - ((1 - t*(1 - nu_))*hv + t*(1 - nu_)*fv)) == sp.zeros(dim, 1)
-w5, w6 = mp.inf, mp.inf
-for tn in range(1, 51):
-    tt = mp.mpf(tn)/100                                    # 0 < t <= 1/2
-    for mn in range(1, 41):
-        mm = mp.mpf(mn)/40                                 # 0 < mu <= 1
-        s = tt*mm + 1 - tt
-        w5 = min(w5, s*I2(tt*mm/s) - (tt*mm*mp.log(1/tt, 2) - tt*mm))
+w6 = mp.inf
 for un in range(1, 1000):
     uu = mp.mpf(un)/1000
     w6 = min(w6, uu*mp.log(1/uu, 2) + uu*mp.log(mp.e, 2) - I2(uu))
-assert w5 > 0 and w6 > 0
-# s I(t mu/s) >= -t mu log(t mu/s) = t mu log(1/t) + t mu log(s/mu), and s/mu >= 1/2;
+assert w6 > 0
+# I(t) >= t log(1/t) because the other term is non-negative;
 # I(u) <= u log(1/u) + u log e because -(1-u) ln(1-u) <= u
-print(f'ok   Proposition 6(a): t x + (1-t) h in the two forms; s I(t mu/s) >= t mu log(1/t) - t mu '
-      f'(least margin {mp.nstr(w5, 3)}); I(u) <= u log(1/u) + u log e (least margin {mp.nstr(w6, 3)})')
+print(f'ok   Proposition 6(a): t x + (1-t) h in the two forms; '
+      f'I(u) <= u log(1/u) + u log e (least margin {mp.nstr(w6, 3)})')
 # (b): weights of a_1 and b_2 in x = a +_k c = b +_k d, and the conclusion
 ks = sp.symbols('k', positive=True)
 cv, dv = [sp.Matrix(sp.symbols(f'{s}0:{dim}')) for s in ('c', 'd')]
