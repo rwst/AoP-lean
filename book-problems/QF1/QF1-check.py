@@ -360,4 +360,186 @@ KG = c**2*sum(sp.diff(wave, xi, 2) for xi in xs) - m**2*c**4/hb**2*wave
 assert sp.simplify(KG/wave + (c**2*sum(z**2 for z in ps) + m**2*c**4)/hb**2) == 0
 print('ok   [phi(g), pi(g\')] = i hbar int g g\', d phi/dt = pi, d pi/dt = Klein-Gordon, H as field energy')
 
+# Newton and Wigner, Eq. (11): on phi = sqrt(omega) f, with the measure d^3p/omega, the position is
+# -i (d/dp_k + p^k/(2 p0^2)) with the lowered index p_k = -p^k; here p0 = omega, hbar = c = 1
+p0 = sp.sqrt(sum(z**2 for z in ps) + m**2)
+fh = sp.Function('f')(*ps)
+for z in ps:
+    lhs = -I*(-sp.diff(sp.sqrt(p0)*fh, z) + z/(2*p0**2)*sp.sqrt(p0)*fh)
+    assert sp.simplify(lhs - sp.sqrt(p0)*I*sp.diff(fh, z)) == 0
+print('ok   the position of Newton and Wigner is i hbar grad_p on f')
+
+# ------------------------------------------------------------------ no power law for D
+modes = [2*k + 3 for k in range(12) for _ in range(g(k))]
+for E in range(3, 201):
+    for mm in range(1, 13):
+        low = Fraction(1)
+        for z in modes[:mm]:
+            low *= Fraction(E, mm*z)
+        assert cum[E] >= low
+assert all(math.log(cum[E]) < 1.0642*E**0.75 for E in range(1, 201))
+print('ok   n_D(E) >= prod_j<=m E/(m h_j), log n_D(E) < 1.0642 E^(3/4)')
+
+# ------------------------------------------------------------------ G = Gamma(h)
+for _ in range(2000):
+    vals = [random.randint(2, 12) for _ in range(random.randint(1, 7))]
+    assert sum(vals) <= math.prod(vals) <= sum(vals)**len(vals)
+assert all(n + 1 <= 3**n for n in range(50))
+
+
+def Gam(v, k=1):
+    return {n: c*sp.prod([z**(k*nj) for z, nj in zip(hs, n)]) for n, c in v.items()}
+
+
+for _ in range(4):
+    v = rand_state(3)
+    for j in range(3):
+        for k in (1, 2):
+            assert same(Gam(up(j, v), k), scale(hs[j]**k, up(j, Gam(v, k))))
+            assert same(Gam(down(j, v), k), scale(hs[j]**(-k), down(j, Gam(v, k))))
+print('ok   D <= G <= D^n; G^k a_j^+ = h_j^k a_j^+ G^k, G^k a_j = h_j^-k a_j G^k')
+
+k_ = sp.symbols('k', integer=True, nonnegative=True)
+assert sp.expand((k_ + 1)*(k_ + 2)/2 - ((2*k_ + 3)**2 - 1)/8) == 0
+
+
+def oneP(p):                                   # sum_j h_j^-p = ((1-2^(2-p)) zeta(p-2) - (1-2^-p) zeta(p))/8
+    return ((1 - mp.mpf(2)**(2 - p))*mp.zeta(p - 2) - (1 - mp.mpf(2)**(-p))*mp.zeta(p))/8
+
+
+for p in (4, 5, 8):
+    direct_sum = mp.nsum(lambda k: (k + 1)*(k + 2)/2/(2*k + 3)**p, [0, mp.inf])
+    assert abs(direct_sum - oneP(p)) < mp.mpf(10)**-15
+# p = 3: the terms are 1/(8 h) - 1/(8 h^3) for odd h, so the sum is infinite
+hh = sp.symbols('hh', positive=True)
+assert sp.simplify((hh**2 - 1)/8/hh**3 - (1/(8*hh) - 1/(8*hh**3))) == 0
+
+
+def logtrG(p):
+    return mp.nsum(lambda r: oneP(r*p)/r, [1, 60])
+
+
+assert mp.nstr(logtrG(4), 3) == '0.0275'
+lp = -mp.fsum(g(k)*mp.log1p(-mp.mpf(2*k + 3)**-6) for k in range(20000))
+assert abs(logtrG(6) - lp) < mp.mpf(10)**-9      # numerical: product over the levels k < 20000
+# number of states with G <= E by enumeration of the products; the sum of G^-4 over them
+TOPG = 3000
+cg = [0]*(TOPG + 1)
+cg[1] = 1
+for k in range(TOPG):
+    z = 2*k + 3
+    if z > TOPG:
+        break
+    # multiply by (1 - z^-s)^-g(k): binomial(g+n-1, n) ways to put n particles into g modes
+    new_ = cg[:]
+    zn, n = z, 1
+    while zn <= TOPG:
+        w_ = math.comb(g(k) + n - 1, n)
+        for i in range(1, TOPG//zn + 1):
+            if cg[i]:
+                new_[i*zn] += w_*cg[i]
+        zn, n = zn*z, n + 1
+    cg = new_
+part = mp.fsum(mp.mpf(z)/mp.mpf(i)**4 for i, z in enumerate(cg) if i)
+assert 0 < mp.exp(logtrG(4)) - part < 1e-3      # numerical
+nG = list(itertools.accumulate(cg))
+assert all(nG[E] <= mp.exp(logtrG(4))*E**4 for E in range(1, TOPG + 1))
+print('ok   tr G^-p: one-particle sums, p = 3 diverges, log tr G^-4 = 0.0275; n_G(E) <= tr G^-4 E^4')
+
+# S <= p <log G> + log tr G^-p on random weights over levels of G (numerical)
+lev = [i for i in range(1, 40) for _ in range(min(cg[i], 5))]
+for _ in range(50):
+    r = [random.random()**4 for _ in lev]
+    r = [z/sum(r) for z in r]
+    S = -sum(z*math.log(z) for z in r if z > 0)
+    for p in (4, 5, 6):
+        assert S <= p*sum(z*math.log(i) for z, i in zip(r, lev)) + float(logtrG(p)) + 1e-12
+print('ok   S <= p <dGamma(log h)> + log tr G^-p (numerical)')
+
+# coherent state: ||G^k psi_f||^2 = exp(||h^k f||^2 - ||f||^2), part with N particles
+for N in range(0, 5):
+    for k in (1, 2):
+        lhs = sum(sp.prod([(hj**(2*k)*z)**nj/sp.factorial(nj) for hj, z, nj in zip(hs, f2, n)])
+                  for n in itertools.product(range(N + 1), repeat=3) if sum(n) == N)
+        assert sp.expand(lhs - sum(hj**(2*k)*z for hj, z in zip(hs, f2))**N/sp.factorial(N)) == 0
+print('ok   coherent state: ||G^k psi_f||^2')
+
+# ------------------------------------------------------------------ eigenstates of the fields
+U = sp.symbols('u', real=True)
+
+
+def He(n, z):
+    return sp.expand(2**sp.Rational(-n, 2)*sp.hermite(n, z/sp.sqrt(2)))
+
+
+chi = [He(n, U)/sp.sqrt(sp.factorial(n)) for n in range(14)]
+for n in range(1, 13):
+    assert sp.expand(U*chi[n] - sp.sqrt(n + 1)*chi[n + 1] - sp.sqrt(n)*chi[n - 1]) == 0
+gauss = sp.exp(-U**2/2)/sp.sqrt(2*sp.pi)
+for a_, b_ in itertools.combinations_with_replacement(range(6), 2):
+    assert sp.integrate(sp.expand(chi[a_]*chi[b_])*gauss, (U, -sp.oo, sp.oo)) == int(a_ == b_)
+
+# F(Phi_j v) = y_j F(v); states here lack the factor 1/sqrt(n!), so F is the product of the He_n
+us = sp.symbols('u1:3', real=True)
+
+
+def Fy(v):
+    return sp.expand(sum(c*sp.prod([He(nj, z) for nj, z in zip(n, us)]) for n, c in v.items()))
+
+
+for _ in range(5):
+    v = rand_state(2)
+    for j in range(2):
+        assert sp.expand(Fy(Phi(j, v)) - sp.sqrt(hb/2)*us[j]*Fy(v)) == 0
+print('ok   chi_n: recursion, orthonormal; F(Phi_j psi) = y_j F(psi)')
+
+# Mehler: coefficients of r^n, exactly
+r_ = sp.symbols('r', positive=True)
+ser = sp.series((1 - r_**2)**sp.Rational(-1, 2)*sp.exp(U**2*r_/(1 + r_)), r_, 0, 8).removeO()
+for n in range(8):
+    assert sp.expand(sp.expand(ser).coeff(r_, n) - chi[n]**2) == 0
+# chi_n(u)^2 <= 4 sqrt(n) e^(u^2/2): the steps, and values (numerical)
+assert all((1 - Fraction(1, n))**n >= Fraction(1, 4) and 1 - (1 - Fraction(1, n))**2 >= Fraction(1, n)
+           for n in range(2, 300))
+for z in [mp.mpf(i)/4 for i in range(0, 41)]:
+    a0, a1 = mp.mpf(1), z
+    for n in range(1, 400):
+        assert a1**2 <= 4*mp.sqrt(n)*mp.exp(z**2/2)
+        a0, a1 = a1, (z*a1 - mp.sqrt(n)*a0)/mp.sqrt(n + 1)
+print('ok   Mehler formula, chi_n(u)^2 <= 4 sqrt(n) exp(u^2/2)')
+
+# |chi_1|^2 + |chi_2|^2 >= 1/2 for complex u = a + i b
+ra, rb = sp.symbols('ra rb', real=True)
+q2 = (ra**2 - rb**2 - 1)**2 + 4*ra**2*rb**2      # |u^2 - 1|^2
+s2 = ra**2 + rb**2                              # |u|^2
+assert sp.expand(chi[2] - (U**2 - 1)/sp.sqrt(2)) == 0
+assert sp.expand(q2 - (s2 - 1)**2 - 4*rb**2) == 0
+assert sp.expand(s2 + (s2 - 1)**2/2 - (s2**2 + 1)/2) == 0
+print('ok   |chi_1|^2 + |chi_2|^2 >= (|u|^4 + 1)/2 >= 1/2')
+
+# the bound on V_G: norm of F_y over ||G^p psi||, sum over occupation numbers of a few modes (numerical)
+for _ in range(10):
+    ys = [random.uniform(-3, 3) for _ in range(4)]           # y_j in units of sqrt(hbar)
+    lv = [3, 5, 5, 7]
+    for p in (1, 2):
+        val = mp.mpf(1)
+        for yy, hj in zip(ys, lv):
+            z, t0, t1, tot = mp.sqrt(2)*yy, mp.mpf(1), mp.sqrt(2)*yy, mp.mpf(1)
+            for n in range(1, 120):
+                tot += t1**2*mp.mpf(hj)**(-2*p*n)
+                t0, t1 = t1, (z*t1 - mp.sqrt(n)*t0)/mp.sqrt(n + 1)
+            val *= tot
+        form = mp.fprod((1 - mp.mpf(hj)**(-4*p))**-0.5*mp.exp(2*mp.mpf(yy)**2/(hj**(2*p) + 1))
+                        for yy, hj in zip(ys, lv))
+        assert abs(val/form - 1) < mp.mpf(10)**-12
+print('ok   the constant of |F_y(psi)| <= C ||G^p psi|| (numerical)')
+
+# i^N Phi_j i^-N = Pi_j
+for _ in range(3):
+    v = rand_state(2)
+    rot = {n: I**(-sum(n))*c for n, c in v.items()}
+    back = {n: sp.expand(I**sum(n)*c) for n, c in Phi(0, rot).items()}
+    assert same(back, Pi(0, v))
+print('ok   i^N Phi_j i^-N = Pi_j')
+
 print('all checks passed')
