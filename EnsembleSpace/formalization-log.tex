@@ -702,6 +702,66 @@ entropic open balls are open & \lean{entropicBall}, \lean{isOpen_entropicBall} \
 $p \in (0,1)$: the proof in Lean does not divide by $1 - p$. Entropic balls are defined for every
 real radius.
 
+\section{Uniqueness of the entropy}
+
+Files \lean{EntropyUniqueness}, \lean{LinearEntropy}, and
+\lean{ForMathlib/Analysis/SpecialFunctions/BinaryEntropyCharacterization}. The class
+\lean{EnsembleSpace} fixes $I$ to be \lean{binEntropy}. Here $I$ is an arbitrary function, as in the
+axiom of the book: \lean{IsEntropy}~$I\ S$ says that $S$ satisfies the axiom of entropy, without the
+continuity, with the bound $I$.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Book & Lean \\
+\midrule
+\texttt{pm-es-entropyUnique} & \lean{IsEntropy.exists_eq_mul_binEntropy},
+  \lean{IsEntropy.exists_eq_mul_binEntropy_of_infinite} \\
+the same, for a mixture of $n$ ensembles & \lean{IsEntropy.map_finMix_eq} \\
+$I(\frac12, \frac12)$ determines the unit; bits & \lean{IsEntropy.eq_mul_binEntropy_of_half},
+  \lean{IsEntropy.le_half}, \lean{IsEntropy.eq_logb_of_half_eq_one} \\
+the entropy is defined up to a positive factor & \lean{IsEntropy.const_mul} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Differences from the book.}
+\begin{itemize}
+\item \emph{Three orthogonal ensembles are enough.} The book assumes infinitely many. Let $a$, $b$, $c$
+  be pairwise orthogonal and $a \ne b$. The entropy of $x\,a + y\,b + z\,c$, with $x + y + z = 1$, can
+  be computed by splitting off $a$ first or $b$ first. With $I(x) = I(x, \bar x)$ this gives
+  \[
+    I(x) + \bar x\, I\!\left(\frac{y}{\bar x}\right) = I(y) + \bar y\, I\!\left(\frac{x}{\bar y}\right) .
+  \]
+  This is known in the literature as the fundamental equation of information. Its continuous solutions
+  with $I(x) = I(\bar x)$ are the multiples of the Shannon entropy
+  (\lean{Real.exists_eq_mul_binEntropy}).
+\item \emph{The proof.} The book goes through $I(\frac1n, \dots, \frac1n) = \kappa \log n$ and rational
+  coefficients, and needs $n$ orthogonal ensembles for every $n$. In Lean the equation is solved directly.
+  Let $k(s) = (1 + s)\, I(\frac{1}{1 + s})$ for $s > 0$. Integrating the equation shows that $k$ is
+  continuously differentiable. Differentiating it gives $L(xy) = L(x) + L(y)$ for $x, y > 1$, where
+  $L(x) = k'(\frac{1}{x - 1})$. So $L = \kappa \log$.
+\item \emph{Two orthogonal ensembles are not enough.} On the ball of radius $\frac12$ of a real inner
+  product space, $S(x) = -\|x\|^2$ is continuous and satisfies the whole axiom of entropy with
+  $I(p, \bar p) = p \bar p$ (\lean{LinearEntropy.isEntropy}), which is not a multiple of the Shannon
+  entropy (\lean{LinearEntropy.not_eq_mul_binEntropy}). Orthogonal ensembles are antipodal points of
+  the sphere (\lean{LinearEntropy.isOrthogonalWith_iff}). In dimension one this is a classical system
+  with two states, in dimension three a qubit. Up to a positive factor and a constant, $S$ is the linear
+  entropy, $1 - \sum_i p_i^2$ or $1 - \operatorname{tr} \rho^2$. So for these two systems alone the
+  axiom does not determine the entropy. It is determined because $I$ is the same for all ensemble
+  spaces, and some of them have three pairwise orthogonal ensembles.
+\item \emph{Continuity is not used.} The theorem has no topology. If $a$ and $b$ are orthogonal, then
+  $I(p, \bar p) = S(p\,a + \bar p\,b) - p\,S(a) - \bar p\,S(b)$ is concave in $p$ because $S$ is, and a
+  concave function on $[0,1]$ is continuous on $(0,1)$. The symmetry $I(p, \bar p) = I(\bar p, p)$ also
+  follows (\lean{IsEntropy.symm_apply}). Only the statement for $n$ ensembles assumes the topological
+  axioms, because it uses the class \lean{EnsembleSpace}.
+\item \emph{Distinct ensembles.} On a space with a single ensemble $I = 0$ is allowed, and the ensemble
+  is orthogonal to itself (\lean{IsEntropy.zero_of_subsingleton}). So $\kappa > 0$ needs two distinct
+  ensembles, and so does the irreflexivity of orthogonality, if $I$ is left open.
+\item \emph{The class loses nothing.} If $I = \kappa\,$\lean{binEntropy} with $\kappa > 0$, then
+  $S / \kappa$ makes the space an \lean{EnsembleSpace} (\lean{IsEntropy.ensembleSpace}). As $I$ is the
+  same for all spaces, one space with three pairwise orthogonal ensembles is enough for all of them.
+\end{itemize}
+
 \section{Statistical properties and the equation of state}
 
 File \lean{StatisticalProperty}.
@@ -845,8 +905,7 @@ internal points (\lean{tendsto_of_tendsto_embed}).
 \section{Not covered}\label{sec:not}
 
 \begin{itemize}
-\item Not formalized yet: the uniqueness of the entropy, the entropic metric, and the Choquet
-  representation.
+\item Not formalized yet: the entropic metric and the Choquet representation.
 \end{itemize}
 
 \end{document}
