@@ -5,6 +5,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 -/
 module
 
+public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
@@ -22,7 +23,8 @@ supported functions `n : ι →₀ ℕ` is the infinite product of geometric ser
 * `ENNReal.tsum_finsupp_prod_pow`: in `[0, ∞]`, the sum is the supremum of the finite products;
 * `Real.summable_finsupp_prod_pow`, `Real.hasProd_inv_one_sub`: the sum and the product of real
   numbers;
-* `Real.hasSum_finsupp_prod_pow_div_factorial`: `∑ₙ ∏ᵢ xᵢ ^ nᵢ / nᵢ! = exp (∑ᵢ xᵢ)`.
+* `Real.hasSum_finsupp_prod_pow_div_factorial`: `∑ₙ ∏ᵢ xᵢ ^ nᵢ / nᵢ! = exp (∑ᵢ xᵢ)`;
+* `Complex.hasSum_finsupp_prod_pow_div_factorial`: the same for complex numbers.
 -/
 
 open Filter Topology
@@ -223,3 +225,75 @@ theorem hasSum_finsupp_prod_pow_div_factorial :
   exact h3 ▸ h4.hasSum
 
 end Real
+
+namespace Complex
+
+open Finsupp
+
+variable {x : ι → ℂ}
+
+/-- The exponential series in the variables of a finite set. -/
+lemma tsum_support_subset_prod_pow_div_factorial (hs : Summable fun i => ‖x i‖) (s : Finset ι) :
+    ∑' n : {n : ι →₀ ℕ // n.support ⊆ s}, n.1.prod (fun i k => x i ^ k / (k.factorial : ℂ)) =
+      ∏ i ∈ s, exp (x i) := by
+  classical
+  set F : (ι →₀ ℕ) → ℂ := fun n => n.prod fun i k => x i ^ k / (k.factorial : ℂ)
+  have hsum : Summable fun n : ι →₀ ℕ => ‖F n‖ := by
+    refine (Real.hasSum_finsupp_prod_pow_div_factorial (fun i => norm_nonneg (x i))
+      hs).summable.congr fun n => ?_
+    change _ = ‖n.prod _‖
+    rw [Finsupp.prod, Finsupp.prod, norm_prod]
+    exact Finset.prod_congr rfl fun i _ => by rw [norm_div, norm_pow, norm_natCast]
+  induction s using Finset.induction_on with
+  | empty =>
+    have h1 : ∀ n : {n : ι →₀ ℕ // n.support ⊆ ∅}, n = ⟨0, by simp⟩ := fun n =>
+      Subtype.ext (support_eq_empty.1 (Finset.subset_empty.1 n.2))
+    rw [tsum_eq_single ⟨0, by simp⟩ fun n hn => absurd (h1 n) hn]
+    simp
+  | insert j s hj ih =>
+    rw [← (insertSupportEquiv hj).tsum_eq, Finset.prod_insert hj, ← ih]
+    have h1 : ∀ p : ℕ × {m : ι →₀ ℕ // m.support ⊆ s}, F (insertSupportEquiv hj p).1 =
+        x j ^ p.1 / (p.1.factorial : ℂ) * F p.2.1 := fun ⟨k, m⟩ => by
+      have h0 : m.1 j = 0 := notMem_support_iff.1 fun h => hj (m.2 h)
+      have hdisj : Disjoint m.1.support (single j k).support :=
+        Finset.disjoint_left.2 fun i hi hi' => by
+          rw [Finset.mem_singleton.1 (support_single_subset hi')] at hi
+          exact mem_support_iff.1 hi h0
+      change (m.1 + single j k).prod _ = _
+      rw [prod_add_index_of_disjoint hdisj, prod_single_index (by simp), mul_comm]
+    refine (tsum_congr h1).trans ?_
+    rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum_div]
+    refine (tsum_mul_tsum_of_summable_norm (NormedSpace.norm_expSeries_div_summable (x j))
+      (hsum.comp_injective Subtype.val_injective)).symm
+
+/-- **The exponential series in many complex variables**: `∑ₙ ∏ᵢ xᵢ ^ nᵢ / nᵢ! = exp (∑ᵢ xᵢ)`, over
+the finitely supported `n`, if `∑ᵢ xᵢ` converges absolutely. -/
+theorem hasSum_finsupp_prod_pow_div_factorial (hs : Summable fun i => ‖x i‖) :
+    HasSum (fun n : ι →₀ ℕ => n.prod fun i k => x i ^ k / (k.factorial : ℂ))
+      (exp (∑' i, x i)) := by
+  classical
+  set F : (ι →₀ ℕ) → ℂ := fun n => n.prod fun i k => x i ^ k / (k.factorial : ℂ)
+  have hsum : Summable fun n : ι →₀ ℕ => ‖F n‖ := by
+    refine (Real.hasSum_finsupp_prod_pow_div_factorial (fun i => norm_nonneg (x i))
+      hs).summable.congr fun n => ?_
+    change _ = ‖n.prod _‖
+    rw [Finsupp.prod, Finsupp.prod, norm_prod]
+    exact Finset.prod_congr rfl fun i _ => by rw [norm_div, norm_pow, norm_natCast]
+  have h1 : Tendsto (fun s : Finset ι => ∑' n, {n : ι →₀ ℕ | n.support ⊆ s}.indicator F n) atTop
+      (𝓝 (∑' n, F n)) := by
+    refine tendsto_tsum_of_dominated_convergence hsum (fun n => ?_)
+      (.of_forall fun s n => norm_indicator_le_norm_self _ _)
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop n.support] with s hs
+    exact (Set.indicator_of_mem (s := {n : ι →₀ ℕ | n.support ⊆ s}) hs F).symm
+  have h2 : Tendsto (fun s : Finset ι => ∏ i ∈ s, exp (x i)) atTop (𝓝 (exp (∑' i, x i))) := by
+    simp only [← exp_sum]
+    exact (continuous_exp.tendsto _).comp hs.of_norm.hasSum
+  have h3 : ∑' n, F n = exp (∑' i, x i) := by
+    refine tendsto_nhds_unique h1 (h2.congr fun s => ?_)
+    rw [← tsum_support_subset_prod_pow_div_factorial hs, ← tsum_subtype]
+    rfl
+  rw [← h3]
+  exact hsum.of_norm.hasSum
+
+end Complex

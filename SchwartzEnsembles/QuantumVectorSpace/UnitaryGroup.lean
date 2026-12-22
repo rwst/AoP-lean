@@ -27,6 +27,7 @@ stated on `V` only: `U` maps `V` to `V`, and `d/dt U t v = A v / (i ħ)` at `t =
   solution in `V` for all times, for a dense set of initial states;
 * `IsGeneratedOn.isSelfAdjoint`: `A` is a generator, if it generates a group on `V`;
 * `IsGeneratedOn.unique`: `A` determines the group;
+* `IsGeneratedOn.norm_sub_sum_le`: Taylor's formula for the group;
 * `IsGeneratedOn.apply_apply`: `A` commutes with `U t`; `IsGeneratedOn.commute_apply`: and with
   every unitary that commutes with the group;
 * `IsGeneratedOn.mul_eq_smul_mul`: **the Weyl relations**. If `U t` shifts `B` by the number `t b`,
@@ -191,6 +192,58 @@ lemma hasDerivAt (h : IsGeneratedOn ħ j A U) (t : ℝ) (v : V) :
   refine (h2.comp_sub_const t t).congr_of_eventuallyEq (.of_forall fun s => ?_)
   change U s (j v) = (U t * U (s - t)) (j v)
   rw [← U.map_add, add_sub_cancel]
+
+/-- **Taylor's formula for the group**: the difference of `U t v` and the partial sum of the
+exponential series `∑ₖ tᵏ/k! (A / (iħ))ᵏ v` with `K` terms is at most `tᴷ/K! ‖(A / (iħ))ᴷ v‖`. -/
+theorem norm_sub_sum_le (h : IsGeneratedOn ħ j A U) (K : ℕ) (v : V) {t : ℝ} (ht : 0 ≤ t) :
+    ‖U t (j v) - ∑ k ∈ Finset.range K,
+      ((t ^ k / k.factorial : ℝ) : ℂ) • j ((((I * ħ : ℂ)⁻¹ • A) ^ k) v)‖ ≤
+        t ^ K / K.factorial * ‖j ((((I * ħ : ℂ)⁻¹ • A) ^ K) v)‖ := by
+  set B : Module.End ℂ V := (I * ħ : ℂ)⁻¹ • A
+  induction K generalizing v t with
+  | zero =>
+    rw [Finset.sum_range_zero, sub_zero, pow_zero, pow_zero, Nat.factorial_zero, Nat.cast_one,
+      div_one, one_mul, one_apply_eq_self]
+    exact ((groupEquiv U t).norm_map (j v)).le
+  | succ K ih =>
+    -- the derivative of the difference is the difference for `B v`, with one term less
+    let g : V → ℕ → ℝ → H := fun v K t => U t (j v) - ∑ k ∈ Finset.range K,
+      ((t ^ k / k.factorial : ℝ) : ℂ) • j ((B ^ k) v)
+    have hp : ∀ (k : ℕ) (s : ℝ), HasDerivAt (fun s : ℝ => s ^ (k + 1) / ((k + 1).factorial : ℝ))
+        (s ^ k / (k.factorial : ℝ)) s := fun k s => by
+      refine ((hasDerivAt_pow (k + 1) s).div_const _).congr_deriv ?_
+      rw [Nat.factorial_succ]
+      push_cast
+      field_simp
+    have hg : ∀ s, HasDerivAt (g v (K + 1)) (g (B v) K s) s := fun s => by
+      have h1 : HasDerivAt (fun s => U s (j v)) (U s (j (B v))) s := by
+        have h2 := h.hasDerivAt s v
+        rwa [← map_smul (U s), ← map_smul j] at h2
+      refine h1.sub ?_
+      have h2 : (fun s : ℝ => ∑ k ∈ Finset.range (K + 1),
+          ((s ^ k / k.factorial : ℝ) : ℂ) • j ((B ^ k) v)) = fun s : ℝ =>
+            (∑ k ∈ Finset.range K, ((s ^ (k + 1) / (k + 1).factorial : ℝ) : ℂ) •
+              j ((B ^ k) (B v))) + j v := funext fun s => by
+        rw [Finset.sum_range_succ']
+        congr 1
+        simp
+      rw [h2]
+      refine HasDerivAt.add_const _ (HasDerivAt.fun_sum fun k _ => ?_)
+      exact ((hp k s).ofReal_comp).smul_const _
+    have h3 := image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := t)
+      (f := g v (K + 1)) (f' := g (B v) K)
+      (B := fun s => s ^ (K + 1) / (K + 1).factorial * ‖j ((B ^ (K + 1)) v)‖)
+      (B' := fun s => s ^ K / K.factorial * ‖j ((B ^ (K + 1)) v)‖)
+      (fun s _ => (hg s).continuousAt.continuousWithinAt) (fun s _ => (hg s).hasDerivWithinAt)
+      (by
+        have h4 : g v (K + 1) 0 = 0 := by
+          simp only [g]
+          rw [Finset.sum_range_succ', U.map_zero]
+          simp
+        rw [h4]
+        simp)
+      (fun s => (hp K s).mul_const _) (fun s hs => ih (B v) hs.1)
+    exact h3 (Set.right_mem_Icc.2 ht)
 
 /-- **`A` commutes with `U t`.** -/
 theorem apply_apply (hħ : ħ ≠ 0) (h : IsGeneratedOn ħ j A U) {t : ℝ} {v w : V}
