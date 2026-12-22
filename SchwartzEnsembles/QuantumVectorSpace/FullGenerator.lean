@@ -23,7 +23,8 @@ proves **Remark 15** for every quantum vector space with a full generator.
 * `IsFullGenerator.exists_norm_le_pow`: every `A ∈ 𝒜` is bounded by a power of `Δ`;
 * `IsFullGenerator.isEnsemble_iff_energy_ne_top`: `ρ` is an ensemble over `V` iff
   `E[Δᵏ|ρ] < ∞` for every `k`;
-* `IsFullGenerator.exists_tsum_inv_pow_le`: `tr Δ̄^{-k} ≤ C tr N̄^{-p}`;
+* `IsCountOperator.tsum_inv_pow_le`, `IsFullGenerator.exists_tsum_inv_pow_le`:
+  `tr Δ̄^{-k} ≤ C tr N̄^{-p}`;
 * `IsFullGenerator.countCondition_iff`: if the count condition holds for some `N ∈ 𝒜`, it holds for
   `Δ`;
 * `IsFullGenerator.forall_entropy_ne_top_iff`: the entropy is finite on all ensembles iff the
@@ -139,6 +140,85 @@ lemma exists_powerInclusion_eq_of_tsum_ne_top {T : H →ₗ.[ℂ] H} (hT : T.IsC
     exact mul_right_comm _ _ _
   simp only [h4]
   exact h3
+
+/-! ### Comparison of traces -/
+
+/-- For weights `aₗ ≥ 0` with sum `1`, and `yₗ > 0` with `∑ₗ aₗ yₗ² ≤ s²`: `1/s ≤ ∑ₗ aₗ/yₗ`. -/
+lemma inv_le_tsum_div {a y : κ → ℝ} (ha : ∀ l, 0 ≤ a l) (hy : ∀ l, 0 < y l) (h1 : HasSum a 1)
+    {M s : ℝ} (hs : 0 < s) (hM : HasSum (fun l => y l ^ 2 * a l) M) (hMs : M ≤ s ^ 2)
+    (hsum : Summable fun l => a l * (y l)⁻¹) : s⁻¹ ≤ ∑' l, a l * (y l)⁻¹ := by
+  have key : ∀ l, a l * (3 / (2 * s)) ≤ a l * (y l)⁻¹ + y l ^ 2 * a l * (2 * s ^ 3)⁻¹ := fun l => by
+    have h2 : 3 / (2 * s) ≤ (y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹ := by
+      have hyl := hy l
+      rw [← sub_nonneg]
+      have h3 : (y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹ - 3 / (2 * s) =
+          (y l - s) ^ 2 * (y l + 2 * s) / (2 * s ^ 3 * y l) := by
+        field_simp
+        ring
+      rw [h3]
+      positivity
+    calc a l * (3 / (2 * s)) ≤ a l * ((y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹) :=
+          mul_le_mul_of_nonneg_left h2 (ha l)
+      _ = _ := by ring
+  have h2 := hasSum_le key (h1.mul_right _) (hsum.hasSum.add (hM.mul_right _))
+  have h3 : M * (2 * s ^ 3)⁻¹ ≤ (2 * s)⁻¹ := by
+    calc M * (2 * s ^ 3)⁻¹ ≤ s ^ 2 * (2 * s ^ 3)⁻¹ := by gcongr
+      _ = _ := by field_simp
+  have h4 : 1 * (3 / (2 * s)) = s⁻¹ + (2 * s)⁻¹ := by field_simp; ring
+  linarith
+
+/-- **Comparison of traces.** Let `N` satisfy the count condition with `tr N̄^{-p} < ∞`, and let
+`‖Nᵖ vᵢ‖ ≤ C νᵢᵏ` for states `vᵢ` that form a Hilbert basis. Then
+`∑ᵢ νᵢ⁻ᵏ ≤ C tr N̄^{-p}`. -/
+theorem IsCountOperator.tsum_inv_pow_le {b' : HilbertBasis κ' ℂ H} {ν' : κ' → ℝ} {p : ℕ}
+    (hN : IsCountOperator j X N b' ν' p) (h : IsStateSpace j X) (hν : ∀ i, 0 < ν i) {v : κ → V}
+    (hv : ∀ i, j (v i) = b i) {k : ℕ} {C : ℝ} (hC : 0 < C)
+    (hNC : ∀ i, ‖j ((N ^ p) (v i))‖ ≤ C * ν i ^ k) :
+    ∑' i, ENNReal.ofReal (ν i ^ k)⁻¹ ≤
+      ENNReal.ofReal C * ∑' l, ENNReal.ofReal (ν' l ^ p)⁻¹ := by
+  have hy : ∀ l, 0 < ν' l ^ p := fun l => pow_pos (hN.pos l) p
+  -- the inequality for each `vᵢ`
+  have h1 : ∀ i, (C * ν i ^ k)⁻¹ ≤ ∑' l, ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ ∧
+      Summable fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ := fun i => by
+    have h2 : HasSum (fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2) 1 := by
+      simpa [b.orthonormal.1 i] using b'.hasSum_norm_inner_sq (b i)
+    have h3 : Summable fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ := by
+      refine hN.summable.of_nonneg_of_le
+        (fun l => mul_nonneg (sq_nonneg _) (inv_nonneg.2 (hy l).le)) fun l => ?_
+      refine mul_le_of_le_one_left (inv_nonneg.2 (hy l).le) ?_
+      exact le_hasSum h2 l fun _ _ => sq_nonneg _
+    have h4 : HasSum (fun l => (ν' l ^ p) ^ 2 * ‖⟪b' l, b i⟫_ℂ‖ ^ 2) (‖j ((N ^ p) (v i))‖ ^ 2) := by
+      convert b'.hasSum_norm_inner_sq (j ((N ^ p) (v i))) using 2 with l
+      rw [inner_eigenbasis_pow h hN.mem_algebra hN.symm hN.isEigenbasis, hv, norm_mul, norm_pow,
+        Complex.norm_of_nonneg (hN.pos l).le, mul_pow]
+    have h5 := hNC i
+    exact ⟨inv_le_tsum_div (fun _ => sq_nonneg _) hy h2 (mul_pos hC (pow_pos (hν i) k)) h4
+      (pow_le_pow_left₀ (norm_nonneg _) h5 2) h3, h3⟩
+  calc ∑' i, ENNReal.ofReal (ν i ^ k)⁻¹
+      = ENNReal.ofReal C * ∑' i, ENNReal.ofReal (C * ν i ^ k)⁻¹ := by
+        rw [← ENNReal.tsum_mul_left]
+        refine tsum_congr fun i => ?_
+        rw [← ENNReal.ofReal_mul hC.le]
+        congr 1
+        have := (pow_pos (hν i) k).ne'
+        field_simp
+    _ ≤ ENNReal.ofReal C * ∑' i, ∑' l, ‖⟪b' l, b i⟫_ℂ‖ₑ ^ 2 * ENNReal.ofReal (ν' l ^ p)⁻¹ := by
+        gcongr with i
+        refine (ENNReal.ofReal_le_ofReal (h1 i).1).trans ?_
+        rw [ENNReal.ofReal_tsum_of_nonneg
+          (fun l => mul_nonneg (sq_nonneg _) (inv_nonneg.2 (hy l).le)) (h1 i).2]
+        refine tsum_le_tsum fun l => ?_
+        rw [ENNReal.ofReal_mul (sq_nonneg _), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+    _ = ENNReal.ofReal C * ∑' l, ENNReal.ofReal (ν' l ^ p)⁻¹ := by
+        rw [tsum_comm]
+        congr 1
+        refine tsum_congr fun l => ?_
+        rw [ENNReal.tsum_mul_right]
+        have h2 : ∑' i, ‖⟪b' l, b i⟫_ℂ‖ₑ ^ 2 = 1 := by
+          have h3 := tsum_enorm_inner_sq b (b' l)
+          rw [← ofReal_norm, b'.orthonormal.1 l] at h3
+          simpa [← ofReal_norm, norm_inner_symm] using h3
+        rw [h2, one_mul]
 
 /-! ### Full generators -/
 
@@ -264,31 +344,6 @@ theorem isEnsemble_iff_energy_ne_top (h : IsStateSpace j X)
           ∑' l, ENNReal.ofReal (ν l ^ (2 * k)) * ‖⟪b l, φ i⟫_ℂ‖ₑ ^ 2) := by gcongr; exact h1 i
       _ = _ := by ring
 
-omit hΔ in
-/-- For weights `aₗ ≥ 0` with sum `1`, and `yₗ > 0` with `∑ₗ aₗ yₗ² ≤ s²`: `1/s ≤ ∑ₗ aₗ/yₗ`. -/
-lemma inv_le_tsum_div {a y : κ → ℝ} (ha : ∀ l, 0 ≤ a l) (hy : ∀ l, 0 < y l) (h1 : HasSum a 1)
-    {M s : ℝ} (hs : 0 < s) (hM : HasSum (fun l => y l ^ 2 * a l) M) (hMs : M ≤ s ^ 2)
-    (hsum : Summable fun l => a l * (y l)⁻¹) : s⁻¹ ≤ ∑' l, a l * (y l)⁻¹ := by
-  have key : ∀ l, a l * (3 / (2 * s)) ≤ a l * (y l)⁻¹ + y l ^ 2 * a l * (2 * s ^ 3)⁻¹ := fun l => by
-    have h2 : 3 / (2 * s) ≤ (y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹ := by
-      have hyl := hy l
-      rw [← sub_nonneg]
-      have h3 : (y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹ - 3 / (2 * s) =
-          (y l - s) ^ 2 * (y l + 2 * s) / (2 * s ^ 3 * y l) := by
-        field_simp
-        ring
-      rw [h3]
-      positivity
-    calc a l * (3 / (2 * s)) ≤ a l * ((y l)⁻¹ + y l ^ 2 * (2 * s ^ 3)⁻¹) :=
-          mul_le_mul_of_nonneg_left h2 (ha l)
-      _ = _ := by ring
-  have h2 := hasSum_le key (h1.mul_right _) (hsum.hasSum.add (hM.mul_right _))
-  have h3 : M * (2 * s ^ 3)⁻¹ ≤ (2 * s)⁻¹ := by
-    calc M * (2 * s ^ 3)⁻¹ ≤ s ^ 2 * (2 * s ^ 3)⁻¹ := by gcongr
-      _ = _ := by field_simp
-  have h4 : 1 * (3 / (2 * s)) = s⁻¹ + (2 * s)⁻¹ := by field_simp; ring
-  linarith
-
 /-- **Remark 15, the traces.** If `N ∈ 𝒜` satisfies the count condition with `tr N̄^{-p} < ∞`, then
 `tr Δ̄^{-k} ≤ C tr N̄^{-p}` for some `k` and `C`. -/
 theorem exists_tsum_inv_pow_le (h : IsStateSpace j X)
@@ -299,52 +354,8 @@ theorem exists_tsum_inv_pow_le (h : IsStateSpace j X)
   obtain ⟨k, C, hC, hNC⟩ := hΔ.exists_norm_le_pow h (pow_mem hN.mem_algebra p)
   choose v hv hvk using hΔ.exists_eigenvector h hb
   have hν : ∀ i, 0 < ν i := fun i => zero_lt_one.trans_le (hΔ.one_le_eigenvalue h hb i)
-  refine ⟨k, C, hC, ?_⟩
-  have hy : ∀ l, 0 < ν' l ^ p := fun l => pow_pos (hN.pos l) p
-  -- the inequality for each eigenvector of `Δ̄`
-  have h1 : ∀ i, (C * ν i ^ k)⁻¹ ≤ ∑' l, ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ ∧
-      Summable fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ := fun i => by
-    have h2 : HasSum (fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2) 1 := by
-      simpa [b.orthonormal.1 i] using b'.hasSum_norm_inner_sq (b i)
-    have h3 : Summable fun l => ‖⟪b' l, b i⟫_ℂ‖ ^ 2 * (ν' l ^ p)⁻¹ := by
-      refine hN.summable.of_nonneg_of_le
-        (fun l => mul_nonneg (sq_nonneg _) (inv_nonneg.2 (hy l).le)) fun l => ?_
-      refine mul_le_of_le_one_left (inv_nonneg.2 (hy l).le) ?_
-      exact le_hasSum h2 l fun _ _ => sq_nonneg _
-    have h4 : HasSum (fun l => (ν' l ^ p) ^ 2 * ‖⟪b' l, b i⟫_ℂ‖ ^ 2) (‖j ((N ^ p) (v i))‖ ^ 2) := by
-      convert b'.hasSum_norm_inner_sq (j ((N ^ p) (v i))) using 2 with l
-      rw [inner_eigenbasis_pow h hN.mem_algebra hN.symm hN.isEigenbasis, hv, norm_mul, norm_pow,
-        Complex.norm_of_nonneg (hN.pos l).le, mul_pow]
-    have h5 : ‖j ((N ^ p) (v i))‖ ≤ C * ν i ^ k := by
-      refine (hNC (v i)).trans (le_of_eq ?_)
-      rw [hvk, norm_smul, b.orthonormal.1 i, mul_one, norm_pow, Complex.norm_of_nonneg (hν i).le]
-    exact ⟨inv_le_tsum_div (fun _ => sq_nonneg _) hy h2 (mul_pos hC (pow_pos (hν i) k)) h4
-      (pow_le_pow_left₀ (norm_nonneg _) h5 2) h3, h3⟩
-  calc ∑' i, ENNReal.ofReal (ν i ^ k)⁻¹
-      = ENNReal.ofReal C * ∑' i, ENNReal.ofReal (C * ν i ^ k)⁻¹ := by
-        rw [← ENNReal.tsum_mul_left]
-        refine tsum_congr fun i => ?_
-        rw [← ENNReal.ofReal_mul hC.le]
-        congr 1
-        have := (pow_pos (hν i) k).ne'
-        field_simp
-    _ ≤ ENNReal.ofReal C * ∑' i, ∑' l, ‖⟪b' l, b i⟫_ℂ‖ₑ ^ 2 * ENNReal.ofReal (ν' l ^ p)⁻¹ := by
-        gcongr with i
-        refine (ENNReal.ofReal_le_ofReal (h1 i).1).trans ?_
-        rw [ENNReal.ofReal_tsum_of_nonneg
-          (fun l => mul_nonneg (sq_nonneg _) (inv_nonneg.2 (hy l).le)) (h1 i).2]
-        refine tsum_le_tsum fun l => ?_
-        rw [ENNReal.ofReal_mul (sq_nonneg _), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
-    _ = ENNReal.ofReal C * ∑' l, ENNReal.ofReal (ν' l ^ p)⁻¹ := by
-        rw [tsum_comm]
-        congr 1
-        refine tsum_congr fun l => ?_
-        rw [ENNReal.tsum_mul_right]
-        have h2 : ∑' i, ‖⟪b' l, b i⟫_ℂ‖ₑ ^ 2 = 1 := by
-          have h3 := tsum_enorm_inner_sq b (b' l)
-          rw [← ofReal_norm, b'.orthonormal.1 l] at h3
-          simpa [← ofReal_norm, norm_inner_symm] using h3
-        rw [h2, one_mul]
+  refine ⟨k, C, hC, hN.tsum_inv_pow_le h hν hv hC fun i => (hNC (v i)).trans (le_of_eq ?_)⟩
+  rw [hvk, norm_smul, b.orthonormal.1 i, mul_one, norm_pow, Complex.norm_of_nonneg (hν i).le]
 
 omit hΔ [CompleteSpace H] in
 /-- The count condition bounds the number of states: `#{i | νᵢ ≤ E} ≤ S Eᵖ`, so its logarithm is at

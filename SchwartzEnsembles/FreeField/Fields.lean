@@ -35,7 +35,7 @@ For real `f` these are the smeared fields of the note. They are defined for comp
 * `isSelfAdjoint_field`, `isSelfAdjoint_momentum`, `isSelfAdjoint_fockOp`: **Proposition 7 (3)**,
   the defining observables are generators, and so are all `Φ(f)` and `Π(f)`. The proof is the
   commutator theorem of Nelson, not his theorem on analytic vectors as in the note;
-* `isIrreducible_fock`: **Proposition 7 (4)**;
+* `exists_eq_smul_one_of_commute`, `isIrreducible_fock`: **Proposition 7 (4)**;
 * `continuous_annihilation`, `continuous_creation`, `isStateSpace_smeared`, `topology_smeared_eq`:
   **Proposition 7 (5)**, the smeared fields are continuous on `V`, and to add them to the defining
   observables does not change the topology.
@@ -100,6 +100,20 @@ private lemma eq_of_add_of_sub {a b a' b' : W} (h1 : a + b = a' + b')
     have h4 : ∀ x y : W, (2 : ℂ) • x = (x + y) + (x - y) := fun x y => by module
     rw [h4 a b, h4 a' b', h1, h2]
   exact smul_right_injective _ two_ne_zero h3
+
+/-- What commutes with `s (a + b)` and `-i s (a - b)` commutes with `a` and `b`. -/
+lemma commute_ladder {T a b : Module.End ℂ W} {s : ℂ} (hs : s ≠ 0)
+    (h1 : T * (s • (a + b)) = (s • (a + b)) * T)
+    (h2 : T * ((-I * s) • (a - b)) = ((-I * s) • (a - b)) * T) (x : W) :
+    T (a x) = a (T x) ∧ T (b x) = b (T x) := by
+  have h3 := LinearMap.congr_fun h1 x
+  have h4 := LinearMap.congr_fun h2 x
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+    map_smul, map_add, map_sub] at h3 h4
+  have h5 := smul_right_injective _ hs h3
+  have h6 := smul_right_injective _ (mul_ne_zero (neg_ne_zero.2 I_ne_zero) hs) h4
+  have h7 := eq_of_add_of_sub h5 h6
+  exact ⟨h7, by rw [h7] at h5; exact add_left_cancel h5⟩
 
 end Algebra
 
@@ -210,7 +224,7 @@ variable [Countable ι]
 theorem continuous_annihilation (f : OneParticle h) :
     Continuous[fockTopology h, fockTopology h] (annihilation f) := by
   refine continuous_of_powerSum_le fockValue_nonneg fun k => ?_
-  obtain ⟨C, hC, hk⟩ := exists_powerSum_annihilate_le (h := h)
+  obtain ⟨C, hC, hk⟩ := (isFieldBound_fockValue (h := h)).exists_powerSum_annihilate_le
   refine ⟨k + 1, (∑' j, ‖coeff f j‖ₑ ^ 2).toReal * C, fun ψ => ?_⟩
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (tsum_sq_ne_top f), mul_assoc,
     show coeff (annihilation f ψ) = _ from funext (coeff_annihilation f ψ)]
@@ -220,7 +234,7 @@ theorem continuous_annihilation (f : OneParticle h) :
 theorem continuous_creation (f : OneParticle h) :
     Continuous[fockTopology h, fockTopology h] (creation f) := by
   refine continuous_of_powerSum_le fockValue_nonneg fun k => ?_
-  obtain ⟨C, hC, hk⟩ := exists_powerSum_create_le (h := h)
+  obtain ⟨C, hC, hk⟩ := (isFieldBound_fockValue (h := h)).exists_powerSum_create_le
   refine ⟨k + 1, (powerSum h k (coeff f)).toReal * C, fun ψ => ?_⟩
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal
     (show powerSum h k (coeff f) ≠ ⊤ from tsum_mul_sq_ne_top f k), mul_assoc,
@@ -583,80 +597,83 @@ theorem annihilation_occ_zero (f : OneParticle h) : annihilation f (occ h 0) = 0
   have h1 : n + single j 1 ≠ 0 := fun h => by simpa using DFunLike.congr_fun h j
   rw [coeff_basisState, ite_eq_right h1, mul_zero, mul_zero]
 
-/-- **Proposition 7 (4): `V` is irreducible.** A continuous linear map of `V` to `V` that commutes
-with all defining observables is a multiple of the identity. -/
-theorem isIrreducible_fock (hħ : 0 < ħ) :
-    FurtherResults.IsIrreducible (core (incl h)) (fieldObs h ħ) := by
+omit [IsBoundedBelow h] in
+/-- **Irreducibility.** Let `V` be the space of an observable with the values `a n` on the
+occupation numbers. A continuous linear map of `V` to `V` that commutes with the operators that
+remove or add a particle in the mode `j`, for every `j`, is a multiple of the identity. -/
+theorem exists_eq_smul_one_of_commute {a : (ι →₀ ℕ) → ℝ} (ha : ∀ n, 0 ≤ a n)
+    {T : Module.End ℂ (diagonalSpace a)} (hT :
+      letI := topology (core (diagonalInclusion a)) fun _ : Unit => diagonalOp a
+      Continuous T) {A B : ι → Module.End ℂ (diagonalSpace a)}
+    (hA : ∀ j ψ n, coeff (A j ψ) n = √((n j : ℝ) + 1) * coeff ψ (n + single j 1))
+    (hB : ∀ j ψ n, coeff (B j ψ) n = √(n j : ℝ) * coeff ψ (n - single j 1))
+    (hTA : ∀ j ψ, T (A j ψ) = A j (T ψ)) (hTB : ∀ j ψ, T (B j ψ) = B j (T ψ)) :
+    ∃ z : ℂ, T = z • 1 := by
   classical
-  intro T hT hcomm
-  rw [topology_field_eq] at hT
-  have hs : ((√(ħ / 2) : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity)).ne'
-  -- `T` commutes with the ladder operators
-  have ha : ∀ j ψ, T (annihilation (mode h j) ψ) = annihilation (mode h j) (T ψ) := fun j ψ => by
-    have h1 := LinearMap.congr_fun (hcomm (.field j)) ψ
-    have h2 := LinearMap.congr_fun (hcomm (.momentum j)) ψ
-    simp only [fieldObs, field, momentum, mul_apply_eq_comp, LinearMap.smul_apply,
-      LinearMap.add_apply, LinearMap.sub_apply, map_smul, map_add, map_sub] at h1 h2
-    rw [mul_smul, mul_smul, smul_right_injective _ (neg_ne_zero.2 I_ne_zero) |>.eq_iff] at h2
-    have h3 := smul_right_injective _ hs h1
-    have h4 := smul_right_injective _ hs h2
-    exact eq_of_add_of_sub h3 h4
-  have hc : ∀ j ψ, T (creation (mode h j) ψ) = creation (mode h j) (T ψ) := fun j ψ => by
-    have h1 := LinearMap.congr_fun (hcomm (.field j)) ψ
-    simp only [fieldObs, field, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
-      map_smul, map_add] at h1
-    have h3 := smul_right_injective _ hs h1
-    simp only [ha] at h3
-    exact add_left_cancel h3
   -- `T Ω` is annihilated by all `aⱼ`, so it is a multiple of the vacuum `Ω`
-  set z := coeff (T (occ h 0)) 0
-  have h0 : T (occ h 0) = z • occ h 0 := by
+  set z := coeff (T (basisState a 0)) 0
+  have hA0 : ∀ j, A j (basisState a 0) = 0 := fun j => by
+    ext n
+    have h1 : n + single j 1 ≠ 0 := fun h => by simpa using DFunLike.congr_fun h j
+    rw [hA, coeff_basisState, ite_eq_right h1, mul_zero, coeff_zero]
+  have hBn : ∀ j n, B j (basisState a n) =
+      ((√((n j : ℝ) + 1) : ℝ) : ℂ) • basisState a (n + single j 1) := fun j n => by
+    ext m
+    rw [hB, coeff_smul, coeff_basisState, coeff_basisState]
+    by_cases hm : m j = 0
+    · have h1 : m ≠ n + single j 1 := fun h => by simp [h] at hm
+      simp [hm, h1]
+    · have h1 : m - single j 1 = n ↔ m = n + single j 1 :=
+        ⟨fun h => by rw [← h, sub_single_add hm], fun h => by rw [h, add_tsub_cancel_right]⟩
+      by_cases h2 : m = n + single j 1
+      · rw [ite_eq_left (h1.2 h2), ite_eq_left h2, h2]
+        simp
+      · rw [ite_eq_right (mt h1.1 h2), ite_eq_right h2, mul_zero, mul_zero]
+  have h0 : T (basisState a 0) = z • basisState a 0 := by
     ext n
     rw [coeff_smul, coeff_basisState]
     split_ifs with hn
     · rw [hn, mul_one]
     · obtain ⟨j, hj⟩ := support_nonempty_iff.2 hn
       rw [mem_support_iff] at hj
-      have h1 := ha j (occ h 0)
-      rw [annihilation_occ_zero, map_zero] at h1
+      have h1 := hTA j (basisState a 0)
+      rw [hA0, map_zero] at h1
       have h2 := congrArg (fun ψ => coeff ψ (n - single j 1)) h1
-      simp only [coeff_zero, coeff_annihilation_mode, sub_single_add hj] at h2
+      simp only [coeff_zero, hA, sub_single_add hj] at h2
       rw [mul_zero]
       refine (mul_eq_zero.1 h2.symm).resolve_left (ofReal_ne_zero.2 ?_)
       exact (Real.sqrt_pos.2 (by positivity)).ne'
-  have hocc : ∀ (d : ℕ) (n : ι →₀ ℕ), n.degree = d → T (occ h n) = z • occ h n := by
-    intro d
-    induction d with
-    | zero =>
-      intro n hn
-      rw [(degree_eq_zero_iff n).1 hn]
-      exact h0
-    | succ d ih =>
-      intro n hn
-      have hn0 : n ≠ 0 := fun h => by simp [h] at hn
-      obtain ⟨j, hj⟩ := support_nonempty_iff.2 hn0
-      rw [mem_support_iff] at hj
-      have h2 := sub_single_add hj
-      have h3 : (n - single j 1).degree = d := by
-        have h4 := congrArg degree h2
-        rw [map_add, degree_single] at h4
-        omega
-      have h4 := hc j (occ h (n - single j 1))
-      rw [ih _ h3, map_smul, creation_mode_occ, map_smul, h2, smul_comm] at h4
-      refine smul_right_injective _ (ofReal_ne_zero.2 ?_) h4
-      exact (Real.sqrt_pos.2 (by positivity)).ne'
+  have hocc : ∀ n : ι →₀ ℕ, T (basisState a n) = z • basisState a n := fun n => by
+    refine induction_add_single_one (P := fun n => T (basisState a n) = z • basisState a n) n h0
+      fun n j ih => ?_
+    have h4 := hTB j (basisState a n)
+    rw [ih, map_smul, hBn, map_smul, smul_comm] at h4
+    refine smul_right_injective _ (ofReal_ne_zero.2 ?_) h4
+    exact (Real.sqrt_pos.2 (by positivity)).ne'
   -- the finite combinations of the `|n⟩` are dense
   refine ⟨z, LinearMap.ext fun ψ => ?_⟩
-  have h1 := tendsto_sum_basisState fockValue_nonneg ψ
-  have h2 := (@Continuous.tendsto _ _ (fockTopology h) (fockTopology h) _ hT ψ).comp h1
+  have h1 := tendsto_sum_basisState ha ψ
+  have h2 := (@Continuous.tendsto _ _ (_) (_) _ hT ψ).comp h1
   have h3 := tendsto_topology_iff.1 h2 1 (one_mem _)
   have h4 := (tendsto_topology_iff.1 h1 1 (one_mem _)).const_smul z
-  have h5 : incl h (T ψ) = z • incl h ψ := by
+  have h5 : diagonalInclusion a (T ψ) = z • diagonalInclusion a ψ := by
     refine tendsto_nhds_unique h3 (h4.congr fun s => ?_)
     simp only [Function.comp_apply, one_apply_eq_self, map_sum, map_smul, Finset.smul_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
-    rw [hocc _ n rfl, map_smul, smul_comm]
+    rw [hocc n, map_smul, smul_comm]
   ext n
   exact congrArg (fun x : ℓ²(ι →₀ ℕ, ℂ) => x n) h5
+
+/-- **Proposition 7 (4): `V` is irreducible.** A continuous linear map of `V` to `V` that commutes
+with all defining observables is a multiple of the identity. -/
+theorem isIrreducible_fock (hħ : 0 < ħ) :
+    FurtherResults.IsIrreducible (core (incl h)) (fieldObs h ħ) := by
+  intro T hT hcomm
+  rw [topology_field_eq] at hT
+  have hs : ((√(ħ / 2) : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity)).ne'
+  have h1 := fun j => commute_ladder hs (hcomm (.field j)) (hcomm (.momentum j))
+  exact exists_eq_smul_one_of_commute fockValue_nonneg hT (A := fun j => annihilation (mode h j))
+    (B := fun j => creation (mode h j)) coeff_annihilation_mode coeff_creation_mode
+      (fun j ψ => (h1 j ψ).1) fun j ψ => (h1 j ψ).2
 
 end QuantumEnsembles.FreeField

@@ -108,62 +108,73 @@ lemma tsum_sq_fock_ne_top (ψ : FockSpace h) : ∑' n, ‖coeff ψ n‖ₑ ^ 2 �
   have h1 := powerSum_ne_top fockValue_nonneg ψ 0
   simpa [powerSum] using h1
 
-/-- `N ≤ C (1 + D)`. -/
-lemma exists_degree_le : ∃ C : ℝ, 0 ≤ C ∧
-    ∀ n : ι →₀ ℕ, (n.degree : ℝ) + 1 ≤ C * (1 + fockValue h n) := by
-  obtain ⟨c, hc, hj⟩ := (inferInstance : IsBoundedBelow h).out
-  refine ⟨c⁻¹ + 1, by positivity, fun n => ?_⟩
-  have h1 := mul_degree_le_weight hj n
-  have h2 : (n.degree : ℝ) ≤ c⁻¹ * fockValue h n := by
-    rw [le_inv_mul_iff₀ hc]
-    exact h1
-  have h3 := fockValue_nonneg (h := h) n
-  have h4 : 0 < c⁻¹ := inv_pos.2 hc
-  nlinarith
+/-- An observable with the values `a n` on the occupation numbers `n`, whose powers bound the
+operators `a(f)` and `a†(f)`: it grows if a particle is added, by a factor of at most `1 + h j` for
+`1 + a`, and `1 + a` bounds the number of particles. This holds for `D` (`isFieldBound_fockValue`).
+-/
+structure IsFieldBound (h : ι → ℝ) (a : (ι →₀ ℕ) → ℝ) : Prop where
+  nonneg : ∀ n, 0 ≤ a n
+  le_add_single : ∀ n j, a n ≤ a (n + single j 1)
+  add_single_le : ∀ n j, 1 + a (n + single j 1) ≤ (1 + h j) * (1 + a n)
+  exists_degree_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ι →₀ ℕ, (n.degree : ℝ) + 1 ≤ C * (1 + a n)
 
-/-- `∑ₙ (1 + D)²ᵏ (N + 1) |ψₙ|² ≤ C ∑ₙ (1 + D)²ᵏ⁺² |ψₙ|²`. -/
-lemma exists_tsum_degree_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (ψ : (ι →₀ ℕ) → ℂ),
-    ∑' n, ENNReal.ofReal ((1 + fockValue h n) ^ (2 * k)) * (((n.degree : ℝ≥0∞) + 1) * ‖ψ n‖ₑ ^ 2) ≤
-      ENNReal.ofReal C * powerSum (fockValue h) (k + 1) ψ := by
-  obtain ⟨C, hC, hn⟩ := exists_degree_le (h := h)
+lemma isFieldBound_fockValue : IsFieldBound h (fockValue h) where
+  nonneg := fockValue_nonneg
+  le_add_single n j := weight_mono (fun j => (pos h j).le) (by simp)
+  add_single_le n j := by
+    have h0 := fockValue_nonneg (h := h) n
+    have h1 := pos h j
+    rw [fockValue, map_add, weight_single_one]
+    nlinarith
+  exists_degree_le := by
+    obtain ⟨c, hc, hj⟩ := (inferInstance : IsBoundedBelow h).out
+    refine ⟨c⁻¹ + 1, by positivity, fun n => ?_⟩
+    have h1 := mul_degree_le_weight hj n
+    have h2 : (n.degree : ℝ) ≤ c⁻¹ * fockValue h n := by
+      rw [le_inv_mul_iff₀ hc]
+      exact h1
+    have h3 := fockValue_nonneg (h := h) n
+    have h4 : 0 < c⁻¹ := inv_pos.2 hc
+    nlinarith
+
+namespace IsFieldBound
+
+variable {a : (ι →₀ ℕ) → ℝ}
+
+omit [IsBoundedBelow h] in
+/-- `∑ₙ (1 + a)²ᵏ (N + 1) |ψₙ|² ≤ C ∑ₙ (1 + a)²ᵏ⁺² |ψₙ|²`. -/
+lemma exists_tsum_degree_le (ha : IsFieldBound h a) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (ψ : (ι →₀ ℕ) → ℂ),
+      ∑' n, ENNReal.ofReal ((1 + a n) ^ (2 * k)) * (((n.degree : ℝ≥0∞) + 1) * ‖ψ n‖ₑ ^ 2) ≤
+        ENNReal.ofReal C * powerSum a (k + 1) ψ := by
+  obtain ⟨C, hC, hn⟩ := ha.exists_degree_le
   refine ⟨C, hC, fun k ψ => ?_⟩
   rw [powerSum, ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun n => ?_
-  have h0 := fockValue_nonneg (h := h) n
+  have h0 := ha.nonneg n
   have h1 : (n.degree : ℝ≥0∞) + 1 = ENNReal.ofReal ((n.degree : ℝ) + 1) := by
     rw [ENNReal.ofReal_add (by positivity) zero_le_one, ENNReal.ofReal_natCast, ENNReal.ofReal_one]
   rw [h1, ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hC]
   refine mul_le_mul_left (ENNReal.ofReal_le_ofReal ?_) _
-  have h2 : (1 : ℝ) ≤ 1 + fockValue h n := by linarith
-  calc (1 + fockValue h n) ^ (2 * k) * ((n.degree : ℝ) + 1)
-      ≤ (1 + fockValue h n) ^ (2 * k) * (C * (1 + fockValue h n)) := by gcongr; exact hn n
-    _ = C * (1 + fockValue h n) ^ (2 * k + 1) := by ring
-    _ ≤ C * (1 + fockValue h n) ^ (2 * (k + 1)) := by
+  have h2 : (1 : ℝ) ≤ 1 + a n := by linarith
+  calc (1 + a n) ^ (2 * k) * ((n.degree : ℝ) + 1)
+      ≤ (1 + a n) ^ (2 * k) * (C * (1 + a n)) := by gcongr; exact hn n
+    _ = C * (1 + a n) ^ (2 * k + 1) := by ring
+    _ ≤ C * (1 + a n) ^ (2 * (k + 1)) := by
         exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ h2 (by omega)) hC
 
-lemma tsum_degree_ne_top (ψ : FockSpace h) :
-    ∑' n, (n.degree : ℝ≥0∞) * ‖coeff ψ n‖ₑ ^ 2 ≠ ⊤ := by
-  obtain ⟨C, -, hC⟩ := exists_tsum_degree_le (h := h)
-  refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    (powerSum_ne_top fockValue_nonneg ψ 1)) (le_trans ?_ (hC 0 (coeff ψ)))
-  refine tsum_le_tsum fun n => ?_
-  simp only [mul_zero, pow_zero, ENNReal.ofReal_one, one_mul]
-  gcongr
-  exact le_self_add
-
-/-! ### The operators `a(f)` and `a†(f)` -/
-
-/-- The bound for `a(f)`: `‖(1 + D)ᵏ a(f) ψ‖² ≤ C ‖f‖² ‖(1 + D)ᵏ⁺¹ ψ‖²`. -/
-lemma exists_powerSum_annihilate_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (f : ι → ℂ) (ψ : (ι →₀ ℕ) → ℂ),
-    powerSum (fockValue h) k (annihilate f ψ) ≤
-      (∑' j, ‖f j‖ₑ ^ 2) * (ENNReal.ofReal C * powerSum (fockValue h) (k + 1) ψ) := by
-  obtain ⟨C, hC, hn⟩ := exists_tsum_degree_le (h := h)
+omit [IsBoundedBelow h] in
+/-- The bound for `a(f)`: `‖(1 + a)ᵏ a(f) ψ‖² ≤ C ‖f‖² ‖(1 + a)ᵏ⁺¹ ψ‖²`. -/
+lemma exists_powerSum_annihilate_le (ha : IsFieldBound h a) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (f : ι → ℂ) (ψ : (ι →₀ ℕ) → ℂ),
+      powerSum a k (annihilate f ψ) ≤
+        (∑' j, ‖f j‖ₑ ^ 2) * (ENNReal.ofReal C * powerSum a (k + 1) ψ) := by
+  obtain ⟨C, hC, hn⟩ := ha.exists_tsum_degree_le
   refine ⟨C, hC, fun k f ψ => ?_⟩
   have h1 := tsum_annihilate_le (g := fun _ : ι => (1 : ℝ)) (fun _ => one_pos)
-    (fun n => ENNReal.ofReal ((1 + fockValue h n) ^ (2 * k))) (fun n j => by
-      have h0 := fockValue_nonneg (h := h) n
-      have h2 : fockValue h n ≤ fockValue h (n + single j 1) :=
-        weight_mono (fun j => (pos h j).le) (by simp)
+    (fun n => ENNReal.ofReal ((1 + a n) ^ (2 * k))) (fun n j => by
+      have h0 := ha.nonneg n
+      have h2 := ha.le_add_single n j
       gcongr) f ψ
   refine h1.trans ?_
   simp only [inv_one, ENNReal.ofReal_one, one_mul]
@@ -176,28 +187,39 @@ lemma exists_powerSum_annihilate_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (f 
   gcongr
   exact le_self_add
 
-/-- The bound for `a†(f)`: `‖(1 + D)ᵏ a†(f) ψ‖² ≤ C ‖(1 + h)ᵏ f‖² ‖(1 + D)ᵏ⁺¹ ψ‖²`. -/
-lemma exists_powerSum_create_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (f : ι → ℂ) (ψ : (ι →₀ ℕ) → ℂ),
-    powerSum (fockValue h) k (create f ψ) ≤
-      powerSum h k f * (ENNReal.ofReal C * powerSum (fockValue h) (k + 1) ψ) := by
-  obtain ⟨C, hC, hn⟩ := exists_tsum_degree_le (h := h)
+/-- The bound for `a†(f)`: `‖(1 + a)ᵏ a†(f) ψ‖² ≤ C ‖(1 + h)ᵏ f‖² ‖(1 + a)ᵏ⁺¹ ψ‖²`. -/
+lemma exists_powerSum_create_le (ha : IsFieldBound h a) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (f : ι → ℂ) (ψ : (ι →₀ ℕ) → ℂ),
+      powerSum a k (create f ψ) ≤
+        powerSum h k f * (ENNReal.ofReal C * powerSum a (k + 1) ψ) := by
+  obtain ⟨C, hC, hn⟩ := ha.exists_tsum_degree_le
   refine ⟨C, hC, fun k f ψ => ?_⟩
-  refine (tsum_create_le (fun n => ENNReal.ofReal ((1 + fockValue h n) ^ (2 * k)))
+  refine (tsum_create_le (fun n => ENNReal.ofReal ((1 + a n) ^ (2 * k)))
     (fun j => ENNReal.ofReal ((1 + h j) ^ (2 * k))) (fun n j => ?_) f ψ).trans
       (mul_le_mul_right (hn k ψ) _)
-  have h0 := fockValue_nonneg (h := h) n
   have h1 := pos h j
   rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow]
-  refine ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ ?_ ?_ _)
-  · have := fockValue_nonneg (h := h) (n + single j 1)
-    linarith
-  · rw [fockValue, map_add, weight_single_one]
-    nlinarith
+  refine ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ ?_ (ha.add_single_le n j) _)
+  linarith [ha.nonneg (n + single j 1)]
+
+end IsFieldBound
+
+lemma tsum_degree_ne_top (ψ : FockSpace h) :
+    ∑' n, (n.degree : ℝ≥0∞) * ‖coeff ψ n‖ₑ ^ 2 ≠ ⊤ := by
+  obtain ⟨C, -, hC⟩ := (isFieldBound_fockValue (h := h)).exists_tsum_degree_le
+  refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+    (powerSum_ne_top fockValue_nonneg ψ 1)) (le_trans ?_ (hC 0 (coeff ψ)))
+  refine tsum_le_tsum fun n => ?_
+  simp only [mul_zero, pow_zero, ENNReal.ofReal_one, one_mul]
+  gcongr
+  exact le_self_add
+
+/-! ### The operators `a(f)` and `a†(f)` -/
 
 /-- **The annihilation operator `a(f)` on `V`.** -/
 def annihilation (f : OneParticle h) : Module.End ℂ (FockSpace h) where
   toFun ψ := mk fockValue_nonneg (annihilate (coeff f) (coeff ψ)) fun k => by
-    obtain ⟨C, -, hC⟩ := exists_powerSum_annihilate_le (h := h)
+    obtain ⟨C, -, hC⟩ := (isFieldBound_fockValue (h := h)).exists_powerSum_annihilate_le
     exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (tsum_sq_ne_top f) (ENNReal.mul_ne_top
       ENNReal.ofReal_ne_top (powerSum_ne_top fockValue_nonneg ψ _))) (hC k _ _)
   map_add' ψ φ := by
@@ -214,7 +236,7 @@ def annihilation (f : OneParticle h) : Module.End ℂ (FockSpace h) where
 /-- **The creation operator `a†(f)` on `V`.** -/
 def creation (f : OneParticle h) : Module.End ℂ (FockSpace h) where
   toFun ψ := mk fockValue_nonneg (create (coeff f) (coeff ψ)) fun k => by
-    obtain ⟨C, -, hC⟩ := exists_powerSum_create_le (h := h)
+    obtain ⟨C, -, hC⟩ := (isFieldBound_fockValue (h := h)).exists_powerSum_create_le
     exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (tsum_mul_sq_ne_top f k) (ENNReal.mul_ne_top
       ENNReal.ofReal_ne_top (powerSum_ne_top fockValue_nonneg ψ _))) (hC k _ _)
   map_add' ψ φ := by

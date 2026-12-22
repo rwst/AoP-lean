@@ -6,7 +6,6 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # Sums of monomials over finitely supported functions
@@ -18,9 +17,12 @@ supported functions `n : ι →₀ ℕ` is the infinite product of geometric ser
 
 ## Main results
 
+* `ENNReal.tsum_finsupp_prod`: in `[0, ∞]`, the sum of the products `∏ᵢ gᵢ(nᵢ)` is the supremum of
+  the finite products of the sums `∑ₖ gᵢ(k)`;
 * `ENNReal.tsum_finsupp_prod_pow`: in `[0, ∞]`, the sum is the supremum of the finite products;
 * `Real.summable_finsupp_prod_pow`, `Real.hasProd_inv_one_sub`: the sum and the product of real
-  numbers.
+  numbers;
+* `Real.hasSum_finsupp_prod_pow_div_factorial`: `∑ₙ ∏ᵢ xᵢ ^ nᵢ / nᵢ! = exp (∑ᵢ xᵢ)`.
 -/
 
 open Filter Topology
@@ -57,10 +59,9 @@ namespace ENNReal
 
 open Finsupp
 
-/-- The sum of `∏ᵢ xᵢ ^ nᵢ` over the `n` with support in a finite set. -/
-lemma tsum_support_subset_prod_pow (x : ι → ℝ≥0∞) (s : Finset ι) :
-    ∑' n : {n : ι →₀ ℕ // n.support ⊆ s}, n.1.prod (fun i k => x i ^ k) =
-      ∏ i ∈ s, (1 - x i)⁻¹ := by
+/-- The sum of `∏ᵢ gᵢ(nᵢ)` over the `n` with support in a finite set, if `gᵢ(0) = 1`. -/
+lemma tsum_support_subset_prod {g : ι → ℕ → ℝ≥0∞} (hg : ∀ i, g i 0 = 1) (s : Finset ι) :
+    ∑' n : {n : ι →₀ ℕ // n.support ⊆ s}, n.1.prod g = ∏ i ∈ s, ∑' k, g i k := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -69,36 +70,47 @@ lemma tsum_support_subset_prod_pow (x : ι → ℝ≥0∞) (s : Finset ι) :
     rw [tsum_eq_single ⟨0, by simp⟩ fun n hn => absurd (h1 n) hn]
     simp
   | insert j s hj ih =>
-    rw [← (insertSupportEquiv hj).tsum_eq, Finset.prod_insert hj, ← ih, ← ENNReal.tsum_geometric,
-      ← ENNReal.tsum_mul_right]
+    rw [← (insertSupportEquiv hj).tsum_eq, Finset.prod_insert hj, ← ih, ← ENNReal.tsum_mul_right]
     rw [_root_.tsum_prod (f := fun (k : ℕ) (m : {m : ι →₀ ℕ // m.support ⊆ s}) =>
-      (insertSupportEquiv hj (k, m)).1.prod fun i k => x i ^ k)]
+      (insertSupportEquiv hj (k, m)).1.prod g)]
     refine tsum_congr fun k => ?_
     rw [← ENNReal.tsum_mul_left]
     refine tsum_congr fun m => ?_
-    change (m.1 + single j k).prod (fun i k => x i ^ k) = _
-    have h1 : (single j k).prod (fun i k => x i ^ k) = x j ^ k := prod_single_index (pow_zero _)
-    rw [prod_add_index' (fun _ => pow_zero _) fun _ _ _ => pow_add _ _ _, h1, mul_comm]
+    -- `m` vanishes at `j`
+    have h0 : m.1 j = 0 := notMem_support_iff.1 fun h => hj (m.2 h)
+    have hdisj : Disjoint m.1.support (single j k).support :=
+      Finset.disjoint_left.2 fun i hi hi' => by
+        rw [Finset.mem_singleton.1 (support_single_subset hi')] at hi
+        exact mem_support_iff.1 hi h0
+    change (m.1 + single j k).prod g = _
+    rw [prod_add_index_of_disjoint hdisj, prod_single_index (hg j), mul_comm]
 
-/-- **The sum of all monomials** `∏ᵢ xᵢ ^ nᵢ` is the supremum of the finite products of the
-geometric series. -/
-theorem tsum_finsupp_prod_pow (x : ι → ℝ≥0∞) : ∑' n : ι →₀ ℕ, n.prod (fun i k => x i ^ k) =
-    ⨆ s : Finset ι, ∏ i ∈ s, (1 - x i)⁻¹ := by
+/-- **The sum of all products** `∏ᵢ gᵢ(nᵢ)` is the supremum of the finite products of the sums
+`∑ₖ gᵢ(k)`, if `gᵢ(0) = 1`. -/
+theorem tsum_finsupp_prod {g : ι → ℕ → ℝ≥0∞} (hg : ∀ i, g i 0 = 1) :
+    ∑' n : ι →₀ ℕ, n.prod g = ⨆ s : Finset ι, ∏ i ∈ s, ∑' k, g i k := by
   classical
   refine le_antisymm ?_ (iSup_le fun s => ?_)
   · rw [_root_.tsum_eq_iSup_sum]
     refine iSup_le fun t => le_iSup_of_le (t.biUnion fun n => n.support) ?_
-    rw [← tsum_support_subset_prod_pow]
+    rw [← tsum_support_subset_prod hg]
     let e : t → {n : ι →₀ ℕ // n.support ⊆ t.biUnion fun n => n.support} := fun n =>
       ⟨n.1, Finset.subset_biUnion_of_mem (fun n : ι →₀ ℕ => n.support) n.2⟩
     have he : Function.Injective e := fun n m h => by
       have h1 : (e n).1 = (e m).1 := by rw [h]
       exact Subtype.ext h1
     rw [← Finset.sum_coe_sort, ← tsum_fintype (L := .unconditional _)]
-    exact _root_.tsum_comp_le_tsum_of_injective he fun n => n.1.prod fun i k => x i ^ k
-  · rw [← tsum_support_subset_prod_pow]
+    exact _root_.tsum_comp_le_tsum_of_injective he fun n => n.1.prod g
+  · rw [← tsum_support_subset_prod hg]
     exact _root_.tsum_comp_le_tsum_of_injective Subtype.val_injective
-      fun n : ι →₀ ℕ => n.prod fun i k => x i ^ k
+      fun n : ι →₀ ℕ => n.prod g
+
+/-- **The sum of all monomials** `∏ᵢ xᵢ ^ nᵢ` is the supremum of the finite products of the
+geometric series. -/
+theorem tsum_finsupp_prod_pow (x : ι → ℝ≥0∞) : ∑' n : ι →₀ ℕ, n.prod (fun i k => x i ^ k) =
+    ⨆ s : Finset ι, ∏ i ∈ s, (1 - x i)⁻¹ := by
+  simp only [tsum_finsupp_prod (g := fun i k => x i ^ k) fun _ => pow_zero _,
+    ENNReal.tsum_geometric]
 
 end ENNReal
 
@@ -169,5 +181,45 @@ theorem hasProd_inv_one_sub :
     Finset.prod_nonneg fun i _ => inv_nonneg.2 (by linarith [h1 i])
   rw [(ENNReal.ofReal_eq_ofReal_iff (tsum_nonneg h2) h4).1 h3]
   exact hm.hasProd
+
+omit h1 in
+/-- **The exponential series in many variables**: `∑ₙ ∏ᵢ xᵢ ^ nᵢ / nᵢ! = exp (∑ᵢ xᵢ)`, over the
+finitely supported `n`. -/
+theorem hasSum_finsupp_prod_pow_div_factorial :
+    HasSum (fun n : ι →₀ ℕ => n.prod fun i k => x i ^ k / k.factorial) (exp (∑' i, x i)) := by
+  have hf0 : ∀ i k, 0 ≤ x i ^ k / (k.factorial : ℝ) := fun i k =>
+    div_nonneg (pow_nonneg (h0 i) _) (Nat.cast_nonneg _)
+  have h2 : ∀ n : ι →₀ ℕ, 0 ≤ n.prod fun i k => x i ^ k / (k.factorial : ℝ) := fun n =>
+    Finset.prod_nonneg fun i _ => hf0 i _
+  have h3 : ∑' n : ι →₀ ℕ, ENNReal.ofReal (n.prod fun i k => x i ^ k / (k.factorial : ℝ)) =
+      ENNReal.ofReal (exp (∑' i, x i)) := by
+    have h4 : ∀ n : ι →₀ ℕ, ENNReal.ofReal (n.prod fun i k => x i ^ k / (k.factorial : ℝ)) =
+        n.prod fun i k => ENNReal.ofReal (x i ^ k / k.factorial) := fun n => by
+      rw [Finsupp.prod, Finsupp.prod, ENNReal.ofReal_prod_of_nonneg fun i _ => hf0 i _]
+    simp only [h4]
+    rw [ENNReal.tsum_finsupp_prod (g := fun i k => ENNReal.ofReal (x i ^ k / k.factorial))
+      fun i => by simp]
+    have h5 : ∀ i, ∑' k : ℕ, ENNReal.ofReal (x i ^ k / k.factorial) = ENNReal.ofReal (exp (x i)) :=
+      fun i => by
+        have h6 : HasSum (fun k : ℕ => x i ^ k / (k.factorial : ℝ)) (exp (x i)) := by
+          rw [exp_eq_exp_ℝ]
+          exact NormedSpace.expSeries_div_hasSum_exp (x i)
+        rw [← ENNReal.ofReal_tsum_of_nonneg (hf0 i) h6.summable, h6.tsum_eq]
+    simp only [h5]
+    have h6 : ∀ s : Finset ι, ∏ i ∈ s, ENNReal.ofReal (exp (x i)) =
+        ENNReal.ofReal (exp (∑ i ∈ s, x i)) := fun s => by
+      rw [exp_sum, ENNReal.ofReal_prod_of_nonneg fun i _ => (exp_pos _).le]
+    simp only [h6]
+    have hmono : Monotone fun s : Finset ι => ENNReal.ofReal (exp (∑ i ∈ s, x i)) := fun s t hst =>
+      ENNReal.ofReal_le_ofReal (exp_le_exp.2
+        (Finset.sum_le_sum_of_subset_of_nonneg hst fun i _ _ => h0 i))
+    exact tendsto_nhds_unique (tendsto_atTop_iSup hmono)
+      (ENNReal.tendsto_ofReal ((continuous_exp.tendsto _).comp hs.hasSum))
+  have h4 : Summable fun n : ι →₀ ℕ => n.prod fun i k => x i ^ k / (k.factorial : ℝ) := by
+    refine (ENNReal.summable_toReal (h3 ▸ ENNReal.ofReal_ne_top)).congr fun n =>
+      ENNReal.toReal_ofReal (h2 n)
+  rw [← ENNReal.ofReal_tsum_of_nonneg h2 h4,
+    ENNReal.ofReal_eq_ofReal_iff (tsum_nonneg h2) (exp_pos _).le] at h3
+  exact h3 ▸ h4.hasSum
 
 end Real
