@@ -111,6 +111,10 @@ $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the ob
 Formulas marked \chk{} were verified with the script \texttt{QF1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is
 cited.
 
+\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:far} to Proposition~\ref{prop:alone}, Proposition~\ref{prop:V}, Theorem~\ref{thm:entropy}(1) to~(3), Theorem~\ref{thm:second}, Corollary~\ref{cor:ensembles}, Lemma~\ref{lem:dG} to
+Proposition~\ref{prop:VG}(3), Theorem~\ref{thm:power}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. That the states with $n$ particles are the symmetric functions in $\Sch(\R^{3n})$ is not part of it. Proved by hand only are
+Remark~\ref{rem:energy}, Proposition~\ref{prop:intrinsic}, Theorem~\ref{thm:entropy}(4), Proposition~\ref{prop:VG}(4), Theorem~\ref{thm:eigenfields} and section~\ref{sec:qft}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
+
 \paragraph{What is known.} The space $V$ is not new. It is the largest space of test vectors over the Schwartz space of Kristensen, Mejlbo and Poulsen \cite[Thms.~3.32,
 3.41]{KMP1}, who treat one dimension, and in the language of Baez, Segal and Zhou the space of regular vectors of the second quantization of a
 one-particle operator \cite[\S7.3]{BSZ}. That the fields act continuously on it is in both \cite[Lem.~3.42]{KMP1}, \cite[Thm.~7.3]{BSZ}. That $V$ is not nuclear is in \cite[App.~B]{KMP1}. The space $V_G$, its nuclearity and its eigenstates
@@ -247,6 +251,7 @@ $U=\grp{\varphi(f)}$, $W=\grp{\pi(sf)}$. By \eqref{eq:weyl}, $UW=e^{-\imath}WU$ 
 their generators. $U$, $W$ and their inverses map $V$ to $V$, so they commute with $A$ on $V$. Theorem~\ref{thm:weyl} applies to every $A\in\Alg$.
 \end{proof}
 
+The assumptions can be weakened. It is enough that there are strongly continuous unitary groups that map $V$ to $V$, satisfy \eqref{eq:weyl}, commute as described, and have on $V$ the derivatives $\varphi(f)/\imath\hbar$ and $\pi(f)/\imath\hbar$ at zero. That the fields are generators follows \cite[Thm.~VIII.10]{ReedSimonI}, and so does the first relation in \eqref{eq:ccr}, by differentiation of \eqref{eq:weyl}.
 The corollary uses the relations \eqref{eq:weyl} and no particular representation of them. It says nothing on a space for which \eqref{eq:ccr} holds and the translations do not act.
 
 \paragraph{What is lost.} By \cite[Thms.~6 and~8, Prop.~15]{QM3op3}, for every such $V$:
@@ -281,6 +286,8 @@ different modes commute.
 (3) $M_A(\rho)=\sum_{j<j_0}q_j\|Av_j\|^2+\|A\Omega\|^2\sum_{j\ge j_0}q_j<\infty$. The $v_j$ are orthonormal, so the $q_j$ are the eigenvalues of $\rho$.
 \end{proof}
 
+The space $V_0$ has a simple description: it consists of the states on which, for every finite set $J$ of modes, all powers of the number $\sum_{j\in J}n_j$ of particles in $J$ are finite. For this number is in $\Alg_0$ up to a constant, and its powers bound the polynomials of the $\Phi_j$ and $\Pi_j$ with $j\in J$.
+
 \paragraph{Meaning.} The fields of finitely many modes see a particle only if it is in one of these modes. If it is in another one, all their averages are those of the vacuum. The preparation ``one particle, in a mode chosen at random'' therefore has finite averages for every
 rule of choice, even if no finite amount of information tells which mode was chosen. It is the same effect as for momentum alone \cite[Ex.~7]{QM3op1}: there nothing limits the position of the particle, here nothing limits the mode.
 
@@ -314,7 +321,7 @@ Its defining observables are $\Phi_j$, $\Pi_j$ $(j=1,2,\dots)$, $I$ and $D$.
 \item The powers of $1+D$ generate the topology, and $V$ contains every state on which all of them are finite.
 \item All defining observables are generators.
 \item $V$ is irreducible: a continuous linear map of $V$ to $V$ that commutes with all defining observables is a multiple of $I$.
-\item For $f\in\Sch$ the maps $a(f)$ and $a^\dagger(f)$, and so $\Phi(f)$ and $\Pi(f)$ for real $f$, map $V$ to $V$ continuously. To add these $\Phi(f)$ and $\Pi(f)$ to the defining observables changes neither $V$ nor its topology.
+\item For $f\in\Sch$ the maps $a(f)$ and $a^\dagger(f)$, and so $\Phi(f)$ and $\Pi(f)$ for real $f$, map $V$ to $V$ continuously. All these $\Phi(f)$ and $\Pi(f)$ are generators. To add these $\Phi(f)$ and $\Pi(f)$ to the defining observables changes neither $V$ nor its topology.
 \end{enumerate}
 (1) to (4) use only that the $h_j$ are numbers with $h_j\ge c$ for some $c>0$.
 \end{proposition}
@@ -341,6 +348,9 @@ $\psi=\sum_n\bk n\psi\ket n$ converge in all of them. So $V$ is second-countable
 \|a(f)\psi\|^2\le\|h^{-1/2}f\|^2\,\bk\psi{D\psi},\qquad\|a^\dagger(f)\psi\|^2=\|a(f)\psi\|^2+\|f\|^2\|\psi\|^2 .
 \end{equation}
 From $Da^\dagger(f)=a^\dagger(f)D+a^\dagger(hf)$ we get $D^ka^\dagger(f)=\sum_i\binom kia^\dagger(h^if)D^{k-i}$, and all $h^if$ are in $\Sch$. The same holds for $a(f)$, with $-h$ in place of $h$. So polynomials that contain $\Phi(f)$ and $\Pi(f)$ are also bounded by powers of $1+D$.
+
+It remains to show that $A=\Phi(f)$ is a generator; the proof for $\Pi(f)$ is the same. This is the commutator theorem of Nelson \cite{Nelson1972}, and on $V$ it has a short proof. Let $K=1+D$. By \eqref{eq:afbound} and $[D,\Phi(f)]=-\imath\,\Pi(hf)$ there is a $c$ with $\|A\psi\|\le c\,\|K\psi\|$ and $|\bk\psi{[K,A]\psi}|\le2c\,\bk\psi{K\psi}$ for $\psi\in V$. Let $y$ be real with $|y|>c$, and let $\chi\in\Hil$ be orthogonal to
+$(A-\imath y)V$. $K$ maps $V$ onto $V$, so there are $\psi_i\in V$ with $K\psi_i\to\chi$. The $(A-\imath y)\psi_i$ are bounded, so $\bk{K\psi_i}{(A-\imath y)\psi_i}\to0$. The imaginary part of this number has at least the magnitude $(|y|-c)\bk{\psi_i}{K\psi_i}$. So $\psi_i\to0$, and $\bk\chi\psi=\lim\bk{\psi_i}{K\psi}=0$ for all $\psi\in V$, that is, $\chi=0$. Hence $(A\pm\imath y)V$ is dense, and the closure of $A$ is self-adjoint.
 \end{proof}
 
 So the example has countably many defining observables, as the brief expects. They span the Lie algebra of an oscillator with infinitely many degrees of freedom. Corollary~\ref{cor:fields} does not apply to it, because $D$ contains all modes, and no field translation except the identity commutes
@@ -589,7 +599,7 @@ them changes neither the algebra $\Alg$ nor the topology.
 \begin{enumerate}
 \item $V_G$ is a quantum vector space. The powers of $G$ generate the topology, and $V_G$ contains every state on which all of them are finite. $\Phi_j$, $\Pi_j$ and $G$ are generators, and $V_G$ is irreducible.
 \item $D\le G$, so $V_G\subseteq V$, and the inclusion is continuous. The $n$-particle states in $V_G$ are the same as in $V$: the symmetric functions in $\Sch(\R^{3n})$.
-\item $\Phi(f)$ and $\Pi(f)$ for real $f\in\Sch$, and $\dG(b)$ for every $b$ as in Lemma~\ref{lem:dG}, map $V_G$ to $V_G$ continuously. For $m>0$ the fields $\varphi(g)$, $\pi(g)$ at a fixed time and the energy $H$ are among them.
+\item $\Phi(f)$ and $\Pi(f)$ for real $f\in\Sch$, and $\dG(b)$ for every $b$ as in Lemma~\ref{lem:dG}, map $V_G$ to $V_G$ continuously. The $\Phi(f)$ and $\Pi(f)$ are generators on $V_G$, with the same closures as on $V$. For $m>0$ the fields $\varphi(g)$, $\pi(g)$ at a fixed time and the energy $H$ are among them.
 \item Let $h'$ be as in Proposition~\ref{prop:intrinsic}(3), with $c'>1$. Then $V_G$ is also the set of the states on which all powers of $\Gamma(h')$ are finite, with the same topology. In particular $V_G$ does not depend on the length $\ell$ or on the origin of $\x$ and $\p$.
 \end{enumerate}
 \end{proposition}
@@ -605,7 +615,7 @@ Therefore polynomials of the fields and $G$ are bounded by powers of $G$. The re
 \[
 G^kb_i\psi_n=(h^kbh^{-m})_i\prod_{i'\ne i}h_{i'}^{k-m}\;G^m\psi_n ,
 \]
-and the norm is at most $C\|G^m\psi_n\|$. The sum over $i$ has $n\le G$ terms, so $\|G^k\dG(b)\psi\|\le C\|G^{m+1}\psi\|$. The last sentence of (3) follows as in Proposition~\ref{prop:time}.
+and the norm is at most $C\|G^m\psi_n\|$. The sum over $i$ has $n\le G$ terms, so $\|G^k\dG(b)\psi\|\le C\|G^{m+1}\psi\|$. $V_G$ is dense in $V$, because it contains $\Fin$, and $\Phi(f)$ is continuous on $V$. So the closure of $\Phi(f)$ on $V_G$ contains $\Phi(f)$ on $V$, and the closures are the same. The last sentence of (3) follows as in Proposition~\ref{prop:time}.
 
 (4) As in the proof of Proposition~\ref{prop:intrinsic}(3), for every $k$ there is $m$ such that $T=h'^kh^{-m}$ is bounded. Replacing $m$ by $m+s$ multiplies the bound by at most $3^{-s}$, so we can take $\|T\|\le1$. Then $\Gamma(h')^k\psi_n=T_1\cdots T_n\,G^m\psi_n$ gives $\|\Gamma(h')^k\psi\|\le\|G^m\psi\|$. With $c'$ in place of $3$ the roles of $h$ and $h'$ can be
 exchanged.
@@ -622,7 +632,7 @@ and both are finite exactly for $p>3$. So $V_G$ satisfies the count condition. I
 \begin{equation}\label{eq:Slog}
 S(\rho)\le p\,E[\dG(\log h)|\rho]+\log\tr G^{-p},\qquad\log\tr G^{-4}\approx0.0275\qquad\chk .
 \end{equation}
-\item Let $h$ be as in Theorem~\ref{thm:second}, with $c\ge2$. Then $V_G$, defined with this $h$, satisfies the count condition if and only if the one-particle space $V_1$ does.
+\item Let $h$ be as in Theorem~\ref{thm:second}, with $c>1$. Then $V_G$, defined with this $h$, satisfies the count condition if and only if the one-particle space $V_1$ does.
 \end{enumerate}
 \end{theorem}
 
@@ -631,7 +641,7 @@ S(\rho)\le p\,E[\dG(\log h)|\rho]+\log\tr G^{-p},\qquad\log\tr G^{-4}\approx0.02
 
 (2) The proof of Theorem~\ref{thm:entropy}(3) applies with $\sigma=G^{-p}/\tr G^{-p}$, since $\log G=\dG(\log h)$.
 
-(3) Let $V_1$ satisfy the count condition. By Lemma~\ref{lem:power} with $K=h$, $n_h(E)$ is bounded by a power of $E$, so $\sum_jh_j^{-p}<\infty$ for some $p$ \cite[Prop.~5]{QM2}. Since $h_j^{-p}\le2^{-p}$, the product in \eqref{eq:trG} is finite. If $V_G$ satisfies the count condition, then by the same lemma with $K=G$ the number of states with $G\le E$ is
+(3) Proposition~\ref{prop:VG}(1) holds for every $c>1$: in its proof use $n+1\le C\,c^{sn}$ with suitable $C$ and $s$ in place of $n+1\le3^n$, and \eqref{eq:Gbound} with $C\,G^{k+s}$ in place of $G^{k+1}$. Let $V_1$ satisfy the count condition. By Lemma~\ref{lem:power} with $K=h$, $n_h(E)$ is bounded by a power of $E$, so $\sum_jh_j^{-p}<\infty$ for some $p$ \cite[Prop.~5]{QM2}. Since $h_j^{-p}\le c^{-p}<1$, the product in \eqref{eq:trG} is finite. If $V_G$ satisfies the count condition, then by the same lemma with $K=G$ the number of states with $G\le E$ is
 bounded by a power of $E$. The states of one particle with $h\le E$ are among them.
 \end{proof}
 
@@ -987,6 +997,7 @@ finite entropy is a requirement of its own, which neither the commutation relati
 \bibitem{MeiseVogt} R.~Meise and D.~Vogt, \emph{Introduction to Functional Analysis}, Clarendon Press, Oxford (1997).
 \bibitem{NSZ} K.-H.~Neeb, H.~Salmasian and C.~Zellner, \emph{Smoothing operators and $C^*$-algebras for infinite dimensional Lie groups}, arXiv:1505.02659v2 (2017).
 \bibitem{Nelson1959} E.~Nelson, \emph{Analytic vectors}, Ann. of Math. \textbf{70} (1959) 572--615.
+\bibitem{Nelson1972} E.~Nelson, \emph{Time-ordered operator products of sharp-time quadratic forms}, J. Funct. Anal. \textbf{11} (1972) 211--219.
 \bibitem{NewtonWigner} T.~D.~Newton and E.~P.~Wigner, \emph{Localized states for elementary systems}, Rev. Mod. Phys. \textbf{21} (1949) 400--406.
 \bibitem{Obata} N.~Obata, \emph{White noise delta functions and continuous version theorem}, Nagoya Math. J. \textbf{129} (1993) 1--22.
 \bibitem{QF1op1} R.~Stephan, \emph{The free massive scalar field: time evolution and changes of frame},

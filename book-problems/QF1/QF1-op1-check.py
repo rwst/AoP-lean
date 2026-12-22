@@ -306,16 +306,6 @@ for _ in range(4):
         rhs = add(power(Xf, k, D(psi)), scale(k, power(Xf, k-1, Yf(psi))),
                   scale(k*(k-1)*qf, power(Xf, k-2, psi)) if k > 1 else {})
         assert not add(D(power(Xf, k, psi)), scale(-1, rhs))
-    # W(sf) = e^(-s^2|f|^2/2) e^(s a^+(f)) e^(-s a(f)), order by order in s
-    for k in range(5):
-        lhs = scale(sp.Rational(1, math.factorial(k)), power(Xf, k, psi))
-        terms = []
-        for i in range(0, k//2 + 1):
-            for j in range(0, k - 2*i + 1):
-                l = k - 2*i - j
-                co = (-nf/sp.Integer(2))**i/sp.factorial(i)/sp.factorial(j)/sp.factorial(l)*(-1)**l
-                terms.append(scale(co, power(lambda z: cr(ff, z), j, power(lambda z: an(ff, z), l, psi))))
-        assert not add(lhs, scale(-1, add(*terms)))
     # W^+ a_j W = a_j + f_j to first order and exactly, because [a_j, X] = f_j is a number
     for j in range(2):
         ej = [int(i == j) for i in range(2)]
@@ -328,26 +318,46 @@ for _ in range(4):
         w_ = add(an(ej, psi), scale(ff[j], psi))
         tot += hs[j]*ip(w_, w_)
     assert sp.expand(ip(psi, Df) - tot) == 0
-print('ok   D X^k, W(f)^+ D W(f) = D + a^+(hf) + a(hf) + <f|hf>, normal ordered form of W(f), <D>')
+print('ok   D X^k, W(f)^+ D W(f) = D + a^+(hf) + a(hf) + <f|hf>, <D>')
 
-# ||e^(a(g)) psi|| <= sqrt(9/7) e^(|g|^2/2) ||3^N psi||,  ||e^(a^+(g)) psi|| <= sqrt(18/7) e^(2|g|^2) ||3^N psi||
-K = 60
-for gg in (0.1, 0.5, 1.0, 1.6):
-    A = np.diag(np.sqrt(np.arange(1, K)), 1)*gg
-    ea, term = np.eye(K), np.eye(K)
-    for j in range(1, K):
-        term = term@A/j
-        ea = ea + term
-    w3 = 3.0**-np.arange(K)
-    assert np.linalg.norm(ea*w3[None, :], 2) <= math.sqrt(9/7)*math.exp(gg**2/2)
-    cut = 12                                            # e^(a^+) on n <= cut, the image is complete
-    assert np.linalg.norm((ea.T*w3[None, :])[:, :cut], 2) <= math.sqrt(18/7)*math.exp(2*gg**2)
-for n in range(12):
-    for gg in (0.1, 1.0, 2.5):
-        s1 = sum(gg**j*math.sqrt(math.comb(n, j)/math.factorial(j)) for j in range(n + 1))
-        s2 = sum(gg**j*math.sqrt(math.comb(n + j, j)/math.factorial(j)) for j in range(120))
-        assert s1 <= 2**(n/2)*math.exp(gg**2/2) and s2 <= 2**(n/2)*math.sqrt(2)*math.exp(2*gg**2)
-print('ok   bounds of e^(a(g)) and e^(a^+(g)) by 3^N (numerical)')
+# N S_N(chi) = sum_j h_j^(2k) S_(N-1)(a_j chi), with S_N the square of the norm of G^k chi on N particles
+for k in range(3):
+    chi = add(*[{(random.randint(0, 3), random.randint(0, 3)): cint()} for _ in range(6)])
+    G2 = lambda v_: {n: (hs[0]**n[0]*hs[1]**n[1])**(2*k)*co for n, co in v_.items()}
+    SN = lambda N_, v_: ip(*[{n: co for n, co in z.items() if sum(n) == N_} for z in (v_, G2(v_))])
+    for N_ in range(1, 7):
+        assert sp.expand(N_*SN(N_, chi) - sum(hs[j]**(2*k)*SN(N_-1, an([int(i == j) for i in range(2)], chi))
+                                              for j in range(2))) == 0
+# sum_N b(N,M) x^N = (1 + 2x)^M e^(2 g^2 x)
+g_, x_ = sp.symbols('g x', positive=True)
+bb = {(0, M): sp.Integer(1) for M in range(5)}
+for N_ in range(1, 6):
+    for M in range(5):
+        bb[N_, M] = sp.expand(((2*M*bb[N_-1, M-1] if M else 0) + 2*g_**2*bb[N_-1, M])/N_)
+for M in range(5):
+    lhs = sp.series((1 + 2*x_)**M*sp.exp(2*g_**2*x_), x_, 0, 6).removeO()
+    assert sp.expand(lhs - sum(bb[N_, M]*x_**N_ for N_ in range(6))) == 0
+print('ok   recursion for the norm of G^k on N particles, generating function of b(N,M)')
+
+# ||G^k W(f) psi|| <= e^(|h^k f|^2) ||G^(k+1) psi||, one mode. The amplitudes of W(f) psi are computed from
+# W(f) a^+ = (a^+ - conj f) W(f) with 60 digits, because h^(kn) enlarges the errors.
+mp.mp.dps = 60
+rnd = random.Random(2)
+for _ in range(60):
+    h1, k = rnd.choice([3, 5, 7]), rnd.choice([0, 1, 2])
+    f1 = mp.mpc(rnd.gauss(0, 1), rnd.gauss(0, 1))*rnd.choice([.02, .1, .4, 1])/mp.sqrt(h1**k)
+    psi = [mp.mpc(rnd.gauss(0, 1), rnd.gauss(0, 1)) for _ in range(rnd.randint(1, 6))]
+    K = 260
+    v_ = [mp.exp(-abs(f1)**2/2)*f1**n/mp.sqrt(mp.factorial(n)) for n in range(K)]
+    out = [mp.mpc(0)]*K
+    for l, co in enumerate(psi):
+        out = [o + co*z/mp.sqrt(mp.factorial(l)) for o, z in zip(out, v_)]
+        v_ = [(mp.sqrt(n)*v_[n-1] if n else 0) - mp.conj(f1)*v_[n] for n in range(K)]
+    assert abs(sum(abs(z)**2 for z in out)/sum(abs(z)**2 for z in psi) - 1) < 1e-20
+    lhs = mp.sqrt(sum(h1**(2*k*n)*abs(z)**2 for n, z in enumerate(out)))
+    rhs = mp.exp(h1**(2*k)*abs(f1)**2)*mp.sqrt(sum(h1**(2*(k+1)*n)*abs(z)**2 for n, z in enumerate(psi)))
+    assert lhs <= rhs
+print('ok   bound of G^k W(f) by G^(k+1) (60 digits)')
 
 # the classical field: f = (omega^(1/2) phi_c + i omega^(-1/2) pi_c)/sqrt(2 hbar), one mode
 pc, qc, k1 = sp.symbols('phi_c pi_c k', real=True)

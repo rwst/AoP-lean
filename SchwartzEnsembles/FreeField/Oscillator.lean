@@ -21,7 +21,7 @@ twice the count operator of the Schwartz space, so its modes are the Hermite fun
 ## Main results
 
 * `hasSum_exp_modeValue`: `∑ₖ e^{-β hₖ} = (2 sinh β)⁻³`;
-* `log_partition_modeValue`, `log_partition_modeValue_le`: **Eq. (11)**,
+* `hasSum_log_partition_modeValue`, `log_partition_modeValue_le`: **Eq. (11)**,
   `log Z(β) = ∑_{r ≥ 1} 1 / (8 r sinh³(r β)) ≤ π⁴ / (720 β³)`;
 * `entropyCondition_modeValue`: **Theorem 9 (2)**, all ensembles over `V` have finite entropy;
 * `entropy_le_rpow`: **Eq. (12)**, `S(ρ) ≤ (4/3) (π⁴/240)^{1/4} E[D|ρ]^{3/4}`.

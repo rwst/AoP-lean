@@ -17,10 +17,10 @@ and `V_G` to `V_G` if and only if `f ∈ 𝒮`, they act continuously on the ens
 `W(f)† D W(f) = D + a†(h f) + a(h f) + ⟨f, h f⟩`.
 
 **The bounds.** With `aⱼ W(f) = W(f) (aⱼ + fⱼ)` they follow by induction on the power of `D`, or on
-the number of particles, as for `Γ(u)`. They are a bit better than those of the note:
+the number of particles, as for `Γ(u)`:
 
-* `‖Dᵏ W(f) ψ‖ ≤ C ‖(1 + D)ᵏ ψ‖` with the same power `k`, where the note has `(1 + D)²ᵏ`;
-* `‖Gᵏ W(f) ψ‖ ≤ e^{‖hᵏ f‖²} ‖Gᵏ⁺¹ ψ‖` for `h ≥ 3`, where the note has `2 e^{2 ‖hᵏ f‖²} ‖Gᵏ⁺² ψ‖`.
+* `‖Dᵏ W(f) ψ‖ ≤ C ‖(1 + D)ᵏ ψ‖` with the same power `k` on both sides (Eq. (21));
+* `‖Gᵏ W(f) ψ‖ ≤ e^{‖hᵏ f‖²} ‖Gᵏ⁺¹ ψ‖` for `h ≥ 3` (Eq. (19)).
 
 For the second one, let `S_N(ψ)` be the mean of `G²ᵏ` in the part of `ψ` with `N` particles. The
 relation above gives `S_N(W(f) ψ) ≤ ∑_M b(N, M) S_M(ψ)`, where `∑_N b(N, M) xᴺ` is
@@ -36,9 +36,9 @@ relation above gives `S_N(W(f) ψ) ≤ ∑_M b(N, M) S_M(ψ)`, where `∑_N b(N,
 * `exists_fock_weyl_iff`, `exists_whiteNoise_weyl_iff`: **Theorem 10 (1), (4)**;
 * `fockOp_weylV`: **Theorem 10 (2)**, Eq. (17) of the note;
 * `exists_norm_fockOp_pow_weyl_le`, `norm_prodOp_pow_weyl_le`: the bounds;
-* `isControlledAction_weyl`, `isControlledAction_weylG`, `continuous_weyl_act`,
-  `continuous_weylG_act`: **Theorem 10 (3)**: `(f, ψ) ↦ W(f) ψ` and `(f, ρ) ↦ W(f) ρ W(f)†` are
-  continuous;
+* `isControlledAction_weyl`, `isControlledAction_weylG`, `continuous_weylV`, `continuous_weylG`,
+  `continuous_weyl_act`, `continuous_weylG_act`: **Theorem 10 (3)**: `(f, ψ) ↦ W(f) ψ` and
+  `(f, ρ) ↦ W(f) ρ W(f)†` are continuous;
 * `sqrt_moment_weyl_le`: `√E[D | W(f) ρ W(f)†] ≤ √E[D | ρ] + √⟨f, h f⟩`.
 -/
 
@@ -318,6 +318,16 @@ theorem isControlledAction_weyl : IsControlledAction (incl h) (fieldObs h ħ)
       simp only [M]; linarith)
   filter_upwards [h1, h2] with f hf hf' ψ φ hφ
   exact hle f hf.le hf'.le ψ φ hφ
+
+/-- **Theorem 10 (3)**: `(f, ψ) ↦ W(f) ψ` is a continuous map from `𝒮 × V` to `V`. -/
+theorem continuous_weylV : Continuous[@instTopologicalSpaceProd _ _ _ (fockTopology h),
+    fockTopology h] fun q : OneParticle h × FockSpace h => weylV q.1 q.2 := by
+  rw [← topology_field_eq (h := h) (ħ := 1)]
+  let := topology (core (incl h)) (fieldObs h 1)
+  refine continuous_iff_continuousAt.2 fun q₀ => tendsto_topology_iff.2 fun D hD => ?_
+  exact isControlledAction_weyl.tendsto_apply_prod isStateSpace_fock (g := Prod.fst) (v := Prod.snd)
+    continuousAt_fst (tendsto_topology_iff.1 (continuous_snd.tendsto q₀))
+    (fun q => incl_weylV q.1 q.2) (incl_weylV q₀.1 q₀.2) hD
 
 /-- **Theorem 10 (3)**: `(f, ρ) ↦ W(f) ρ W(f)†` is a continuous map from `𝒮 × 𝒟(V)` to `𝒟(V)`. It
 respects mixing (`IsControlledAction.act_mix`) and leaves the entropy unchanged
@@ -780,6 +790,16 @@ theorem isControlledAction_weylG : IsControlledAction (inclG h) (prodObs h ħ)
   refine (norm_prodOp_pow_weyl_le hc hj hs f k hφ).trans (mul_le_mul (Real.exp_le_exp.2
     (pow_le_pow_left₀ (norm_nonneg _) hf.le 2)) (norm_diagonalOp_pow_le prodValue_nonneg _ ψ)
       (norm_nonneg _) (Real.exp_pos _).le)
+
+/-- **Theorem 10 (3)**: `(f, ψ) ↦ W(f) ψ` is a continuous map from `𝒮 × V_G` to `V_G`. -/
+theorem continuous_weylG : Continuous[@instTopologicalSpaceProd _ _ _ (whiteNoiseTopology h),
+    whiteNoiseTopology h] fun q : OneParticle h × WhiteNoiseSpace h => weylG q.1 q.2 := by
+  rw [← topology_prodObs_eq (h := h) (ħ := 1)]
+  let := topology (core (inclG h)) (prodObs h 1)
+  refine continuous_iff_continuousAt.2 fun q₀ => tendsto_topology_iff.2 fun D hD => ?_
+  exact isControlledAction_weylG.tendsto_apply_prod isStateSpace_whiteNoise (g := Prod.fst)
+    (v := Prod.snd) continuousAt_fst (tendsto_topology_iff.1 (continuous_snd.tendsto q₀))
+    (fun q => inclG_weylG q.1 q.2) (inclG_weylG q₀.1 q₀.2) hD
 
 /-- **Theorem 10 (3)**: `(f, ρ) ↦ W(f) ρ W(f)†` is a continuous map from `𝒮 × 𝒟(V_G)` to
 `𝒟(V_G)`. -/

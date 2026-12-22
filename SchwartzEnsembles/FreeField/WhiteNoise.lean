@@ -44,8 +44,10 @@ In the note `h ≥ 3`. Here `h ≥ c > 1` is enough for everything except `D ≤
 * `continuous_fieldG`, `continuous_momentumG`, `topology_smearedG_eq`, `exists_sum_on_whiteNoise`:
   **Proposition 18 (3)** for the smeared fields and for `D`.
 
-Not formalized: Proposition 18 (3) for `dΓ(b)` with a general one-particle operator `b`, Proposition
-18 (4) on other choices of `h`, and the description of the states with `n` particles as functions.
+Proposition 18 (3) for `dΓ(b)` with a general one-particle operator `b` is in `OneBody`. Not
+formalized: the description of the states with `n` particles as functions. Proposition 18 (4) on
+other choices of `h` is not stated; for discrete values it follows from
+`gamma_mapsTo_whiteNoise_iff` in `GammaBounds`.
 -/
 
 open Filter Topology QuantumMechanics QuantumVectorSpaces Finsupp

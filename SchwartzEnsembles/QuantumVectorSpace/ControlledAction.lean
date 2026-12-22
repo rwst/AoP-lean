@@ -55,6 +55,7 @@ converges in `V`.
   controlled families `F_a`;
 * `IsControlledAction.mul`, `IsControlledAction.comp`: products, and other parameters;
 * `IsControlledAction.continuous_orbit`: the orbits are continuous in `V`;
+* `IsControlledAction.tendsto_apply_prod`: `(g, v) ↦ U(g) v` is continuous from `G × V` to `V`;
 * `IsStateSpace.hasDerivAt_apply`: a curve in `V` that is differentiable in the norm, with a
   derivative that is bounded in `V`, is differentiable in `V`;
 * `IsGeneratedOn.hasDerivAt_orbit`: the Schrödinger equation holds in `V`.
@@ -407,6 +408,27 @@ theorem continuous_orbit (h : IsStateSpace j X) {v : V} {w : G → V}
     (by simpa only [hw] using (hU.continuous_apply v).tendsto g₀) (fun E hE => by
       obtain ⟨C, -, M, -, hle⟩ := hU.exists_norm_le E hE g₀
       exact ⟨M * ‖j (C v)‖, hle.mono fun g hg => hg v _ (hw g)⟩) hD
+
+/-- **The action on `V`**: if `g → g₀` and `v → v₀` in `V`, then `U(g) v → U(g₀) v₀` in `V`. -/
+theorem tendsto_apply_prod (h : IsStateSpace j X) {l : Filter β} {g : β → G} {g₀ : G} {v w : β → V}
+    {v₀ w₀ : V} (hg : Tendsto g l (𝓝 g₀))
+    (hv : ∀ C ∈ algebra X, Tendsto (fun a => j (C (v a))) l (𝓝 (j (C v₀))))
+    (hw : ∀ a, j (w a) = U (g a) (j (v a))) (hw₀ : j w₀ = U g₀ (j v₀)) {D : Module.End ℂ V}
+    (hD : D ∈ algebra X) : Tendsto (fun a => j (D (w a))) l (𝓝 (j (D w₀))) := by
+  refine h.tendsto_apply ?_ (fun E hE => ?_) hD
+  · have h1 : Tendsto (fun a => U (g a) (j (v a) - j v₀)) l (𝓝 0) := by
+      refine tendsto_zero_iff_norm_tendsto_zero.2 ?_
+      simpa only [LinearIsometryEquiv.norm_map, one_apply_eq_self] using
+        tendsto_iff_norm_sub_tendsto_zero.1 (hv 1 (one_mem _))
+    have h2 := h1.add (((hU.continuous_apply v₀).tendsto g₀).comp hg)
+    rw [zero_add, ← hw₀] at h2
+    refine h2.congr fun a => ?_
+    rw [Function.comp_apply, ← map_add, sub_add_cancel, hw]
+  · obtain ⟨C, hC, M, hM, hle⟩ := hU.exists_norm_le E hE g₀
+    refine ⟨M * (‖j (C v₀)‖ + 1), ?_⟩
+    filter_upwards [hg.eventually hle, (hv C hC).norm.eventually_lt_const (lt_add_one _)]
+      with a h1 h2
+    exact (h1 _ _ (hw a)).trans (mul_le_mul_of_nonneg_left h2.le hM)
 
 /-! ### The action on the ensembles -/
 

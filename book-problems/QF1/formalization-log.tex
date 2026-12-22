@@ -1,0 +1,410 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sch}{\mathcal S}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dG}{d\Gamma}
+\newcommand{\bk}[2]{\langle #1|#2\rangle}
+
+\title{Lean formalization of the notes on the free massive scalar field (QF1, QF1-op1):\\ log}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the notes \emph{The free massive scalar field as a quantum vector space}
+(\lean{book-problems/QF1/QF1.tex}) and \emph{The free massive scalar field: time evolution and changes of frame}
+(\lean{book-problems/QF1/QF1-op1.tex}) were checked in Lean, where the formal version differs from the notes, and what the
+formalization says about them.
+
+Of QF1 it covers: the fields alone do not give finite entropy; the space $V$ and its fields; the entropy and the ensemble space; the
+energy and the fields at a fixed time; the failure of the count condition for $V$, and the white noise space $V_G$, which satisfies it.
+Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
+$V_G$; the time evolution and the changes of the inertial frame; the field translations. Section~\ref{sec:not} lists what is not
+formalized. The largest items are the eigenstates of the field (QF1, Theorem~21) and the comparison with quantum field theory (QF1,
+section~8).
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit \texttt{a1fe45e} of the fork
+  \texttt{rwst/physlib}) for trace-class operators and the Lorentz group; TauCeti (commit \texttt{c1cbf6a}) for the Hermite functions
+  and the complex conjugation on the Schwartz space.
+\item Build: \texttt{lake build SchwartzEnsembles} in the project root.
+\item The main results are checked with \texttt{\#print axioms}. A result is recorded here only if it depends on no axioms beyond
+  \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
+\item Material that belongs in Mathlib or physlib is kept in \lean{ForMathlib/} and \lean{ForPhyslib/}, in their directory layouts.
+\end{itemize}
+
+\paragraph{Files.} Library \lean{SchwartzEnsembles}. The files on the field are in \lean{SchwartzEnsembles/FreeField/}, namespace
+\lean{QuantumEnsembles.FreeField}:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{Basic} & the mode model, $V$, $D$, $a(f)$, $a^\dagger(f)$ (QF1, Definition~6) \\
+\lean{Fields} & QF1, Proposition~7 \\
+\lean{Entropy}, \lean{Oscillator} & QF1, Theorems~9 and~10, Corollary~11; the numbers for the oscillator in $\R^3$ \\
+\lean{FieldsAlone} & QF1, Corollary~3 \\
+\lean{ModeSpace}, \lean{ModeFields} & QF1, Proposition~4 \\
+\lean{SmearedFields} & QF1, the remark on fields over infinitely many modes after Proposition~4 \\
+\lean{CountCondition} & QF1, Theorem~16 \\
+\lean{WhiteNoise} & QF1, Definition~17, Proposition~18 \\
+\lean{WhiteNoisePower}, \lean{OscillatorWhiteNoise} & QF1, Theorem~19; the numbers for the oscillator in $\R^3$ \\
+\lean{WhiteNoiseStates} & QF1, Examples~12 and~20 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{OneBody} & QF1, Lemma~13, Proposition~18(3) for $\dG(b)$ \\
+\lean{FixedTime} & QF1, Proposition~14 for the fields \\
+\lean{MomentumRepresentation} & functions of the position, of the momentum, and amplitudes in the modes \\
+\lean{OneParticle}, \lean{Poincare} & one relativistic particle: time evolution, Poincar\'e group \\
+\lean{SecondQuantization} & $\Gamma(u)$ \\
+\lean{GammaBounds} & QF1-op1, Lemma~1, Theorem~2 \\
+\lean{FieldActions} & QF1-op1, Corollary~4 \\
+\lean{FieldDynamics} & QF1, Proposition~14 for the energy; QF1-op1, Theorems~5 and~8 \\
+\lean{EvolutionGrowth} & QF1-op1, Eq.~(4) \\
+\lean{FieldTranslation}, \lean{FieldTranslationBounds}, \lean{FieldTranslationSeries} & QF1-op1, Theorem~10 \\
+\lean{ClassicalField} & QF1-op1, Eq.~(16): the addition of a classical field \\
+\bottomrule
+\end{tabularx}
+\end{center}
+General results on quantum vector spaces are in \lean{SchwartzEnsembles/QuantumVectorSpace/}, namespace \lean{QuantumEnsembles}:
+\lean{InfiniteTrace} (QF1, Lemma~1 and Theorem~2), \lean{PowerLaw} (QF1, Lemma~15), \lean{ControlledAction} (QF1-op1, Theorem~3),
+\lean{UnitaryGroup} and \lean{EntireVectors} (unitary groups that act on $V$), \lean{Commutator} (the commutator theorem of Nelson),
+\lean{Transport} (unitary equivalence), \lean{SchwartzActions} (operators on the Schwartz space), \lean{AddObservables},
+\lean{SymmetricPolynomials} (further defining observables), \lean{DiagonalSpace}, \lean{DiagonalMoments} and \lean{DiagonalMap} (the space
+of the states on which all powers of one diagonal observable are finite).
+
+\paragraph{New general files.} In \lean{ForMathlib/}:
+\begin{itemize}
+\item \lean{Analysis/InnerProductSpace/}: \lean{l2Occupation}, \lean{l2OccupationRecursion} (creation and annihilation operators on
+  $\ell^2$ of the occupation numbers), \lean{l2Interpolation} (interpolation between weighted $\ell^2$ spaces),
+  \lean{GramSpectralSubspace} (the states with $T^*T\le L$), \lean{HilbertBasisDeriv};
+\item \lean{Combinatorics/Enumerative/FinsuppCount}, \lean{Analysis/SpecificLimits/FinsuppGeometric},
+  \lean{Analysis/SpecificLimits/CountPow}: numbers of occupation numbers, products of geometric series, power laws;
+\item \lean{Analysis/LocallyConvex/Nuclear}: nuclear spaces, defined by the criterion of Pietsch; Mathlib has no definition;
+\item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords};
+\item \lean{Analysis/Normed/Module/Seminorm/Words}: seminorms of words in a finite set of operators;
+\item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension.
+\end{itemize}
+In \lean{ForPhyslib/Relativity/}: \lean{Energy} (the energy as a function of the momentum) and \lean{MassShell} (Lorentz transformations
+of the momentum, and their Jacobian $E_{\mathbf q}/E_{\mathbf p}$).
+
+\paragraph{The model and the conventions.}
+\begin{itemize}
+\item \emph{Mode model.} The modes are a countable type $\iota$ with numbers $h_j$. A state of the field is an element of $\ell^2$ of the
+  occupation numbers $n:\iota\to\mathbb N$ with finitely many $n_j\ne0$. $V$ is \lean{FockSpace}~$h$, with the inclusion \lean{incl}~$h$
+  in the Hilbert space, $V_G$ is \lean{WhiteNoiseSpace}~$h$, with \lean{inclG}~$h$; $D$ is \lean{fockOp}~$h$, $G$ is \lean{prodOp}~$h$.
+  That the $n$-particle part is the space of the symmetric functions of $n$ momenta is not formalized.
+\item \emph{One particle.} The states on which all powers of $h$ are finite are \lean{OneParticle}~$h$. In the notes this is $\Sch(\R^3)$.
+  The files \lean{FixedTime} and \lean{MomentumRepresentation} prove this for the oscillator: \lean{bijective_toOneParticle},
+  \lean{inner_toOneParticle}, \lean{modesIsometry}.
+\item \emph{Values of $h$.} $V$ is treated for all $h_j\ge c>0$ (\lean{IsBoundedBelow}), $V_G$ for all $h_j\ge c>1$
+  (\lean{IsBoundedBelowOne}). The numbers $2(k_1+k_2+k_3)+3$ of the notes are \lean{modeValue}. The statements on the time evolution, the
+  frames and the fields at a fixed time are for these.
+\item \emph{Units.} Lengths are in units of $\ell$ in all statements on the field. $\hbar$, $c$ and $m$ are kept, and the mass is any
+  $m\ne0$. For the Poincar\'e group the parameter is $\mu=mc$.
+\item \emph{Fields.} $\Phi(f)$ and $\Pi(f)$ (\lean{field}, \lean{momentum}) are defined for complex $f$, and
+  $\Pi(f)=\Phi(\mathrm i f)$ (\lean{momentum_eq_field}). For real $f$ they are those of the notes.
+\item \emph{Quantum vector spaces} and their ensembles are those of the formalization of QM3-op1 and QM3-op3
+  (\lean{book-problems/QM3/formalization-log.tex}).
+\end{itemize}
+
+%======================================================================
+
+\section{QF1: the space, its entropy, and the white noise space}
+
+Names without a file are in \lean{FreeField}. A $\dagger$ marks names from \lean{QuantumVectorSpace}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Lemma~1 & \lean{gibbsSum_eq_top_of_orthonormal}$^\dagger$ \\
+Theorem~2 & \lean{gramSpectralSubspace_eq_bot_or_not_finiteDimensional}$^\dagger$; the trace,
+  \lean{gibbsSum_eq_top_of_weyl}$^\dagger$ \\
+the fields over $\mathcal F$, Eqs.~(5), (6) & \lean{IsFieldSystem} \\
+Corollary~3 & \lean{IsFieldSystem.not_entropyCondition}; for every polynomial, \lean{IsFieldSystem.gibbsSum_eq_top} \\
+``What is lost'' & \lean{lost_of_not_entropyCondition} \\
+Proposition~4(1) & \lean{isQuantumVectorSpace_mode}, \lean{isStateSpace_mode}, \lean{exists_seq_modeFinite}; the translations,
+  \lean{isFieldSystem_mode} \\
+$V_0$ by the numbers of particles & \lean{modeSpace} \\
+Proposition~4(2) & \lean{norm_apply_oneParticle} \\
+Proposition~4(3) & \lean{isEnsemble_oneParticleMixture}, \lean{entropy_oneParticleMixture},
+  \lean{entropy_oneParticleMixture_logSq} \\
+fields over infinitely many modes & \lean{exists_norm_apply_mode_le}, \lean{gibbsSum_fields_eq_top} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Definition~6 & \lean{FockSpace}, \lean{exists_fockSpace_iff} \\
+Proposition~7(1) & \lean{isQuantumVectorSpace_fock}, \lean{isStateSpace_fock} \\
+Proposition~7(2) & \lean{isFullGenerator_fock} \\
+Proposition~7(3) & \lean{isSelfAdjoint_field}, \lean{isSelfAdjoint_momentum}, \lean{isSelfAdjoint_fockOp} \\
+Proposition~7(4) & \lean{exists_eq_smul_one_of_commute}, \lean{isIrreducible_fock} \\
+Proposition~7(5) & \lean{continuous_annihilation}, \lean{continuous_creation}, \lean{isStateSpace_smeared},
+  \lean{topology_smeared_eq}; generators as in (3) \\
+Eq.~(9) & \lean{norm_annihilation_sq_le}, \lean{norm_creation_sq} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Theorem~9(1) & \lean{hasProd_partition}; Eq.~(11), \lean{hasSum_log_partition_modeValue}, \lean{log_partition_modeValue_le} \\
+Theorem~9(2) & \lean{gibbsSum_fockOp_le}, \lean{entropyCondition_modeValue} \\
+Theorem~9(3) & \lean{entropy_le}, \lean{entropy_thermal}; Eq.~(12), \lean{entropy_le_rpow} \\
+Theorem~10 & Eq.~(14), \lean{ncard_fock_le}; \lean{entropyCondition_fock_iff}, \lean{forall_entropy_ne_top_fock_iff} \\
+Corollary~11(1) & \lean{isEnsemble_fock_iff} \\
+Corollary~11(2) & \lean{ensembleSpaceFock}, \lean{topology_fock_eq_averageTopology}, \lean{continuous_entropy_fock} \\
+Corollary~11(3) & \lean{isClosedEmbedding_fock} \\
+Corollary~11(4) & \lean{isCompact_fock_iff}, \lean{existsUnique_entropy_max_fock} \\
+Corollary~11(5) & \lean{exists_hasMixture_fock_iff} \\
+Example~12, thermal states & \lean{isEnsemble_thermal}, \lean{isEnsemble_modeThermal} \\
+Example~12, coherent and squeezed states & \lean{exists_fock_coherent_iff}, \lean{exists_fock_squeezed} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Lemma~13 & \lean{dGamma}, \lean{continuous_dGamma}, \lean{inner_dGamma}; $b$ is continuous, \lean{isBoundedOneBody_of_inner} \\
+$\omega^r$ on $\Sch$ & \lean{omegaPos}, \lean{omegaPos_omegaPos}, \lean{inner_omegaPos}, \lean{conjCLM_omegaPos},
+  \lean{omegaPos_two} \\
+Proposition~14(1) & \lean{continuous_fieldAt}, \lean{continuous_momentumAt}, \lean{continuous_fieldEnergy},
+  \lean{inner_fieldEnergy} \\
+Proposition~14(2), Eq.~(16) & \lean{fieldAt_mul_momentumAt}, \lean{fieldAt_mul_fieldEnergy}, \lean{momentumAt_mul_fieldEnergy} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Lemma~15 & \lean{IsFullGenerator.exists_ncard_le}$^\dagger$; the converse,
+  \lean{IsFullGenerator.countCondition_of_ncard_le}$^\dagger$ \\
+Theorem~16(1) & Eq.~(17), \lean{prod_div_le_fockCount}; \lean{not_exists_fockCount_le} \\
+Theorem~16(2) & \lean{not_countCondition_fock}, \lean{not_countCondition_of_inclusion} \\
+Theorem~16(3) & \lean{not_isNuclearSpace_fock} \\
+Definition~17 & \lean{WhiteNoiseSpace}, \lean{exists_whiteNoise_iff}; the polynomials, \lean{withPolynomials}$^\dagger$ \\
+Proposition~18(1) & \lean{isQuantumVectorSpace_whiteNoise}, \lean{isFullGenerator_whiteNoise}, \lean{isSelfAdjoint_prodOp},
+  \lean{isIrreducible_whiteNoise} \\
+Proposition~18(2) & \lean{fockValue_le_prodValue}, \lean{continuous_toFock}, \lean{exists_whiteNoise_iff_exists_fock} \\
+Proposition~18(3) & \lean{continuous_fieldG}, \lean{continuous_momentumG}, \lean{continuous_dGammaG},
+  \lean{continuous_fieldEnergyG}; generators, \lean{isSelfAdjoint_fieldG}, \lean{isSelfAdjoint_momentumG} \\
+Theorem~19(1) & \lean{hasProd_traceG}, \lean{summable_prodValue_iff}; $p>3$, \lean{summable_modeValue_iff};
+  \lean{hasSum_modeValue}, \lean{countCondition_modeValue}, \lean{isNuclearSpace_modeValue} \\
+Theorem~19(2) & \lean{entropyCondition_whiteNoise}, \lean{entropy_le_log_traceG};
+  $0.027\le\log\operatorname{tr}G^{-4}\le0.028$, \lean{log_traceG_four_mem_Icc} \\
+Theorem~19(3) & \lean{countCondition_whiteNoise_iff} \\
+Example~20 & \lean{pow_mul_tsum_degree_le}, \lean{not_isEnsemble_thermal}, \lean{not_isEnsemble_modeThermal},
+  \lean{not_exists_whiteNoise_squeezed}, \lean{exists_whiteNoise_coherent_iff} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Differences from the note}
+
+\begin{itemize}
+\item \emph{Theorem~2} is proved for $UW=cWU$ with any $c$ that is not a root of unity. $A$ is any operator on $V$ with an adjoint.
+\item \emph{Corollary~3.} The assumptions are the groups of the fields on $V$, their derivatives on $V$, and the Weyl relations. That
+  the fields are generators, and the commutator of $\varphi(f)$ and $\pi(g)$, are conclusions
+  (\lean{IsFieldSystem.isSelfAdjoint_field}, \lean{IsFieldSystem.commutator}).
+\item \emph{Proposition~4.} $V_0$ is defined as the set of the states on which all powers of the number of particles in every finite set
+  of modes are finite, and it is proved that this is the completion. The field translations are obtained from the power series on
+  the states with finitely many particles, and not from the Schwartz functions of one variable.
+\item \emph{Proposition~7(3).} The proof is the commutator theorem of Nelson, for all $\Phi(f)$ and $\Pi(f)$ at once, and not his theorem on
+  analytic vectors.
+\item \emph{Lemma~13} is proved for modes with $\sum_jh_j^{-p}<\infty$ for some $p$ (\lean{IsPowerSummable}), which holds for the oscillator.
+  $\dG(b)$ is defined as $\sum_ja^\dagger(be_j)a_j$, and the assumption makes this sum converge. The note uses functions of $n$ momenta
+  instead, and needs no assumption.
+\item \emph{Lemma~15.} The closed graph theorem and the completeness of the larger space are not used. A power of the count operator of the
+  larger space is an observable on $V$ with values in the Hilbert space, and those are bounded by the algebra, because $V$ is barrelled.
+\item \emph{Definition~17.} The statements are proved for the observables $\Phi_j$, $\Pi_j$, $I$, $G$. The symmetric polynomials change neither
+  the topology nor the ensembles nor the count condition (\lean{countCondition_withPolynomials_iff}$^\dagger$,
+  \lean{isEnsemble_withPolynomials_iff}$^\dagger$).
+\item \emph{Proposition~18(2).} That both spaces have the same $n$-particle states is stated for the amplitudes: a state with a bounded number
+  of particles is in $V_G$ if and only if it is in $V$. $D\le G$ is proved for $h\ge2$; the inclusion $V_G\subseteq V$ holds for $h\ge c>1$.
+\end{itemize}
+
+%======================================================================
+
+\section{QF1-op1: time evolution, frames and field translations}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$\Gamma(u)$ & \lean{gamma}, \lean{gamma_prodState}, \lean{gamma_vacuum}, \lean{gamma_comp}, \lean{continuous_gamma}; unitary,
+  \lean{gammaEquiv} \\
+Eq.~(1) & \lean{OneParticleBound}; it holds if $u\Sch\subseteq\Sch$, \lean{MapsOneParticle.exists_oneParticleBound} \\
+Lemma~1 & \lean{tsum_rpow_oneParticle_le} \\
+Theorem~2(1) & \lean{gamma_mapsTo_fock_iff}; Eq.~(2), \lean{sumPow_gamma_le}, \lean{norm_fockOp_pow_gamma_le} \\
+Theorem~2(2) & \lean{gamma_mapsTo_whiteNoise_iff}, \lean{norm_prodOp_pow_gamma_le} \\
+Theorem~3, assumptions & \lean{IsControlledAction}$^\dagger$ \\
+Theorem~3(1) & \lean{IsControlledAction.tendsto_apply_prod}$^\dagger$; for fixed $\psi$, \lean{IsControlledAction.continuous_orbit}$^\dagger$ \\
+Theorem~3(2) & \lean{IsControlledAction.continuous_act}$^\dagger$, \lean{IsControlledAction.act_mix}$^\dagger$,
+  \lean{IsControlledAction.entropy_act}$^\dagger$ \\
+Theorem~3(3) & \lean{IsGeneratedOn.of_dense}, \lean{IsGeneratedOn.isSelfAdjoint}$^\dagger$;
+  Eq.~(3), \lean{IsGeneratedOn.hasDerivAt_orbit}$^\dagger$, \lean{IsGeneratedOn.apply_apply}$^\dagger$ \\
+Corollary~4 & \lean{isControlledAction_gamma}, \lean{isGeneratedOn_gamma}; on $V_G$, \lean{isControlledAction_gammaG},
+  \lean{isGeneratedOn_gammaG} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+one particle & \lean{isControlledAction_evolution}, \lean{hasDerivAt_evolution}, \lean{isSelfAdjoint_particleEnergy};
+  Eq.~(6), \lean{positionOp_evolution} \\
+Theorem~5(1) & \lean{isControlledAction_fieldEvolution}, \lean{isControlledAction_fieldEvolutionG}; Eq.~(4),
+  \lean{exists_norm_fieldEvolution_le}, for one particle \lean{exists_oneParticleBound_evolution} \\
+Theorem~5(2) & \lean{isSelfAdjoint_fieldEnergy}, \lean{hasDerivAt_fieldEvolution}; on $V_G$, \lean{isSelfAdjoint_fieldEnergyG},
+  \lean{hasDerivAt_fieldEvolutionG} \\
+Theorem~5(3), without Eq.~(5) & \lean{continuous_fieldEvolution_act}, \lean{continuous_fieldEvolutionG_act} \\
+Proposition~6 for one particle & the second bound of (8), \lean{sqrt_oscillatorMean_evolution_le} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Eq.~(9) & \lean{poincareCLM_apply}, \lean{poincare_schwartz}; for one particle, \lean{poincare_mul},
+  \lean{isControlledAction_poincare}, \lean{fourMomentumOp_poincare} \\
+Theorem~8(1) & \lean{fieldPoincare_mul}, \lean{isControlledAction_fieldPoincare}, \lean{isControlledAction_fieldPoincareG};
+  the vacuum, \lean{fieldPoincare_vacuum}; displacements in time, \lean{fieldPoincare_time} \\
+Theorem~8(2) & \lean{continuous_fieldPoincare_act}, \lean{continuous_fieldPoincareG_act} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$W(f)$ & \lean{weylIso}, \lean{weyl}; $W(f)^\dagger=W(-f)$, \lean{weyl_symm}; $W(f)\Omega$, \lean{weylIso_vacuum} \\
+Eq.~(16) & \lean{classicalState}; every $f\in\Sch$ is of this form, \lean{exists_classicalState_eq} \\
+$W(f)$ adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ & \lean{fieldAt_weylV}, \lean{momentumAt_weylV} \\
+Theorem~10(1) & \lean{hasSum_weylV}, \lean{isGeneratedOn_weylGroup}, \lean{isGeneratedOn_weylGroupG} \\
+Theorem~10(1), (4) & \lean{exists_fock_weyl_iff}, \lean{exists_whiteNoise_weyl_iff} \\
+Theorem~10(2) & \lean{annihilation_weylV}, \lean{lower_weylIso}; Eq.~(17), \lean{fockOp_weylV} \\
+Theorem~10(3) & \lean{continuous_weylV}, \lean{continuous_weylG}; \lean{continuous_weyl_act},
+  \lean{continuous_weylG_act}; Eq.~(18), \lean{sqrt_moment_weyl_le}; Eq.~(19), \lean{norm_prodOp_pow_weyl_le} \\
+Eq.~(21) & \lean{exists_norm_fockOp_pow_weyl_le} \\
+Eqs.~(22), (23) & \lean{shiftCoeff}, \lean{sumProd_weylIso_le} \\
+$\Gamma(u)W(f)\Gamma(u)^\dagger=W(uf)$ & \lean{gamma_weylIso}, \lean{fieldEvolution_weyl}, \lean{fieldPoincare_weyl} \\
+Weyl relations & \lean{weylIso_mul_weylIso} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Differences from the note}
+
+\begin{itemize}
+\item \emph{$\Gamma(u)$} is defined on the product states $a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$. The commutation relations give their inner
+  products, so the map extends to $\Hil$. $u$ may be an isometry between one-particle spaces with different modes.
+\item \emph{Theorem~2.} The note applies $u$ to one particle after the other. Lean uses induction on the power of $D$, or on the number of
+  particles for $G$, with $a_j\Gamma(u)=\Gamma(u)a(u^\dagger e_j)$ (\lean{lower_gamma}). The constants are those of the note. The operators $h$ and
+  $h'$ before and after the transformation may be different. The first inequality of (2) is proved for $2k$ a positive integer, the
+  second for integers $k$ and $m$.
+\item \emph{Lemma~1.} The three lines theorem is used for sums over the modes, for all square integrable $f$ and in $[0,\infty]$.
+\item \emph{Theorem~3.} $\mathcal G$ is any topological space. In (3) it is enough that every state of $V$ is the limit of states $\psi_i$ from the
+  given set for which $\psi_i$ and $X\psi_i$ converge in the norm. The continuity of $X$ is not used for the equation (3) at $t=0$.
+\item \emph{Eq.~(4).} The note uses that the derivatives of all orders of $\mathbf v/c$ are bounded. Lean uses that the commutators of $x_j$ with
+  $v_i/c$ and $\hbar c/E$ are polynomials in these two bounded operators, and counts words in $p_i$ and $x_i$.
+\item \emph{Theorem~8.} The bounds are locally uniform in $(a,\Lambda)$, but the power of $D$ on the right is not controlled. The proof does not
+  decompose $\Lambda$ into a boost and rotations.
+\item \emph{Theorem~10.} $W(f)$ is defined by $W(f)\,a^\dagger(g_1)\cdots a^\dagger(g_n)\Omega
+  =(a^\dagger(g_1)-\bk f{g_1})\cdots(a^\dagger(g_n)-\bk f{g_n})\,\psi_f$ with the coherent state $\psi_f$, for every square integrable $f$. Unitarity
+  follows from the commutation relations. That $W(f)$ is the exponential is proved afterwards.
+\item \emph{Theorem~10(1)} for $V_G$: the unitary group is generated by $a^\dagger(f)-a(f)$ on $V_G$. The convergence of the series is
+  proved in $V$, as in the note.
+\item \emph{Eq.~(19)} is proved for $h\ge c$ with $\|G^{k+s}\psi\|$ on the right, if $c^{2s}\ge3$. The note has $c=3$, $s=1$.
+\end{itemize}
+
+%======================================================================
+
+\section{What is not formalized}\label{sec:not}
+
+\begin{itemize}
+\item \emph{The $n$-particle states as symmetric functions in $\Sch(\R^{3n})$}, and what depends on it: QF1, Proposition~8(2) and the
+  corresponding part of Proposition~18(2).
+\item \emph{QF1}: Remark~5; Proposition~8(1); Theorem~9(4), which needs $V$ to be independent of $\ell$. Proposition~8(3) and Proposition~18(4) are
+  not stated. For $h'$ with discrete values they follow from \lean{gamma_mapsTo_fock_iff} and \lean{gamma_mapsTo_whiteNoise_iff}, where $u$ is
+  the change of the basis.
+\item \emph{QF1, examples}: $E[D]$ in a coherent state, the spreads and the normalization of squeezed states, the thermal field in all of space,
+  the formula for $H$ in terms of the fields, the case $m=0$.
+\item \emph{QF1, Theorem~21 and section~8}: the eigenstates of the field, $V_H$, Wightman's domain, the field at a point.
+\item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), Proposition~6 for more than one particle and for ensembles, and its first bound.
+\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), the generators in Theorem~8(3) except the energy, the field
+  averaged over space and time in Theorem~8(4), and Proposition~9.
+\item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2, Proposition~11.
+\end{itemize}
+
+\section{What the formalization says about the notes}
+
+No false statement was found. One condition was corrected: after Corollary~11 the set with the bounds $c_k$ contains the vacuum if $c_0\ge1$,
+and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following improvements were found, and are now in the notes.
+
+\paragraph{QF1.}
+\begin{itemize}
+\item \emph{Corollary~3}: two of the assumptions follow from the others.
+\item \emph{Proposition~4}: the description of $V_0$ by the numbers of particles.
+\item \emph{Proposition~7(5)}: all $\Phi(f)$ and $\Pi(f)$ are generators, not only those of the modes, with a short proof of the commutator theorem on
+  $V$. \emph{Proposition~18(3)}: they are generators on $V_G$ too, with the same closures.
+\item \emph{Theorem~19(3)} holds for $c>1$. The note had $c\ge2$.
+\end{itemize}
+
+\paragraph{QF1-op1.}
+\begin{itemize}
+\item \emph{Eq.~(21)}: $\|D^kW(f)\psi\|\le C\,\|(1+D)^k\psi\|$. The note had the power $2k$ on the right side.
+\item \emph{Eq.~(19)}: $\|G^kW(f)\psi\|\le e^{\|h^kf\|^2}\|G^{k+1}\psi\|$. The note had the bound $2\,e^{2\|h^kf\|^2}\|G^{k+2}\psi\|$, from the normal
+  ordered form of $W(f)$. The new proof is an induction on the number of particles, with \eqref{eq:SNlog} below, and does not use this form:
+  \begin{equation}\label{eq:SNlog}
+  N\,\|G^k\chi_N\|^2=\sum_jh_j^{2k}\,\|G^k(a_j\chi)_{N-1}\|^2 .
+  \end{equation}
+\end{itemize}
+
+\end{document}

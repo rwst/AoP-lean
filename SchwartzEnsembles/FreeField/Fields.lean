@@ -34,7 +34,7 @@ For real `f` these are the smeared fields of the note. They are defined for comp
   `V` contains every state on which all of them are finite;
 * `isSelfAdjoint_field`, `isSelfAdjoint_momentum`, `isSelfAdjoint_fockOp`: **Proposition 7 (3)**,
   the defining observables are generators, and so are all `Φ(f)` and `Π(f)`. The proof is the
-  commutator theorem of Nelson, not his theorem on analytic vectors as in the note;
+  commutator theorem of Nelson, as in part (5) of the note, not his theorem on analytic vectors;
 * `exists_eq_smul_one_of_commute`, `isIrreducible_fock`: **Proposition 7 (4)**;
 * `continuous_annihilation`, `continuous_creation`, `isStateSpace_smeared`, `topology_smeared_eq`:
   **Proposition 7 (5)**, the smeared fields are continuous on `V`, and to add them to the defining

@@ -83,9 +83,11 @@ defining observables \cite[Prop.~16]{QM3op3} and leaves the time evolution open.
 \item \emph{Field translations.} The addition of a classical field to the quantum field maps $V$ onto $V$ if the initial values of the classical field are Schwartz functions, and only then (Theorem~\ref{thm:weyl}).
 \item \emph{The mass matters.} For $m=0$ the statements on time evolution and boosts are false, though the mean of $D$ still stays finite in time (Proposition~\ref{prop:massless}).
 \end{enumerate}
-Formulas marked \chk{} were verified with the script \texttt{QF1-op1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is cited. The following was also proved in
-Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Theorem~\ref{thm:action}(1) and~(2) and the derivative in~(3); and for one particle, that is for $\Sch$ in place of $V$, the action of the time evolution and of the Poincar\'e group on the states and on the ensembles, the Schr\"odinger equation, and the bound \eqref{eq:spread}. The step from one particle to the field, Theorem~\ref{thm:gamma}, and all that
-depends on it, is proved by hand only.
+Formulas marked \chk{} were verified with the script \texttt{QF1-op1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is cited.
+
+\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:interpolation}, Theorems~\ref{thm:gamma} and~\ref{thm:action}, Corollary~\ref{cor:gamma}; Theorem~\ref{thm:dynamics} except the equation \eqref{eq:ehrenfest} for the averages; Theorem~\ref{thm:poincare}(1) and~(2)
+except the bound with the same power of $D$ on both sides; Theorem~\ref{thm:weyl}; that $W(f)$ with \eqref{eq:classical} adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ to the fields; and the second bound in \eqref{eq:spread} for one particle. There a state of the field is given by its amplitudes for the occupation numbers of the modes, and not as functions of the momenta of the particles. The rest is proved by hand only.
+The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences. The bounds \eqref{eq:GWbound} and \eqref{eq:DWk} and the proof of \eqref{eq:GWbound} were found there.
 
 \paragraph{What is known.} That $\Gamma(u)$ preserves $V$ is a theorem of Baez, Segal and Zhou \cite[Thm.~7.4]{BSZ}, with a weaker bound. For the white noise space and one-parameter groups see Hida, Obata and Sait\^o \cite[Thm.~4.1]{HOS}. That the field translations preserve $V$ is due to
 Kristensen, Mejlbo and Poulsen \cite[Cor.~3, Thm.~5]{KMP2}. We have not found the application to the relativistic time evolution and the Poincar\'e group, the statements on ensembles, and Propositions~\ref{prop:spread} and~\ref{prop:boost} for the field.
@@ -432,7 +434,7 @@ W(f)^\dagger D\,W(f)=D_f,\qquad D_f=D+a^\dagger(hf)+a(hf)+\bk f{hf}\qquad\chk .
 \item $(f,\psi)\mapsto W(f)\psi$ is a continuous map from $\Sch\times V$ to $V$, and $(f,\rho)\mapsto W(f)\rho\,W(f)^\dagger$ is a continuous map from $\Sch\times\Dens(V)$ to $\Dens(V)$ that respects mixing and leaves the entropy unchanged. The same holds for $V_G$. Moreover
 \begin{gather}
 \sqrt{E[D|W(f)\rho W(f)^\dagger]}\le\sqrt{E[D|\rho]}+\sqrt{\bk f{hf}}\qquad\chk ,\label{eq:DWbound}\\
-\|G^kW(f)\psi\|\le2\,e^{2\|h^kf\|^2}\,\|G^{k+2}\psi\|\qquad(\psi\in V_G,\ k=0,1,2,\dots) .\label{eq:GWbound}
+\|G^kW(f)\psi\|\le e^{\|h^kf\|^2}\,\|G^{k+1}\psi\|\qquad(\psi\in V_G,\ k=0,1,2,\dots)\qquad\chk .\label{eq:GWbound}
 \end{gather}
 \item Let $f$ be in the one-particle Hilbert space. If the unitary operator $W(f)$ maps $V$ to $V$, or $V_G$ to $V$, then $f\in\Sch$.
 \end{enumerate}
@@ -457,32 +459,25 @@ Dividing by $k!$ and summing we get $D\,W(f)\psi=W(f)D_f\psi$ for $\psi\in\Vfin$
 
 \emph{$V$ is preserved.} $D_f$ maps $\Vfin$ to $\Vfin$, so $D^kW(f)\psi=W(f)D_f^k\psi$, and
 \begin{equation}\label{eq:DWk}
-\|D^kW(f)\psi\|=\|D_f^k\psi\|\le C\,\|(1+D)^{2k}\psi\| ,
+\|D^kW(f)\psi\|=\|D_f^k\psi\|\le C\,\|(1+D)^k\psi\| ,
 \end{equation}
-where $C$ is bounded for $f$ in bounded sets of $\Sch$, by the bounds of $a(hf)$ and $a^\dagger(hf)$ in \cite[Prop.~7]{QF1}. $\Vfin$ is dense in $V$. If $\psi_j\in\Vfin$ converge to $\psi$ in $V$, the $W(f)\psi_j$ are a Cauchy sequence in $V$ by \eqref{eq:DWk} with $\psi_j-\psi_i$, and converge to $W(f)\psi$ in $\Hil$. $V$ is complete, so $W(f)\psi\in V$, and
-\eqref{eq:DW} and \eqref{eq:DWk} hold for it. With $W(-f)$ we see that $W(f)V=V$.
+where $C$ is bounded for $f$ in bounded sets of $\Sch$. Indeed, by \cite[Eq.~(9)]{QF1} and the commutators of $D$ with $a(hf)$ and $a^\dagger(hf)$ there are such numbers $C_r$ with $\|(1+D)^rD_f\chi\|\le C_r\|(1+D)^{r+1}\chi\|$, and this is used $k$ times. $\Vfin$ is dense in $V$. If $\psi_j\in\Vfin$ converge to $\psi$ in $V$, the $W(f)\psi_j$ are a Cauchy sequence in $V$ by \eqref{eq:DWk} with $\psi_j-\psi_i$, and converge to $W(f)\psi$ in $\Hil$. $V$ is complete, so $W(f)\psi\in V$, and
+\eqref{eq:DW}, \eqref{eq:DWk} and $a_jW(f)=W(f)(a_j+f_j)$ hold for it. With $W(-f)$ we see that $W(f)V=V$.
 
-\emph{$V_G$ is preserved.} On $\Vfin$
-\begin{equation}\label{eq:normal}
-W(f)=e^{-\|f\|^2/2}\,e^{a^\dagger(f)}\,e^{-a(f)}\qquad\chk .
+\emph{$V_G$ is preserved.} Let $k\ge0$, and for $\chi\in V$ let $S_N(\chi)=\|G^k\chi_N\|^2$, where $\chi_N$ is the part of $\chi$ with $N$ particles. Since $\sum_j\|a_j\chi_N\|^2=N\|\chi_N\|^2$ and $a_jG^k=h_j^k\,G^ka_j$,
+\begin{equation}\label{eq:SN}
+N\,S_N(\chi)=\sum_jh_j^{2k}\,S_{N-1}(a_j\chi)\qquad\chk .
 \end{equation}
-Indeed, on $\Vfin$ the last exponential is a finite sum, and the series of the other one converges in $V$ by the same estimate as above. The right side, taken for $sf$, has the derivative $Y$ times itself, because $e^{sa^\dagger(f)}a(f)=(a(f)-s\|f\|^2)e^{sa^\dagger(f)}$. So its inner product with $W(sf)\chi$, $\chi\in\Vfin$, does not depend on $s$, and
-it is equal to $W(sf)\psi$. Next, for every $g\in\Sch$ and $\psi\in\Vfin$,
-\begin{equation}\label{eq:expbounds}
-\|e^{a(g)}\psi\|\le\sqrt{\tfrac97}\,e^{\|g\|^2/2}\,\|3^N\psi\|,\qquad\|e^{a^\dagger(g)}\psi\|\le\sqrt{\tfrac{18}7}\,e^{2\|g\|^2}\,\|3^N\psi\|\qquad\chk .
+Let $g=\|h^kf\|$, and define numbers $b(N,M)$, $N,M\ge0$, by $b(0,M)=1$ and
+\begin{equation}\label{eq:bNM}
+N\,b(N,M)=2M\,b(N-1,M-1)+2g^2\,b(N-1,M).
 \end{equation}
-For the part $\psi_n$ with $n$ particles $\|a(g)^j\psi_n\|^2\le\|g\|^{2j}\,n!/(n-j)!\,\|\psi_n\|^2$. By the Cauchy--Schwarz inequality
+Then $\sum_Nb(N,M)\,x^N=(1+2x)^M\,e^{2g^2x}$ \chk. Indeed this sum, $B_M(x)$, satisfies $B_M'=2MB_{M-1}+2g^2B_M$ and $B_M(0)=1$. We show by induction on $N$ that $S_N(W(f)\psi)\le\sum_Mb(N,M)\,S_M(\psi)$ for $\psi\in V$. For $N=0$ the left side is at most $\|\psi\|^2$, and $G\ge1$. For the step use \eqref{eq:SN} with $\chi=W(f)\psi$, then $a_jW(f)=W(f)(a_j+f_j)$ and the assumption for $(a_j+f_j)\psi$, then
+$S_M\big((a_j+f_j)\psi\big)\le2S_M(a_j\psi)+2|f_j|^2S_M(\psi)$, and \eqref{eq:SN} for $\psi$:
 \[
-\|e^{a(g)}\psi_n\|\le\sum_j\binom nj^{1/2}\frac{\|g\|^j}{\sqrt{j!}}\,\|\psi_n\|\le2^{n/2}e^{\|g\|^2/2}\,\|\psi_n\| .
+N\,S_N(W(f)\psi)\le\sum_Mb(N-1,M)\big(2(M+1)\,S_{M+1}(\psi)+2g^2S_M(\psi)\big)=N\sum_Mb(N,M)\,S_M(\psi) .
 \]
-Summing over $n$ with $\sum_n2^n9^{-n}=\frac97$ gives the first bound of \eqref{eq:expbounds}. For the second, $\|a^\dagger(g)^j\psi_n\|^2\le\|g\|^{2j}(n+j)!/n!\,\|\psi_n\|^2$, $\binom{n+j}j\le2^{n+j}$, and
-$\sum_j(\sqrt2\|g\|)^j/\sqrt{j!}\le(\sum_j2^{-j})^{1/2}(\sum_j(4\|g\|^2)^j/j!)^{1/2}=\sqrt2\,e^{2\|g\|^2}$.
-
-Now $G\,a^\dagger(f)=a^\dagger(hf)\,G$ and $G\,a(f)=a(h^{-1}f)\,G$. So on $\Vfin$
-\[
-G^kW(f)\psi=e^{-\|f\|^2/2}\,e^{a^\dagger(h^kf)}\,e^{-a(h^{-k}f)}\,G^k\psi .
-\]
-Use the second bound of \eqref{eq:expbounds}, then $3^N\le G$ and $G\,e^{-a(h^{-k}f)}=e^{-a(h^{-k-1}f)}G$, and then the first bound. The factor $e^{\|h^{-k-1}f\|^2/2}$ is at most $e^{\|f\|^2/2}$, and $\sqrt{\frac{18}7\cdot\frac97}<2$. This is \eqref{eq:GWbound} on $\Vfin$, and it extends to $V_G$ as before.
+Now sum over $N$. With $x=1$ we get $\|G^kW(f)\psi\|^2\le e^{2g^2}\sum_M3^M\|G^k\psi_M\|^2$. On $M$ particles $3^M\le9^M\le G^2$. This is \eqref{eq:GWbound}, and with $W(-f)$ we see that $W(f)V_G=V_G$.
 
 \emph{Continuity (3).} $f\mapsto W(f)\psi$ is continuous in $\Hil$ for $\psi\in\Vfin$ by the uniform convergence of the series, and so for all $\psi\in\Hil$. \eqref{eq:DWk} and \eqref{eq:GWbound} give (b) of Theorem~\ref{thm:action} with $\Grp=\Sch$. For \eqref{eq:DWbound} let $\rho=\sum_ip_i\rho_{\psi_i}$. By (2)
 $E[D|W(f)\rho W(f)^\dagger]=\sum_ip_i\sum_jh_j\|(a_j+f_j)\psi_i\|^2$, the square of a norm of a sum of two sequences, whose norms are $\sqrt{E[D|\rho]}$ and $\sqrt{\bk f{hf}}$.
