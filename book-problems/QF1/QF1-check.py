@@ -1,0 +1,363 @@
+# (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+# Released under CC0 1.0 Universal (public-domain dedication).
+# See https://creativecommons.org/publicdomain/zero/1.0/
+"""Checks for QF1.tex (the free massive scalar field as a quantum vector space).
+
+Exact arithmetic (integers, fractions, sympy) except where a line says "numerical".
+States of the field are finite sums of (a_1^+)^n1 (a_2^+)^n2 ... |0>, stored without the
+factor 1/sqrt(n!), so that the ladder operators have integer coefficients:
+a_j^+ : n_j -> n_j + 1 with factor 1,  a_j : n_j -> n_j - 1 with factor n_j,
+<n|n> = n1! n2! ...   This checks the formulas, not the proofs.
+
+Run:  python3 QF1-check.py
+"""
+import itertools
+import math
+import random
+from fractions import Fraction
+
+import mpmath as mp
+import sympy as sp
+
+random.seed(41)
+I = sp.I
+hb = sp.symbols('hbar', positive=True)
+
+
+# ------------------------------------------------------------------ the field on finitely many modes
+def add(*vs):
+    out = {}
+    for v in vs:
+        for n, c in v.items():
+            out[n] = out.get(n, 0) + c
+    return {n: c for n, c in out.items() if sp.expand(c) != 0}
+
+
+def scale(s, v):
+    return {n: s*c for n, c in v.items()}
+
+
+def shift(n, j, d):
+    return n[:j] + (n[j] + d,) + n[j+1:]
+
+
+def up(j, v):
+    return {shift(n, j, 1): c for n, c in v.items()}
+
+
+def down(j, v):
+    return {shift(n, j, -1): n[j]*c for n, c in v.items() if n[j]}
+
+
+def Phi(j, v):
+    return scale(sp.sqrt(hb/2), add(up(j, v), down(j, v)))
+
+
+def Pi(j, v):
+    return scale(-I*sp.sqrt(hb/2), add(down(j, v), scale(-1, up(j, v))))
+
+
+def dG(w, v):
+    """dGamma of the one-particle operator with the values w_j on the modes"""
+    return {n: sum(wi*ni for wi, ni in zip(w, n))*c for n, c in v.items()}
+
+
+def comm(A, B, v):
+    return add(A(B(v)), scale(-1, B(A(v))))
+
+
+def ip(v, w):
+    return sp.expand(sum(sp.conjugate(c)*w[n]*sp.prod([sp.factorial(k) for k in n])
+                         for n, c in v.items() if n in w))
+
+
+def same(v, w):
+    return not add(v, scale(-1, w))
+
+
+def rand_state(modes, top=3, terms=4):
+    return add(*[{tuple(random.randint(0, top) for _ in range(modes)):
+                  sp.Integer(random.randint(-3, 3)) + I*random.randint(-3, 3)} for _ in range(terms)])
+
+
+hs = sp.symbols('h1:4', positive=True)
+for _ in range(6):
+    v, w = rand_state(3), rand_state(3)
+    for j, k in itertools.product(range(3), repeat=2):
+        assert same(comm(lambda u: Phi(j, u), lambda u: Pi(k, u), v), scale(I*hb if j == k else 0, v))
+        assert same(comm(lambda u: Phi(j, u), lambda u: Phi(k, u), v), {})
+        assert same(comm(lambda u: Pi(j, u), lambda u: Pi(k, u), v), {})
+    for j in range(3):
+        D = lambda u: dG(hs, u)
+        assert same(comm(D, lambda u: Phi(j, u), v), scale(-I*hs[j], Pi(j, v)))
+        assert same(comm(D, lambda u: Pi(j, u), v), scale(I*hs[j], Phi(j, v)))
+        # symmetric for the inner product, and <a_j v|a_j v> is the mean of n_j
+        for X in (Phi, Pi):
+            assert sp.expand(ip(v, X(j, w)) - ip(X(j, v), w)) == 0
+        assert sp.expand(ip(down(j, v), down(j, v))
+                         - ip(v, dG([int(i == j) for i in range(3)], v))) == 0
+print('ok   commutators of Phi_j, Pi_j, D; Phi_j and Pi_j are symmetric; ||a_j v||^2 = <n_j>')
+
+# ------------------------------------------------------------------ phase of the Weyl relation
+# e^X e^Y = e^[X,Y] e^Y e^X with X = phi(f)/(i hbar), Y = pi(g)/(i hbar), [phi(f), pi(g)] = i hbar (f,g)
+fg = sp.symbols('fg', real=True)
+assert sp.simplify(I*hb*fg/(I*hb)**2 - fg/(I*hb)) == 0
+assert sp.simplify((fg/(I*hb)).subs(fg, hb) + I) == 0
+print('ok   phase (f,g)/(i hbar); equal to -i for (f,g) = hbar')
+
+# ------------------------------------------------------------------ fields alone: far modes look like the vacuum
+# modes 0, 1 occur in A; modes 2, 3 do not
+for _ in range(40):
+    words = [[(random.choice((Phi, Pi)), random.randint(0, 1)) for _ in range(random.randint(0, 3))]
+             for _ in range(3)]
+    coef = [sp.Integer(random.randint(-3, 3)) + I*random.randint(-3, 3) for _ in words]
+
+    def A(v):
+        out = []
+        for c, word in zip(coef, words):
+            u = v
+            for X, j in word:
+                u = X(j, u)
+            out.append(scale(c, u))
+        return add(*out)
+    vac = {(0, 0, 0, 0): sp.Integer(1)}
+    a0 = A(vac)
+    for j in (2, 3):
+        a1 = A(up(j, vac))
+        assert sp.expand(ip(a1, a1) - ip(a0, a0)) == 0
+print('ok   ||A v_j|| = ||A Omega|| for polynomials A of the other modes')
+
+x = sp.symbols('x', positive=True)
+assert sp.integrate(1/(x*sp.log(x)**2), (x, 3, sp.oo)).is_finite
+assert sp.integrate(1/(x*sp.log(x)), (x, 3, sp.oo)) == sp.oo
+assert all(math.log(i*math.log(i)**2) >= math.log(i) for i in range(3, 10000))
+print('ok   weights 1/(j log^2 j): summable, infinite entropy')
+
+# ------------------------------------------------------------------ the oscillator of one particle
+ell = sp.symbols('ell', positive=True)
+y, q = sp.symbols('y q', real=True)
+for n in range(5):
+    e = sp.hermite(n, y/ell)*sp.exp(-y**2/(2*ell**2))
+    # position representation: p = -i hbar d/dx
+    he = -ell**2*sp.diff(e, y, 2) + y**2/ell**2*e
+    assert sp.simplify(he - (2*n + 1)*e) == 0
+    # momentum representation: x = i hbar d/dp
+    et = sp.hermite(n, ell*q/hb)*sp.exp(-ell**2*q**2/(2*hb**2))
+    het = ell**2*q**2/hb**2*et - hb**2/ell**2*sp.diff(et, q, 2)
+    assert sp.simplify(het - (2*n + 1)*et) == 0
+    # the mode that is real in position is (-i)^n times a real function of the momentum
+    if n < 4:
+        z = sp.symbols('z', real=True)
+        ft = sp.integrate(sp.expand(sp.hermite(n, z))*sp.exp(-z**2/2)*sp.exp(-I*z*q), (z, -sp.oo, sp.oo))
+        assert sp.simplify(ft/sp.sqrt(2*sp.pi) - (-I)**n*sp.hermite(n, q)*sp.exp(-q**2/2)) == 0
+print('ok   one dimension: values 2n+1 in both representations; modes real in position')
+
+
+def g(k):
+    return (k + 1)*(k + 2)//2
+
+
+assert all(g(k) == sum(1 for a in range(k + 1) for b in range(k + 1 - a)) for k in range(30))
+
+
+def n_h(E):
+    return sum(g(k) for k in range(E) if 2*k + 3 <= E)
+
+
+assert all(48*n_h(E) == (E - 1)*(E + 1)*(E + 3) for E in range(3, 201, 2))
+print('ok   multiplicity (k+1)(k+2)/2; n_h(E) = (E-1)(E+1)(E+3)/48 for odd E >= 3')
+
+# ------------------------------------------------------------------ bounds of the fields by D
+# on the states |n>, which the ladder operators map to orthogonal states: squares of the norms
+for _ in range(2000):
+    h = [Fraction(random.randint(1, 20), random.randint(1, 5)) for _ in range(4)]
+    n = [random.randint(0, 4) for _ in range(4)]
+    d = sum(a*b for a, b in zip(h, n))
+    for j in range(4):
+        for k in range(4):
+            # ||(1+D)^k a_j |n>||^2 <= h_j^-1 (1+d)^(2k+1)
+            if n[j]:
+                assert n[j]*(1 + d - h[j])**(2*k) <= (1 + d)**(2*k + 1)/h[j]
+            # ||(1+D)^k a_j^+ |n>||^2 <= h_j^-1 (1+h_j)^(2k+1) (1+d)^(2k+1)
+            assert (n[j] + 1)*(1 + d + h[j])**(2*k) <= ((1 + h[j])*(1 + d))**(2*k + 1)/h[j]
+print('ok   (1+D)^k a_j and (1+D)^k a_j^+ are bounded by (1+D)^(k+1/2)')
+
+# ------------------------------------------------------------------ V without D
+for _ in range(3000):
+    c = Fraction(random.randint(1, 4))
+    vals = [c + Fraction(random.randint(0, 30), random.randint(1, 4)) for _ in range(random.randint(1, 6))]
+    n, d = len(vals), sum(vals)
+    for k in (1, 2, 3):
+        assert d**(2*k) <= n**(2*k - 1)*sum(z**(2*k) for z in vals)
+    for j in range(4):
+        for m in (1, 2, 3):
+            assert c**j*n**j*sum(z**m for z in vals) <= d**(j + m)
+print('ok   D^2k <= N^(2k-1) dGamma(h^2k) and c^j N^j dGamma(h^m) <= D^(j+m)')
+
+# ------------------------------------------------------------------ partition function of D
+u, b = sp.symbols('u beta', positive=True)
+# sum_k g_k u^(2k+3) = (u/(1-u^2))^3, and u = e^-beta gives (2 sinh beta)^-3
+ser = sp.Poly(sp.series((u/(1 - u**2))**3, u, 0, 42).removeO(), u)
+assert all(ser.coeff_monomial(u**(2*k + 3)) == g(k) for k in range(19))
+assert sp.simplify(((u/(1 - u**2))**3).subs(u, sp.exp(-b)).rewrite(sp.exp)
+                   - (2*sp.sinh(b)).rewrite(sp.exp)**-3) == 0
+# log prod (1-u^h)^-g = sum_r r^-1 (u^r/(1-u^2r))^3, coefficient by coefficient
+TOP = 60
+left, right = [Fraction(0)]*(TOP + 1), [Fraction(0)]*(TOP + 1)
+for k in range(TOP):
+    for r in range(1, TOP + 1):
+        if r*(2*k + 3) <= TOP:
+            left[r*(2*k + 3)] += Fraction(g(k), r)
+for r in range(1, TOP + 1):
+    for k in range(TOP):                       # expansion of (z/(1-z^2))^3 at z = u^r
+        if r*(2*k + 3) <= TOP:
+            right[r*(2*k + 3)] += Fraction(math.comb(k + 2, 2), r)
+assert left == right
+assert sp.zeta(4)/8 == sp.pi**4/720
+assert all(sp.series(sp.sinh(b) - b, b, 0, 14).removeO().coeff(b, i) >= 0 for i in range(14))
+
+
+def logZ(beta):                                # numerical, both forms
+    beta = mp.mpf(beta)
+    s = mp.nsum(lambda r: 1/(8*r*mp.sinh(r*beta)**3), [1, mp.inf])
+    p = -mp.fsum(g(k)*mp.log1p(-mp.exp(-beta*(2*k + 3))) for k in range(int(70/beta) + 60))
+    assert abs(s - p) < mp.mpf(10)**-14*max(1, abs(p))
+    assert 0 < s <= mp.pi**4/(720*beta**3)
+    return s
+
+
+mp.mp.dps = 25
+assert mp.nstr(logZ(1), 4) == '0.07837'
+for beta in ('0.2', '0.1', '0.05'):
+    logZ(beta)
+ratio = [logZ(z)*720*mp.mpf(z)**3/mp.pi**4 for z in ('0.2', '0.1', '0.05')]
+assert [mp.nstr(z, 3) for z in ratio] == ['0.973', '0.993', '0.998']
+print('ok   log Z = sum_r r^-1 (2 sinh r beta)^-3 <= pi^4/(720 beta^3); log Z(1) = 0.0784')
+
+# D^2 >= D - 1/4, so tr e^(-D^2) <= e^(1/4) tr e^-D
+s = sp.symbols('s', real=True)
+assert sp.expand(s**2 - s + sp.Rational(1, 4) - (s - sp.Rational(1, 2))**2) == 0
+
+# minimum of beta E + a/beta^3
+E, a = sp.symbols('E a', positive=True)
+b0 = (3*a/E)**sp.Rational(1, 4)
+F = b*E + a/b**3
+assert sp.simplify(sp.diff(F, b).subs(b, b0)) == 0
+assert sp.simplify(sp.diff(F, b, 2)) == 12*a/b**5
+assert sp.simplify(F.subs(b, b0) - sp.Rational(4, 3)*(3*a)**sp.Rational(1, 4)*E**sp.Rational(3, 4)) == 0
+C = sp.Rational(4, 3)*(sp.pi**4/240)**sp.Rational(1, 4)
+assert round(float(C), 4) == 1.0642 and round(float(C*2**sp.Rational(3, 4)), 4) == 1.7898
+# minimum of ell^2 P/hbar^2 + X/ell^2 over the length ell
+P, X = sp.symbols('P X', positive=True)
+Q = ell**2*P/hb**2 + X/ell**2
+l0 = sp.sqrt(hb*sp.sqrt(X/P))
+assert sp.simplify(sp.diff(Q, ell).subs(ell, l0)) == 0
+assert sp.simplify(Q.subs(ell, l0) - 2*sp.sqrt(P*X)/hb) == 0
+print('ok   S <= 1.0642 <D>^(3/4) and 1.7898 (sqrt(PX)/hbar)^(3/4)')
+
+# thermal state of D for finitely many levels d_i: S = beta <D> + log Z; other weights have less
+for _ in range(20):
+    d = [random.randint(0, 30) for _ in range(8)]
+    wts = [mp.exp(-mp.mpf(z)/7) for z in d]
+    Z = mp.fsum(wts)
+    p = [z/Z for z in wts]
+    assert abs(-mp.fsum(z*mp.log(z) for z in p) - (mp.fsum(z*t for z, t in zip(p, d))/7 + mp.log(Z))) < 1e-20
+    r = [random.random() for _ in d]
+    r = [z/sum(r) for z in r]
+    assert -sum(z*math.log(z) for z in r) <= sum(z*t for z, t in zip(r, d))/7 + float(mp.log(Z)) + 1e-12
+print('ok   S <= beta <D> + log Z, equality for the thermal state (numerical)')
+
+# ------------------------------------------------------------------ number of states of the field with D <= E
+TOP = 200
+co = [1] + [0]*TOP
+for k in range(TOP):
+    if 2*k + 3 <= TOP:
+        for _ in range(g(k)):
+            for i in range(2*k + 3, TOP + 1):
+                co[i] += co[i - 2*k - 3]
+cum = list(itertools.accumulate(co))
+# against a direct enumeration for small E
+small = [2*k + 3 for k in range(5) for _ in range(g(k))]
+
+
+def direct(E, i=0):
+    if i == len(small) or small[i] > E:
+        return 1
+    return sum(direct(E - t*small[i], i + 1) for t in range(E//small[i] + 1))
+
+
+assert all(cum[E] == direct(E) for E in range(0, 12))
+for E in range(3, TOP + 1):
+    assert n_h(E) <= cum[E] <= (n_h(E) + 1)**(E//3)
+for beta in ('0.1', '0.3', 1, 2):
+    lz = logZ(beta)
+    assert all(mp.log(cum[E]) <= mp.mpf(beta)*E + lz for E in range(TOP + 1))
+assert [round(math.log(cum[E])/math.log(E), 1) for E in (25, 50, 100, 200)] == [2.8, 4.3, 6.6, 10.0]
+print('ok   n_h(E) <= n_D(E) <= (n_h(E)+1)^(E/3), n_D(E) <= e^(beta E) Z(beta)')
+
+# ------------------------------------------------------------------ coherent and squeezed states
+# coherent state of f: the part with N particles has the mean of D equal to <f|hf> |f|^(2N-2)/(N-1)!
+f2 = sp.symbols('f1:4', positive=True)              # |f_j|^2
+for N in range(1, 6):
+    lhs = sum(sum(hj*nj for hj, nj in zip(hs, n))*sp.prod([z**nj/sp.factorial(nj) for z, nj in zip(f2, n)])
+              for n in itertools.product(range(N + 1), repeat=3) if sum(n) == N)
+    rhs = sum(hj*z for hj, z in zip(hs, f2))*sum(f2)**(N - 1)/sp.factorial(N - 1)
+    assert sp.expand(lhs - rhs) == 0
+print('ok   coherent state: <D> = <f|hf>')
+
+t = sp.symbols('t', positive=True)
+K = 12
+# weights (1-t^2)^(1/2) t^(2n) (2n)!/(4^n n!^2) of the squeezed state
+wq = [sp.binomial(2*n, n)*t**(2*n)/4**n for n in range(K)]
+assert sp.expand(sp.series((1 - t**2)**sp.Rational(-1, 2), t, 0, 2*K).removeO() - sum(wq)) == 0
+assert all(sp.binomial(2*n, n) <= 4**n for n in range(200))
+# c_(2n+2) sqrt(2n+2) = t c_2n sqrt(2n+1): the state is annihilated by a - t a^+
+assert all(sp.simplify(wq[n + 1]*(2*n + 2) - t**2*wq[n]*(2*n + 1)) == 0 for n in range(K - 1))
+# from (a - t a^+) psi = 0: <a^+ a> = t^2/(1-t^2), <a a> = t/(1-t^2)
+na, aa = t**2/(1 - t**2), t/(1 - t**2)
+assert sp.expand(sp.series(na/sp.sqrt(1 - t**2), t, 0, 2*K).removeO() - sum(2*n*w for n, w in enumerate(wq))) == 0
+assert sp.simplify(t*(na + 1) - aa) == 0
+varPhi, varPi = hb/2*(2*na + 1 + 2*aa), hb/2*(2*na + 1 - 2*aa)
+assert sp.simplify(varPhi - hb/2*(1 + t)/(1 - t)) == 0
+assert sp.simplify(varPi - hb/2*(1 - t)/(1 + t)) == 0
+print('ok   squeezed state: weights, <Phi^2> = (hbar/2)(1+t)/(1-t), <Pi^2> = (hbar/2)(1-t)/(1+t)')
+
+# ------------------------------------------------------------------ fields at a fixed time
+# on three modes that diagonalize omega, with the values w_j, g and g' real coefficients
+w = sp.symbols('omega1:4', positive=True)
+g1, g2 = sp.symbols('g1:4', real=True), sp.symbols('k1:4', real=True)
+
+
+def phi(co, v):
+    return add(*[scale(co[j]/sp.sqrt(w[j]), Phi(j, v)) for j in range(3)])
+
+
+def pi_(co, v):
+    return add(*[scale(co[j]*sp.sqrt(w[j]), Pi(j, v)) for j in range(3)])
+
+
+def H(v):
+    return dG([hb*z for z in w], v)
+
+
+for _ in range(3):
+    v = rand_state(3, top=2, terms=2)
+    assert same(comm(lambda z: phi(g1, z), lambda z: pi_(g2, z), v),
+                scale(I*hb*sum(z1*z2 for z1, z2 in zip(g1, g2)), v))
+    assert same(comm(lambda z: phi(g1, z), H, v), scale(I*hb, pi_(g1, v)))
+    assert same(comm(lambda z: pi_(g1, z), H, v),
+                scale(-I*hb, phi([z**2*c for z, c in zip(w, g1)], v)))
+    # energy: H = 1/2 (pi^2 + omega^2 phi^2) - zero-point energy, mode by mode
+    E0 = sum(hb*z/2 for z in w)
+    quad = add(*[scale(sp.Rational(1, 2), add(scale(w[j], Pi(j, Pi(j, v))), scale(w[j], Phi(j, Phi(j, v)))))
+                 for j in range(3)], scale(-E0, v))
+    assert same(H(v), quad)
+c, m = sp.symbols('c m', positive=True)
+ps = sp.symbols('p1:4', real=True)
+xs = sp.symbols('x1:4', real=True)
+wave = sp.exp(-sum(pi*xi for pi, xi in zip(ps, xs))/(I*hb))
+KG = c**2*sum(sp.diff(wave, xi, 2) for xi in xs) - m**2*c**4/hb**2*wave
+assert sp.simplify(KG/wave + (c**2*sum(z**2 for z in ps) + m**2*c**4)/hb**2) == 0
+print('ok   [phi(g), pi(g\')] = i hbar int g g\', d phi/dt = pi, d pi/dt = Klein-Gordon, H as field energy')
+
+print('all checks passed')
