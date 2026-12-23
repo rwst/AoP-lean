@@ -7,6 +7,7 @@ module
 
 public import SchwartzEnsembles.FreeField.Fields
 public import SchwartzEnsembles.QuantumVectorSpace.DiagonalDual
+public import SchwartzEnsembles.QuantumVectorSpace.DiagonalMoments
 
 /-!
 # Annihilation operators for distributions
@@ -50,15 +51,6 @@ namespace diagonalSpace
 
 variable {κ : Type u} {a : κ → ℝ}
 
-lemma coeff_diagonalOp_pow (x : diagonalSpace a) (k : ℕ) (i : κ) :
-    coeff ((diagonalOp a ^ k) x) i = ((a i ^ k : ℝ) : ℂ) * coeff x i := by
-  induction k generalizing x with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, mul_apply_eq_comp, ih, coeff_diagonalOp]
-    push_cast
-    ring
-
 lemma enorm_sq_diagonalOp_pow (ha : ∀ i, 0 ≤ a i) (x : diagonalSpace a) (k : ℕ) :
     ‖diagonalInclusion a ((diagonalOp a ^ k) x)‖ₑ ^ 2 =
       ∑' i, ENNReal.ofReal (a i ^ (2 * k)) * ‖coeff x i‖ₑ ^ 2 := by
@@ -66,7 +58,7 @@ lemma enorm_sq_diagonalOp_pow (ha : ∀ i, 0 ≤ a i) (x : diagonalSpace a) (k :
   refine tsum_congr fun i => ?_
   change ‖coeff _ i‖ₑ ^ 2 = _
   have h1 := ha i
-  rw [coeff_diagonalOp_pow, eNorm_mul, mul_pow, ← ofReal_norm (((a i) ^ k : ℝ) : ℂ),
+  rw [coeff_diagonalOp_pow, ← Complex.ofReal_pow, eNorm_mul, mul_pow, ← ofReal_norm (((a i) ^ k : ℝ) : ℂ),
     Complex.norm_of_nonneg (by positivity), ← ENNReal.ofReal_pow (by positivity), ← pow_mul,
     mul_comm k 2]
 
