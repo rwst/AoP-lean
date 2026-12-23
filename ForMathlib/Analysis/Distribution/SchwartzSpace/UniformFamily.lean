@@ -36,7 +36,8 @@ set.
 * `SchwartzMap.isUniformlyBounded_comp`: compositions;
 * `SchwartzMap.IsUniformlyBounded.comp`: products of uniformly bounded families;
 * `SchwartzMap.tendsto_toLp_of_isUniformlyBounded`: a uniformly bounded family that converges at
-  every point converges in `Lᵖ`.
+  every point converges in `Lᵖ`; `SchwartzMap.tendsto_toLp_of_eventually_le`: the same, if only the
+  functions are bounded, and not their derivatives.
 -/
 
 @[expose] public section
@@ -257,6 +258,65 @@ theorem isUniformlyBounded_comp {φ : T → D → E} (hφ : Function.HasUniformT
 
 /-! ### Convergence in `Lᵖ` -/
 
+/-- **A family that converges at every point converges in `Lᵖ`**, if it is bounded by one rapidly
+decreasing function. Only the functions enter, and not their derivatives. -/
+theorem tendsto_toLp_of_eventually_le [MeasurableSpace E] [BorelSpace E]
+    [SecondCountableTopology E] {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) {μ : Measure E}
+    [μ.HasTemperateGrowth] {l : Filter T} [l.IsCountablyGenerated] {φ : T → 𝓢(E, G)}
+    (hφ : ∀ k : ℕ, ∃ M : ℝ, ∀ᶠ t in l, ∀ x, (1 + ‖x‖) ^ k * ‖φ t x‖ ≤ M) {g : 𝓢(E, G)}
+    (hlim : ∀ x, Tendsto (fun t => φ t x) l (𝓝 (g x))) :
+    Tendsto (fun t => (φ t).toLp p μ) l (𝓝 (g.toLp p μ)) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
+  have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  -- a common bound of the functions
+  obtain ⟨k, hk⟩ := Measure.HasTemperateGrowth.exists_eLpNorm_lt_top (E := E) p (μ := μ)
+    inferInstance
+  obtain ⟨M, hM⟩ := hφ k
+  set M' := 2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℝ E G) g
+  let B : E → ℝ := fun x => (M + M') * (1 + ‖x‖) ^ (-k : ℝ)
+  have hpt : ∀ (q : 𝓢(E, G)) (C : ℝ) x, (1 + ‖x‖) ^ k * ‖q x‖ ≤ C →
+      ‖q x‖ ≤ C * (1 + ‖x‖) ^ (-k : ℝ) := fun q C x h1 => by
+    rwa [Real.rpow_neg (by positivity), Real.rpow_natCast, ← div_eq_mul_inv,
+      le_div_iff₀' (by positivity)]
+  have hg : ∀ x, (1 + ‖x‖) ^ k * ‖g x‖ ≤ M' := fun x => by
+    have h1 := one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, 0)) le_rfl le_rfl g x
+    rwa [norm_iteratedFDeriv_zero] at h1
+  have hB : ∀ᶠ t in l, ∀ x, ‖(φ t - g) x‖ ≤ B x := hM.mono fun t ht x => by
+    rw [sub_apply]
+    refine (norm_sub_le _ _).trans ?_
+    simp only [B, add_mul]
+    exact add_le_add (hpt _ _ x (ht x)) (hpt _ _ x (hg x))
+  have hBfin : ∫⁻ x, ‖B x‖ₑ ^ p.toReal ∂μ ≠ ⊤ := by
+    refine (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp ?_).ne
+    exact (eLpNorm_const_smul_le (c := M + M')).trans_lt (ENNReal.mul_lt_top (by simp) hk)
+  have hint : Tendsto (fun t => ∫⁻ x, ‖(φ t - g) x‖ₑ ^ p.toReal ∂μ) l (𝓝 0) := by
+    have h1 := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := l)
+      (F := fun t x => ‖(φ t - g) x‖ₑ ^ p.toReal) (f := fun _ => 0)
+      (fun x => ‖B x‖ₑ ^ p.toReal)
+      (Eventually.of_forall fun t =>
+        ((φ t - g).continuous.aestronglyMeasurable.eNorm.pow_const _))
+      (hB.mono fun t ht => ae_of_all _ fun x => by
+        gcongr
+        rw [← ofReal_norm, ← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal ((ht x).trans (le_abs_self _)))
+      hBfin (ae_of_all _ fun x => ?_)
+    · simpa using h1
+    · have h2 : Tendsto (fun t => ‖(φ t - g) x‖ₑ) l (𝓝 0) := by
+        have h3 := ((hlim x).sub_const (g x)).eNorm
+        simpa using h3
+      have h4 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp h2
+      rwa [ENNReal.zero_rpow_of_pos hpr] at h4
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have h5 : ∀ t, ‖(φ t).toLp p μ - g.toLp p μ‖ =
+      ((∫⁻ x, ‖(φ t - g) x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)).toReal := fun t => by
+    rw [← eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
+      (φ t - g).continuous.aestronglyMeasurable, ← norm_toLp]
+    exact congrArg norm (map_sub (toLpCLM ℝ G p μ) (φ t) g).symm
+  simp only [h5]
+  have h6 := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp hint
+  rw [ENNReal.zero_rpow_of_pos (by positivity)] at h6
+  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h6
+
 /-- **A uniformly bounded family that converges at every point converges in `Lᵖ`.** Only the bounds
 of `L t f` for the given `f` enter. -/
 theorem tendsto_toLp_of_isUniformlyBounded [MeasurableSpace E] [BorelSpace E]
@@ -265,58 +325,11 @@ theorem tendsto_toLp_of_isUniformlyBounded [MeasurableSpace E] [BorelSpace E]
     (hL : IsUniformlyBounded L) {f : 𝓢(D, F)} {g : 𝓢(E, G)}
     (hlim : ∀ x, Tendsto (fun t => L t f x) l (𝓝 (g x))) :
     Tendsto (fun t => (L t f).toLp p μ) l (𝓝 (g.toLp p μ)) := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
-  have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  -- a common bound of the functions
-  obtain ⟨k, hk⟩ := Measure.HasTemperateGrowth.exists_eLpNorm_lt_top (E := E) p (μ := μ)
-    inferInstance
-  obtain ⟨s, C, hC, hle⟩ := hL.exists_sup_le (Finset.Iic (k, 0))
-  set M := 2 ^ k * (C * s.sup (schwartzSeminormFamily ℝ D F) f)
-  set M' := 2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℝ E G) g
-  let B : E → ℝ := fun x => (M + M') * (1 + ‖x‖) ^ (-k : ℝ)
-  have hpt : ∀ (q : 𝓢(E, G)) x, ‖q x‖ ≤
-      2 ^ k * (Finset.Iic (k, 0)).sup (schwartzSeminormFamily ℝ E G) q *
-        (1 + ‖x‖) ^ (-k : ℝ) := fun q x => by
-    have h1 := one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, 0)) le_rfl le_rfl q x
-    rw [norm_iteratedFDeriv_zero] at h1
-    rwa [Real.rpow_neg (by positivity), Real.rpow_natCast, ← div_eq_mul_inv,
-      le_div_iff₀' (by positivity)]
-  have hB : ∀ t x, ‖(L t f - g) x‖ ≤ B x := fun t x => by
-    rw [sub_apply]
-    refine (norm_sub_le _ _).trans ?_
-    simp only [B, add_mul]
-    refine add_le_add ((hpt _ x).trans ?_) (hpt _ x)
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    exact mul_le_mul_of_nonneg_left (hle t f) (by positivity)
-  have hBfin : ∫⁻ x, ‖B x‖ₑ ^ p.toReal ∂μ ≠ ⊤ := by
-    refine (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp ?_).ne
-    exact (eLpNorm_const_smul_le (c := M + M')).trans_lt (ENNReal.mul_lt_top (by simp) hk)
-  have hint : Tendsto (fun t => ∫⁻ x, ‖(L t f - g) x‖ₑ ^ p.toReal ∂μ) l (𝓝 0) := by
-    have h1 := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := l)
-      (F := fun t x => ‖(L t f - g) x‖ₑ ^ p.toReal) (f := fun _ => 0)
-      (fun x => ‖B x‖ₑ ^ p.toReal)
-      (Eventually.of_forall fun t =>
-        ((L t f - g).continuous.aestronglyMeasurable.eNorm.pow_const _))
-      (Eventually.of_forall fun t => ae_of_all _ fun x => by
-        gcongr
-        rw [← ofReal_norm, ← ofReal_norm]
-        exact ENNReal.ofReal_le_ofReal ((hB t x).trans (le_abs_self _)))
-      hBfin (ae_of_all _ fun x => ?_)
-    · simpa using h1
-    · have h2 : Tendsto (fun t => ‖(L t f - g) x‖ₑ) l (𝓝 0) := by
-        have h3 := ((hlim x).sub_const (g x)).eNorm
-        simpa using h3
-      have h4 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp h2
-      rwa [ENNReal.zero_rpow_of_pos hpr] at h4
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have h5 : ∀ t, ‖(L t f).toLp p μ - g.toLp p μ‖ =
-      ((∫⁻ x, ‖(L t f - g) x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)).toReal := fun t => by
-    rw [← eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
-      (L t f - g).continuous.aestronglyMeasurable, ← norm_toLp]
-    exact congrArg norm (map_sub (toLpCLM ℝ G p μ) (L t f) g).symm
-  simp only [h5]
-  have h6 := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp hint
-  rw [ENNReal.zero_rpow_of_pos (by positivity)] at h6
-  exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h6
+  refine tendsto_toLp_of_eventually_le hp (fun k => ?_) hlim
+  obtain ⟨s, C, -, hle⟩ := hL.exists_sup_le (Finset.Iic (k, 0))
+  refine ⟨2 ^ k * (C * s.sup (schwartzSeminormFamily ℝ D F) f), .of_forall fun t x => ?_⟩
+  have h1 := one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, 0)) le_rfl le_rfl (L t f) x
+  rw [norm_iteratedFDeriv_zero] at h1
+  exact h1.trans (mul_le_mul_of_nonneg_left (hle t f) (by positivity))
 
 end SchwartzMap
