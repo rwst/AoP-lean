@@ -90,7 +90,8 @@ lemma isSymmetricOneBody_momentumMul (hg : g.HasTemperateGrowth) :
 
 lemma inner_momentumMul_nonneg (hg : g.HasTemperateGrowth) (h0 : ∀ p, 0 ≤ g p)
     (f : OneParticle modeValue) :
-    0 ≤ (⟪diagonalInclusion modeValue f, diagonalInclusion modeValue (momentumMul hħ g f)⟫_ℂ).re := by
+    0 ≤ (⟪diagonalInclusion modeValue f,
+      diagonalInclusion modeValue (momentumMul hħ g f)⟫_ℂ).re := by
   have h1 : ⟪diagonalInclusion modeValue f, diagonalInclusion modeValue (momentumMul hħ g f)⟫_ℂ =
       ((∫ p, g p * ‖fromModes hħ f p‖ ^ 2 : ℝ) : ℂ) := by
     rw [inner_eq_integral hħ, ← integral_complex_ofReal]

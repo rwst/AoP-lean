@@ -285,7 +285,8 @@ lemma energyObsV_comm (a b : EnergyIndex) :
       fieldEnergy hc hm hħ * field ħ (omegaMode c m ħ p) =
         (I * ħ) • ((1 : ℂ) • momentum ħ (omegaMode c m ħ (p.1 + 1, p.2))) := fun p => by
     rw [one_smul, fieldEnergy, field_mul_dGamma _ (inner_energyOne hc hm hħ),
-      energyOne_omegaMode hc hm hħ, momentum_eq_field, smul_comm I, field_ofReal_smul, smul_smul, ← momentum_eq_field]
+      energyOne_omegaMode hc hm hħ, momentum_eq_field, smul_comm I, field_ofReal_smul,
+      smul_smul, ← momentum_eq_field]
   have h5 : ∀ p, momentum ħ (omegaMode c m ħ p) * fieldEnergy hc hm hħ -
       fieldEnergy hc hm hħ * momentum ħ (omegaMode c m ħ p) =
         (I * ħ) • ((-1 : ℂ) • field ħ (omegaMode c m ħ (p.1 + 1, p.2))) := fun p => by

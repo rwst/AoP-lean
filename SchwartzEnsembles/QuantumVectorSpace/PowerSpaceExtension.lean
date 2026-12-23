@@ -109,7 +109,8 @@ lemma exists_seq_tendsto (x : V_A) :
 theorem denseRange_powerMap : DenseRange J := by
   intro x
   obtain ⟨v, hv⟩ := h.exists_seq_tendsto hħ hj x
-  refine mem_closure_of_tendsto (b := atTop) (f := fun n => J (v n)) ?_ (.of_forall fun n => ⟨_, rfl⟩)
+  refine mem_closure_of_tendsto (b := atTop) (f := fun n => J (v n)) ?_
+    (.of_forall fun n => ⟨_, rfl⟩)
   rw [tendsto_subtype_rng, tendsto_pi_nhds]
   exact hv
 

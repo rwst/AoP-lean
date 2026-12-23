@@ -29,8 +29,8 @@ This file is on Proposition 23 of the note "The free massive scalar field as a q
 * `span_fieldState`: **Proposition 23 (1)**: the states `F(s₁) ⋯ F(sₖ) Ω` span Wightman's domain, if
   `F(s) = c (a†(w(s)) + a(w'(s)))` with `c ≠ 0` and `w(s)` takes every value in `𝒮`;
 * `field_mem_wightmanDomain`, `fockOp_mem_wightmanDomain`, `dGamma_mem_wightmanDomain`,
-  `prodOp_mem_wightmanDomain`, `exists_gamma_mem_wightmanDomain`: **Proposition 23 (2)**: the fields,
-  `D`, `dΓ(b)`, `G` and `Γ(u)` map it to itself;
+  `prodOp_mem_wightmanDomain`, `exists_gamma_mem_wightmanDomain`: **Proposition 23 (2)**: the
+  fields, `D`, `dΓ(b)`, `G` and `Γ(u)` map it to itself;
 * `not_exists_weyl_vacuum_mem`: the field translations do not;
 * `finiteStates_lt`, `wightmanDomain_lt`, `range_toFock_lt`: **Proposition 23 (3)**: the inclusions
   `𝓕_fin ⊂ 𝓕_W ⊂ V_G ⊂ V`, and they are strict;
@@ -220,8 +220,8 @@ def fieldState {σ : Type*} (F : σ → Module.End ℂ (FockSpace h)) : List σ 
   | s :: l => F s (fieldState F l)
 
 /-- **Proposition 23 (1): the fields generate Wightman's domain from the vacuum.** Let
-`F(s) = c (a†(w(s)) + a(w'(s)))` with `c ≠ 0`, where `w(s)` takes every value in `𝒮`. Then the finite
-sums of the states `F(s₁) ⋯ F(sₖ) Ω` are those of the states `a†(f₁) ⋯ a†(fₙ) Ω`. -/
+`F(s) = c (a†(w(s)) + a(w'(s)))` with `c ≠ 0`, where `w(s)` takes every value in `𝒮`. Then the
+finite sums of the states `F(s₁) ⋯ F(sₖ) Ω` are those of the states `a†(f₁) ⋯ a†(fₙ) Ω`. -/
 theorem span_fieldState {σ : Type*} {F : σ → Module.End ℂ (FockSpace h)} {c : ℂ} (hc : c ≠ 0)
     {w w' : σ → OneParticle h} (hF : ∀ s, F s = c • (creation (w s) + annihilation (w' s)))
     (hw : Function.Surjective w) :
