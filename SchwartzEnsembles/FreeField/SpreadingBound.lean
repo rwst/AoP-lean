@@ -8,6 +8,7 @@ module
 public import SchwartzEnsembles.FreeField.MasslessEvolution
 public import SchwartzEnsembles.FreeField.ParticleMeans
 public import SchwartzEnsembles.FreeField.SpacetimeField
+import ForMathlib.Analysis.MeanInequalities
 
 /-!
 # The mean of `D` grows at most with the speed of light
@@ -110,25 +111,6 @@ lemma SpreadsAtMost.tsum_gamma_le (hu : SpreadsAtMost h u a) {δ : ℝ} (hδ : 0
     (mul_nonneg ht (Nat.cast_nonneg _)), ENNReal.ofReal_mul hs, ENNReal.ofReal_mul ht]
   ring
 
-/-- If `x ≤ (1 + δ) y² + (1 + 1/δ) z²` for all `δ > 0`, then `x ≤ (y + z)²`. -/
-lemma le_add_sq_of_forall {x y z : ℝ} (hy : 0 ≤ y) (hz : 0 ≤ z)
-    (hx : ∀ δ : ℝ, 0 < δ → x ≤ (1 + δ) * y ^ 2 + (1 + δ⁻¹) * z ^ 2) : x ≤ (y + z) ^ 2 := by
-  have h1 : ∀ ε : ℝ, 0 < ε → x ≤ (y + ε + (z + ε)) ^ 2 := fun ε hε => by
-    have hy' : 0 < y + ε := by linarith
-    have hz' : 0 < z + ε := by linarith
-    refine (hx ((z + ε) / (y + ε)) (div_pos hz' hy')).trans ?_
-    have h2 : (1 + (z + ε) / (y + ε)) * y ^ 2 + (1 + ((z + ε) / (y + ε))⁻¹) * z ^ 2 ≤
-        (1 + (z + ε) / (y + ε)) * (y + ε) ^ 2 + (1 + ((z + ε) / (y + ε))⁻¹) * (z + ε) ^ 2 := by
-      gcongr <;> linarith
-    refine h2.trans (le_of_eq ?_)
-    field_simp
-    ring
-  have h2 : Tendsto (fun ε : ℝ => (y + ε + (z + ε)) ^ 2) (𝓝[>] 0) (𝓝 ((y + 0 + (z + 0)) ^ 2)) :=
-    ((by fun_prop : Continuous fun ε : ℝ => (y + ε + (z + ε)) ^ 2).tendsto 0).mono_left
-      nhdsWithin_le_nhds
-  rw [add_zero, add_zero] at h2
-  exact ge_of_tendsto h2 (by filter_upwards [self_mem_nhdsWithin] with ε hε using h1 ε hε)
-
 variable {ρ : ℓ²(ι →₀ ℕ, ℂ) →L[ℂ] ℓ²(ι →₀ ℕ, ℂ)}
 
 lemma energy_fockValue_ne_top (hρ : IsEnsemble (incl h) (fieldObs h ħ) ρ) :
@@ -150,8 +132,8 @@ lemma numberMean_ne_top (hρ : IsEnsemble (incl h) (fieldObs h ħ) ρ) :
   exact mul_degree_le_fockValue hj n
 
 /-- **From one particle to the ensembles of the field.** If the root of the mean of `h` grows at
-most by `a ‖f‖` under `u`, then `E[D|Γ(u) ρ Γ(u)†]^{1/2} ≤ E[D|ρ]^{1/2} + a N̄^{1/2}` for every ensemble
-`ρ` over `V`. -/
+most by `a ‖f‖` under `u`, then `E[D|Γ(u) ρ Γ(u)†]^{1/2} ≤ E[D|ρ]^{1/2} + a N̄^{1/2}` for every
+ensemble `ρ` over `V`. -/
 theorem energy_gammaEquiv_conj_le {u : ℓ²(ι, ℂ) ≃ₗᵢ[ℂ] ℓ²(ι, ℂ)} (ha : 0 ≤ a)
     (hu : SpreadsAtMost h u.toLinearIsometry a) (hρ : IsEnsemble (incl h) (fieldObs h ħ) ρ) :
     QuantumMechanics.energy (diagonalBasis (ι →₀ ℕ)) (fockValue h)
@@ -186,7 +168,7 @@ theorem energy_gammaEquiv_conj_le {u : ℓ²(ι, ℂ) ≃ₗᵢ[ℂ] ℓ²(ι, �
     ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hE, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hN⟩)
       (h1 1 one_pos)
   refine ⟨hE', Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩⟩
-  refine le_add_sq_of_forall (Real.sqrt_nonneg _) (by positivity) fun δ hδ => ?_
+  refine Real.le_add_sq_of_forall (Real.sqrt_nonneg _) (by positivity) fun δ hδ => ?_
   have h2 := ENNReal.toReal_mono (ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hE, ENNReal.mul_ne_top ENNReal.ofReal_ne_top hN⟩)
       (h1 δ hδ)
@@ -263,13 +245,7 @@ lemma modeMean_one_evolution_le (hc : 0 < c) (hm : m ≠ 0) (hħ : 0 < ħ) (t : 
   have h6 := (Real.sqrt_le_left (by positivity)).1 h1
   have hA : A = x ^ 2 := (Real.sq_sqrt h2).symm
   rw [hA, mul_assoc, ← mul_pow]
-  refine h6.trans ?_
-  -- `(x + y)² ≤ (1 + δ) x² + (1 + 1/δ) y²`
-  have h7 : (1 + δ) * x ^ 2 + (1 + δ⁻¹) * y ^ 2 - (x + y) ^ 2 = δ⁻¹ * (δ * x - y) ^ 2 := by
-    field_simp
-    ring
-  have h8 : 0 ≤ δ⁻¹ * (δ * x - y) ^ 2 := by positivity
-  linarith
+  exact h6.trans (Real.add_sq_le_of_pos hδ x y)
 
 /-- For a mass `m ≠ 0`. -/
 lemma spreadsAtMost_oneEvolution (hc : 0 < c) (hm : m ≠ 0) (hħ : 0 < ħ) (t : ℝ) :
