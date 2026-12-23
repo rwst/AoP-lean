@@ -13,9 +13,9 @@ public import SchwartzEnsembles.FreeField.Intrinsic
 
 Let a unitary operator `u` map `𝒮` onto `𝒮`, with `b u = u b'` on `𝒮`. Then
 `dΓ(b) Γ(u) = Γ(u) dΓ(b')` on `V`. So the average of `dΓ(b)` in the ensemble `Γ(u) ρ Γ(u)†` is that
-of `dΓ(b')` in `ρ`. This is used in `SchwartzEnsembles.FreeField.PhaseSpaceEntropy` for Theorem 9 (4)
-of the note "The free massive scalar field as a quantum vector space" (`book-problems/QF1/QF1.tex`),
-where `u` is a change of the length scale and of the origins of position and momentum.
+of `dΓ(b')` in `ρ`. This is used in `SchwartzEnsembles.FreeField.PhaseSpaceEntropy` for
+Theorem 9 (4) of the note "The free massive scalar field as a quantum vector space"
+(`book-problems/QF1/QF1.tex`), where `u` is a change of the length scale and of the origins of position and momentum.
 
 ## Main results
 

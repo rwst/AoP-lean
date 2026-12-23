@@ -19,7 +19,7 @@ one-particle observable `h` with the values `h j`. A state of the field is given
 for the occupation numbers `n : ι →₀ ℕ`, so Fock space is `ℓ²(ι →₀ ℕ)`. The observable `D = dΓ(h)`,
 the sum of `h` over all particles, has the value `∑ⱼ nⱼ hⱼ` on `n`. The space `V` of the note
 consists of the states on which all powers of `D` are finite. The identification of `ℓ²(ι →₀ ℕ)`
-with the symmetric functions of the momenta of the particles is not formalized.
+with the symmetric functions of the particles is in `SchwartzEnsembles.FreeField.ParticleFunctions`.
 
 Everything here holds for arbitrary numbers `h j ≥ c > 0`. In the note `h` is an oscillator in `ℝ³`,
 with the values `2k + 3`. A one-particle state `f` on which all powers of `h` are finite is an

@@ -111,9 +111,7 @@ $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the ob
 Formulas marked \chk{} were verified with the script \texttt{QF1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is
 cited.
 
-\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:far} to Proposition~\ref{prop:alone}, Proposition~\ref{prop:V}, Theorem~\ref{thm:entropy}(1) to~(3), Theorem~\ref{thm:second}, Corollary~\ref{cor:ensembles}, Lemma~\ref{lem:dG} to
-Proposition~\ref{prop:VG}(3), Theorems~\ref{thm:power} and~\ref{thm:eigenfields}, Proposition~\ref{prop:point}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. That the states with $n$ particles are the symmetric functions in $\Sch(\R^{3n})$ is not part of it. Proved by hand only are
-Remark~\ref{rem:energy}, Proposition~\ref{prop:intrinsic}, Theorem~\ref{thm:entropy}(4), Proposition~\ref{prop:VG}(4), and section~\ref{sec:qft} without Proposition~\ref{prop:point}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
+\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: all lemmas, propositions, theorems, corollaries and Remark~\ref{rem:energy} up to Theorem~\ref{thm:eigenfields}, Proposition~\ref{prop:point}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. Proposition~\ref{prop:intrinsic}(2) relates them to the symmetric functions of $n$ particles. Proved by hand only are the other statements in the examples, and section~\ref{sec:qft} without Proposition~\ref{prop:point}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
 
 \paragraph{What is known.} The space $V$ is not new. It is the largest space of test vectors over the Schwartz space of Kristensen, Mejlbo and Poulsen \cite[Thms.~3.32,
 3.41]{KMP1}, who treat one dimension, and in the language of Baez, Segal and Zhou the space of regular vectors of the second quantization of a
@@ -294,8 +292,8 @@ rule of choice, even if no finite amount of information tells which mode was cho
 To admit fields that average over infinitely many modes does not help. On states with at most $n$ particles, $\|\Phi(f)v\|$ and $\|\Pi(f)v\|$ are at most $\sqrt{2\hbar(n+1)}\,\|f\|\,\|v\|$. So for a polynomial $A$ of such fields $\|Av_j\|$ is bounded in $j$, and the ensembles of (3) have finite averages for it too.
 
 \begin{remark}[The energy does not help]\label{rem:energy}
-Let the polynomials contain, next to the fields $\Phi(f)$ and $\Pi(f)$ with $f\in\Sch$, also the energy $H$ and the number $N$. Take a particle with constant $\hat f$ in a cube of momenta with side $p_0$, and place it at the points whose coordinates are multiples of $2\pi\hbar/p_0$. These
-one-particle states $a^\dagger(g_s)\Omega$ are orthonormal. For every polynomial $A$, $\|A\,a^\dagger(g_s)\Omega\|$ is bounded in $s$: with $[H,a^\dagger(g_s)]=a^\dagger(\hbar\omega g_s)$ and the commutators of $a^\dagger(g_s)$ with the fields, which are the numbers $\bk f{g_s}$ up to a factor, one can move $a^\dagger$ to the left of all
+Let the polynomials contain, next to the fields $\Phi(f)$ and $\Pi(f)$ with $f\in\Sch$, also the energy $H$ and the number $N$. Let $\hat f$ be a smooth function which vanishes for large momenta, and such that the sum of $|\hat f(\p-p_0\mathbf k)|^2$ over all vectors $\mathbf k$ of integers is constant. One gets it from any smooth function with bounded support that does not vanish on a cube of side $p_0$, by dividing by the square root of this sum. Take a particle in this state, and place it at the points whose coordinates are multiples of $2\pi\hbar/p_0$. These
+one-particle states $a^\dagger(g_s)\Omega$ are orthonormal, because the phase $e^{\imath\p\cdot(\x-\x')/\hbar}$ for two such points does not change under $\p\to\p-p_0\mathbf k$, and they are in $\Sch$. For every polynomial $A$, $\|A\,a^\dagger(g_s)\Omega\|$ is bounded in $s$: with $[H,a^\dagger(g_s)]=a^\dagger(\hbar\omega g_s)$ and the commutators of $a^\dagger(g_s)$ with the fields, which are the numbers $\bk f{g_s}$ up to a factor, one can move $a^\dagger$ to the left of all
 other factors. What remains are fixed states with finitely many particles, multiplied by bounded numbers and by $a^\dagger(\omega^ig_s)$, and $\|\omega^ig_s\|$ does not depend on $s$, because $H$ does not notice a translation. So by Lemma~\ref{lem:far} the entropy condition fails for every quantum
 vector space with such observables that contains these states. A particle of bounded energy can be anywhere.
 \end{remark}
@@ -366,7 +364,7 @@ D^{2k}\le N^{2k-1}\,\dG(h^{2k}),\qquad N^j\,\dG(h^m)\le3^{-j}\,D^{j+m}\qquad\chk
 \end{equation}
 So $\psi\in V$ if and only if the means of $N^j\,\dG(h^m)$ in $\psi$ are finite for all $j$ and $m$. The square roots of these means, together with the norm $\|\psi\|$, generate the topology of $V$.
 \item Let $\psi_n$ be the part of $\psi$ with $n$ particles. The $n$-particle states in $V$ are the symmetric functions in $\Sch(\R^{3n})$. $\psi$ is in $V$ if and only if every $\psi_n$ is of this kind and $\sum_n\|D^k\psi_n\|^2<\infty$ for all $k$.
-\item Let $h'\ge c'>0$ be a self-adjoint operator on the one-particle states, such that $\Sch$ is the set of the $f$ on which all powers of $h'$ are finite. Then $V$ is also the set of the $\psi$ on which all powers of $D'=\dG(h')$ are finite, and the powers of $1+D'$ generate the same topology.
+\item Let $h'\ge c'>0$ be a self-adjoint operator on the one-particle states, such that $\Sch$ is the set of the $f$ on which all powers of $h'$ are finite. Then $V$ is also the set of the $\psi$ on which all powers of $D'=\dG(h')$ are finite, and the powers of $1+D'$ generate the same topology. Every such $h'$ has a basis of eigenstates, and only finitely many of its values are below a given bound.
 \end{enumerate}
 \end{proposition}
 
@@ -382,10 +380,12 @@ operator $T$ applied to the $i$-th particle, has the same norm, and in the same 
 \|D'^k\psi_n\|^2\le n^{2k-1}\sum_i\|h'^k_i\psi_n\|^2\le\|T\|^2\,n^{2k-1}\sum_i\|h_i^m\psi_n\|^2\le3^{-2k}\,\|T\|^2\,\|D^{k+m}\psi_n\|^2\quad\chk .
 \]
 The last step uses the second bound of \eqref{eq:noD} and $D\ge3$. In the vacuum both sides vanish. Summing over $n$ gives $\|D'^k\psi\|\le3^{-k}\|T\|\,\|D^{k+m}\psi\|$ for $k\ge1$. The roles of $h$ and $h'$ can be exchanged, with $c'$ in place of $3$: $\Sch$ is mapped to itself by $h'^{-m}$ too, and a state on which $D'^m$ is finite is in the domain of every $h'^m_i$, because the $h'_i$ commute and are positive.
+
+In the same way $hh'^{-m}$ is bounded for some $m$. So $h'^{-m}=h^{-1}(hh'^{-m})$ is compact, because $h^{-1}$ is. $h'^{-1}$ is positive, and a positive operator is compact if one of its powers is. So $h'^{-1}$ has a basis of eigenstates, and only finitely many of its values are above a given positive number.
 \end{proof}
 
 \paragraph{Meaning.} A state is in $V$ if the number of particles has finite moments, also when each particle is weighted with a power of its momentum and its distance from the origin. This names no length and no mode. In (3) one can take the
-operator \eqref{eq:h} with another length, or with $\x-\x_0$ and $\p-\p_0$ in place of $\x$ and $\p$. Its powers bound the same polynomials of $\x$ and $\p$, so it defines the same $\Sch$ and the same $V$. If $h'$ has real eigenstates $e'_j$ and discrete values, one can also
+operator \eqref{eq:h} with another length, or with $\x-\x_0$ and $\p-\p_0$ in place of $\x$ and $\p$. Its powers bound the same polynomials of $\x$ and $\p$, so it defines the same $\Sch$ and the same $V$. If its eigenstates $e'_j$ can be chosen real, one can also
 take its modes and $D'$ as the defining observables. So $D$ has for the field the role that $N$ has for position and momentum in \cite{QM2}: a convenient element that bounds all others, and not a new physical quantity. What is physical is the requirement behind it, that the
 particles have finite moments of momentum and position.
 
@@ -405,7 +405,7 @@ S(\rho)\le\frac43\Big(\frac{\pi^4}{240}\Big)^{1/4}E[D|\rho]^{3/4}\approx1.0642\,
 \end{equation}
 \item Let $P=E[\dG(\p^2)|\rho]$ and $X=E[\dG(\x^2)|\rho]$ be the sums over the particles of the mean square momentum and the mean square position. Then
 \begin{equation}\label{eq:PX}
-S(\rho)\le1.7898\,\Big(\frac{\sqrt{XP}}\hbar\Big)^{3/4}\qquad\chk .
+S(\rho)\le\frac43\Big(\frac{\pi^4}{240}\Big)^{1/4}\Big(\frac{2\sqrt{XP}}\hbar\Big)^{3/4}\approx1.7898\,\Big(\frac{\sqrt{XP}}\hbar\Big)^{3/4}\qquad\chk .
 \end{equation}
 The same holds with $\p-\p_0$ and $\x-\x_0$ for any fixed $\p_0$ and $\x_0$.
 \end{enumerate}

@@ -120,8 +120,8 @@ lemma inner_particleFn (ψ : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)) (α : Fin N
   change hermitePiBasis.repr (hermitePiBasis.repr.symm _) α = _
   rw [LinearIsometryEquiv.apply_symm_apply]
 
-/-- **The amplitudes of `ψ_N`**: `⟨e_{j₁} ⊗ ⋯ ⊗ e_{j_N}, ψ_N⟩ = ⟨a†_{j₁} ⋯ a†_{j_N} Ω, ψ⟩ / √N!`, for
-`ψ ∈ V`. -/
+/-- **The amplitudes of `ψ_N`**: `⟨e_{j₁} ⊗ ⋯ ⊗ e_{j_N}, ψ_N⟩ = ⟨a†_{j₁} ⋯ a†_{j_N} Ω, ψ⟩ / √N!`,
+for `ψ ∈ V`. -/
 theorem inner_particleFn_eq_prodState (ψ : FockSpace modeValue) (α : Fin N × Fin 3 → ℕ) :
     ⟪hermitePiBasis α, particleFn N (incl modeValue ψ)⟫_ℂ =
       ((√(N.factorial : ℝ) : ℝ) : ℂ)⁻¹ * ⟪incl modeValue (prodState modeValue
@@ -192,7 +192,8 @@ lemma permuteL2_hermitePiBasis (σ : Equiv.Perm (Fin N)) (α : Fin N × Fin 3 �
     with x h1 h2
   rw [h1, h2, hermitePi_apply, hermitePi_apply, hermitePiFun, hermitePiFun]
   refine ((σ.prodCongr (Equiv.refl (Fin 3))).prod_comp fun p =>
-    (TauCeti.hermiteFunction (α p) (permute σ x p) : ℂ)).symm.trans (Finset.prod_congr rfl fun p _ => ?_)
+    (TauCeti.hermiteFunction (α p) (permute σ x p) : ℂ)).symm.trans
+      (Finset.prod_congr rfl fun p _ => ?_)
   change (TauCeti.hermiteFunction (α (σ p.1, p.2)) (permute σ x (σ p.1, p.2)) : ℂ) = _
   rw [permute_apply]
 

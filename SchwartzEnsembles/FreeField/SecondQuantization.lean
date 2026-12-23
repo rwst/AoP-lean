@@ -14,7 +14,7 @@ public import SchwartzEnsembles.FreeField.Fields
 The second quantization `Γ(u)` of an isometry `u` of the one-particle states, in the mode model of
 `SchwartzEnsembles.FreeField.Basic`. It applies `u` to every particle. In the notes `QF1` and
 `QF1-op1` (`book-problems/QF1`) a state with `n` particles is a symmetric function of `n` momenta
-and `Γ(u) = u ⊗ ⋯ ⊗ u`. The mode model has no such functions, but it has the product states
+and `Γ(u) = u ⊗ ⋯ ⊗ u`. The mode model does not use these functions, but it has the product states
 `a†(f₁) ⋯ a†(fₙ) Ω`, and `Γ(u)` is determined by
 
 `Γ(u) a†(f₁) ⋯ a†(fₙ) Ω = a†(u f₁) ⋯ a†(u fₙ) Ω`.

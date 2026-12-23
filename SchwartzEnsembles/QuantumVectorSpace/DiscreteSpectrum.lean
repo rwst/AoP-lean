@@ -15,8 +15,8 @@ Let `S` be a closed symmetric operator with an eigenbasis, such that `S†S` has
 eigenvalues `≤ L` for every `L`. An example is the oscillator `h`. Let `T ≥ 0` be self-adjoint, and
 let every state on which all powers of `T` are finite be one on which all powers of `S` are finite.
 Then `T` has a basis of eigenstates, and for every `L` finitely many independent ones with values
-`≤ L`. So in Proposition 8 (3) and Proposition 18 (4) of the note "The free massive scalar field as a
-quantum vector space" (`book-problems/QF1/QF1.tex`) the operator `h'` always has discrete values.
+`≤ L`. So in Proposition 8 (3) and Proposition 18 (4) of the note "The free massive scalar field as
+a quantum vector space" (`book-problems/QF1/QF1.tex`) the operator `h'` always has discrete values.
 
 **The proof.** By the closed graph theorem `S` is bounded by a polynomial of `T` on these states. So
 `S (1 + T²)⁻ᵐ` is bounded for some `m`, and `(1 + T²)⁻ᵐ` is compact. Then `(1 + T²)⁻¹` is compact
