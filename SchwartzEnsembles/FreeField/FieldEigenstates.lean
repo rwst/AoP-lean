@@ -32,8 +32,8 @@ because the unitary operator `i^N` turns `Φⱼ` into `Πⱼ`.
 
 **The proofs.** Everything is stated for the space of an arbitrary diagonal observable with values
 `a n` on the occupation numbers, so (1) and (3) hold for `V` and for the white noise space `V_G`. A
-functional is continuous if and only if `∑ₙ (1 + aₙ)^{-2k} |e(|n⟩)|²` is finite for some `k`. For (2)
-the sum over the `n` with at most two particles in each of `M` modes is at least `(3/2)ᴹ`, and
+functional is continuous if and only if `∑ₙ (1 + aₙ)^{-2k} |e(|n⟩)|²` is finite for some `k`. For
+(2) the sum over the `n` with at most two particles in each of `M` modes is at least `(3/2)ᴹ`, and
 `1 + D` is bounded by a power of `M` on these `n`. The note uses `h ∼ M^{1/3}` for the lowest modes.
 Here any `M` modes will do for which `h` is bounded by a power of `M`.
 
@@ -59,8 +59,8 @@ open scoped InnerProductSpace ENNReal lp ComplexConjugate
 
 namespace QuantumEnsembles
 
-/-- **A joint eigenstate** of the operators `X j` with the values `y j`: a linear functional `e ≠ 0`,
-continuous for the topology `τ`, with `e (X j v) = y j e(v)`. -/
+/-- **A joint eigenstate** of the operators `X j` with the values `y j`: a linear functional
+`e ≠ 0`, continuous for the topology `τ`, with `e (X j v) = y j e(v)`. -/
 structure IsJointEigenstate {V J : Type*} [AddCommGroup V] [Module ℂ V] (τ : TopologicalSpace V)
     (X : J → Module.End ℂ V) (y : J → ℂ) (e : V →ₗ[ℂ] ℂ) : Prop where
   ne_zero : e ≠ 0
@@ -219,8 +219,8 @@ theorem IsModeField.apply_vacuum_ne_zero (hX : IsModeField ħ X) (ha : ∀ n, 0 
       rw [hX.apply_basisState_eq ha hħ he, h0, zero_mul]; rfl)
 
 /-- **An eigenstate from its amplitudes**: if `c` satisfies the recursion in the modes `J`,
-`c(0) = 1`, and `∑ₙ (1 + aₙ)^{-2k} |cₙ|² < ∞`, then `c` belongs to a joint eigenstate of the `Xⱼ` with
-`j ∈ J`. -/
+`c(0) = 1`, and `∑ₙ (1 + aₙ)^{-2k} |cₙ|² < ∞`, then `c` belongs to a joint eigenstate of the `Xⱼ`
+with `j ∈ J`. -/
 theorem IsModeField.isJointEigenstate_coeffFunctional (hX : IsModeField ħ X) (ha : ∀ n, 0 ≤ a n)
     (hħ : 0 < ħ) {c : (ι →₀ ℕ) → ℂ} (hc : ∃ k, dualSum a k c ≠ ⊤) (h0 : c 0 = 1) {J : Type*}
     (f : J → ι) {y : J → ℂ} (hr : ∀ i, ModeRecursion (((√(2 / ħ) : ℝ) : ℂ) * y i) (f i) c) :
@@ -237,8 +237,8 @@ end ModeField
 
 /-! ### Finitely many fields -/
 
-/-- The amplitudes `∏ⱼ χ_{nⱼ}(uⱼ)` for the states without particles in the modes outside `s`, and `0`
-for the others. -/
+/-- The amplitudes `∏ⱼ χ_{nⱼ}(uⱼ)` for the states without particles in the modes outside `s`, and
+`0` for the others. -/
 def finsetProd (s : Finset ι) (u : ι → ℂ) (n : ι →₀ ℕ) : ℂ :=
   open Classical in if n.support ⊆ s then hermiteProd u n else 0
 
@@ -420,8 +420,8 @@ theorem continuous_numberPhase :
   refine le_of_eq (tsum_congr fun n => ?_)
   rw [coeff_numberPhase, ← ofReal_norm, norm_mul, norm_pow, hz, one_pow, one_mul, ofReal_norm]
 
-/-- **From `Φⱼ` to `Πⱼ`.** If `Y j = z^N X j w^N` with `z w = 1`, then `e` is a joint eigenstate of the
-`Y j` if and only if `ψ ↦ e(z^N ψ)` is one of the `X j`, with the same values. -/
+/-- **From `Φⱼ` to `Πⱼ`.** If `Y j = z^N X j w^N` with `z w = 1`, then `e` is a joint eigenstate of
+the `Y j` if and only if `ψ ↦ e(z^N ψ)` is one of the `X j`, with the same values. -/
 theorem isJointEigenstate_conj_iff {J : Type*} {X Y : J → Module.End ℂ (diagonalSpace a)}
     (hzw : z * w = 1) (hXY : ∀ j v, Y j (numberPhase ha hz v) = numberPhase ha hz (X j v))
     {y : J → ℂ} {e : diagonalSpace a →ₗ[ℂ] ℂ} :
@@ -505,8 +505,8 @@ lemma momentum_numberPhase (j : ι) (v : FockSpace h) :
     linear_combination (-((√(ħ / 2) : ℝ) : ℂ) * Complex.I ^ (n - single j 1).degree * Complex.I *
       (((√((n j : ℝ) + 1) : ℝ) : ℂ) * coeff v (n + single j 1))) * Complex.I_mul_I
 
-/-- **From the fields to the conjugate fields, on `V`**: `e` is a joint eigenstate of the `Πⱼ` if and
-only if `ψ ↦ e(i^N ψ)` is one of the `Φⱼ`, with the same values. -/
+/-- **From the fields to the conjugate fields, on `V`**: `e` is a joint eigenstate of the `Πⱼ` if
+and only if `ψ ↦ e(i^N ψ)` is one of the `Φⱼ`, with the same values. -/
 theorem isJointEigenstate_momentum_iff {J : Type*} (f : J → ι) {y : J → ℂ}
     {e : FockSpace h →ₗ[ℂ] ℂ} :
     IsJointEigenstate (fockTopology h) (fun i => momentum ħ (mode h (f i))) y e ↔
@@ -700,15 +700,16 @@ lemma exists_card_modeValue_le (M : ℕ) : ∃ s : Finset (Fin 3 → ℕ), s.car
   norm_num
   linarith
 
-/-- **Theorem 21 (2)** for the oscillator in `ℝ³`: on `V` no choice of real or complex values `y j` has
-a joint eigenstate of all `Φⱼ`. -/
+/-- **Theorem 21 (2)** for the oscillator in `ℝ³`: on `V` no choice of real or complex values `y j`
+has a joint eigenstate of all `Φⱼ`. -/
 theorem not_exists_isJointEigenstate_modeValue (hħ : 0 < ħ) (y : (Fin 3 → ℕ) → ℂ) :
     ¬ ∃ e, IsJointEigenstate (fockTopology modeValue) (fun j => field ħ (mode modeValue j)) y e :=
   not_exists_isJointEigenstate_fock hħ exists_card_modeValue_le y
 
 /-- **Theorem 21 (2)** for the oscillator in `ℝ³` and the `Πⱼ`. -/
 theorem not_exists_isJointEigenstate_momentum_modeValue (hħ : 0 < ħ) (y : (Fin 3 → ℕ) → ℂ) :
-    ¬ ∃ e, IsJointEigenstate (fockTopology modeValue) (fun j => momentum ħ (mode modeValue j)) y e :=
+    ¬ ∃ e, IsJointEigenstate (fockTopology modeValue)
+      (fun j => momentum ħ (mode modeValue j)) y e :=
   not_exists_isJointEigenstate_momentum hħ exists_card_modeValue_le y
 
 end FreeField

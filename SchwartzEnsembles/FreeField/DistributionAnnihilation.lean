@@ -16,14 +16,14 @@ Proposition 25 (1) of the note "The free massive scalar field as a quantum vecto
 (`book-problems/QF1/QF1.tex`).
 
 The annihilation operator `a(f) = ∑ⱼ conj (fⱼ) aⱼ` exists on `V` also if `f` is replaced by a
-distribution `ζ`, that is, by numbers `ζⱼ` which grow at most like a power of `hⱼ`. Here `ζ` is given
-by the continuous functional `T(f) = ∑ⱼ conj (ζⱼ) fⱼ` on the one-particle states, so
+distribution `ζ`, that is, by numbers `ζⱼ` which grow at most like a power of `hⱼ`. Here `ζ` is
+given by the continuous functional `T(f) = ∑ⱼ conj (ζⱼ) fⱼ` on the one-particle states, so
 `T(eⱼ) = conj (ζⱼ)`, and the operator is written `a(T)`.
 
-**The construction.** For `ψ ∈ V` and occupation numbers `n` the numbers `√(nⱼ + 1) ψ(n + δⱼ)` are the
-amplitudes of a one-particle state, the *fibre* of `ψ` over `n`. Then `(a(T) ψ)(n)` is the value of `T`
-on this fibre. A bound of `T` by a quadratic form gives the bound of `a(T)` by the sum of this form
-over the particles.
+**The construction.** For `ψ ∈ V` and occupation numbers `n` the numbers `√(nⱼ + 1) ψ(n + δⱼ)` are
+the amplitudes of a one-particle state, the *fibre* of `ψ` over `n`. Then `(a(T) ψ)(n)` is the value
+of `T` on this fibre. A bound of `T` by a quadratic form gives the bound of `a(T)` by the sum of
+this form over the particles.
 
 ## Main definitions
 
@@ -58,7 +58,8 @@ lemma enorm_sq_diagonalOp_pow (ha : ∀ i, 0 ≤ a i) (x : diagonalSpace a) (k :
   refine tsum_congr fun i => ?_
   change ‖coeff _ i‖ₑ ^ 2 = _
   have h1 := ha i
-  rw [coeff_diagonalOp_pow, ← Complex.ofReal_pow, eNorm_mul, mul_pow, ← ofReal_norm (((a i) ^ k : ℝ) : ℂ),
+  rw [coeff_diagonalOp_pow, ← Complex.ofReal_pow, eNorm_mul, mul_pow,
+    ← ofReal_norm (((a i) ^ k : ℝ) : ℂ),
     Complex.norm_of_nonneg (by positivity), ← ENNReal.ofReal_pow (by positivity), ← pow_mul,
     mul_comm k 2]
 

@@ -17,11 +17,11 @@ Theorem 21 (4) of the note "The free massive scalar field as a quantum vector sp
 `V_G`.
 
 For real values `yⱼ` there is a joint eigenstate of all `Φⱼ` on `V_G` if and only if
-`∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p`, that is, if and only if `f ↦ ∑ⱼ fⱼ yⱼ` is a continuous functional on
-the one-particle states. For the oscillator in `ℝ³` these are the real tempered distributions. The
-eigenstate `ev_y` with `ev_y(Ω) = 1` satisfies
+`∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p`, that is, if and only if `f ↦ ∑ⱼ fⱼ yⱼ` is a continuous
+functional on the one-particle states. For the oscillator in `ℝ³` these are the real tempered
+distributions. The eigenstate `ev_y` with `ev_y(Ω) = 1` satisfies
 
-`|ev_y(ψ)| ≤ (tr G⁻⁴ᵖ)^{1/4} exp ((1/ħ) ∑ⱼ yⱼ² / (hⱼ²ᵖ + 1)) ‖Gᵖ ψ‖`   (Eq. (26)).
+`|ev_y(ψ)| ≤ (tr G⁻⁴ᵖ)^{1/4} exp ((1/ħ) ∑ⱼ yⱼ² / (hⱼ²ᵖ + 1)) ‖Gᵖ ψ‖`   (Eq. (24)).
 
 By Mehler's formula the constant is the smallest one: its square is
 `∑ₙ |ev_y(|n⟩)|² ∏ⱼ hⱼ^{-2p nⱼ}` (`tsum_hermiteProd_sq`).
@@ -40,7 +40,7 @@ For a one-particle state `f` with real amplitudes, `ev_y(Φ(f) ψ) = y(f) ev_y(�
 * `tsum_hermiteProd_sq`: the norm of `ev_y` for the seminorm `‖Gᵖ ψ‖`;
 * `isTempered_iff_exists_functional`: the condition on `y`;
 * `exists_isJointEigenstateG_iff`, `isJointEigenstate_fieldEigenstate`: **Theorem 21 (4)**;
-* `norm_fieldEigenstate_le`: **Eq. (26)**;
+* `norm_fieldEigenstate_le`: **Eq. (24)**;
 * `eq_smul_fieldEigenstate`: every joint eigenstate is a multiple of `ev_y`;
 * `fieldEigenstate_fieldG`: `ev_y(Φ(f) ψ) = y(f) ev_y(ψ)`.
 -/
@@ -168,8 +168,8 @@ lemma isTempered_iff_dualSum {y : ι → ℝ} :
           gcongr
       _ = _ := by ring
 
-/-- **The condition on `y`**: `∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p` if and only if there is a continuous
-functional on the one-particle states with the values `yⱼ` on the modes. -/
+/-- **The condition on `y`**: `∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p` if and only if there is a
+continuous functional on the one-particle states with the values `yⱼ` on the modes. -/
 theorem isTempered_iff_exists_functional [Countable ι] {y : ι → ℝ} : IsTempered h y ↔
     ∃ T : OneParticle h →ₗ[ℂ] ℂ, (letI := diagonalTopology h; Continuous T) ∧
       ∀ j, T (mode h j) = y j :=
@@ -196,7 +196,8 @@ lemma inv_pow_lt_one {p : ℕ} (hp : 1 ≤ p) (j : ι) : (h j ^ (2 * p))⁻¹ < 
 /-- **The norm of the eigenstates**: for real `uⱼ`,
 `∑ₙ ∏ⱼ hⱼ^{-2p nⱼ} χ_{nⱼ}(uⱼ)² = (tr G⁻⁴ᵖ)^{1/2} exp (∑ⱼ uⱼ² / (hⱼ²ᵖ + 1))`. -/
 theorem tsum_hermiteProd_sq (u : ι → ℝ) {p : ℕ} (hp : 1 ≤ p)
-    (hs : Summable fun j => (h j ^ (4 * p))⁻¹) (hu : Summable fun j => u j ^ 2 * (h j ^ (2 * p))⁻¹) :
+    (hs : Summable fun j => (h j ^ (4 * p))⁻¹)
+    (hu : Summable fun j => u j ^ 2 * (h j ^ (2 * p))⁻¹) :
     ∑' n : ι →₀ ℕ, ENNReal.ofReal (prodValue h n ^ (2 * p))⁻¹ *
         ‖hermiteProd (fun j => (u j : ℂ)) n‖ₑ ^ 2 =
       ENNReal.ofReal (√(traceG h ((4 * p : ℕ) : ℝ)) *
@@ -213,7 +214,8 @@ theorem tsum_hermiteProd_sq (u : ι → ℝ) {p : ℕ} (hp : 1 ≤ p)
       rw [prodValue, Finsupp.prod, ← Finset.prod_pow, ← Finset.prod_inv_distrib]
       exact Finset.prod_congr rfl fun j _ => by rw [hr, inv_pow, ← pow_mul, ← pow_mul, mul_comm]
     rw [h2, ENNReal.ofReal_prod_of_nonneg fun j _ => pow_nonneg (hr0 j).le _, hermiteProd,
-      Finsupp.prod, ← ofReal_norm, norm_prod, ENNReal.ofReal_prod_of_nonneg fun _ _ => norm_nonneg _,
+      Finsupp.prod, ← ofReal_norm, norm_prod,
+      ENNReal.ofReal_prod_of_nonneg fun _ _ => norm_nonneg _,
       ← Finset.prod_pow, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun j _ => by rw [hg, ofReal_norm]
   simp only [h1]
@@ -310,8 +312,8 @@ lemma exists_dualSum_hermiteProd_ne_top [hh : IsPowerSummable h] {u : ι → ℝ
 
 open Classical in
 /-- **The eigenstate `ev_y`** of all fields `Φⱼ` with the real values `yⱼ`, relative to the vacuum:
-`ev_y(ψ) = ∑ₙ ψₙ ∏ⱼ χ_{nⱼ}(uⱼ)` with `uⱼ = √(2/ħ) yⱼ`. It is set to `0` if there is no such continuous
-functional. -/
+`ev_y(ψ) = ∑ₙ ψₙ ∏ⱼ χ_{nⱼ}(uⱼ)` with `uⱼ = √(2/ħ) yⱼ`. It is set to `0` if there is no such
+continuous functional. -/
 def fieldEigenstate (h : ι → ℝ) [IsBoundedBelowOne h] (ħ : ℝ) (y : ι → ℝ) :
     WhiteNoiseSpace h →ₗ[ℂ] ℂ :=
   if hy : ∃ k, dualSum (prodValue h) k (hermiteProd (unitless ħ fun j => (y j : ℂ))) ≠ ⊤ then
@@ -419,7 +421,7 @@ theorem exists_isJointEigenstate_momentumG_iff (hħ : 0 < ħ) :
   exact he
 
 omit [Countable ι] in
-/-- **Eq. (26)**: `|ev_y(ψ)| ≤ (tr G⁻⁴ᵖ)^{1/4} exp ((1/ħ) ∑ⱼ yⱼ² / (hⱼ²ᵖ + 1)) ‖Gᵖ ψ‖`. -/
+/-- **Eq. (24)**: `|ev_y(ψ)| ≤ (tr G⁻⁴ᵖ)^{1/4} exp ((1/ħ) ∑ⱼ yⱼ² / (hⱼ²ᵖ + 1)) ‖Gᵖ ψ‖`. -/
 theorem norm_fieldEigenstate_le (hħ : 0 < ħ) {p : ℕ} (hp : 1 ≤ p)
     (hs : Summable fun j => (h j ^ (4 * p))⁻¹) (hy : Summable fun j => y j ^ 2 * (h j ^ (2 * p))⁻¹)
     (ψ : WhiteNoiseSpace h) :

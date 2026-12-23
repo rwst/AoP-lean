@@ -14,8 +14,8 @@ public import SchwartzEnsembles.QuantumVectorSpace.DiagonalSpace
 
 Let `V` be the space of the states on which all powers of the diagonal observable `K` with the
 values `a i ≥ 0` are finite (`diagonalSpace a`). A continuous linear functional `e` on `V` is
-determined by the numbers `c i = e(|i⟩)`, and `e(ψ) = ∑ᵢ cᵢ ψᵢ`. Numbers `c i` belong to a continuous
-functional if and only if `∑ᵢ (1 + aᵢ)^{-2k} |cᵢ|² < ∞` for some `k`.
+determined by the numbers `c i = e(|i⟩)`, and `e(ψ) = ∑ᵢ cᵢ ψᵢ`. Numbers `c i` belong to a
+continuous functional if and only if `∑ᵢ (1 + aᵢ)^{-2k} |cᵢ|² < ∞` for some `k`.
 
 ## Main definitions
 
@@ -23,8 +23,8 @@ functional if and only if `∑ᵢ (1 + aᵢ)^{-2k} |cᵢ|² < ∞` for some `k`.
 
 ## Main results
 
-* `continuous_functional_of_le`, `exists_enorm_sq_le`: a functional is continuous if and only if it is
-  bounded by one of the sums `powerSum a k`;
+* `continuous_functional_of_le`, `exists_enorm_sq_le`: a functional is continuous if and only if it
+  is bounded by one of the sums `powerSum a k`;
 * `continuous_coeffFunctional`: `ψ ↦ ∑ᵢ cᵢ ψᵢ` is continuous;
 * `enorm_coeffFunctional_sq_le`: the bound of Cauchy and Schwarz, for arbitrary weights;
 * `exists_dualSum_ne_top`: the converse;
@@ -156,13 +156,16 @@ theorem hasSum_apply_basisState
 
 theorem eq_of_apply_basisState
     (he : letI := diagonalTopology a; Continuous e)
-    (he' : letI := diagonalTopology a; Continuous e') (h : ∀ i, e (basisState a i) = e' (basisState a i)) : e = e' :=
+    (he' : letI := diagonalTopology a; Continuous e')
+    (h : ∀ i, e (basisState a i) = e' (basisState a i)) : e = e' :=
   LinearMap.ext fun x => (hasSum_apply_basisState ha he x).unique
     ((hasSum_apply_basisState ha he' x).congr_fun fun i => by rw [h])
 
-/-- **The converse**: for a continuous functional, `∑ᵢ (1 + aᵢ)^{-2k} |e(|i⟩)|² < ∞` for some `k`. -/
+/-- **The converse**: for a continuous functional, `∑ᵢ (1 + aᵢ)^{-2k} |e(|i⟩)|² < ∞` for some `k`.
+-/
 theorem exists_dualSum_ne_top
-    (he : letI := diagonalTopology a; Continuous e) : ∃ k, dualSum a k (fun i => e (basisState a i)) ≠ ⊤ := by
+    (he : letI := diagonalTopology a; Continuous e) :
+    ∃ k, dualSum a k (fun i => e (basisState a i)) ≠ ⊤ := by
   classical
   obtain ⟨B, hB, u, hu, -⟩ := isStateSpace_diagonal.exists_inner_of_continuous he
   obtain ⟨k, D, hD, hk⟩ := (isFullGenerator_diagonal ha).exists_norm_le_pow
@@ -202,7 +205,8 @@ theorem exists_enorm_sq_le (he : letI := diagonalTopology a; Continuous e) :
 with `e(|i⟩) = cᵢ` if and only if `∑ᵢ (1 + aᵢ)^{-2k} |cᵢ|² < ∞` for some `k`. -/
 theorem exists_continuous_functional_iff (c : κ → ℂ) :
     (∃ e : diagonalSpace a →ₗ[ℂ] ℂ,
-      (letI := diagonalTopology a; Continuous e) ∧ ∀ i, e (basisState a i) = c i) ↔ ∃ k, dualSum a k c ≠ ⊤ := by
+      (letI := diagonalTopology a; Continuous e) ∧ ∀ i, e (basisState a i) = c i) ↔
+        ∃ k, dualSum a k c ≠ ⊤ := by
   constructor
   · rintro ⟨e, he, hec⟩
     simpa only [hec] using exists_dualSum_ne_top ha he

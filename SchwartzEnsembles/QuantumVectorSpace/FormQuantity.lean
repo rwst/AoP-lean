@@ -14,10 +14,10 @@ Let `b` be a sesquilinear form on `V` with real values `b(ψ, ψ)`, and let `F` 
 ensembles with `F(ρ) = ∑ᵢ pᵢ b(ψᵢ, ψᵢ)` for every decomposition `ρ = ∑ᵢ pᵢ |ψᵢ⟩⟨ψᵢ|`. If `F` is the
 average of an observable, or if it is the mean of a random variable with a finite mean square on an
 ensemble that contains `ψ`, then `b(·, ψ) = ⟨·, y⟩` with a vector `y` of the Hilbert space. So if no
-`ψ ≠ 0` has this property, then `F` is not given by an observable, and every random variable with the
-mean `F` has an infinite mean square on every ensemble. This is the argument in the proof of
-Proposition 10 (`DensityAtPoint`) for a general form. It is used for the field at a point, Proposition
-25 (3) of the note "The free massive scalar field as a quantum vector space"
+`ψ ≠ 0` has this property, then `F` is not given by an observable, and every random variable with
+the mean `F` has an infinite mean square on every ensemble. This is the argument in the proof of
+Proposition 10 (`DensityAtPoint`) for a general form. It is used for the field at a point,
+Proposition 25 (3) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`).
 
 ## Main results

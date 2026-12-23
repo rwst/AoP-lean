@@ -17,15 +17,15 @@ Proposition 25 (2) and (3) of the note "The free massive scalar field as a quant
 place of the point evaluation. The field at a point is in
 `SchwartzEnsembles.FreeField.FieldAtPoint`.
 
-**The averages of the `aⱼ`.** For an ensemble `ρ` over `V` the numbers `E[aⱼ|ρ]` are the amplitudes of
-a one-particle state `meanState ρ`: they fall off faster than every power of `hⱼ`. And
-`E[a(T)|ρ] = T(meanState ρ)` for every `T`. So the averages of all `a(T)`, and with them those of all
-fields `Φ(f) = √(ħ/2) (a(f) + a†(f))`, are given by one smooth state.
+**The averages of the `aⱼ`.** For an ensemble `ρ` over `V` the numbers `E[aⱼ|ρ]` are the amplitudes
+of a one-particle state `meanState ρ`: they fall off faster than every power of `hⱼ`. And
+`E[a(T)|ρ] = T(meanState ρ)` for every `T`. So the averages of all `a(T)`, and with them those of
+all fields `Φ(f) = √(ħ/2) (a(f) + a†(f))`, are given by one smooth state.
 
-**The quantity.** `F(ρ) = √(2ħ) Re T(meanState ρ)` is formally the average of the field `Φ(ζ)` for the
-distribution `ζ` that belongs to `T`. It is a statistical quantity: it respects mixing and is
-continuous. If `∑ⱼ |T(eⱼ)|² = ∞`, then no observable on `V` has this average, and every measurement with
-this mean has an infinite mean square on every ensemble over `V`.
+**The quantity.** `F(ρ) = √(2ħ) Re T(meanState ρ)` is formally the average of the field `Φ(ζ)` for
+the distribution `ζ` that belongs to `T`. It is a statistical quantity: it respects mixing and is
+continuous. If `∑ⱼ |T(eⱼ)|² = ∞`, then no observable on `V` has this average, and every measurement
+with this mean has an infinite mean square on every ensemble over `V`.
 
 ## Main definitions
 
@@ -155,8 +155,8 @@ lemma hasSum_expectation_annihilation (f : OneParticle h) {κ : Type*} {p : κ �
   exact hasSum_expectation_annihilationDist (continuous_innerFunctional f) ρ hp hdec
 
 variable (h) in
-/-- `|E[a(T)|ρ]|² ≤ K C M(ρ)`, if `|T(f)|² ≤ K ∑ⱼ (1 + hⱼ)²ᵏ |fⱼ|²`, with a constant `C` that does not
-depend on `T`. -/
+/-- `|E[a(T)|ρ]|² ≤ K C M(ρ)`, if `|T(f)|² ≤ K ∑ⱼ (1 + hⱼ)²ᵏ |fⱼ|²`, with a constant `C` that does
+not depend on `T`. -/
 lemma exists_enorm_expectation_sq_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (T : OneParticle h →ₗ[ℂ] ℂ)
     (hT : letI := diagonalTopology h; Continuous T) (K : ℝ≥0∞), K ≠ ⊤ → ∀ k : ℕ,
       (∀ f, ‖T f‖ₑ ^ 2 ≤ K * powerSum h k (coeff f)) → ∀ ρ : Ensembles (incl h) (fieldObs h ħ),
@@ -189,13 +189,14 @@ lemma meanSq_one_add_ne_top (m : ℕ) :
 lemma expectation_eq_sum_add (s : Finset ι) :
     expectation (incl h) (incl h ∘ₗ annihilationDist T hT) ρ.1 =
       ∑ j ∈ s, T (mode h j) * expectation (incl h) (incl h ∘ₗ annihilation (mode h j)) ρ.1 +
-        expectation (incl h) (incl h ∘ₗ annihilationDist _ (continuous_tailFunctional hT s)) ρ.1 := by
+        expectation (incl h)
+          (incl h ∘ₗ annihilationDist _ (continuous_tailFunctional hT s)) ρ.1 := by
   obtain ⟨κ, _, p, v, -, hp, -, hdec⟩ := isStateSpace_fock.exists_decomposition ρ.2
   have hp0 := fun i => (hp i).le
   refine (hasSum_expectation_annihilationDist hT ρ hp0 hdec).unique
     (((hasSum_sum fun j _ => (hasSum_expectation_annihilation ρ (mode h j) hp0 hdec).mul_left
-      (T (mode h j))).add (hasSum_expectation_annihilationDist (continuous_tailFunctional hT s) ρ hp0
-        hdec)).congr_fun fun i => ?_)
+      (T (mode h j))).add (hasSum_expectation_annihilationDist (continuous_tailFunctional hT s) ρ
+        hp0 hdec)).congr_fun fun i => ?_)
   rw [annihilationDist_eq_sum_add hT s, map_add, inner_add_right, map_sum, inner_sum, mul_add,
     Finset.mul_sum]
   congr 1
@@ -243,7 +244,8 @@ theorem powerSum_expectation_ne_top (k : ℕ) : powerSum h k (fun j =>
   rw [powerSum, _root_.tsum_eq_iSup_sum]
   refine iSup_le fun s => ?_
   -- the functional with the amplitudes `(1 + hⱼ)²ᵏ conj (cⱼ)` for `j ∈ s`
-  set d : ι → ℂ := fun j => if j ∈ s then (((1 + h j) ^ (2 * k) : ℝ) : ℂ) * conj (c j) else 0 with hd
+  set d : ι → ℂ := fun j =>
+    if j ∈ s then (((1 + h j) ^ (2 * k) : ℝ) : ℂ) * conj (c j) else 0 with hd
   set S := ∑ j ∈ s, ENNReal.ofReal ((1 + h j) ^ (2 * k)) * ‖c j‖ₑ ^ 2 with hS
   have hStop : S ≠ ⊤ := ENNReal.sum_ne_top.2 fun j _ => by finiteness
   have h1 : dualSum h k d = S := by
@@ -563,8 +565,8 @@ theorem not_isObservable_fieldQuantity (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode
     simp
 
 include hT in
-/-- **Proposition 25 (3)**: if `∑ⱼ |ζⱼ|² = ∞` and the outcomes of a measurement have the mean `F(ρ)` on
-every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
+/-- **Proposition 25 (3)**: if `∑ⱼ |ζⱼ|² = ∞` and the outcomes of a measurement have the mean `F(ρ)`
+on every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
 theorem lintegral_fieldQuantity_eq_top (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode h j)‖ₑ ^ 2 = ⊤)
     {μ : Ensembles (incl h) (fieldObs h ħ) → Measure ℝ} (hμ : IsRandomVariable μ)
     (hm : ∀ ρ, Integrable (fun x => x) (μ ρ) ∧ fieldQuantity T ρ = ∫ x, x ∂μ ρ) :

@@ -14,8 +14,8 @@ public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Flow.Stone
 /-!
 # Self-adjoint operators that an isometry turns into multiplication operators
 
-Let `T` be a self-adjoint operator on `H` with the spectral measure `P`, and let `U : H → L²(ν)` be a
-linear isometry, not necessarily onto, that turns `T` into the multiplication by a measurable real
+Let `T` be a self-adjoint operator on `H` with the spectral measure `P`, and let `U : H → L²(ν)` be
+a linear isometry, not necessarily onto, that turns `T` into the multiplication by a measurable real
 function `a`: `U (T x) = a U x` for `x` in the domain of `T`. Then `U` turns the spectral projection
 `P(B)` into the multiplication by the indicator function of `a ∈ B`,
 
@@ -24,10 +24,11 @@ function `a`: `U (T x) = a U x` for `x` in the domain of `T`. Then `U` turns the
 and the probability distribution of the values of `T` in the state `x` is the distribution of `a`
 for the density `|U x|²`.
 
-**The proof.** By uniqueness of the solutions of the Schrödinger equation, `U e^{itT} = e^{ita} U`. So
-`∫ e^{itλ} dμₓ(λ) = ⟨x, e^{itT} x⟩ = ∫ e^{ita} |U x|² dν`, and the two distributions have the same
-characteristic function. In particular `‖P(B) x‖² = ∫_{a ∈ B} |U x|² dν`. For `y = P(B) x` this says
-that `U y` vanishes outside of `a ∈ B`, and for `z = x - P(B) x` that `U z` vanishes on `a ∈ B`.
+**The proof.** By uniqueness of the solutions of the Schrödinger equation, `U e^{itT} = e^{ita} U`.
+So `∫ e^{itλ} dμₓ(λ) = ⟨x, e^{itT} x⟩ = ∫ e^{ita} |U x|² dν`, and the two distributions have the
+same characteristic function. In particular `‖P(B) x‖² = ∫_{a ∈ B} |U x|² dν`. For `y = P(B) x` this
+says that `U y` vanishes outside of `a ∈ B`, and for `z = x - P(B) x` that `U z` vanishes on
+`a ∈ B`.
 
 ## Main results
 
@@ -81,7 +82,8 @@ theorem re_inner_boundedIntegral_complex {g : α → ℂ} (hg : Measurable g)
       (.of_forall fun a => by
         rw [Real.norm_eq_abs, abs_mul, abs_two]
         exact mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans (hC a)) zero_le_two)
-  have h1 : ∀ a, ‖(g + (fun _ => (1 : ℂ)) : α → ℂ) a‖ ^ 2 = ‖g a‖ ^ 2 + 2 * (g a).re + ‖(1 : ℂ)‖ ^ 2 :=
+  have h1 : ∀ a, ‖(g + (fun _ => (1 : ℂ)) : α → ℂ) a‖ ^ 2 =
+      ‖g a‖ ^ 2 + 2 * (g a).re + ‖(1 : ℂ)‖ ^ 2 :=
     fun a => by
       rw [Pi.add_apply, norm_add_sq (𝕜 := ℂ)]
       simp
@@ -237,7 +239,8 @@ theorem setLIntegral_enorm_sq (x : H) {B : Set ℝ} (hB : MeasurableSet B) :
     withDensity_apply _ (ha hB)] at h1
   rw [← h1, ← ofReal_norm, ENNReal.ofReal_pow (norm_nonneg _)]
 
-/-- **`U` turns the spectral projections into indicator functions**: `U (P(B) x) = 1_{a ∈ B} U x`. -/
+/-- **`U` turns the spectral projections into indicator functions**: `U (P(B) x) = 1_{a ∈ B} U x`.
+-/
 theorem coeFn_spectralProjection (x : H) {B : Set ℝ} (hB : MeasurableSet B) :
     U ((P) B x) =ᵐ[ν] (a ⁻¹' B).indicator (U x) := by
   have hBa := ha hB

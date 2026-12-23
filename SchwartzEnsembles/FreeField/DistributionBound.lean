@@ -12,13 +12,14 @@ public import SchwartzEnsembles.FreeField.OneBody
 # The bound of `a(T)` by a one-particle observable
 
 The estimate behind Eq. (29) of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`), for a general continuous functional `T` on the one-particle states and
-a general one-particle operator `b`:
+(`book-problems/QF1/QF1.tex`), for a general continuous functional `T` on the one-particle states
+and a general one-particle operator `b`:
 
-if `|T(f)|² ≤ K ⟨f, b f⟩` for all `f`, then `|E[a(T)|ρ]|² ≤ K E[dΓ(b)|ρ]` for every ensemble `ρ` over `V`.
+if `|T(f)|² ≤ K ⟨f, b f⟩` for all `f`, then `|E[a(T)|ρ]|² ≤ K E[dΓ(b)|ρ]` for every ensemble `ρ`
+over `V`.
 
-This follows from `⟨ψ, dΓ(b) ψ⟩ = ∑ₙ ⟨ψ_n, b ψ_n⟩`, where `ψ_n` is the fibre of `ψ` over the occupation
-numbers `n`, and `‖a(T) ψ‖² = ∑ₙ |T(ψ_n)|²`.
+This follows from `⟨ψ, dΓ(b) ψ⟩ = ∑ₙ ⟨ψ_n, b ψ_n⟩`, where `ψ_n` is the fibre of `ψ` over the
+occupation numbers `n`, and `‖a(T) ψ‖² = ∑ₙ |T(ψ_n)|²`.
 
 ## Main results
 
@@ -169,7 +170,8 @@ theorem norm_apply_meanState_sq_le (hb : IsBoundedOneBody b)
   set z := T (meanState ρ)
   have hterm : ∀ (t : ℝ) (i : κ), 2 * t * (p i * (conj z *
       ⟪incl h (v i), incl h (annihilationDist T hT (v i))⟫_ℂ).re) ≤
-        t ^ 2 * ‖z‖ ^ 2 * p i + K * ((p i : ℂ) * ⟪incl h (v i), (incl h ∘ₗ dGamma b hb) (v i)⟫_ℂ).re :=
+        t ^ 2 * ‖z‖ ^ 2 * p i +
+          K * ((p i : ℂ) * ⟪incl h (v i), (incl h ∘ₗ dGamma b hb) (v i)⟫_ℂ).re :=
     fun t i => by
       have h4 := norm_annihilationDist_sq_le_dGamma hT hb hK (v i)
       have h5 : (conj z * ⟪incl h (v i), incl h (annihilationDist T hT (v i))⟫_ℂ).re ≤

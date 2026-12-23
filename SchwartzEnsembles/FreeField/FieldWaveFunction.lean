@@ -22,13 +22,14 @@ Let `μ` be the probability distribution on the configurations `y = (yⱼ)` for 
 independent and normally distributed with mean `0` and variance `ħ/2`. For `μ`-almost all `y` the
 eigenstate `ev_y` of all fields `Φⱼ` exists on the white noise space `V_G`, and
 
-`⟨ψ, ψ'⟩ = ∫ conj (ev_y(ψ)) ev_y(ψ') μ(dy)`   for `ψ, ψ' ∈ V_G`   (Eq. (27)).
+`⟨ψ, ψ'⟩ = ∫ conj (ev_y(ψ)) ev_y(ψ') μ(dy)`   for `ψ, ψ' ∈ V_G`   (Eq. (25)).
 
 So `ψ ↦ (y ↦ ev_y(ψ))` extends to an isometry `U` of the Hilbert space into `L²(μ)`. It turns the
 closure of `Φⱼ` into the multiplication by `yⱼ`, and the spectral projections `Pⱼ(B)` of the closure
 into the multiplication by the indicator function of `yⱼ ∈ B`. So the probability that the values of
-finitely many fields `Φⱼ` in the state `ψ` are in given Borel sets is the integral of `|ev_y(ψ)|²` for
-`μ` over the configurations `y` with these values. For the vacuum this is the measure `μ` itself.
+finitely many fields `Φⱼ` in the state `ψ` are in given Borel sets is the integral of `|ev_y(ψ)|²`
+for `μ` over the configurations `y` with these values. For the vacuum this is the measure `μ`
+itself.
 
 ## Main definitions
 
@@ -40,7 +41,7 @@ finitely many fields `Φⱼ` in the state `ψ` are in given Borel sets is the in
 * `ae_isTempered`: `ev_y` exists for `μ`-almost all `y`;
 * `orthonormal_hermiteLp`: the functions `y ↦ ev_y(|n⟩)` are orthonormal;
 * `waveFunction_inclG`: `U ψ` is the function `y ↦ ev_y(ψ)`;
-* `inner_eq_integral_fieldEigenstate`: **Eq. (27)**;
+* `inner_eq_integral_fieldEigenstate`: **Eq. (25)**;
 * `waveFunction_mem_graph`: `U` turns the closure of `Φⱼ` into the multiplication by `yⱼ`;
 * `enorm_sq_projections_eq`: **the probability distribution of the values of the fields**;
 * `diagonalMeasure_field_eq`: the distribution of the values of one field;
@@ -65,8 +66,8 @@ variable {ι : Type u} {ħ : ℝ}
 /-! ### The distribution of the values in the vacuum -/
 
 variable (ι ħ) in
-/-- **The measure `μ`** on the configurations: the `yⱼ` are independent and normally distributed with
-mean `0` and variance `ħ/2`. -/
+/-- **The measure `μ`** on the configurations: the `yⱼ` are independent and normally distributed
+with mean `0` and variance `ħ/2`. -/
 def vacuumMeasure : Measure (ι → ℝ) :=
   Measure.infinitePi fun _ => gaussianReal 0 (ħ / 2).toNNReal
 
@@ -266,7 +267,8 @@ theorem orthonormal_hermiteLp (hħ : 0 < ħ) :
     exact h4.symm
   rw [h1, h2]
   simp only [h3]
-  rw [Finset.prod_coe_sort s fun j => if m j = n j then (1 : ℂ) else 0, Finset.prod_ite_zero, Finset.prod_const_one]
+  rw [Finset.prod_coe_sort s fun j => if m j = n j then (1 : ℂ) else 0, Finset.prod_ite_zero,
+    Finset.prod_const_one]
   refine if_congr ⟨fun h => Finsupp.ext fun j => ?_, fun h j _ => by rw [h]⟩ rfl rfl
   by_cases hj : j ∈ s
   · exact h j hj
@@ -315,7 +317,7 @@ theorem waveFunction_inclG (ψ : WhiteNoiseSpace h) :
   rw [h5]
   exact Finset.sum_congr rfl fun n _ => by rw [h4, mul_comm]; rfl
 
-/-- **Eq. (27)**: `⟨ψ, ψ'⟩ = ∫ conj (ev_y(ψ)) ev_y(ψ') μ(dy)`. -/
+/-- **Eq. (25)**: `⟨ψ, ψ'⟩ = ∫ conj (ev_y(ψ)) ev_y(ψ') μ(dy)`. -/
 theorem inner_eq_integral_fieldEigenstate (hħ : 0 < ħ) (ψ φ : WhiteNoiseSpace h) :
     ⟪inclG h ψ, inclG h φ⟫_ℂ =
       ∫ y, conj (fieldEigenstate h ħ y ψ) * fieldEigenstate h ħ y φ ∂vacuumMeasure ι ħ := by
@@ -350,8 +352,8 @@ theorem waveFunction_mem_graph (j : ι) (x z : ℓ²(ι →₀ ℕ, ℂ))
 /-! ### The probability distribution of the values of the fields -/
 
 variable (h) in
-/-- The spectral projection `Pⱼ(B)` of the closure of `Φⱼ`: the probability that the value of `Φⱼ` is
-in `B` is `‖Pⱼ(B) ψ‖²`. -/
+/-- The spectral projection `Pⱼ(B)` of the closure of `Φⱼ`: the probability that the value of `Φⱼ`
+is in `B` is `‖Pⱼ(B) ψ‖²`. -/
 def fieldProjection (ħ : ℝ) (j : ι) (B : Set ℝ) (x : ℓ²(ι →₀ ℕ, ℂ)) : ℓ²(ι →₀ ℕ, ℂ) :=
   cayleyRealSpectralMeasure _ (isSelfAdjoint_fieldG (h := h) (ħ := ħ) (mode h j)) B x
 
@@ -385,7 +387,8 @@ theorem waveFunction_fieldProjections {l : List (ι × Set ℝ)} (hl : ∀ p ∈
       by_cases hq : ∀ q ∈ l, y q.1 ∈ q.2
       · rw [Set.indicator_of_mem (s := {y : ι → ℝ | ∀ q ∈ l, y q.1 ∈ q.2}) hq, Set.indicator_of_mem]
         simpa [hp] using hq
-      · rw [Set.indicator_of_notMem (s := {y : ι → ℝ | ∀ q ∈ l, y q.1 ∈ q.2}) hq, Set.indicator_of_notMem]
+      · rw [Set.indicator_of_notMem (s := {y : ι → ℝ | ∀ q ∈ l, y q.1 ∈ q.2}) hq,
+          Set.indicator_of_notMem]
         simpa [hp] using hq
     · rw [Set.indicator_of_notMem (s := {y : ι → ℝ | y p.1 ∈ p.2}) hp, Set.indicator_of_notMem]
       simp [hp]
@@ -413,8 +416,9 @@ theorem enorm_sq_projections_eq_waveFunction {l : List (ι × Set ℝ)}
   · rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, eNorm_zero, zero_pow two_ne_zero]
 
 /-- **Theorem 21 (6): the probability distribution of the values of the fields** in the state
-`ψ ∈ V_G` is `|ev_y(ψ)|² μ(dy)`: the probability that the values of `Φ_{j₁}, …, Φ_{jₖ}` are in the Borel
-sets `B₁, …, Bₖ` is the integral of `|ev_y(ψ)|²` over the `y` with `y_{j₁} ∈ B₁, …, y_{jₖ} ∈ Bₖ`. -/
+`ψ ∈ V_G` is `|ev_y(ψ)|² μ(dy)`: the probability that the values of `Φ_{j₁}, …, Φ_{jₖ}` are in the
+Borel sets `B₁, …, Bₖ` is the integral of `|ev_y(ψ)|²` over the `y` with
+`y_{j₁} ∈ B₁, …, y_{jₖ} ∈ Bₖ`. -/
 theorem enorm_sq_projections_eq (hħ : 0 < ħ) {l : List (ι × Set ℝ)}
     (hl : ∀ p ∈ l, MeasurableSet p.2) (ψ : WhiteNoiseSpace h) :
     ‖fieldProjections h ħ l (inclG h ψ)‖ₑ ^ 2 =
@@ -424,8 +428,8 @@ theorem enorm_sq_projections_eq (hħ : 0 < ħ) {l : List (ι × Set ℝ)}
   filter_upwards [waveFunction_inclG hħ ψ] with y h1
   rw [h1]
 
-/-- **In the vacuum the values have the distribution `μ`**: the field values `yⱼ` are independent and
-normally distributed with mean `0` and variance `ħ/2`. -/
+/-- **In the vacuum the values have the distribution `μ`**: the field values `yⱼ` are independent
+and normally distributed with mean `0` and variance `ħ/2`. -/
 theorem enorm_sq_projections_vacuum (hħ : 0 < ħ) {l : List (ι × Set ℝ)}
     (hl : ∀ p ∈ l, MeasurableSet p.2) :
     ‖fieldProjections h ħ l (inclG h (basisState _ 0))‖ₑ ^ 2 =
@@ -439,7 +443,8 @@ theorem enorm_sq_projections_vacuum (hħ : 0 < ħ) {l : List (ι × Set ℝ)}
 theorem diagonalMeasure_field_eq (hħ : 0 < ħ) (j : ι) (ψ : WhiteNoiseSpace h) :
     (cayleyRealSpectralMeasure _
         (isSelfAdjoint_fieldG (h := h) (ħ := ħ) (mode h j))).diagonalMeasure (inclG h ψ) =
-      ((vacuumMeasure ι ħ).withDensity fun y => ‖fieldEigenstate h ħ y ψ‖ₑ ^ 2).map fun y => y j := by
+      ((vacuumMeasure ι ħ).withDensity fun y => ‖fieldEigenstate h ħ y ψ‖ₑ ^ 2).map
+        fun y => y j := by
   rw [diagonalMeasure_eq_map (measurable_pi_apply j) (isSelfAdjoint_fieldG _) (waveFunction hħ)
     (waveFunction_mem_graph hħ j)]
   congr 1

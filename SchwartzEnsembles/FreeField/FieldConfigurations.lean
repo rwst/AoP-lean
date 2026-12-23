@@ -14,15 +14,15 @@ public import SchwartzEnsembles.FreeField.FixedTime
 Theorem 21 (5) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for the oscillator in `ℝ³` and a mass `m ≠ 0`.
 
-Let `y` be real numbers with `∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p`, and `ev_y` the joint eigenstate of all
-fields `Φⱼ` with the values `yⱼ` on the white noise space. For real `g ∈ 𝓢(ℝ³)` it is an eigenstate of
-the field at a fixed time,
+Let `y` be real numbers with `∑ⱼ yⱼ² hⱼ^{-2p} < ∞` for some `p`, and `ev_y` the joint eigenstate of
+all fields `Φⱼ` with the values `yⱼ` on the white noise space. For real `g ∈ 𝓢(ℝ³)` it is an
+eigenstate of the field at a fixed time,
 
 `ev_y(φ(g) ψ) = φ_c(g) ev_y(ψ)` with `φ_c(g) = y(ω^{-1/2} g)`.
 
 `φ_c` is a real tempered distribution, and every real tempered distribution is obtained from exactly
-one `y`, with `yⱼ = φ_c(ω^{1/2} eⱼ)`. So the joint eigenstates of the field belong to the real tempered
-distributions, the configurations of the field.
+one `y`, with `yⱼ = φ_c(ω^{1/2} eⱼ)`. So the joint eigenstates of the field belong to the real
+tempered distributions, the configurations of the field.
 
 ## Main definitions
 
@@ -252,8 +252,8 @@ lemma eq_of_configuration {y : (Fin 3 → ℕ) → ℝ} (hy : IsTempered modeVal
   rw [← h1, tsum_eq_single j fun k hk => by rw [coeff_basisState]; simp [hk], coeff_basisState]
   simp
 
-/-- **Theorem 21 (5)**: the eigenstate `ev_y` has a configuration, a unique real tempered distribution
-`φ_c` with `ev_y(φ(g) ψ) = φ_c(g) ev_y(ψ)` for all real `g` and all `ψ`. -/
+/-- **Theorem 21 (5)**: the eigenstate `ev_y` has a configuration, a unique real tempered
+distribution `φ_c` with `ev_y(φ(g) ψ) = φ_c(g) ev_y(ψ)` for all real `g` and all `ψ`. -/
 theorem existsUnique_configuration {y : (Fin 3 → ℕ) → ℝ} (hy : IsTempered modeValue y) :
     ∃! T : 𝓢(EuclideanSpace ℝ (Fin 3), ℂ) →L[ℂ] ℂ, IsRealDistribution T ∧
       ∀ g : 𝓢₃, (∀ x, conj (g x) = g x) → ∀ ψ, fieldEigenstate modeValue ħ y

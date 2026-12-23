@@ -17,12 +17,12 @@ public import SchwartzEnsembles.FreeField.FieldDynamics
 Proposition 25 (2) and (3) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for `m > 0`.
 
-In the quantum theory only the averages `φ(g) = ∫ g(x) φ(x) d³x` of the field over space are operators.
-The value `φ(x)` at a point is a statistical quantity: every ensemble `ρ` over `V` has an average
-`φ_ρ(x)` of the field at `x`.
+In the quantum theory only the averages `φ(g) = ∫ g(x) φ(x) d³x` of the field over space are
+operators. The value `φ(x)` at a point is a statistical quantity: every ensemble `ρ` over `V` has an
+average `φ_ρ(x)` of the field at `x`.
 
-**The classical field of an ensemble.** `φ_ρ` is a real Schwartz function: it is smooth, and it and all
-its derivatives fall off faster than every power of the distance. For real `g`,
+**The classical field of an ensemble.** `φ_ρ` is a real Schwartz function: it is smooth, and it and
+all its derivatives fall off faster than every power of the distance. For real `g`,
 `E[φ(g)|ρ] = ∫ g(x) φ_ρ(x) d³x`. And `ρ ↦ φ_ρ(x)` respects mixing and is continuous.
 
 **The bound.** `|φ_ρ(x)| ≤ E[dΓ((ħω)³)|ρ]^{1/2} / √(4π ħ m c⁵)`   (Eq. (29)).
@@ -31,8 +31,8 @@ its derivatives fall off faster than every power of the distance. For real `g`,
 this mean on every ensemble over `V`, then their mean square is infinite on every ensemble over `V`,
 also in the vacuum.
 
-The functional behind `φ(x)` is `T(f) = (ω^{-1/2} f)(x)`, on the functions `f ∈ 𝓢(ℝ³)`. In terms of the
-momentum it is `(2πħ)^{-3/2} ∫ e^{ip·x/ħ} ω(p)^{-1/2} f̂(p) d³p`, and `∑ⱼ |T(eⱼ)|² = ∞` because
+The functional behind `φ(x)` is `T(f) = (ω^{-1/2} f)(x)`, on the functions `f ∈ 𝓢(ℝ³)`. In terms of
+the momentum it is `(2πħ)^{-3/2} ∫ e^{ip·x/ħ} ω(p)^{-1/2} f̂(p) d³p`, and `∑ⱼ |T(eⱼ)|² = ∞` because
 `∫ d³p/ω(p) = ∞`.
 
 ## Main definitions
@@ -165,8 +165,8 @@ lemma frequency_le {R : ℝ} {p : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ ≤ 
   have h3 : (|m| * c ^ 2) ^ 2 = m ^ 2 * c ^ 4 := by rw [mul_pow, sq_abs]; ring
   nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg c)]
 
-/-- **`∑ⱼ |T(eⱼ)|² = ∞`** for the functional `T(f) = (ω^{-1/2} f)(x)`: the vector that belongs to the
-field at a point is not in the Hilbert space. -/
+/-- **`∑ⱼ |T(eⱼ)|² = ∞`** for the functional `T(f) = (ω^{-1/2} f)(x)`: the vector that belongs to
+the field at a point is not in the Hilbert space. -/
 theorem tsum_pointFunctional_mode (x : EuclideanSpace ℝ (Fin 3)) :
     ∑' j, ‖pointFunctional c m ħ x (mode modeValue j)‖ₑ ^ 2 = ⊤ := by
   by_contra hfin
@@ -263,7 +263,8 @@ theorem tsum_pointFunctional_mode (x : EuclideanSpace ℝ (Fin 3)) :
         rw [setIntegral_const, volume_real_ball (by positivity), smul_eq_mul, mul_one, hv]
         ring
       rw [h6]
-      refine setIntegral_mono_on ((b.continuous.pow 2).integrable_of_hasCompactSupport ?_).integrableOn
+      refine setIntegral_mono_on
+        ((b.continuous.pow 2).integrable_of_hasCompactSupport ?_).integrableOn
         (integrableOn_const measure_ball_lt_top.ne) measurableSet_ball fun p _ => ?_
       · exact b.hasCompactSupport.comp_left (g := fun t : ℝ => t ^ 2) (by simp)
       · exact pow_le_one₀ b.nonneg b.le_one
@@ -411,7 +412,8 @@ variable (ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ))
 
 variable (c m) in
 /-- **The classical field `φ_ρ` of an ensemble `ρ` over `V`**: a real Schwartz function of the
-position. It is `√(2ħ) Re ω^{-1/2} f` for the one-particle state `f` with the amplitudes `E[aⱼ|ρ]`. -/
+position. It is `√(2ħ) Re ω^{-1/2} f` for the one-particle state `f` with the amplitudes `E[aⱼ|ρ]`.
+-/
 def classicalField : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ) :=
   √(2 * ħ) • postcompCLM reCLM (omegaPos c m ħ (-(1 / 2)) (oneParticleEquiv.symm (meanState ρ)))
 
@@ -434,7 +436,8 @@ theorem respectsMixing_classicalField (x : EuclideanSpace ℝ (Fin 3)) : Respect
 
 /-- **Proposition 25 (2)**: `ρ ↦ φ_ρ(x)` is continuous on the ensembles over `V`. -/
 theorem continuous_classicalField (x : EuclideanSpace ℝ (Fin 3)) :
-    Continuous fun ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ) => classicalField c m ρ x :=
+    Continuous fun ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ) =>
+      classicalField c m ρ x :=
   continuous_fieldQuantity (continuous_pointFunctional x)
 
 section Mass
@@ -503,8 +506,8 @@ theorem abs_classicalField_le (hm : 0 < m) (x : EuclideanSpace ℝ (Fin 3)) :
   field_simp
   ring
 
-/-- **Proposition 25 (3)**: there is no observable `A` on `V` with `φ_ρ(x) = E[A|ρ]` for all ensembles
-`ρ` over `V`. -/
+/-- **Proposition 25 (3)**: there is no observable `A` on `V` with `φ_ρ(x) = E[A|ρ]` for all
+ensembles `ρ` over `V`. -/
 theorem not_isObservable_classicalField (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin 3)) :
     ¬ ∃ A : FockSpace modeValue →ₗ[ℂ] ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ), IsObservable (incl modeValue) A ∧
       ∀ ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ),
@@ -512,8 +515,8 @@ theorem not_isObservable_classicalField (hm : m ≠ 0) (x : EuclideanSpace ℝ (
   not_isObservable_fieldQuantity (continuous_pointFunctional x) hħ
     (tsum_pointFunctional_mode hc hm hħ x)
 
-/-- **Proposition 25 (3), infinite spread**: if the outcomes of a measurement have the mean `φ_ρ(x)` on
-every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
+/-- **Proposition 25 (3), infinite spread**: if the outcomes of a measurement have the mean `φ_ρ(x)`
+on every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
 theorem lintegral_classicalField_eq_top (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin 3))
     {μ : Ensembles (incl modeValue) (fieldObs modeValue ħ) → Measure ℝ} (hμ : IsRandomVariable μ)
     (hmean : ∀ ρ, Integrable (fun y => y) (μ ρ) ∧ classicalField c m ρ x = ∫ y, y ∂μ ρ) :

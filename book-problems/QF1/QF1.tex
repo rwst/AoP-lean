@@ -105,15 +105,15 @@ $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the ob
 \item \emph{Time and frames.} For $m>0$ the time evolution, all changes of the inertial frame and the field translations by Schwartz functions map $V$ onto $V$ and $V_G$ onto $V_G$. This is the subject of the note \cite{QF1op1}.
 \item \emph{Wightman's domain.} The states obtained from the vacuum by polynomials of the averaged fields form a common dense subspace of $V$, of $V_G$ and of the space $V_H$ of the states on which all powers of the energy are finite. Which of them is the completion depends on
   the observable that is added to the fields. $V_H$ does not have finite entropy (Propositions~\ref{prop:VH} and~\ref{prop:wightman}).
-\item \emph{The field at a point} is a statistical quantity in the sense of the book: its average is finite, continuous in the ensemble and smooth in the point. It is not an observable. Every measurement with this average has an infinite spread on every ensemble
+\item \emph{The field at a point} is a statistical quantity in the sense of the book: its average is finite, continuous in the ensemble, and as a function of the point smooth and rapidly decreasing. It is not an observable. Every measurement with this average has an infinite spread on every ensemble
   (Proposition~\ref{prop:point}).
 \end{enumerate}
 Formulas marked \chk{} were verified with the script \texttt{QF1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is
 cited.
 
 \paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:far} to Proposition~\ref{prop:alone}, Proposition~\ref{prop:V}, Theorem~\ref{thm:entropy}(1) to~(3), Theorem~\ref{thm:second}, Corollary~\ref{cor:ensembles}, Lemma~\ref{lem:dG} to
-Proposition~\ref{prop:VG}(3), Theorem~\ref{thm:power}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. That the states with $n$ particles are the symmetric functions in $\Sch(\R^{3n})$ is not part of it. Proved by hand only are
-Remark~\ref{rem:energy}, Proposition~\ref{prop:intrinsic}, Theorem~\ref{thm:entropy}(4), Proposition~\ref{prop:VG}(4), Theorem~\ref{thm:eigenfields} and section~\ref{sec:qft}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
+Proposition~\ref{prop:VG}(3), Theorems~\ref{thm:power} and~\ref{thm:eigenfields}, Proposition~\ref{prop:point}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. That the states with $n$ particles are the symmetric functions in $\Sch(\R^{3n})$ is not part of it. Proved by hand only are
+Remark~\ref{rem:energy}, Proposition~\ref{prop:intrinsic}, Theorem~\ref{thm:entropy}(4), Proposition~\ref{prop:VG}(4), and section~\ref{sec:qft} without Proposition~\ref{prop:point}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
 
 \paragraph{What is known.} The space $V$ is not new. It is the largest space of test vectors over the Schwartz space of Kristensen, Mejlbo and Poulsen \cite[Thms.~3.32,
 3.41]{KMP1}, who treat one dimension, and in the language of Baez, Segal and Zhou the space of regular vectors of the second quantization of a
@@ -909,7 +909,7 @@ Let $m>0$.
 \[
 \varphi_\rho(\x)=\sqrt{2\hbar}\;\mathrm{Re}\sum_ip_i\bk{\psi_i}{a(\zeta_\x)\psi_i} .
 \]
-This is a statistical quantity on $\Dens(V)$ for every $\x$. It is a smooth function of $\x$, bounded together with all its derivatives, and $E[\varphi(g)|\rho]=\int g(\x)\,\varphi_\rho(\x)\,d^3x$ for real $g\in\Sch$. Moreover
+This is a statistical quantity on $\Dens(V)$ for every $\x$. As a function of $\x$ it is in $\Sch$, and $E[\varphi(g)|\rho]=\int g(\x)\,\varphi_\rho(\x)\,d^3x$ for real $g\in\Sch$. Moreover
 \begin{equation}\label{eq:pointbound}
 |\varphi_\rho(\x)|\le\frac{E\big[\dG\big((\hbar\omega)^3\big)\big|\rho\big]^{1/2}}{\sqrt{4\pi\hbar\,mc^5}}\qquad\chk .
 \end{equation}
@@ -924,13 +924,22 @@ This is a statistical quantity on $\Dens(V)$ for every $\x$. It is a smooth func
 \]
 and $\dG(h^{2k})\le D^{2k}$ by \eqref{eq:noD}. Since $D^ra_j\psi=a_j(D-h_j)^r\psi$ and $0\le D-h_j\le D$ on the states with a particle in the mode $j$, we have $\|D^ra_j\psi\|\le\|a_jD^r\psi\|$. So the same estimate with $D^r\psi$ in place of $\psi$ shows that the series converges in $V$.
 
-(2) Let $k\ge1$ be such that $\|h^{-k}\zeta_\x\|$ is finite. By (1), $|\varphi_\rho(\x)|\le\sqrt{2\hbar}\,\|h^{-k}\zeta_\x\|\sum_ip_i\|\psi_i\|\,\|D^k\psi_i\|$, which is at most a multiple of $1+E[D^{2k}|\rho]$. Also by (1) the operator $B=a(\zeta_\x)(1+D)^{-k}$ is bounded, and $(1+D)^k\rho$ has a finite trace norm, so $\sum_ip_i\bk{\psi_i}{a(\zeta_\x)\psi_i}=\tr\big(B\,(1+D)^k\rho\big)$ does not depend on how $\rho$ is written as a mixture. So the map $\rho\mapsto\varphi_\rho(\x)$ is well defined and respects mixing, and it is a statistical quantity by \cite[Thm.~2]{QM3op2}. The estimate in (1) holds also for the multiplication operator $b=(\hbar\omega)^s$ in place of $h^k$:
+(2) Let $\|\psi_i\|=1$. The averages $E[a_j|\rho]=\sum_ip_i\bk{\psi_i}{a_j\psi_i}$ do not depend on how $\rho$ is written as a mixture, since $a_j$ is a combination of $\Phi_j$ and $\Pi_j$. By the Cauchy--Schwarz inequality $|E[a_j|\rho]|^2\le\sum_ip_i\|a_j\psi_i\|^2$, so
+\[
+\sum_jh_j^{2k}\,\big|E[a_j|\rho]\big|^2\le E\big[\dG(h^{2k})\big|\rho\big]\le E[D^{2k}|\rho]<\infty\qquad\text{for all }k\ge1 .
+\]
+Hence $f_\rho=\sum_jE[a_j|\rho]\,e_j$ is in $\Sch$. By the estimate in (1) the sums over $i$ and $j$ can be exchanged, which gives $\sum_ip_i\bk{\psi_i}{a(\zeta)\psi_i}=\sum_j\overline{\zeta_j}\,E[a_j|\rho]$ for every $\zeta$ in (1). For $\zeta=\zeta_\x$ we have $\overline{\zeta_j}=(\omega^{-1/2}e_j)(\x)$, and the sum is the value of $\omega^{-1/2}f_\rho$ at $\x$. So
+\begin{equation}\label{eq:frho}
+\varphi_\rho=\sqrt{2\hbar}\;\mathrm{Re}\,\omega^{-1/2}f_\rho ,\qquad f_\rho=\sum_jE[a_j|\rho]\,e_j ,
+\end{equation}
+and this is in $\Sch$, because $\omega^{-1/2}$ maps $\Sch$ to $\Sch$ for $m>0$. In the same way $E[\varphi(g)|\rho]=\sqrt{2\hbar}\,\mathrm{Re}\bk{\omega^{-1/2}g}{f_\rho}=\int g(\x)\,\varphi_\rho(\x)\,d^3x$ for real $g$. The map $\rho\mapsto\varphi_\rho(\x)$ respects mixing. For some $k\ge1$ the norm $\|h^{-k}\zeta_\x\|$ is finite, and by (1) $|\varphi_\rho(\x)|\le\sqrt{2\hbar}\,\|h^{-k}\zeta_\x\|\,E[D^{2k}|\rho]^{1/2}$. So it is a statistical quantity by \cite[Thm.~2]{QM3op2}.
+
+For \eqref{eq:pointbound} we use that the estimate in (1) holds also for the multiplication operator $b=(\hbar\omega)^s$ in place of $h^k$:
 $\|a(\zeta)\psi\|\le\|b^{-1}\zeta\|\,\bk\psi{\dG(b^2)\psi}^{1/2}$. For $s=\frac32$
 \[
 \|(\hbar\omega)^{-3/2}\zeta_\x\|^2=\frac\hbar{(2\pi\hbar)^3}\int\frac{d^3p}{(c^2\p^2+m^2c^4)^2}=\frac\hbar{(2\pi\hbar)^3}\,\frac{\pi^2}{mc^5}=\frac1{8\pi\hbar^2mc^5}\qquad\chk .
 \]
-With $\sum_ip_i\|\psi_i\|\,\|a(\zeta_\x)\psi_i\|\le(\sum_ip_i\|a(\zeta_\x)\psi_i\|^2)^{1/2}$ this gives \eqref{eq:pointbound}. The coherent states of $f=(\hbar\omega)^{-3}\zeta_\x$, cut off smoothly at large momenta so that they are in $V$, come arbitrarily close to equality \chk. A derivative with respect to $\x$ multiplies $\hat\zeta_\x$ by a component of $\p/\imath\hbar$. For large $s$ the norm $\|(\hbar\omega)^{-s}\zeta_\x\|$ stays finite with any number of such factors and does not depend on $\x$, and the difference quotients converge in it.
-So $\varphi_\rho$ is smooth and its derivatives are bounded. Finally $\int g(\x)\,\zeta_\x\,d^3x=\omega^{-1/2}g$, and $\varphi(g)=\Phi(\omega^{-1/2}g)$.
+With $\sum_ip_i\|a(\zeta_\x)\psi_i\|\le(\sum_ip_i\|a(\zeta_\x)\psi_i\|^2)^{1/2}$ this gives \eqref{eq:pointbound}. The coherent states of $f=(\hbar\omega)^{-3}\zeta_\x$, cut off smoothly at large momenta so that they are in $V$, come arbitrarily close to equality \chk.
 
 (3) Suppose that for some $\psi\neq0$ in $V$ there is a number $c$ with
 \[
@@ -943,7 +952,7 @@ By \cite[Thm.~8]{QM3op2} a statistical quantity is given by an observable on $V$
 ensemble that contains such a state.
 \end{proof}
 
-\paragraph{Meaning.} $\varphi_\rho(\x)$ is the classical field that belongs to the ensemble. It has a value at every point, and this value can be verified to every finite precision. What does not exist is a measurement of the value with a finite spread. This is stronger than for the density of positions at a point \cite[Prop.~10]{QM3op2}, where the spread is infinite only if the density is not zero. Here it is infinite also in the
+\paragraph{Meaning.} $\varphi_\rho(\x)$ is the classical field that belongs to the ensemble. It has a value at every point, it falls off faster than every power of $|\x|$, since the positions of the particles have finite moments, and this value can be verified to every finite precision. What does not exist is a measurement of the value with a finite spread. This is stronger than for the density of positions at a point \cite[Prop.~10]{QM3op2}, where the spread is infinite only if the density is not zero. Here it is infinite also in the
 vacuum, where $\varphi_\rho=0$.
 
 An apparatus of the size $\epsilon$ shows the same. Let $g_\epsilon$ be the normalized Gaussian weight with the width $\epsilon$ around $\x$. The mean of $\varphi(g_\epsilon)$ differs from $\varphi_\rho(\x)$ by about $\frac{\epsilon^2}2\nabla^2\varphi_\rho(\x)$. In the vacuum its mean square is

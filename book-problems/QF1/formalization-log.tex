@@ -38,18 +38,19 @@ This log records which statements of the notes \emph{The free massive scalar fie
 formalization says about them.
 
 Of QF1 it covers: the fields alone do not give finite entropy; the space $V$ and its fields; the entropy and the ensemble space; the
-energy and the fields at a fixed time; the failure of the count condition for $V$, and the white noise space $V_G$, which satisfies it.
+energy and the fields at a fixed time; the failure of the count condition for $V$, and the white noise space $V_G$, which satisfies it; the
+eigenstates of the field and the wave function over the field configurations; the field at a point.
 Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
 $V_G$; the time evolution and the changes of the inertial frame; the field translations. Section~\ref{sec:not} lists what is not
-formalized. The largest items are the eigenstates of the field (QF1, Theorem~21) and the comparison with quantum field theory (QF1,
-section~8).
+formalized. The largest item is the comparison with Wightman's domain and with the space of the energy (QF1, section~8 without the
+field at a point).
 
 \section*{Setup}
 
 \begin{itemize}
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit \texttt{a1fe45e} of the fork
-  \texttt{rwst/physlib}) for trace-class operators and the Lorentz group; TauCeti (commit \texttt{c1cbf6a}) for the Hermite functions
-  and the complex conjugation on the Schwartz space.
+  \texttt{rwst/physlib}) for trace-class operators and the Lorentz group; TauCeti (commit \texttt{c1cbf6a}) for the Hermite functions,
+  the orthogonality of the Hermite polynomials and the complex conjugation on the Schwartz space.
 \item Build: \texttt{lake build SchwartzEnsembles} in the project root.
 \item The main results are checked with \texttt{\#print axioms}. A result is recorded here only if it depends on no axioms beyond
   \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
@@ -73,6 +74,10 @@ File & Content \\
 \lean{WhiteNoise} & QF1, Definition~17, Proposition~18 \\
 \lean{WhiteNoisePower}, \lean{OscillatorWhiteNoise} & QF1, Theorem~19; the numbers for the oscillator in $\R^3$ \\
 \lean{WhiteNoiseStates} & QF1, Examples~12 and~20 \\
+\lean{FieldEigenstates}, \lean{FieldEigenstatesWhiteNoise} & QF1, Theorem~21(1) to~(4) \\
+\lean{FieldConfigurations}, \lean{FieldWaveFunction} & QF1, Theorem~21(5) and~(6) \\
+\lean{DistributionAnnihilation} & QF1, Proposition~25(1) \\
+\lean{DistributionField}, \lean{DistributionBound}, \lean{FieldAtPoint} & QF1, Proposition~25(2) and~(3), first for a general distribution \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -99,7 +104,8 @@ General results on quantum vector spaces are in \lean{SchwartzEnsembles/QuantumV
 \lean{InfiniteTrace} (QF1, Lemma~1 and Theorem~2), \lean{PowerLaw} (QF1, Lemma~15), \lean{ControlledAction} (QF1-op1, Theorem~3),
 \lean{UnitaryGroup} and \lean{EntireVectors} (unitary groups that act on $V$), \lean{Commutator} (the commutator theorem of Nelson),
 \lean{Transport} (unitary equivalence), \lean{SchwartzActions} (operators on the Schwartz space), \lean{AddObservables},
-\lean{SymmetricPolynomials} (further defining observables), \lean{DiagonalSpace}, \lean{DiagonalMoments} and \lean{DiagonalMap} (the space
+\lean{SymmetricPolynomials} (further defining observables), \lean{DiagonalDual} (continuous functionals and their amplitudes),
+\lean{FormQuantity} (statistical quantities given by a sesquilinear form), \lean{DiagonalSpace}, \lean{DiagonalMoments} and \lean{DiagonalMap} (the space
 of the states on which all powers of one diagonal observable are finite).
 
 \paragraph{New general files.} In \lean{ForMathlib/}:
@@ -112,10 +118,14 @@ of the states on which all powers of one diagonal observable are finite).
 \item \lean{Analysis/LocallyConvex/Nuclear}: nuclear spaces, defined by the criterion of Pietsch; Mathlib has no definition;
 \item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords};
 \item \lean{Analysis/Normed/Module/Seminorm/Words}: seminorms of words in a finite set of operators;
-\item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension.
+\item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension;
+\item \lean{RingTheory/Polynomial/Hermite/Normalized}: the polynomials $\chi_n=\mathit{He}_n/\sqrt{n!}$, Mehler's formula for equal arguments,
+  and the bound of $\chi_n(u)^2$.
 \end{itemize}
-In \lean{ForPhyslib/Relativity/}: \lean{Energy} (the energy as a function of the momentum) and \lean{MassShell} (Lorentz transformations
-of the momentum, and their Jacobian $E_{\mathbf q}/E_{\mathbf p}$).
+In \lean{ForPhyslib/}: \lean{Relativity/Energy} (the energy as a function of the momentum), \lean{Relativity/EnergyIntegral}
+($\int d^3p/E_{\mathbf p}^4=\pi^2/mc^5$), \lean{Relativity/MassShell} (Lorentz transformations of the momentum, and their Jacobian
+$E_{\mathbf q}/E_{\mathbf p}$), and \lean{ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMultiplication} (the spectral projections of an operator
+that an isometry turns into a multiplication operator).
 
 \paragraph{The model and the conventions.}
 \begin{itemize}
@@ -240,6 +250,46 @@ Example~20 & \lean{pow_mul_tsum_degree_le}, \lean{not_isEnsemble_thermal}, \lean
 \end{tabularx}
 \end{center}
 
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+Eqs.~(22), (23) & \lean{Polynomial.normHermite}, \lean{Polynomial.mul_normHermite};
+  \lean{Polynomial.hasSum_normHermite_sq_mul_pow}, \lean{Polynomial.normHermite_sq_le} \\
+Theorem~21, eigenstates & \lean{IsJointEigenstate} \\
+Theorem~21(1) & on $V$, \lean{apply_occ_of_isJointEigenstate}, \lean{apply_occ_of_isJointEigenstate_momentum}; on $V_G$,
+  \lean{apply_basisState_of_isJointEigenstateG}, \lean{apply_basisState_of_isJointEigenstate_momentumG} \\
+Theorem~21(2) & \lean{not_exists_isJointEigenstate_modeValue}, \lean{not_exists_isJointEigenstate_momentum_modeValue}; for general
+  $h$, \lean{not_exists_isJointEigenstate_fock} \\
+Theorem~21(3) & \lean{exists_isJointEigenstate_finset}, \lean{exists_isJointEigenstate_momentum_finset} \\
+Theorem~21(4) & \lean{exists_isJointEigenstateG_iff}, \lean{exists_isJointEigenstate_momentumG_iff};
+  $\sum_jf_jy_j$ is a tempered distribution, \lean{isTempered_modeValue_iff}; $\mathrm{ev}_y$, \lean{fieldEigenstate}; Eq.~(24),
+  \lean{norm_fieldEigenstate_le} \\
+Theorem~21(5) & \lean{fieldEigenstate_fieldAtG}, \lean{existsUnique_configuration}, \lean{existsUnique_fieldEigenstate} \\
+Theorem~21(6) & $\mu$, \lean{vacuumMeasure}; \lean{ae_isTempered}; Eq.~(25), \lean{inner_eq_integral_fieldEigenstate}; the distribution of
+  the values, \lean{enorm_sq_projections_eq}, \lean{diagonalMeasure_field_eq}, in the vacuum \lean{enorm_sq_projections_vacuum}; the
+  isometry, \lean{waveFunction}, \lean{waveFunction_inclG}, \lean{waveFunction_mem_graph} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$a(\zeta)$ & \lean{annihilationDist}; for $\zeta\in\Sch$, \lean{annihilationDist_innerFunctional} \\
+Proposition~25(1) & \lean{hasSum_annihilationDist}; Eq.~(28), \lean{enorm_annihilationDist_sq_le}; \lean{continuous_annihilationDist} \\
+Proposition~25(2) & $\varphi_\rho\in\Sch$, \lean{classicalField}; its formula, \lean{hasSum_classicalField}; a statistical quantity,
+  \lean{respectsMixing_classicalField}, \lean{continuous_classicalField}; $E[\varphi(g)|\rho]$, \lean{expectation_fieldAt}; Eq.~(29),
+  \lean{abs_classicalField_le} \\
+$f_\rho$, Eq.~(30) & \lean{meanState}, \lean{expectation_annihilationDist}, \lean{expectation_field} \\
+Proposition~25(3) & \lean{not_isObservable_classicalField}, \lean{lintegral_classicalField_eq_top}; $\|\zeta_{\mathbf x}\|=\infty$,
+  \lean{tsum_pointFunctional_mode} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \subsection*{Differences from the note}
 
 \begin{itemize}
@@ -262,6 +312,21 @@ Example~20 & \lean{pow_mul_tsum_degree_le}, \lean{not_isEnsemble_thermal}, \lean
   \lean{isEnsemble_withPolynomials_iff}$^\dagger$).
 \item \emph{Proposition~18(2).} That both spaces have the same $n$-particle states is stated for the amplitudes: a state with a bounded number
   of particles is in $V_G$ if and only if it is in $V$. $D\le G$ is proved for $h\ge2$; the inclusion $V_G\subseteq V$ holds for $h\ge c>1$.
+\item \emph{Theorem~21(2)} is proved for all $h$ such that for every $M$ there are $M$ modes with $h_j\le KM^q$, for some $K$ and $q$. The proof is that of
+  the note.
+\item \emph{Theorem~21(3)} is proved for all observables whose powers bound the fields (\lean{IsModeField.exists_isJointEigenstate_finset}), and stated
+  for~$V$.
+\item \emph{Theorem~21(4).} The constant in Eq.~(24) is the smallest one (\lean{tsum_hermiteProd_sq}), as in the proof in the note. The modes satisfy
+  $\sum_jh_j^{-p}<\infty$ for some $p$.
+\item \emph{Theorem~21(5)} is stated for the fields $\varphi(g)$ with real $g$. A distribution is real if it is real on real functions.
+\item \emph{Theorem~21(6).} The probability distribution of the values of finitely many fields is given by the product of the spectral projections of their
+  closures, for all lists of modes and Borel sets. The spectral theorem of physlib treats one operator, and the projections of different
+  $\Phi_j$ commute because the isometry turns them into indicator functions.
+\item \emph{Proposition~25.} $\zeta$ is given by the continuous functional $T(f)=\sum_j\overline{\zeta_j}f_j$ on the one-particle states, and
+  $(a(\zeta)\psi)(n)$ is the value of $T$ on the one-particle state with the amplitudes $\sqrt{n_j+1}\,\psi(n+1_j)$. Eq.~(29) is proved with
+  $\langle\psi|\dG(b)\psi\rangle=\sum_n\langle\psi_n|b\psi_n\rangle$ for these states $\psi_n$ (\lean{hasSum_inner_fibre}), and an estimate for one particle.
+  In~(3) that $\|\zeta_{\mathbf x}\|$ is infinite is proved with functions of the momentum that are constant for $|\mathbf p|\le R$. (1) and (3), and that
+  $f_\rho\in\Sch$, are proved for every $\zeta$, with $\sum_j|\zeta_j|^2=\infty$ in~(3).
 \end{itemize}
 
 %======================================================================
@@ -376,7 +441,9 @@ Weyl relations & \lean{weylIso_mul_weylIso} \\
   the change of the basis.
 \item \emph{QF1, examples}: $E[D]$ in a coherent state, the spreads and the normalization of squeezed states, the thermal field in all of space,
   the formula for $H$ in terms of the fields, the case $m=0$.
-\item \emph{QF1, Theorem~21 and section~8}: the eigenstates of the field, $V_H$, Wightman's domain, the field at a point.
+\item \emph{QF1, section~8}: $V_H$ and Wightman's domain (Propositions~22 and~23, Remark~24).
+\item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
+  and on products in normal order.
 \item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), Proposition~6 for more than one particle and for ensembles, and its first bound.
 \item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), the generators in Theorem~8(3) except the energy, the field
   averaged over space and time in Theorem~8(4), and Proposition~9.
@@ -395,6 +462,8 @@ and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following impr
 \item \emph{Proposition~7(5)}: all $\Phi(f)$ and $\Pi(f)$ are generators, not only those of the modes, with a short proof of the commutator theorem on
   $V$. \emph{Proposition~18(3)}: they are generators on $V_G$ too, with the same closures.
 \item \emph{Theorem~19(3)} holds for $c>1$. The note had $c\ge2$.
+\item \emph{Proposition~25(2)}: $\varphi_\rho$ is in $\Sch$, because the averages $E[a_j|\rho]$ are the amplitudes of a state in $\Sch$. The note had that it is
+  smooth and bounded with all derivatives. The new proof does not use the derivatives of $\zeta_{\mathbf x}$.
 \end{itemize}
 
 \paragraph{QF1-op1.}

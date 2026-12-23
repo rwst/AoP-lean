@@ -28,8 +28,9 @@ arguments,
 
 and the bound `χₙ(u)² ≤ 4 √n exp (u²/2)` for `n ≥ 1`, which follows from it.
 
-The proof uses only the recursion. With `F(r) = ∑ₙ χₙ² rⁿ` and `G(r) = ∑ₙ √(n+1) χₙ χₙ₊₁ rⁿ` it gives
-`(1 + r) G = u F` and `(1 - r²) F' = u (1 - r) G + r F`, a linear differential equation for `F`.
+The proof uses only the recursion. With `F(r) = ∑ₙ χₙ² rⁿ` and `G(r) = ∑ₙ √(n+1) χₙ χₙ₊₁ rⁿ` it
+gives `(1 + r) G = u F` and `(1 - r²) F' = u (1 - r) G + r F`, a linear differential equation for
+`F`.
 
 ## Main definitions
 
@@ -173,7 +174,8 @@ lemma summable_normHermite_aux (u : 𝕜) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) 
       exact (mul_le_mul_of_nonneg_right h4 (norm_nonneg _)).trans h5
     have h11 : 0 ≤ ‖u‖ / √((n : ℝ) + 1) * ‖normHermite n u‖ := by positivity
     simp only [m]
-    linarith [h9, h11, add_mul 1 (‖u‖ / √((n : ℝ) + 1)) (‖normHermite n u‖ + ‖normHermite (n + 1) u‖),
+    linarith [h9, h11,
+      add_mul 1 (‖u‖ / √((n : ℝ) + 1)) (‖normHermite n u‖ + ‖normHermite (n + 1) u‖),
       mul_add (‖u‖ / √((n : ℝ) + 1)) ‖normHermite n u‖ ‖normHermite (n + 1) u‖]
   -- the quotient of two terms tends to `r`
   have hlim : Tendsto (fun n : ℕ => (((n : ℝ) + 2) / ((n : ℝ) + 1)) *
@@ -195,7 +197,8 @@ lemma summable_normHermite_aux (u : 𝕜) {r : ℝ} (h0 : 0 ≤ r) (h1 : r < 1) 
   filter_upwards [hlim.eventually (gt_mem_nhds hrs)] with n hn
   have h2 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-  change (((n + 1 : ℕ) : ℝ) + 1) * m (n + 1) ^ 2 * r ^ (n + 1) ≤ s * (((n : ℝ) + 1) * m n ^ 2 * r ^ n)
+  change (((n + 1 : ℕ) : ℝ) + 1) * m (n + 1) ^ 2 * r ^ (n + 1) ≤
+    s * (((n : ℝ) + 1) * m n ^ 2 * r ^ n)
   have h3 := pow_le_pow_left₀ (hm0 _) (hm n) 2
   calc (((n + 1 : ℕ) : ℝ) + 1) * m (n + 1) ^ 2 * r ^ (n + 1)
       ≤ (((n + 1 : ℕ) : ℝ) + 1) * ((1 + ‖u‖ / √((n : ℝ) + 1)) * m n) ^ 2 * r ^ (n + 1) := by
