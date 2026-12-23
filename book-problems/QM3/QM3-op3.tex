@@ -502,6 +502,9 @@ $U(g_j)\rho_jU(g_j)^\dagger$ are bounded, and
 because $U$ is strongly continuous. By (iii) this is convergence in $\tau_V$. The rest is clear.
 \end{proof}
 
+The proof uses the group only for the bound $\|AU(g)v\|\le c(g)\|Cv\|$ and the strong continuity. So the statement holds for all unitary transformations $U(g)$ that map $V$ to $V$, are strongly continuous in $g$, and satisfy such a bound near every $g$, where $g$ can be in any metrizable space. Their generators need not be among the defining observables, and there may be
+infinitely many defining observables \cite[Thm.~3]{QF1op1}.
+
 So a small displacement of the apparatus has a small effect on every average. The axioms alone do not ensure this. In \cite[after Thm.~18]{ES4} there is a topology for a qubit that satisfies the axioms and in which small rotations have large effects.
 
 \section{Orthogonal subspaces}\label{sec:subspaces}
@@ -570,6 +573,7 @@ are known, and they form an orthomodular lattice only if $V$ is a Hilbert space 
 \item \emph{Finer topologies.} $\tau_V$ is the coarsest topology with continuous averages. The axioms admit finer ones, and we know no argument from the assumptions of the book that excludes all of them.
 \item \emph{Time evolution.} The generators of the group in Proposition~\ref{prop:frames} are the defining observables. A Hamiltonian need not map $V$ to $V$. In the ground state of the hydrogen atom, with Bohr radius $a$ and $P^2=P_1^2+P_2^2+P_3^2$, the mean of $P^4$ is $5\hbar^4/a^4$, and the mean of $P^6$ is infinite \chk. So it is not a state of
   $\Sch(\R^3)$. Which $V$ belongs to a given dynamics? A candidate is to take the Hamiltonian as one of the defining observables.
+  This is not always necessary. For the free scalar field with mass $m>0$ the evolution maps $V$ onto $V$, although the energy is not a polynomial of the defining observables \cite[Thm.~5, Remark~7]{QF1op1}. For fields with interaction the question is open.
 \item \emph{Tests.} Which measurements act as processes on $\Dens(V)$? Filters from $\Alg$ and smooth filters do, the projector on $x>0$ does not.
 \item \emph{Submixtures in general.} In $\DS(V)$ every submixture of a convergent mixture converges. Does Definition~\ref{def:mc} imply this in every ensemble space? The proof here uses that $S$ and the $M_A$ are not negative.
 \item \emph{Classical ensembles.} For densities on phase space with finite moments of all orders, the entropy is bounded above by the moments, but not below, because a narrow density costs no energy. So the averages do not determine the entropy \cite[after Thm.~18]{ES4}. Which further
@@ -589,6 +593,8 @@ as they are written, with a real and continuous entropy, and the space embeds in
   \lbl{pm-es-ensembleSpaceCompleteness}, \texttt{book-problems/ES4/ES4.tex} in this repository (2026).
 \bibitem{KKW} M.~Keyl, J.~Kiukas and R.~F.~Werner, \emph{Schwartz operators}, Rev. Math.
   Phys. \textbf{28} (2016) 1630001, arXiv:1503.04086.
+\bibitem{QF1op1} R.~Stephan, \emph{The free massive scalar field: time evolution and changes of frame},
+  \texttt{book-problems/QF1/QF1-op1.tex} in this repository (2026).
 \bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem
   \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3/QM3.tex} in this repository (2026).
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of

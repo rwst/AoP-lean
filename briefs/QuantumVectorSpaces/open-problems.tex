@@ -99,6 +99,15 @@ Research items are not needed to check the brief.
 \item \textbf{Field theories.} \emph{Research.} ``For a field theory, we would expect
   the defining observables to be at least countable''; no field-theory example of a quantum
   vector space is given. (Brief, Sec.~5, ``Number of defining observables''.)
+  \emph{Partial answer} (\lean{book-problems/QF1/QF1.tex}, \lean{book-problems/QF1/QF1-op1.tex}). The free scalar field
+  is an example with countably many defining observables: the field amplitudes and their conjugates in the modes $j = 1, 2, \dots$,
+  the identity, and one observable $D$ that bounds the number, the momenta and the positions of the particles together
+  (\lean{isQuantumVectorSpace_fock}; this and the following names are in \lean{QuantumEnsembles.FreeField}). Without an observable such as $D$, spaces on which the field translations act have
+  ensembles with infinite entropy (\lean{IsFieldSystem.not_entropyCondition}). With $D$ all ensembles have finite entropy
+  (\lean{entropyCondition_modeValue}). For mass $m > 0$ the time evolution, the changes of the inertial frame and the field
+  translations map the space onto itself. A smaller space, known from white noise analysis, has these properties too and
+  also satisfies a power law for the number of states (\lean{isQuantumVectorSpace_whiteNoise}). The notes list what is
+  formalized. Open: which of the two spaces to take, the massless field, the field in a bounded region, and fields with interaction.
 \item \textbf{Which observables generate unitary groups.} \emph{Research.} Since
   symmetric and self-adjoint coincide on $V$, ``not all self-adjoint operators generate a unitary
   transformation'', and ``to understand which ones the integrability of the system must be
