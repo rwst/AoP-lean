@@ -43,7 +43,7 @@ energy and the fields at a fixed time; the failure of the count condition for $V
 eigenstates of the field and the wave function over the field configurations; the space of the energy and Wightman's domain; the field at a point.
 Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
 $V_G$; the time evolution and the changes of the inertial frame, also of the field averaged over space and time; the growth of the mean of
-$D$; the positions, the momenta and $D$ in a moving frame; the field translations; the massless field. Section~\ref{sec:not} lists what is not
+$D$ and of the distances of the particles from a point; the positions, the momenta and $D$ in a moving frame; the field translations; the massless field. Section~\ref{sec:not} lists what is not
 formalized. Of the numbered statements of QF1 these are only parts of the examples, and the theorem that Remark~24 cites.
 
 \section*{Setup}
@@ -105,6 +105,9 @@ File & Content \\
 \lean{FieldDynamics} & QF1, Proposition~14 for the energy; QF1-op1, Theorems~5 and~8 \\
 \lean{EvolutionGrowth} & QF1-op1, Eq.~(4) \\
 \lean{SpreadingBound} & QF1-op1, Proposition~6, the bound for $D$, also for $m=0$ \\
+\lean{DistanceBound} & QF1-op1, Proposition~6, the bound for the distances, also for $m=0$ \\
+\lean{SumOfSquaresMean}, \lean{PositionMean} & the mean of $\dG(\sum_is_i^2)$ in any mixture of states, in $[0,\infty]$; the mean square
+  distances in terms of the functions of the positions \\
 \lean{FieldCovariance} & QF1-op1, Theorem~8(4) \\
 \lean{BoostedParticle}, \lean{MovingFrame} & QF1-op1, Proposition~9, for one particle and for the ensembles \\
 \lean{FieldTranslation}, \lean{FieldTranslationBounds}, \lean{FieldTranslationSeries} & QF1-op1, Theorem~10 \\
@@ -132,7 +135,8 @@ of the states on which all powers of one diagonal observable are finite).
 \item \lean{Combinatorics/Enumerative/FinsuppCount}, \lean{Analysis/SpecificLimits/FinsuppGeometric},
   \lean{Analysis/SpecificLimits/CountPow}: numbers of occupation numbers, products of geometric series, power laws;
 \item \lean{Analysis/LocallyConvex/Nuclear}: nuclear spaces, defined by the criterion of Pietsch; Mathlib has no definition;
-\item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords};
+\item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords}, \lean{HermiteExpansion} (Hermite expansions
+  converge in $\Sch(\R^n)$, and $\sum_\alpha|\bk{(x_i-a)h_\alpha}f|^2=\int|x_i-a|^2|f|^2$ for every square integrable $f$);
 \item \lean{Analysis/Normed/Module/Seminorm/Words}: seminorms of words in a finite set of operators;
 \item \lean{Analysis/MeanInequalities}: $(x+y)^2\le(1+\delta)x^2+(1+\delta^{-1})y^2$, and the converse for the best $\delta$;
 \item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension;
@@ -453,6 +457,9 @@ Theorem~5(1) & \lean{isControlledAction_fieldEvolution}, \lean{isControlledActio
 Theorem~5(2) & \lean{isSelfAdjoint_fieldEnergy}, \lean{hasDerivAt_fieldEvolution}; on $V_G$, \lean{isSelfAdjoint_fieldEnergyG},
   \lean{hasDerivAt_fieldEvolutionG} \\
 Theorem~5(3), without Eq.~(5) & \lean{continuous_fieldEvolution_act}, \lean{continuous_fieldEvolutionG_act} \\
+Proposition~6, $\bar N$ and $P$ & \lean{expectation_numberOp_fieldEvolution}, \lean{expectation_sumMomentumSq_fieldEvolution} \\
+Eq.~(8), first bound & \lean{sqrt_sumPositionSq_fieldEvolution_le}; for one particle, \lean{sqrt_sum_positionOp_evolution_le}; from one
+  particle to the ensembles, \lean{sqrt_expectation_dGamma_gammaEquiv_le} \\
 Eq.~(8), second bound & \lean{energy_fieldEvolution_le}; for one particle, \lean{sqrt_oscillatorMean_evolution_le}; from one particle to the
   ensembles, \lean{energy_gammaEquiv_conj_le} \\
 \bottomrule
@@ -514,8 +521,9 @@ Eq.~(24) & \lean{exists_continuous_of_modeMean_two}, \lean{exists_hasDerivAt_of_
 Proposition~11(1) & \lean{modeMean_two_oneMasslessEvolution_ne_top}, \lean{modeMean_three_oneMasslessEvolution_eq_top} \\
 Proposition~11(2) & \lean{modeMean_one_oneMasslessLorentz_ne_top}, \lean{modeMean_two_oneMasslessLorentz_eq_top} \\
 Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_whiteNoise_masslessEvolution},
-  \lean{not_mapsTo_fock_masslessLorentz}, \lean{not_mapsTo_whiteNoise_masslessLorentz}; the second bound of (8),
-  \lean{energy_masslessEvolution_le} \\
+  \lean{not_mapsTo_fock_masslessLorentz}, \lean{not_mapsTo_whiteNoise_masslessLorentz}; the bounds of (8),
+  \lean{positionMean_masslessEvolution_le} and \lean{energy_masslessEvolution_le} \\
+$X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean{positionMean_eq_tsum_lintegral} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -536,7 +544,14 @@ Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_w
   $v_i/c$ and $\hbar c/E$ are polynomials in these two bounded operators, and counts words in $p_i$ and $x_i$.
 \item \emph{Proposition~6.} The proof does not use the triangle inequality for all particles together. The bound for one particle is written as
   $\langle h\rangle_t\le(1+\delta)\langle h\rangle+(1+\delta^{-1})(ct/\ell)^2\|f\|^2$ for all $\delta>0$. In this form Theorem~2 gives the bound for the
-  field, and the sum over the states of an ensemble keeps it. Lengths are in units of $\ell$.
+  field, and the sum over the states of an ensemble keeps it. Lengths are in units of $\ell$. The bound for the distances is
+  obtained in the same way, with $\dG(b)\ge0$ for $b\ge0$ in place of Theorem~2. It is proved for the distances from any point
+  $\mathbf x_0$, and $P$ is constant also for $\dG((\mathbf p-\mathbf p_0)^2)$.
+\item \emph{Proposition~6 for $m=0$.} The state $\rho_t$ need not be an ensemble over $V$, so $X_t$ is not the average of an observable on $V$.
+  It is defined for every density operator as a number in $[0,\infty]$, by $\bk\psi{\dG(\mathbf x^2)\psi}=\sum_{i,j}\|a(x_ie_j)\psi\|^2$
+  with the modes $e_j$. It is proved that this is $\sum_N\sum_{k\le N}\int|\mathbf x_k|^2|\psi_N|^2$ for every state $\psi$ of the field, with the
+  functions $\psi_N$ of the positions, and the average of $\dG(\mathbf x^2)$ for the ensembles over $V$. The bound is the limit $m\to0$ of the
+  bounds for $m>0$. The note uses the velocity $c\,\mathbf p/|\mathbf p|$ of the massless particle.
 \item \emph{Theorem~8.} The bounds are locally uniform in $(a,\Lambda)$, but the power of $D$ on the right is not controlled. The proof does not
   decompose $\Lambda$ into a boost and rotations.
 \item \emph{Eq.~(10)} is proved for complex $F$ too, as $U\varphi[F]=\varphi[F']U$, and on $V$ also as $U\varphi[F]U^{-1}=\varphi[F']$. The substitution
@@ -569,7 +584,7 @@ Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_w
 \item \emph{QF1, section~8}: the field translations on $V_H$, and that $V_H$ has no eigenstates of all $\Phi_j$ (Table~3).
 \item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
   and on products in normal order.
-\item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), and the first bound of Eq.~(8), also for $m=0$.
+\item \emph{QF1-op1, averages}: Eq.~(5) and Eq.~(7).
 \item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), and the generators in Theorem~8(3) except the
   energy.
 \item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2.
