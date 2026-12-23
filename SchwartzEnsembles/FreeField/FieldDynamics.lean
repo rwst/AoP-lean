@@ -28,9 +28,10 @@ The evolution in time is `Γ(e^{-iωt})`, and a Poincaré transformation acts by
 results on one particle (`OneParticle`, `Poincare`) and Corollary 4 of the note "The dynamics of the
 free massive scalar field" (`book-problems/QF1/QF1-op1.tex`) give its Theorems 5 and 8 for any
 number of particles, except for the following parts: the averages in Theorem 5 (3), the explicit
-bound on `Dᵏ U(a, Λ) ψ` by the same power `Dᵏ` in Theorem 8 (1), the generators `P`, `J` and `K` in
-Theorem 8 (3), and the fields averaged over space and time in Theorem 8 (4). The bound on
-`Dᵏ U(t) ψ` in Theorem 5 (1), Eq. (4) of the note, is in `EvolutionGrowth`.
+bound on `Dᵏ U(a, Λ) ψ` by the same power `Dᵏ` in Theorem 8 (1), and the generators `P`, `J` and `K`
+in Theorem 8 (3). The bound on `Dᵏ U(t) ψ` in Theorem 5 (1), Eq. (4) of the note, is in
+`EvolutionGrowth`, and the fields averaged over space and time in Theorem 8 (4) are in
+`SpacetimeField` and `FieldCovariance`.
 
 As in `FixedTime`, lengths are in units of the length `ℓ` in `h = ℓ² p²/ħ² + x²/ℓ²`.
 
