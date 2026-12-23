@@ -193,6 +193,15 @@ for _ in range(3000):
         for m in (1, 2, 3):
             assert c**j*n**j*sum(z**m for z in vals) <= d**(j + m)
 print('ok   D^2k <= N^(2k-1) dGamma(h^2k) and c^j N^j dGamma(h^m) <= D^(j+m)')
+# the last step for another h' >= c', also for c' < 1: c'^(2k) N^(2k-1) dGamma(h'^2m) <= D'^(2k+2m)
+for _ in range(3000):
+    c = Fraction(random.randint(1, 12), 4)
+    vals = [c + Fraction(random.randint(0, 9), random.randint(1, 9)) for _ in range(random.randint(1, 6))]
+    n, d = len(vals), sum(vals)
+    for k in (1, 2, 3):
+        for m in (1, 2, 3):
+            assert c**(2*k)*n**(2*k - 1)*sum(z**(2*m) for z in vals) <= d**(2*k + 2*m)
+print("ok   c^2k N^(2k-1) dGamma(h^2m) <= D^(2k+2m) for h >= c, also for c < 1")
 
 # ------------------------------------------------------------------ partition function of D
 u, b = sp.symbols('u beta', positive=True)
@@ -541,6 +550,18 @@ for _ in range(3):
     back = {n: sp.expand(I**sum(n)*c) for n, c in Phi(0, rot).items()}
     assert same(back, Pi(0, v))
 print('ok   i^N Phi_j i^-N = Pi_j')
+
+
+# eigenstates of the Pi_j: the additional factor (-i)^(n_1+n_2+...)
+def Fpi(v):
+    return Fy({n: (-I)**sum(n)*c for n, c in v.items()})
+
+
+for _ in range(5):
+    v = rand_state(2)
+    for j in range(2):
+        assert sp.expand(Fpi(Pi(j, v)) - sp.sqrt(hb/2)*us[j]*Fpi(v)) == 0
+print('ok   F(Pi_j psi) = y_j F(psi) with the factor (-i)^N')
 
 # ------------------------------------------------------------------ Wightman's domain, the field at a point
 # a(w) on a product of creation operators; ||a^+(f) psi||^2 = ||a(f) psi||^2 + ||f||^2 ||psi||^2 (exact)

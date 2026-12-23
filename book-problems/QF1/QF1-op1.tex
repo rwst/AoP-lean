@@ -343,7 +343,7 @@ bound $\|\p^\alpha\x^\beta uf\|$ for $|\alpha|+|\beta|\le2k$ by the norms $\|\p^
 
 (2) If $(a_j,\Lambda_j)\to(a,\Lambda)$ and $\hat f$ is continuous with compact support, the functions \eqref{eq:poincare} converge uniformly and vanish outside a common bounded set. So they converge in the Hilbert space. Such $f$ are dense and the $u(a,\Lambda)$ are unitary, so Corollary~\ref{cor:gamma} and Theorem~\ref{thm:action} apply.
 
-(3) $\hbar\omega$, $\p$, $\x\times\p$ and $\frac1{2c^2}(E_\p\x+\x E_\p)$ are symmetric maps of $\Sch$ to $\Sch$. For $f\in\Sch$ the derivatives of $u$ along the one-parameter groups are obtained by differentiation of \eqref{eq:poincare}. For the boost at $\eta=0$ it is
+(3) $\hbar\omega$, $\p$, $\x\times\p$ and $\frac1{2c^2}(E_\p\x+\x E_\p)$ are symmetric maps of $\Sch$ to $\Sch$. For $f\in\Sch$ the derivatives of $u$ along the one-parameter groups are obtained by differentiation of \eqref{eq:poincare}. The difference quotients converge also in the Hilbert space, because for small parameters they are bounded by a fixed, rapidly decreasing function of $\p$; for boosts this uses $E_{\mathbf q}\ge e^{-|\eta|}E_\p$. For the boost at $\eta=0$ it is
 \[
 -\frac{E_\p}c\,\frac{\partial\hat f}{\partial p_3}-\frac{c\,p_3}{2E_\p}\,\hat f=-\frac{1}{\imath\hbar}\,\frac1{2c}\,(E_\p x_3+x_3E_\p)\,\hat f .
 \]
@@ -355,7 +355,7 @@ Now use the last part of Corollary~\ref{cor:gamma}. The commutator is $\dG$ of $
 \hat w_F(\p)=\frac{\omega^{-1/2}}{(2\pi\hbar)^{3/2}}\int e^{\frac{\p\cdot\x-E_\p t}{\imath\hbar}}F(t,\x)\,dt\,d^3x .
 \]
 The integral is a Schwartz function of four variables, restricted to the energy and momentum of a particle of mass $m$. For $m>0$ this restriction is smooth, and $\hat w_F\in\Sch$. So (ii) of section~\ref{sec:setting} applies. $\p\cdot\x-E_\p t$ does not change if $(E_\p/c,\p)$ and $x$ are transformed together. Hence $u(a,\Lambda)w_F=w_{F'}$: the
-substitution of $\Lambda^{-1}(x-a)$ for $x$ in the integral gives the phase in \eqref{eq:poincare}, and $\sqrt{E_{\mathbf q}/E_\p}$ turns $\omega^{-1/2}$ at $\mathbf q$ into $\omega^{-1/2}$ at $\p$. Finally $\Gamma(u)a^\dagger(f)\Gamma(u)^\dagger=a^\dagger(uf)$.
+substitution $x=\Lambda x'+a$ in the integral for $w_{F'}$ gives the phase in \eqref{eq:poincare}, and $\sqrt{E_{\mathbf q}/E_\p}$ turns $\omega^{-1/2}$ at $\mathbf q$ into $\omega^{-1/2}$ at $\p$. Finally $\Gamma(u)a^\dagger(f)\Gamma(u)^\dagger=a^\dagger(uf)$.
 \end{proof}
 
 \paragraph{Meaning.} All inertial observers describe the field by the same states and the same ensembles, and small changes of the frame have small effects on all averages. An average that is finite in one frame is finite in every frame. By \eqref{eq:covariance} the field is the same field for all of them. The reversal of time belongs to this picture too. It is represented by the complex conjugation of the
@@ -392,7 +392,7 @@ $h$, $\p^2$ and $\x^2$ commute with rotations, so we can take the third axis as 
 \|\x\,uf\|\le e^\eta\|\x f\|+\tfrac12\sinh\eta\,\tfrac\hbar{mc}\|f\|,\qquad\|\p\,uf\|\le e^\eta\|\p f\|+\sinh\eta\;mc\,\|f\| .
 \]
 
-\emph{Two inequalities.} Let $\mathbf k\in\R^3$ and $|s|\le|\mathbf k|$. The vector $(k_1,k_2,k_3\cosh\eta+s\sinh\eta)$ has a length of at most $e^\eta|\mathbf k|$. This length is a convex function of $s$, so it is largest at $s=\pm|\mathbf k|$. There it equals $|\mathbf k|\cosh\eta\pm k_3\sinh\eta$ \chk, the energy of a massless particle after a boost.
+\emph{A bound on lengths.} Let $\mathbf k\in\R^3$ and $|s|\le|\mathbf k|$. The vector $(k_1,k_2,k_3\cosh\eta+s\sinh\eta)$ has a length of at most $e^\eta|\mathbf k|$. This length is a convex function of $s$, so it is largest at $s=\pm|\mathbf k|$. There it equals $|\mathbf k|\cosh\eta\pm k_3\sinh\eta$ \chk, the energy of a massless particle after a boost.
 
 \emph{Momentum.} In \eqref{eq:boost} write $E_{\mathbf q}/c=|\mathbf q|+(E_{\mathbf q}/c-|\mathbf q|)$. The bracket is at most $mc$. So $|\p|\le e^\eta|\mathbf q|+\sinh\eta\,mc$.
 
@@ -403,7 +403,7 @@ L_a=\frac{c\,\sinh\eta}{E_{\mathbf q}}\Big(\frac{v_3v_a}{c^2}-\delta_{a3}\Big),\
 \]
 where $\mathbf v$ is the velocity at $\p$. Since $E_{\mathbf q}\ge mc^2$, $|L|\le\sinh\eta/mc$. $u$ is unitary, so \eqref{eq:xboost} gives the bound.
 
-For \eqref{eq:Dboost} use $E[D|\rho]=\ell^2P/\hbar^2+X/\ell^2$ and the triangle inequality for the pair $(\ell\sqrt{P'}/\hbar,\sqrt{X'}/\ell)$.
+For \eqref{eq:Dboost} use $E[D|\rho]=\ell^2P/\hbar^2+X/\ell^2$ and the triangle inequality for the pair $(\ell\sqrt{P'}/\hbar,\sqrt{X'}/\ell)$. The length of the pair $(mc\ell/\hbar,\,\hbar/2mc\ell)$ is at most the sum of its components.
 \end{proof}
 
 The factor $e^\eta=\sqrt{(1+\beta)/(1-\beta)}$ is the Doppler factor. It is also the factor by which a boost changes the momentum of a massless particle that moves in its direction. A boost can enlarge distances although moving bodies are contracted, because the two frames look at the particle at different times, and it moves in between. The second terms vanish for $\eta=0$ and are the price

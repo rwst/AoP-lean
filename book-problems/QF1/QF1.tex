@@ -364,7 +364,7 @@ with it.
 \begin{equation}\label{eq:noD}
 D^{2k}\le N^{2k-1}\,\dG(h^{2k}),\qquad N^j\,\dG(h^m)\le3^{-j}\,D^{j+m}\qquad\chk .
 \end{equation}
-So $\psi\in V$ if and only if the means of $N^j\,\dG(h^m)$ in $\psi$ are finite for all $j$ and $m$. These means, together with the norm $\|\psi\|$, generate the topology of $V$.
+So $\psi\in V$ if and only if the means of $N^j\,\dG(h^m)$ in $\psi$ are finite for all $j$ and $m$. The square roots of these means, together with the norm $\|\psi\|$, generate the topology of $V$.
 \item Let $\psi_n$ be the part of $\psi$ with $n$ particles. The $n$-particle states in $V$ are the symmetric functions in $\Sch(\R^{3n})$. $\psi$ is in $V$ if and only if every $\psi_n$ is of this kind and $\sum_n\|D^k\psi_n\|^2<\infty$ for all $k$.
 \item Let $h'\ge c'>0$ be a self-adjoint operator on the one-particle states, such that $\Sch$ is the set of the $f$ on which all powers of $h'$ are finite. Then $V$ is also the set of the $\psi$ on which all powers of $D'=\dG(h')$ are finite, and the powers of $1+D'$ generate the same topology.
 \end{enumerate}
@@ -376,12 +376,12 @@ both families of means are finite for the same $\psi$ and bound each other. The 
 
 (2) On $n$ particles $D=\sum_ih_i$ is the operator $h$ for functions on $\R^{3n}$. So by \cite[Eq.~(1)]{QM3} all $\|D^k\psi_n\|$ are finite if and only if $\psi_n\in\Sch(\R^{3n})$. $D$ does not change the number of particles, so $\|D^k\psi\|^2=\sum_n\|D^k\psi_n\|^2$.
 
-(3) The semi-norms $\|h^kf\|$ and $\|h'^kf\|$ both make $\Sch$ a complete metrizable space that is continuously embedded in the one-particle Hilbert space. By the closed graph theorem \cite[8.8]{MeiseVogt} they generate the same topology. So for every $k$ there is $m$ such that $T=h'^kh^{-m}$ is bounded. On $n$-particle states $T_i$, the
-operator $T$ applied to the $i$-th particle, has the same norm, and $h'^k_i\psi_n=T_ih_i^m\psi_n$. Hence $\|h'^k_i\psi_n\|\le\|T\|\,\|h_i^m\psi_n\|$. The $h'_i$ commute with each other and are at least $c'$, so the first bound of \eqref{eq:noD} holds for them, and
+(3) The semi-norms $\|h^kf\|$ and $\|h'^kf\|$ both make $\Sch$ a complete metrizable space that is continuously embedded in the one-particle Hilbert space. By the closed graph theorem \cite[8.8]{MeiseVogt} they generate the same topology. So for every $k\ge1$ there is $m\ge1$ such that $T=h'^kh^{-m}$ is bounded on $\Sch$. $\Sch$ is dense and $h'^k$ is closed, so $h^{-m}$ maps every one-particle state into the domain of $h'^k$, and $T$ is defined on all of them with the same bound. On $n$-particle states $T_i$, the
+operator $T$ applied to the $i$-th particle, has the same norm, and in the same way $h'^k_i\psi_n=T_ih_i^m\psi_n$ for all $\psi_n$ in the domain of $h_i^m$. Hence $\|h'^k_i\psi_n\|\le\|T\|\,\|h_i^m\psi_n\|$. The $h'_i$ commute with each other and are at least $c'$, so the first bound of \eqref{eq:noD} holds for them, and for $n\ge1$
 \[
-\|D'^k\psi_n\|^2\le n^{2k-1}\sum_i\|h'^k_i\psi_n\|^2\le\|T\|^2\,n^{2k-1}\sum_i\|h_i^m\psi_n\|^2\le\|T\|^2\,\|D^{k+m}\psi_n\|^2 .
+\|D'^k\psi_n\|^2\le n^{2k-1}\sum_i\|h'^k_i\psi_n\|^2\le\|T\|^2\,n^{2k-1}\sum_i\|h_i^m\psi_n\|^2\le3^{-2k}\,\|T\|^2\,\|D^{k+m}\psi_n\|^2\quad\chk .
 \]
-The last step is the second bound of \eqref{eq:noD}. Summing over $n$ gives $\|D'^k\psi\|\le\|T\|\,\|D^{k+m}\psi\|$ for $k\ge1$. The roles of $h$ and $h'$ can be exchanged, with $c'$ in place of $3$.
+The last step uses the second bound of \eqref{eq:noD} and $D\ge3$. In the vacuum both sides vanish. Summing over $n$ gives $\|D'^k\psi\|\le3^{-k}\|T\|\,\|D^{k+m}\psi\|$ for $k\ge1$. The roles of $h$ and $h'$ can be exchanged, with $c'$ in place of $3$: $\Sch$ is mapped to itself by $h'^{-m}$ too, and a state on which $D'^m$ is finite is in the domain of every $h'^m_i$, because the $h'_i$ commute and are positive.
 \end{proof}
 
 \paragraph{Meaning.} A state is in $V$ if the number of particles has finite moments, also when each particle is weighted with a power of its momentum and its distance from the origin. This names no length and no mode. In (3) one can take the
@@ -692,7 +692,7 @@ Let $u_j=\sqrt{2/\hbar}\;y_j$.
 \end{equation}
 If $\|\psi\|=1$, the probability distribution of the values of the fields $\Phi_j$ in the state $\psi$ is $|\ev_y(\psi)|^2\mu(dy)$.
 \end{enumerate}
-(1) to (4) hold for the $\Pi_j$ too.
+(1) to (4) hold for the $\Pi_j$ too, with the additional factor $\prod_j(-\imath)^{n_j}$ in the formula of (1) \chk.
 \end{theorem}
 
 \begin{proof}
@@ -729,7 +729,7 @@ real functions to real ones. So $y(f)=\varphi_{\mathrm c}(\omega^{1/2}f)$ is the
 $\ev_y(\psi)=\sum_n\bk n\psi \ev_y(\ket n)$ converges for almost all $y$, and also in the mean square. This is \eqref{eq:complete}. So $\psi\mapsto \ev_y(\psi)$ extends to an isometric map of $\Hil$ into the square integrable functions of $y$, which turns the closure of $\Phi_j$ into multiplication by $y_j$. Hence it turns bounded functions of finitely many $\Phi_j$ into the same functions of the $y_j$, and
 this is the last statement.
 
-\emph{The $\Pi_j$.} The unitary operator $\imath^N$ multiplies $\ket n$ by $\imath^{\sum_jn_j}$, maps $V$ to $V$ and $V_G$ to $V_G$, and $\imath^N\Phi_j\imath^{-N}=\Pi_j$ \chk.
+\emph{The $\Pi_j$.} The unitary operator $\imath^N$ multiplies $\ket n$ by $\imath^{\sum_jn_j}$, maps $V$ to $V$ and $V_G$ to $V_G$, and $\imath^N\Phi_j\imath^{-N}=\Pi_j$ \chk. It commutes with $D$ and $G$. So $\ev$ is an eigenstate of the $\Phi_j$ if and only if $\psi\mapsto\ev(\imath^{-N}\psi)$ is an eigenstate of the $\Pi_j$ with the same values, and both satisfy the same bounds. On $\ket n$ the second is $(-\imath)^{\sum_jn_j}\,\ev(\ket n)$.
 \end{proof}
 
 That $\ev_y$ is continuous on $V_G$ is known in white noise analysis, where it is called the delta function at $y$ \cite[Thm.~3.2]{Obata}. We have not found (2) in the literature.
@@ -774,7 +774,7 @@ a space of states. It describes the preparations. For the free field the two rol
 
 \subsection{The domain of Wightman}
 
-For $F\in\Sch(\R^4)$ let $\varphi[F]=\int\varphi(t,F(t,\cdot))\,dt$ be the field averaged with $F$, where $\varphi(t,g)=e^{-\frac{Ht}{\imath\hbar}}\varphi(g)\,e^{\frac{Ht}{\imath\hbar}}$, and $\varphi(g)$ is linear in complex $g$. By \cite[Thm.~8(4)]{QF1op1}
+For $F\in\Sch(\R^4)$ let $\varphi[F]=\int\varphi(t,F(t,\cdot))\,dt$ be the field averaged with $F$, where $\varphi(t,g)=e^{-\frac{Ht}{\imath\hbar}}\varphi(g)\,e^{\frac{Ht}{\imath\hbar}}$, and $\varphi(g)$ is linear in complex $g$. By \cite[Thm.~8(4)]{QF1op1}, extended linearly from real to complex $F$,
 \begin{equation}\label{eq:wF}
 \varphi[F]=\sqrt{\tfrac\hbar2}\,\big(a^\dagger(w_F)+a(w_{\overline F})\big),\qquad
 \hat w_F(\p)=\frac{\omega^{-1/2}}{(2\pi\hbar)^{3/2}}\int e^{\frac{\p\cdot\x-\hbar\omega t}{\imath\hbar}}F(t,\x)\,dt\,d^3x ,
@@ -901,7 +901,7 @@ Then $\varphi(\x)$ is formally $\Phi(\zeta_\x)$. The norm $\|\zeta_\x\|$ is infi
 \begin{proposition}[The field at a point]\label{prop:point}
 Let $m>0$.
 \begin{enumerate}
-\item If $\|h^{-k}\zeta\|$ is finite, the series $a(\zeta)\psi$ converges in $V$ for $\psi\in V$, and
+\item Let $k\ge1$ be an integer. If $\|h^{-k}\zeta\|$ is finite, the series $a(\zeta)\psi$ converges in $V$ for $\psi\in V$, and
 \begin{equation}\label{eq:azeta}
 \|a(\zeta)\psi\|\le\|h^{-k}\zeta\|\,\|D^k\psi\|\qquad\chk .
 \end{equation}
@@ -924,12 +924,12 @@ This is a statistical quantity on $\Dens(V)$ for every $\x$. It is a smooth func
 \]
 and $\dG(h^{2k})\le D^{2k}$ by \eqref{eq:noD}. Since $D^ra_j\psi=a_j(D-h_j)^r\psi$ and $0\le D-h_j\le D$ on the states with a particle in the mode $j$, we have $\|D^ra_j\psi\|\le\|a_jD^r\psi\|$. So the same estimate with $D^r\psi$ in place of $\psi$ shows that the series converges in $V$.
 
-(2) By (1), $|\varphi_\rho(\x)|\le\sqrt{2\hbar}\,\|h^{-k}\zeta_\x\|\sum_ip_i\|\psi_i\|\,\|D^k\psi_i\|$, which is at most a multiple of $1+E[D^{2k}|\rho]$. The map $\rho\mapsto\varphi_\rho(\x)$ respects mixing, so it is a statistical quantity by \cite[Thm.~2]{QM3op2}. The estimate in (1) holds also for the multiplication operator $b=(\hbar\omega)^s$ in place of $h^k$:
+(2) Let $k\ge1$ be such that $\|h^{-k}\zeta_\x\|$ is finite. By (1), $|\varphi_\rho(\x)|\le\sqrt{2\hbar}\,\|h^{-k}\zeta_\x\|\sum_ip_i\|\psi_i\|\,\|D^k\psi_i\|$, which is at most a multiple of $1+E[D^{2k}|\rho]$. Also by (1) the operator $B=a(\zeta_\x)(1+D)^{-k}$ is bounded, and $(1+D)^k\rho$ has a finite trace norm, so $\sum_ip_i\bk{\psi_i}{a(\zeta_\x)\psi_i}=\tr\big(B\,(1+D)^k\rho\big)$ does not depend on how $\rho$ is written as a mixture. So the map $\rho\mapsto\varphi_\rho(\x)$ is well defined and respects mixing, and it is a statistical quantity by \cite[Thm.~2]{QM3op2}. The estimate in (1) holds also for the multiplication operator $b=(\hbar\omega)^s$ in place of $h^k$:
 $\|a(\zeta)\psi\|\le\|b^{-1}\zeta\|\,\bk\psi{\dG(b^2)\psi}^{1/2}$. For $s=\frac32$
 \[
 \|(\hbar\omega)^{-3/2}\zeta_\x\|^2=\frac\hbar{(2\pi\hbar)^3}\int\frac{d^3p}{(c^2\p^2+m^2c^4)^2}=\frac\hbar{(2\pi\hbar)^3}\,\frac{\pi^2}{mc^5}=\frac1{8\pi\hbar^2mc^5}\qquad\chk .
 \]
-With $\sum_ip_i\|\psi_i\|\,\|a(\zeta_\x)\psi_i\|\le(\sum_ip_i\|a(\zeta_\x)\psi_i\|^2)^{1/2}$ this gives \eqref{eq:pointbound}. The coherent states of $f=(\hbar\omega)^{-3}\zeta_\x$, cut off at large momenta, come arbitrarily close to equality \chk. A derivative with respect to $\x$ multiplies $\hat\zeta_\x$ by a component of $\p/\imath\hbar$. For large $s$ the norm $\|(\hbar\omega)^{-s}\zeta_\x\|$ stays finite with any number of such factors and does not depend on $\x$, and the difference quotients converge in it.
+With $\sum_ip_i\|\psi_i\|\,\|a(\zeta_\x)\psi_i\|\le(\sum_ip_i\|a(\zeta_\x)\psi_i\|^2)^{1/2}$ this gives \eqref{eq:pointbound}. The coherent states of $f=(\hbar\omega)^{-3}\zeta_\x$, cut off smoothly at large momenta so that they are in $V$, come arbitrarily close to equality \chk. A derivative with respect to $\x$ multiplies $\hat\zeta_\x$ by a component of $\p/\imath\hbar$. For large $s$ the norm $\|(\hbar\omega)^{-s}\zeta_\x\|$ stays finite with any number of such factors and does not depend on $\x$, and the difference quotients converge in it.
 So $\varphi_\rho$ is smooth and its derivatives are bounded. Finally $\int g(\x)\,\zeta_\x\,d^3x=\omega^{-1/2}g$, and $\varphi(g)=\Phi(\omega^{-1/2}g)$.
 
 (3) Suppose that for some $\psi\neq0$ in $V$ there is a number $c$ with
