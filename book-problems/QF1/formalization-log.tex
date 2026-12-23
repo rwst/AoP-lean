@@ -108,6 +108,7 @@ File & Content \\
 \lean{DistanceBound} & QF1-op1, Proposition~6, the bound for the distances, also for $m=0$ \\
 \lean{SumOfSquaresMean}, \lean{PositionMean} & the mean of $\dG(\sum_is_i^2)$ in any mixture of states, in $[0,\infty]$; the mean square
   distances in terms of the functions of the positions \\
+\lean{PoincareGenerators}, \lean{FieldGenerators} & QF1-op1, Theorem~8(3), for one particle and for the field \\
 \lean{FieldCovariance} & QF1-op1, Theorem~8(4) \\
 \lean{BoostedParticle}, \lean{MovingFrame} & QF1-op1, Proposition~9, for one particle and for the ensembles \\
 \lean{FieldTranslation}, \lean{FieldTranslationBounds}, \lean{FieldTranslationSeries} & QF1-op1, Theorem~10 \\
@@ -122,7 +123,7 @@ General results on quantum vector spaces are in \lean{SchwartzEnsembles/QuantumV
 \lean{InfiniteTrace} (QF1, Lemma~1 and Theorem~2), \lean{PowerLaw} (QF1, Lemma~15), \lean{ControlledAction} (QF1-op1, Theorem~3),
 \lean{UnitaryGroup} and \lean{EntireVectors} (unitary groups that act on $V$), \lean{SmoothStates} (the states on which all powers of a
 generator are finite), \lean{PowerSpaceExtension} (operators on this space), \lean{Commutator} (the commutator theorem of Nelson),
-\lean{Transport} (unitary equivalence), \lean{SchwartzActions} (operators on the Schwartz space), \lean{AddObservables},
+\lean{Transport} (unitary equivalence), \lean{SchwartzActions} and \lean{SchwartzGroups} (operators and unitary groups on the Schwartz space), \lean{AddObservables},
 \lean{SymmetricPolynomials} (further defining observables), \lean{DiagonalDual} (continuous functionals and their amplitudes),
 \lean{FormQuantity} (statistical quantities given by a sesquilinear form), \lean{DiscreteSpectrum} (QF1, Proposition~8(3): $h'$ has discrete values), \lean{DiagonalSpace}, \lean{DiagonalMoments} and \lean{DiagonalMap} (the space
 of the states on which all powers of one diagonal observable are finite).
@@ -137,6 +138,8 @@ of the states on which all powers of one diagonal observable are finite).
 \item \lean{Analysis/LocallyConvex/Nuclear}: nuclear spaces, defined by the criterion of Pietsch; Mathlib has no definition;
 \item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords}, \lean{HermiteExpansion} (Hermite expansions
   converge in $\Sch(\R^n)$, and $\sum_\alpha|\bk{(x_i-a)h_\alpha}f|^2=\int|x_i-a|^2|f|^2$ for every square integrable $f$);
+\item \lean{Analysis/SpecialFunctions/ExponentialCubic}: $e^{tx}=1+\sinh t\,x+(\cosh t-1)\,x^2$ if $x^3=x$, and
+  $e^{tx}=1+\sin t\,x+(1-\cos t)\,x^2$ if $x^3=-x$;
 \item \lean{Analysis/Normed/Module/Seminorm/Words}: seminorms of words in a finite set of operators;
 \item \lean{Analysis/MeanInequalities}: $(x+y)^2\le(1+\delta)x^2+(1+\delta^{-1})y^2$, and the converse for the best $\delta$;
 \item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension;
@@ -145,7 +148,8 @@ of the states on which all powers of one diagonal observable are finite).
 \end{itemize}
 In \lean{ForPhyslib/}: \lean{Relativity/Energy} (the energy as a function of the momentum), \lean{Relativity/EnergyIntegral}
 ($\int d^3p/E_{\mathbf p}^4=\pi^2/mc^5$), \lean{Relativity/MassShell} (Lorentz transformations of the momentum, and their Jacobian
-$E_{\mathbf q}/E_{\mathbf p}$), \lean{Relativity/BoostLength} (how a Lorentz transformation changes lengths), and \lean{ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMultiplication} (the spectral projections of an operator
+$E_{\mathbf q}/E_{\mathbf p}$), \lean{Relativity/BoostLength} (how a Lorentz transformation changes lengths),
+\lean{Relativity/LorentzExponential} (the one-parameter groups $e^{sA}$ of Lorentz transformations, with the formulas for boosts and rotations), and \lean{ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMultiplication} (the spectral projections of an operator
 that an isometry turns into a multiplication operator).
 
 \paragraph{The model and the conventions.}
@@ -475,11 +479,27 @@ Eq.~(9) & \lean{poincareCLM_apply}, \lean{poincare_schwartz}; for one particle, 
 Theorem~8(1) & \lean{fieldPoincare_mul}, \lean{isControlledAction_fieldPoincare}, \lean{isControlledAction_fieldPoincareG};
   the vacuum, \lean{fieldPoincare_vacuum}; displacements in time, \lean{fieldPoincare_time} \\
 Theorem~8(2) & \lean{continuous_fieldPoincare_act}, \lean{continuous_fieldPoincareG_act} \\
+Theorem~8(3), $\mathbf P$, $\mathbf J$, $\mathbf K$ & \lean{fieldMomentum}, \lean{fieldAngularMomentum}, \lean{fieldBoost}; continuous and
+  symmetric, \lean{continuous_sumOver}, \lean{inner_sumOver}; generators, \lean{isSelfAdjoint_fieldMomentum},
+  \lean{isSelfAdjoint_fieldAngularMomentum}, \lean{isSelfAdjoint_fieldBoost} \\
+Theorem~8(3), the groups & \lean{isGeneratedOn_fieldMomentum}, \lean{isGeneratedOn_fieldAngularMomentum}, \lean{isGeneratedOn_fieldBoost};
+  any one-parameter subgroup, \lean{isGeneratedOn_fieldPoincareGroup}, \lean{hasDerivAt_fieldPoincareGroup}; for one particle,
+  \lean{isGeneratedOn_poincareGroup}; the matrices, \lean{lorentzExp_rotationGenerator_mulVec}, \lean{lorentzExp_boostGenerator_mulVec} \\
+Theorem~8(3), the commutator & \lean{fieldBoost_mul_fieldEnergy}; for one particle, \lean{boostOp_mul_particleEnergy} \\
+Theorem~8(3) on $V_G$ & the same names with \lean{G} at the end \\
 Theorem~8(4), $\varphi[F]$ on $V$ & \lean{spacetimeField}, \lean{spacetimeField_of_real}, \lean{inner_spacetimeField};
   \lean{continuous_spacetimeField} \\
 Theorem~8(4), $\varphi[F]$ on $V_G$ & \lean{spacetimeFieldG}, \lean{toFock_spacetimeFieldG}, \lean{continuous_spacetimeFieldG} \\
 Eq.~(10) & $F'$, \lean{frameTransform}, \lean{frameTransform_apply}; $u(a,\Lambda)w_F=w_{F'}$, \lean{poincare_spacetimeState}; on $V$,
   \lean{poincareV_spacetimeField}, \lean{poincareV_conj_spacetimeField}; on $V_G$, \lean{poincareG_spacetimeFieldG} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
 Eq.~(12) & \lean{positionOp_lorentzCLE}; the norm of $M$, \lean{sum_norm_boostMatrix_transpose_sq_le}; the length of $L$,
   \lean{sum_logJacobianGrad_sq_le} \\
 Eq.~(13) & \lean{sqrt_sumPositionSq_fieldPoincare_le}, \lean{sqrt_sumMomentumSq_fieldPoincare_le}; for one particle,
@@ -554,6 +574,12 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
   bounds for $m>0$. The note uses the velocity $c\,\mathbf p/|\mathbf p|$ of the massless particle.
 \item \emph{Theorem~8.} The bounds are locally uniform in $(a,\Lambda)$, but the power of $D$ on the right is not controlled. The proof does not
   decompose $\Lambda$ into a boost and rotations.
+\item \emph{Theorem~8(3)} is a special case of a theorem on all one-parameter subgroups $(a(s),\Lambda(s))$ of the Poincar\'e group. With the
+  derivatives $\alpha$ and $A$ at $s=0$, the generator for one particle is
+  $-\alpha^0E_{\mathbf p}/c+\boldsymbol\alpha\cdot\mathbf p-\frac12\sum_i(V_ix_i+x_iV_i)$, where $\mathbf V$ is the space part of $A\,(E_{\mathbf p}/c,\mathbf p)$. Only the
+  derivative of $(u(a(s),\Lambda(s))f)(\mathbf p)$ for every $\mathbf p$ is computed. The convergence in the Hilbert space follows from the group property
+  and the bounds of (1), which bound the derivative for all small $s$ by one rapidly decreasing function. Rotations and boosts are the
+  exponentials of matrices. $[\mathbf K,H]/\imath\hbar=\mathbf P$ is proved on $V_G$ too.
 \item \emph{Eq.~(10)} is proved for complex $F$ too, as $U\varphi[F]=\varphi[F']U$, and on $V$ also as $U\varphi[F]U^{-1}=\varphi[F']$. The substitution
   is made in the integral over all four coordinates, with $|\det\Lambda|=1$.
 \item \emph{Proposition~9} is proved for every $\Lambda$ that does not reverse the time, with $\cosh\eta=\Lambda^0{}_0$. A boost in any
@@ -585,8 +611,7 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
 \item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
   and on products in normal order.
 \item \emph{QF1-op1, averages}: Eq.~(5) and Eq.~(7).
-\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), and the generators in Theorem~8(3) except the
-  energy.
+\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1).
 \item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2.
 \end{itemize}
 
