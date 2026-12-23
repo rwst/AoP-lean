@@ -111,7 +111,7 @@ $A$ of the defining observables. So the work for (Q1) and (Q2) is to find the ob
 Formulas marked \chk{} were verified with the script \texttt{QF1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is
 cited.
 
-\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: all lemmas, propositions, theorems, corollaries and Remark~\ref{rem:energy} up to Theorem~\ref{thm:eigenfields}, Proposition~\ref{prop:point}, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. Proposition~\ref{prop:intrinsic}(2) relates them to the symmetric functions of $n$ particles. Proved by hand only are the other statements in the examples, and section~\ref{sec:qft} without Proposition~\ref{prop:point}. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
+\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: all lemmas, propositions, theorems and corollaries, Remark~\ref{rem:energy}, what Remark~\ref{rem:smooth} says on $V$, and the statements of Examples~\ref{ex:ensembles} and~\ref{ex:lost} on which thermal, coherent and squeezed states are in $V$ and in $V_G$. There a state of the field is given by its amplitudes for the occupation numbers of the modes. Proposition~\ref{prop:intrinsic}(2) relates them to the symmetric functions of $n$ particles. Proved by hand only are the other statements in the examples and in the text between the numbered statements. Among them are the field translations and the missing eigenstates for $V_H$ in Table~\ref{tab:qft}, and that the constant in \eqref{eq:pointbound} is the best one. The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences.
 
 \paragraph{What is known.} The space $V$ is not new. It is the largest space of test vectors over the Schwartz space of Kristensen, Mejlbo and Poulsen \cite[Thms.~3.32,
 3.41]{KMP1}, who treat one dimension, and in the language of Baez, Segal and Zhou the space of regular vectors of the second quantization of a
@@ -798,7 +798,7 @@ V_H=\{\psi\in\Hil:\ \|H^k\psi\|<\infty\text{ for all }k\}.
 \[H^ka^\dagger(f)=\sum_i\binom ki\,a^\dagger\big((\hbar\omega)^if\big)\,H^{k-i}.\]
  The same holds for $a(f)$ with
 $-\hbar\omega$ in place of $\hbar\omega$. So polynomials of the observables are bounded by powers of $1+H/mc^2$. The commutators are those in the proof of Proposition~\ref{prop:time}. They lead from $f$ to $\omega f$, so the observables listed, which are countably many, span a Lie algebra. The powers of $H$ are closed operators, so $V_H$ is complete.
-That it is separable will follow from Proposition~\ref{prop:wightman}(3), whose proof does not use it.
+It is separable, because $\psi\mapsto(\psi,H\psi,H^2\psi,\dots)$ identifies it, with its topology, with a part of the product of countably many copies of $\Hil$.
 
 (2) The displacements in space and time commute with $H$. A Lorentz transformation $u$ turns the multiplication by $E_\p=\hbar\omega$ into the multiplication by the energy $E_{\mathbf q}$ in another frame, and $E_{\mathbf q}\le e^\eta E_\p$ for a boost with the rapidity $\eta$. These functions of the momenta commute, so
 $\|H^k\Gamma(u)^\dagger\psi\|\le e^{k\eta}\|H^k\psi\|$.
@@ -833,8 +833,13 @@ For the fields at a fixed time $w=\omega^{-1/2}g$, which also takes every value 
 (3) The modes are in $\Sch$. So $\Fin\subseteq\FW$, and one particle in a state that is not a finite combination of modes shows that they are different. The states in $\FW$ have a bounded number $n$ of particles, and their $n$-particle parts are in $\Sch(\R^{3n})$, so they are in $V_G$. The coherent states are in $V_G$ and not in $\FW$. $V_G\ne V$ by Example~\ref{ex:lost}. $V\subseteq V_H$ was
 shown above, and one particle with bounded momentum in a state $f\notin\Sch$ is in $V_H$ and not in $V$.
 
-$\Fin$ is dense in $V$ and in $V_G$, so $\FW$ is. For $V_H$ let $Q_R$ be the projector on the states with at most $R$ particles whose momenta are all at most $R$ (in a fixed unit). It commutes with $H$, so $Q_R\psi\to\psi$ in $V_H$ for $\psi\in V_H$. The part of $Q_R\psi$ with $n$ particles can be approximated in $\Hil$ by sums of symmetric products of smooth functions that
-vanish for $|\p|>2R$. These are in $\FW$, and on the states with momenta at most $2R$ and at most $R$ particles $H$ is bounded. So the approximation holds in $V_H$ too. One can choose the products from a countable set, so $V_H$ is separable.
+$\Fin$ is dense in $V$ and in $V_G$, so $\FW$ is. For $V_H$ let $K=H/mc^2$. We show that $(K+\imath)^k\FW$ is dense in $\Hil$ for every $k\ge0$. For $k=0$ this holds because $\Fin\subseteq\FW$. Let $M=(K+\imath)^k\FW$ be dense, and let $\chi$ be orthogonal to $(K+\imath)M$. By (2) the time evolution $\psi_t=\grp{Ht}\psi$ of a $\psi\in M$ is in $M$, so
+$\bk\chi{K\psi_t}=-\imath\,\bk\chi{\psi_t}$ and
+\[
+\frac d{dt}\bk\chi{\psi_t}=\frac{mc^2}{\imath\hbar}\,\bk\chi{K\psi_t}=-\frac{mc^2}\hbar\,\bk\chi{\psi_t} .
+\]
+The solution is a multiple of $e^{-mc^2t/\hbar}$. It is bounded for all $t$, so it vanishes. Hence $\chi$ is orthogonal to $M$, and $\chi=0$.
+For $\psi\in V_H$ and a given $k$ there is now a $\phi\in\FW$ for which $\|(K+\imath)^k(\psi-\phi)\|$ is as small as we want. It bounds $\|K^i(\psi-\phi)\|$ for all $i\le k$, because $\|(K+\imath)\chi\|^2=\|K\chi\|^2+\|\chi\|^2$.
 \end{proof}
 
 \paragraph{Meaning.} Wightman's domain is not a quantum vector space, because it is not complete. The axioms leave open how it is to be completed, and for their purpose this does not matter. For ensembles it does. A mixture of infinitely many states, or a limit of preparations, needs a complete space, and the completion depends on which averages are asked to be finite.
