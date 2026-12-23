@@ -42,7 +42,8 @@ particles; the entropy and the ensemble space; the
 energy and the fields at a fixed time; the failure of the count condition for $V$, and the white noise space $V_G$, which satisfies it; the
 eigenstates of the field and the wave function over the field configurations; the space of the energy and Wightman's domain; the field at a point.
 Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
-$V_G$; the time evolution and the changes of the inertial frame; the field translations. Section~\ref{sec:not} lists what is not
+$V_G$; the time evolution and the changes of the inertial frame, also of the field averaged over space and time; the growth of the mean of
+$D$; the field translations; the massless field. Section~\ref{sec:not} lists what is not
 formalized. Of the numbered statements of QF1 these are only parts of the examples, and the theorem that Remark~24 cites.
 
 \section*{Setup}
@@ -103,8 +104,13 @@ File & Content \\
 \lean{FieldActions} & QF1-op1, Corollary~4 \\
 \lean{FieldDynamics} & QF1, Proposition~14 for the energy; QF1-op1, Theorems~5 and~8 \\
 \lean{EvolutionGrowth} & QF1-op1, Eq.~(4) \\
+\lean{SpreadingBound} & QF1-op1, Proposition~6, the bound for $D$, also for $m=0$ \\
+\lean{FieldCovariance} & QF1-op1, Theorem~8(4) \\
 \lean{FieldTranslation}, \lean{FieldTranslationBounds}, \lean{FieldTranslationSeries} & QF1-op1, Theorem~10 \\
 \lean{ClassicalField} & QF1-op1, Eq.~(16): the addition of a classical field \\
+\lean{ModeMoments}, \lean{MomentCriterion} & a finite mean of $h^2$ or $h^3$ and the smoothness of the wave function; a criterion for a
+  finite mean \\
+\lean{MasslessEvolution}, \lean{MasslessBoost} & QF1-op1, Proposition~11 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -445,7 +451,8 @@ Theorem~5(1) & \lean{isControlledAction_fieldEvolution}, \lean{isControlledActio
 Theorem~5(2) & \lean{isSelfAdjoint_fieldEnergy}, \lean{hasDerivAt_fieldEvolution}; on $V_G$, \lean{isSelfAdjoint_fieldEnergyG},
   \lean{hasDerivAt_fieldEvolutionG} \\
 Theorem~5(3), without Eq.~(5) & \lean{continuous_fieldEvolution_act}, \lean{continuous_fieldEvolutionG_act} \\
-Proposition~6 for one particle & the second bound of (8), \lean{sqrt_oscillatorMean_evolution_le} \\
+Eq.~(8), second bound & \lean{energy_fieldEvolution_le}; for one particle, \lean{sqrt_oscillatorMean_evolution_le}; from one particle to the
+  ensembles, \lean{energy_gammaEquiv_conj_le} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -461,6 +468,9 @@ Theorem~8(1) & \lean{fieldPoincare_mul}, \lean{isControlledAction_fieldPoincare}
 Theorem~8(2) & \lean{continuous_fieldPoincare_act}, \lean{continuous_fieldPoincareG_act} \\
 Theorem~8(4), $\varphi[F]$ on $V$ & \lean{spacetimeField}, \lean{spacetimeField_of_real}, \lean{inner_spacetimeField};
   \lean{continuous_spacetimeField} \\
+Theorem~8(4), $\varphi[F]$ on $V_G$ & \lean{spacetimeFieldG}, \lean{toFock_spacetimeFieldG}, \lean{continuous_spacetimeFieldG} \\
+Eq.~(10) & $F'$, \lean{frameTransform}, \lean{frameTransform_apply}; $u(a,\Lambda)w_F=w_{F'}$, \lean{poincare_spacetimeState}; on $V$,
+  \lean{poincareV_spacetimeField}, \lean{poincareV_conj_spacetimeField}; on $V_G$, \lean{poincareG_spacetimeFieldG} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -484,6 +494,22 @@ Weyl relations & \lean{weylIso_mul_weylIso} \\
 \bottomrule
 \end{tabularx}
 \end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$m=0$ & the evolution, \lean{masslessEvolution}, \lean{oneMasslessEvolution}; the Lorentz transformations, \lean{masslessLorentz},
+  \lean{masslessLorentz_schwartz}, \lean{oneMasslessLorentz}; the mean of $h^k$, \lean{modeMean} \\
+Eq.~(24) & \lean{exists_continuous_of_modeMean_two}, \lean{exists_hasDerivAt_of_modeMean_three} \\
+Proposition~11(1) & \lean{modeMean_two_oneMasslessEvolution_ne_top}, \lean{modeMean_three_oneMasslessEvolution_eq_top} \\
+Proposition~11(2) & \lean{modeMean_one_oneMasslessLorentz_ne_top}, \lean{modeMean_two_oneMasslessLorentz_eq_top} \\
+Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_whiteNoise_masslessEvolution},
+  \lean{not_mapsTo_fock_masslessLorentz}, \lean{not_mapsTo_whiteNoise_masslessLorentz}; the second bound of (8),
+  \lean{energy_masslessEvolution_le} \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection*{Differences from the note}
 
@@ -499,8 +525,17 @@ Weyl relations & \lean{weylIso_mul_weylIso} \\
   given set for which $\psi_i$ and $X\psi_i$ converge in the norm. The continuity of $X$ is not used for the equation (3) at $t=0$.
 \item \emph{Eq.~(4).} The note uses that the derivatives of all orders of $\mathbf v/c$ are bounded. Lean uses that the commutators of $x_j$ with
   $v_i/c$ and $\hbar c/E$ are polynomials in these two bounded operators, and counts words in $p_i$ and $x_i$.
+\item \emph{Proposition~6.} The proof does not use the triangle inequality for all particles together. The bound for one particle is written as
+  $\langle h\rangle_t\le(1+\delta)\langle h\rangle+(1+\delta^{-1})(ct/\ell)^2\|f\|^2$ for all $\delta>0$. In this form Theorem~2 gives the bound for the
+  field, and the sum over the states of an ensemble keeps it. Lengths are in units of $\ell$.
 \item \emph{Theorem~8.} The bounds are locally uniform in $(a,\Lambda)$, but the power of $D$ on the right is not controlled. The proof does not
   decompose $\Lambda$ into a boost and rotations.
+\item \emph{Eq.~(10)} is proved for complex $F$ too, as $U\varphi[F]=\varphi[F']U$, and on $V$ also as $U\varphi[F]U^{-1}=\varphi[F']$. The substitution
+  is made in the integral over all four coordinates, with $|\det\Lambda|=1$.
+\item \emph{Proposition~11.} The finite means are obtained from the limit $m\to0$, with bounds of the size $1/|\mathbf p|$ near $\mathbf p=0$ that do not depend
+  on $m$, and not from the derivatives of the massless wave function. (2) is proved for every $\Lambda$ with $\Lambda^0{}_0\ne1$, which for a boost is
+  $\cosh\eta\ne1$. The Lorentz transformation of a massless particle is defined by its formula on $\Sch$ and extended to $\Hil$. It is proved
+  that it preserves the norm. That these operators are onto and form a representation is not proved, and not needed. Lengths are in units of $\ell$.
 \item \emph{Theorem~10.} $W(f)$ is defined by $W(f)\,a^\dagger(g_1)\cdots a^\dagger(g_n)\Omega
   =(a^\dagger(g_1)-\bk f{g_1})\cdots(a^\dagger(g_n)-\bk f{g_n})\,\psi_f$ with the coherent state $\psi_f$, for every square integrable $f$. Unitarity
   follows from the commutation relations. That $W(f)$ is the exponential is proved afterwards.
@@ -519,10 +554,10 @@ Weyl relations & \lean{weylIso_mul_weylIso} \\
 \item \emph{QF1, section~8}: the field translations on $V_H$, and that $V_H$ has no eigenstates of all $\Phi_j$ (Table~3).
 \item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
   and on products in normal order.
-\item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), Proposition~6 for more than one particle and for ensembles, and its first bound.
-\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), the generators in Theorem~8(3) except the energy, Eq.~(10) and the
-  statement on $V_G$ in Theorem~8(4), and Proposition~9.
-\item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2, Proposition~11.
+\item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), and the first bound of Eq.~(8), also for $m=0$.
+\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), the generators in Theorem~8(3) except the energy, and
+  Proposition~9.
+\item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2.
 \end{itemize}
 
 \section{What the formalization says about the notes}
@@ -555,6 +590,9 @@ and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following impr
   \begin{equation}\label{eq:SNlog}
   N\,\|G^k\chi_N\|^2=\sum_jh_j^{2k}\,\|G^k(a_j\chi)_{N-1}\|^2 .
   \end{equation}
+\item \emph{Proposition~11}: a finite mean of $h^2$ makes the wave function a continuous function of the momentum, and a finite mean of $h^3$ makes it
+  continuously differentiable. The massless evolution produces a kink at $\mathbf p=0$, and a boost a jump. So the means are infinite. The note computed
+  the singular part of the derivatives.
 \end{itemize}
 
 \end{document}

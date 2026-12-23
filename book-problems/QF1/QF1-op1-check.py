@@ -374,12 +374,10 @@ lhs = lap(sp.exp(-I*s*r)*F(r))*sp.exp(I*s*r)
 assert sp.simplify(lhs - ((-s**2 - 2*I*s/r)*F(r) - 2*I*s*sp.diff(F(r), r) + lap(F(r)))) == 0
 x = sp.symbols('x', positive=True)
 assert sp.integrate(r**-2*r**2, (r, 0, 1)) == 1                       # (1/r)^2 is integrable
-assert sp.integrate(r**-4*r**2, (r, 0, 1)) == sp.oo                   # (1/r^2)^2 is not
-# boost: the factor (ch - sh cos)^(1/2) depends on the direction at p = 0; its Laplacian is ~ 1/r^2
-ct = sp.symbols('ct', real=True)
-gf = sp.sqrt(ch - sh*ct)
-ls = sp.diff((1 - ct**2)*sp.diff(gf, ct), ct)
-assert sp.simplify(ls.subs({ct: 0, ch: sp.Rational(5, 4), sh: sp.Rational(3, 4)})) != 0
+assert sp.integrate((1 + r)**-4*r**2, (r, 0, sp.oo)) == sp.Rational(1, 3)   # (1+|x|)^-4 is integrable
+# boost: the limit (ch - sh cos)^(1/2) f(0) at p = 0 depends on the direction
+gf = lambda ct_: sp.sqrt(ch - sh*ct_)
+assert sp.simplify((gf(1)**2 - gf(-1)**2) + 2*sh) == 0
 print('ok   m = 0: Laplacian of e^(-is|p|) F, integrability at p = 0')
 
 # tail of the position density for f = e^(-p^2/2), s = 1: |x|^4 f_t(x) -> constant (numerical)

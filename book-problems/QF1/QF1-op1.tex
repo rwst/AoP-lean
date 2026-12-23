@@ -86,8 +86,8 @@ defining observables \cite[Prop.~16]{QM3op3} and leaves the time evolution open.
 Formulas marked \chk{} were verified with the script \texttt{QF1-op1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is cited.
 
 \paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:interpolation}, Theorems~\ref{thm:gamma} and~\ref{thm:action}, Corollary~\ref{cor:gamma}; Theorem~\ref{thm:dynamics} except the equation \eqref{eq:ehrenfest} for the averages; Theorem~\ref{thm:poincare}(1) and~(2)
-except the bound with the same power of $D$ on both sides; of Theorem~\ref{thm:poincare}(4), the formula for $\varphi[F]$ with $w_F$, and that $\varphi[F]$ maps $V$ to $V$ continuously; Theorem~\ref{thm:weyl}; that $W(f)$ with \eqref{eq:classical} adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ to the fields; and the second bound in \eqref{eq:spread} for one particle. There a state of the field is given by its amplitudes for the occupation numbers of the modes, and not as functions of the momenta of the particles. The rest is proved by hand only.
-The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences. The bounds \eqref{eq:GWbound} and \eqref{eq:DWk} and the proof of \eqref{eq:GWbound} were found there.
+except the bound with the same power of $D$ on both sides; Theorem~\ref{thm:poincare}(4); Theorem~\ref{thm:weyl}; that $W(f)$ with \eqref{eq:classical} adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ to the fields; the second bound in \eqref{eq:spread}; and Proposition~\ref{prop:massless}, except that for $m=0$ the first bound in \eqref{eq:spread} still holds. There a state of the field is given by its amplitudes for the occupation numbers of the modes, and not as functions of the momenta of the particles. The rest is proved by hand only.
+The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences. The bounds \eqref{eq:GWbound} and \eqref{eq:DWk}, the proof of \eqref{eq:GWbound}, and the proof in Proposition~\ref{prop:massless} that the means are infinite were found there.
 
 \paragraph{What is known.} That $\Gamma(u)$ preserves $V$ is a theorem of Baez, Segal and Zhou \cite[Thm.~7.4]{BSZ}, with a weaker bound. For the white noise space and one-parameter groups see Hida, Obata and Sait\^o \cite[Thm.~4.1]{HOS}. That the field translations preserve $V$ is due to
 Kristensen, Mejlbo and Poulsen \cite[Cor.~3, Thm.~5]{KMP2}. We have not found the application to the relativistic time evolution and the Poincar\'e group, the statements on ensembles, and Propositions~\ref{prop:spread} and~\ref{prop:boost} for the field.
@@ -527,11 +527,20 @@ Let $m=0$, and let one particle be in a state $f\in\Sch$ with $\hat f(0)\ne0$.
 \[
 \nabla_\p^2\big(e^{-\imath sr}\hat f\big)=e^{-\imath sr}\Big(-s^2\hat f-\frac{2\imath s}r\,\hat f-2\imath s\,\frac{\p}r\cdot\nabla\hat f+\nabla^2\hat f\Big) ,
 \]
-and there is no further contribution at $\p=0$, because $e^{-\imath sr}$ is continuous and its gradient is bounded. $1/r$ is square integrable near $0$ in three dimensions, so $hf_t$ is in the Hilbert space and the mean of $h^2$ is finite. The mean of $h^3$ is finite if and only if $\p\,hf_t$ and $\nabla_\p(hf_t)$ are square integrable. Near $\p=0$ the gradient of $\hat f/r$ is
-$-\hat f(0)\,\p/r^3$ up to terms of the order $1/r$, and the other terms of $hf_t$ have gradients of at most this order. The square of $\p/r^3$ is $r^{-4}$, which is not integrable \chk.
+and there is no further contribution at $\p=0$, because $e^{-\imath sr}$ is continuous and its gradient is bounded. $1/r$ is square integrable near $0$ in three dimensions, so $hf_t$ is in the Hilbert space and the mean of $h^2$ is finite.
 
-(2) By \eqref{eq:boost} with $E_\p=cr$ the boosted state is $\sqrt{\kappa}\,\hat f(\mathbf q)$, where $\kappa=E_{\mathbf q}/E_\p=\cosh\eta-\frac{p_3}r\sinh\eta$ depends only on the direction of $\p$. Its gradient is of the order $1/r$ near $0$, so the mean of $h$ is finite. Its Laplacian is $\hat f(0)\,r^{-2}$ times the Laplacian of $\sqrt\kappa$ on the unit sphere, up to terms of the order
-$1/r$. $\sqrt\kappa$ is not constant, so its Laplacian on the sphere is not zero, and $r^{-4}$ is not integrable.
+For the mean of $h^3$ we use that a finite mean makes the wave function smooth. If the mean of $h^2$ in a state $g$ is finite, then $\int|\x|^4|g(\x)|^2d^3x$ is finite by (iii) of section~\ref{sec:setting}. Since $(1+|\x|)^{-4}$ is integrable in three dimensions, the Schwarz inequality shows that $\int|g(\x)|\,d^3x$ is finite, and so
+\begin{equation}\label{eq:smooth}
+\begin{split}
+\text{the mean of $h^2$ in $g$ is finite}&\ \Rightarrow\ \hat g\text{ is continuous},\\
+\text{the mean of $h^3$ in $g$ is finite}&\ \Rightarrow\ \hat g\text{ has continuous first derivatives}.
+\end{split}
+\end{equation}
+The second statement follows from the first for the functions $x_ag$: $x_a$ maps every mode to modes with $h$ changed by $\pm2$, so the mean of $h^2$ in $x_ag$ is at most $4\ell^2$ times the mean of $h^3$ in $g$. Now $\hat f_t=e^{-\imath sr}\hat f$ is not differentiable at $\p=0$. Along a line through this point
+$e^{-\imath s|p|}$ has a kink, and $\hat f(0)\ne0$. So the mean of $h^3$ is infinite.
+
+(2) By \eqref{eq:boost} with $E_\p=cr$ the boosted state is $\sqrt{\kappa}\,\hat f(\mathbf q)$, where $\kappa=E_{\mathbf q}/E_\p=\cosh\eta-\frac{p_3}r\sinh\eta$ depends only on the direction of $\p$. Its gradient is of the order $1/r$ near $0$, so the mean of $h$ is finite. For $\p\to0$ along a ray also $\mathbf q\to0$, and the boosted state
+tends to $\sqrt\kappa\,\hat f(0)$. This limit depends on the ray. So the boosted state is not continuous at $\p=0$, also not after a change on a set of measure zero, and by \eqref{eq:smooth} the mean of $h^2$ is infinite.
 
 (3) $V$ and $V_G$ contain $f$ as a state with one particle, and $D=G=h$ on it. The proof of Proposition~\ref{prop:spread} uses only $\x\,e^{-\imath\omega t}f=e^{-\imath\omega t}(\x+t\mathbf v)f$ and $|\mathbf v|\le c$, and both hold for $m=0$ in the sense of square integrable functions.
 \end{proof}
