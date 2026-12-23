@@ -27,6 +27,8 @@ lies in the domain of `A`: outside the domain the orbit is differentiable nowher
 
 ## Main results
 
+* `MeasureTheory.L2.tendsto_mulEvolution`: `U t f` depends continuously on the function `a`, for
+  pointwise convergence;
 * `MeasureTheory.L2.mulEvolution_mem_mulDomain_iff`: `U t` preserves the domain of `A`;
 * `MeasureTheory.L2.hasDerivAt_mulEvolution`: on the domain, `t ↦ U t f` has derivative
   `-i A (U t f)`;
@@ -228,6 +230,45 @@ lemma coeFn_mulEvolution (t : ℝ) (f : Lp ℂ 2 μ) :
 lemma mulEvolution_zero : mulEvolution ha 0 = LinearIsometryEquiv.refl ℂ (Lp ℂ 2 μ) :=
   LinearIsometryEquiv.ext fun f => Lp.ext <| (coeFn_mulEvolution ha 0 f).trans <|
     Eventually.of_forall fun x => by simp
+
+/-- **`e^{-i a t} f` depends continuously on `a`**: if `a b → a` almost everywhere, then
+`e^{-i (a b) t} f → e^{-i a t} f` in `L²`. -/
+theorem tendsto_mulEvolution {β : Type*} {l : Filter β} [l.IsCountablyGenerated] {A : β → α → ℝ}
+    (hA : ∀ b, Measurable (A b)) (h : ∀ᵐ x ∂μ, Tendsto (fun b => A b x) l (𝓝 (a x))) (t : ℝ)
+    (f : Lp ℂ 2 μ) :
+    Tendsto (fun b => mulEvolution (hA b) t f) l (𝓝 (mulEvolution ha t f)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  set G : β → α → ℂ := fun b x => phase (A b x) t * f x - phase (a x) t * f x
+  have hG (b : β) : mulEvolution (hA b) t f - mulEvolution ha t f =ᵐ[μ] G b := by
+    filter_upwards [Lp.coeFn_sub (mulEvolution (hA b) t f) (mulEvolution ha t f),
+      coeFn_mulEvolution (hA b) t f, coeFn_mulEvolution ha t f] with x h1 h2 h3
+    rw [h1, Pi.sub_apply, h2, h3]
+  have hf := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).1 (Lp.memLp f)
+  have hsq : Tendsto (fun b => ‖mulEvolution (hA b) t f - mulEvolution ha t f‖ ^ 2) l (𝓝 0) := by
+    simp only [norm_sq_eq_integral]
+    have key : Tendsto (fun b => ∫ x, ‖G b x‖ ^ 2 ∂μ) l (𝓝 (∫ _, (0 : ℝ) ∂μ)) := by
+      refine tendsto_integral_filter_of_dominated_convergence (fun x => 4 * ‖f x‖ ^ 2)
+        (.of_forall fun b => ((Lp.aestronglyMeasurable _).congr (hG b)).norm.pow 2)
+        (.of_forall fun b => ae_of_all _ fun x => ?_) (hf.const_mul 4) ?_
+      · have h1 : ‖G b x‖ ≤ 2 * ‖f x‖ := by
+          refine (norm_sub_le _ _).trans (le_of_eq ?_)
+          rw [norm_mul, norm_mul, norm_phase, norm_phase]
+          ring
+        rw [Real.norm_eq_abs, abs_pow, abs_norm]
+        exact (pow_le_pow_left₀ (norm_nonneg _) h1 2).trans (le_of_eq (by ring))
+      · filter_upwards [h] with x hx
+        have hc : Continuous fun r => ‖phase r t * f x - phase (a x) t * f x‖ ^ 2 := by
+          unfold phase
+          fun_prop
+        have h1 := (hc.tendsto (a x)).comp hx
+        rw [sub_self, norm_zero, zero_pow two_ne_zero] at h1
+        exact h1
+    rw [integral_zero] at key
+    refine key.congr' (Eventually.of_forall fun b => ?_)
+    exact integral_congr_ae ((hG b).mono fun x hx => by simp only [hx])
+  have := hsq.sqrt
+  rw [Real.sqrt_zero] at this
+  exact this.congr fun b => Real.sqrt_sq (norm_nonneg _)
 
 /-- `U t` preserves the domain of the multiplication operator. -/
 theorem mulEvolution_mem_mulDomain_iff (t : ℝ) {f : Lp ℂ 2 μ} :

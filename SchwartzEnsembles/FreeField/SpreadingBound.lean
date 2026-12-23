@@ -13,7 +13,7 @@ import ForMathlib.Analysis.MeanInequalities
 /-!
 # The mean of `D` grows at most with the speed of light
 
-The second bound in Eq. (6) of the note "The dynamics of the free massive scalar field"
+The second bound in Eq. (8) of the note "The dynamics of the free massive scalar field"
 (`book-problems/QF1/QF1-op1.tex`, Proposition 6). For every ensemble `ρ` over `V`, with the average
 number `N̄` of particles and `ρ_t = U(t) ρ U(t)†`,
 
