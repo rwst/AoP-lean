@@ -43,7 +43,7 @@ energy and the fields at a fixed time; the failure of the count condition for $V
 eigenstates of the field and the wave function over the field configurations; the space of the energy and Wightman's domain; the field at a point.
 Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
 $V_G$; the time evolution and the changes of the inertial frame, also of the field averaged over space and time; the growth of the mean of
-$D$; the field translations; the massless field. Section~\ref{sec:not} lists what is not
+$D$; the positions, the momenta and $D$ in a moving frame; the field translations; the massless field. Section~\ref{sec:not} lists what is not
 formalized. Of the numbered statements of QF1 these are only parts of the examples, and the theorem that Remark~24 cites.
 
 \section*{Setup}
@@ -106,6 +106,7 @@ File & Content \\
 \lean{EvolutionGrowth} & QF1-op1, Eq.~(4) \\
 \lean{SpreadingBound} & QF1-op1, Proposition~6, the bound for $D$, also for $m=0$ \\
 \lean{FieldCovariance} & QF1-op1, Theorem~8(4) \\
+\lean{BoostedParticle}, \lean{MovingFrame} & QF1-op1, Proposition~9, for one particle and for the ensembles \\
 \lean{FieldTranslation}, \lean{FieldTranslationBounds}, \lean{FieldTranslationSeries} & QF1-op1, Theorem~10 \\
 \lean{ClassicalField} & QF1-op1, Eq.~(16): the addition of a classical field \\
 \lean{ModeMoments}, \lean{MomentCriterion} & a finite mean of $h^2$ or $h^3$ and the smoothness of the wave function; a criterion for a
@@ -133,13 +134,14 @@ of the states on which all powers of one diagonal observable are finite).
 \item \lean{Analysis/LocallyConvex/Nuclear}: nuclear spaces, defined by the criterion of Pietsch; Mathlib has no definition;
 \item \lean{Analysis/Distribution/SchwartzSpace/}: \lean{UniformFamily}, \lean{OscillatorWords};
 \item \lean{Analysis/Normed/Module/Seminorm/Words}: seminorms of words in a finite set of operators;
+\item \lean{Analysis/MeanInequalities}: $(x+y)^2\le(1+\delta)x^2+(1+\delta^{-1})y^2$, and the converse for the best $\delta$;
 \item \lean{LinearAlgebra/WeylPair}: $UW=cWU$ in finite dimension;
 \item \lean{RingTheory/Polynomial/Hermite/Normalized}: the polynomials $\chi_n=\mathit{He}_n/\sqrt{n!}$, Mehler's formula for equal arguments,
   and the bound of $\chi_n(u)^2$.
 \end{itemize}
 In \lean{ForPhyslib/}: \lean{Relativity/Energy} (the energy as a function of the momentum), \lean{Relativity/EnergyIntegral}
 ($\int d^3p/E_{\mathbf p}^4=\pi^2/mc^5$), \lean{Relativity/MassShell} (Lorentz transformations of the momentum, and their Jacobian
-$E_{\mathbf q}/E_{\mathbf p}$), and \lean{ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMultiplication} (the spectral projections of an operator
+$E_{\mathbf q}/E_{\mathbf p}$), \lean{Relativity/BoostLength} (how a Lorentz transformation changes lengths), and \lean{ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMultiplication} (the spectral projections of an operator
 that an isometry turns into a multiplication operator).
 
 \paragraph{The model and the conventions.}
@@ -471,6 +473,13 @@ Theorem~8(4), $\varphi[F]$ on $V$ & \lean{spacetimeField}, \lean{spacetimeField_
 Theorem~8(4), $\varphi[F]$ on $V_G$ & \lean{spacetimeFieldG}, \lean{toFock_spacetimeFieldG}, \lean{continuous_spacetimeFieldG} \\
 Eq.~(10) & $F'$, \lean{frameTransform}, \lean{frameTransform_apply}; $u(a,\Lambda)w_F=w_{F'}$, \lean{poincare_spacetimeState}; on $V$,
   \lean{poincareV_spacetimeField}, \lean{poincareV_conj_spacetimeField}; on $V_G$, \lean{poincareG_spacetimeFieldG} \\
+Eq.~(12) & \lean{positionOp_lorentzCLE}; the norm of $M$, \lean{sum_norm_boostMatrix_transpose_sq_le}; the length of $L$,
+  \lean{sum_logJacobianGrad_sq_le} \\
+Eq.~(13) & \lean{sqrt_sumPositionSq_fieldPoincare_le}, \lean{sqrt_sumMomentumSq_fieldPoincare_le}; for one particle,
+  \lean{sqrt_sum_positionOp_lorentzCLE_le}, \lean{sqrt_sum_posOpN_lorentzCLE_le}; $\bar N$ is the same,
+  \lean{expectation_numberOp_fieldPoincare} \\
+Eq.~(14) & \lean{sqrt_sumOscillator_fieldPoincare_le} for any length $\ell$; \lean{sqrt_fockOp_fieldPoincare_le} for $\ell=1$; from one particle
+  to the ensembles, \lean{sqrt_expectation_dGamma_gammaEquiv_le} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -532,6 +541,12 @@ Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_w
   decompose $\Lambda$ into a boost and rotations.
 \item \emph{Eq.~(10)} is proved for complex $F$ too, as $U\varphi[F]=\varphi[F']U$, and on $V$ also as $U\varphi[F]U^{-1}=\varphi[F']$. The substitution
   is made in the integral over all four coordinates, with $|\det\Lambda|=1$.
+\item \emph{Proposition~9} is proved for every $\Lambda$ that does not reverse the time, with $\cosh\eta=\Lambda^0{}_0$. A boost in any
+  direction is a special case, and no axis is chosen. The bound on lengths follows from the invariance of $(v^0)^2-\mathbf v^2$: with the
+  first row $(\cosh\eta,\mathbf u)$ of $\Lambda$, the square of the space part of $\Lambda v$ is $(v^0\cosh\eta+\mathbf u\cdot\mathbf v)^2-(v^0)^2+\mathbf v^2$,
+  and $|\mathbf u|=\sinh\eta$. For $|v^0|\le|\mathbf v|$ this is at most $e^{2\eta}\mathbf v^2$. The step from one particle to the field is as for
+  Proposition~6, with $\dG(b)\ge0$ for $b\ge0$ in place of Theorem~2. The averages are those of $\dG(\mathbf x^2)$, $\dG(\mathbf p^2)$, $N$ and $D$ as
+  observables on $V$.
 \item \emph{Proposition~11.} The finite means are obtained from the limit $m\to0$, with bounds of the size $1/|\mathbf p|$ near $\mathbf p=0$ that do not depend
   on $m$, and not from the derivatives of the massless wave function. (2) is proved for every $\Lambda$ with $\Lambda^0{}_0\ne1$, which for a boost is
   $\cosh\eta\ne1$. The Lorentz transformation of a massless particle is defined by its formula on $\Sch$ and extended to $\Hil$. It is proved
@@ -555,8 +570,8 @@ Proposition~11(3) & \lean{not_mapsTo_fock_masslessEvolution}, \lean{not_mapsTo_w
 \item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
   and on products in normal order.
 \item \emph{QF1-op1, averages}: Eq.~(5), Eq.~(7), and the first bound of Eq.~(8), also for $m=0$.
-\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), the generators in Theorem~8(3) except the energy, and
-  Proposition~9.
+\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1), and the generators in Theorem~8(3) except the
+  energy.
 \item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2.
 \end{itemize}
 
