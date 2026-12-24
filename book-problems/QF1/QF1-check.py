@@ -255,14 +255,21 @@ assert sp.simplify(sp.diff(F, b).subs(b, b0)) == 0
 assert sp.simplify(sp.diff(F, b, 2)) == 12*a/b**5
 assert sp.simplify(F.subs(b, b0) - sp.Rational(4, 3)*(3*a)**sp.Rational(1, 4)*E**sp.Rational(3, 4)) == 0
 C = sp.Rational(4, 3)*(sp.pi**4/240)**sp.Rational(1, 4)
-assert round(float(C), 4) == 1.0642 and round(float(C*2**sp.Rational(3, 4)), 4) == 1.7898
+C2 = C*2**sp.Rational(3, 4)
+# the decimals in the note are upper bounds, so they are rounded up; the same in bits
+for exact, dec in ((C, '1.0643'), (C2, '1.7899'), (C/sp.log(2), '1.5354'), (C2/sp.log(2), '2.5822')):
+    assert sp.Rational(dec) - sp.Rational(1, 10**4) < exact.evalf(30) < sp.Rational(dec)
 # minimum of ell^2 P/hbar^2 + X/ell^2 over the length ell
 P, X = sp.symbols('P X', positive=True)
 Q = ell**2*P/hb**2 + X/ell**2
 l0 = sp.sqrt(hb*sp.sqrt(X/P))
 assert sp.simplify(sp.diff(Q, ell).subs(ell, l0)) == 0
 assert sp.simplify(Q.subs(ell, l0) - 2*sp.sqrt(P*X)/hb) == 0
-print('ok   S <= 1.0642 <D>^(3/4) and 1.7898 (sqrt(PX)/hbar)^(3/4)')
+# rho' = Gamma(u) rho Gamma(u)^+ with p -> lam p, x -> x/lam: the mean of D, and its minimum over lam
+lam = sp.symbols('lambda', positive=True)
+assert sp.simplify(Q.subs(ell, lam*ell) - (lam**2*ell**2*P/hb**2 + X/(lam*ell)**2)) == 0
+assert sp.simplify(Q.subs(ell, lam*ell).subs(lam, l0/ell) - 2*sp.sqrt(P*X)/hb) == 0
+print('ok   S <= 1.0643 <D>^(3/4) and 1.7899 (sqrt(PX)/hbar)^(3/4), 1.5354 and 2.5822 in bits')
 
 # thermal state of D for finitely many levels d_i: S = beta <D> + log Z; other weights have less
 for _ in range(20):
@@ -386,8 +393,8 @@ for E in range(3, 201):
         for z in modes[:mm]:
             low *= Fraction(E, mm*z)
         assert cum[E] >= low
-assert all(math.log(cum[E]) < 1.0642*E**0.75 for E in range(1, 201))
-print('ok   n_D(E) >= prod_j<=m E/(m h_j), log n_D(E) < 1.0642 E^(3/4)')
+assert all(math.log(cum[E]) < 1.0643*E**0.75 for E in range(1, 201))
+print('ok   n_D(E) >= prod_j<=m E/(m h_j), log n_D(E) < 1.0643 E^(3/4)')
 
 # ------------------------------------------------------------------ G = Gamma(h)
 for _ in range(2000):
@@ -563,8 +570,78 @@ for _ in range(5):
         assert sp.expand(Fpi(Pi(j, v)) - sp.sqrt(hb/2)*us[j]*Fpi(v)) == 0
 print('ok   F(Pi_j psi) = y_j F(psi) with the factor (-i)^N')
 
-# ------------------------------------------------------------------ Wightman's domain, the field at a point
-# a(w) on a product of creation operators; ||a^+(f) psi||^2 = ||a(f) psi||^2 + ||f||^2 ||psi||^2 (exact)
+# ------------------------------------------------------------------ R = prod_j (1 + h_j n_j)
+# 1 + D <= R <= G^2, N + 1 <= R, and the bounds of a_i^+ and a_j, on the states |n> (exact)
+def Rv(h, n):
+    return math.prod(1 + z*nj for z, nj in zip(h, n))
+
+
+for _ in range(2000):
+    h = [3 + Fraction(random.randint(0, 40), random.randint(1, 5)) for _ in range(4)]
+    n = [random.randint(0, 4) for _ in range(4)]
+    R0 = Rv(h, n)
+    assert 1 + sum(z*nj for z, nj in zip(h, n)) <= R0 <= math.prod(z**nj for z, nj in zip(h, n))**2
+    assert sum(n) + 1 <= R0
+    for j in range(4):
+        up_, dn = shift(tuple(n), j, 1), shift(tuple(n), j, -1)
+        for k in range(3):
+            assert (n[j] + 1)*Rv(h, up_)**(2*k) <= (1 + h[j])**(2*k)*R0**(2*k + 2)
+            for r in range(3):
+                if n[j]:
+                    assert h[j]**(2*r)*n[j]*Rv(h, dn)**(2*k) <= R0**(2*k + 2*r + 2)
+print('ok   1 + D <= R <= G^2; bounds of R^k a_i^+ and h_j^r R^k a_j by powers of R')
+
+# tr R^-p on a few modes against the product; the sum over n is between (1+h)^-p and zeta(p) h^-p (numerical)
+for p in (4, 5):
+    for z in (3, 5, 9):
+        fac = mp.zeta(p, 1 + mp.mpf(1)/z)/mp.mpf(z)**p      # sum_(n>=1) (1+zn)^-p
+        assert abs(fac - mp.nsum(lambda n: (1 + z*n)**(-mp.mpf(p)), [1, mp.inf])) < mp.mpf(10)**-15
+        assert mp.mpf(1 + z)**-p <= fac <= mp.zeta(p)*mp.mpf(z)**-p
+
+
+# the factor A_j of the eigenstates of the fields on V_R, between its two bounds (numerical)
+def Afac(z, h, p, K=1500):
+    a0, a1, tot = mp.mpf(1), mp.mpf(z), mp.mpf(1)
+    for n in range(1, K):
+        tot += a1**2*(1 + mp.mpf(h)*n)**(-2*p)
+        a0, a1 = a1, (z*a1 - mp.sqrt(n)*a0)/mp.sqrt(n + 1)
+    return tot
+
+
+for p in (1, 2):
+    for h in (3, 7, 21):
+        for z in (0, 1, 3, 6, 9):
+            l_ = mp.mpf(z)**2/4
+            mom = mp.fsum(mp.exp(-l_)*l_**n/mp.factorial(n)*(1 + h*n)**(2*p) for n in range(200))
+            val = Afac(z, h, p)
+            assert mp.exp(mp.mpf(z)**2/2)/mom <= val*(1 + mp.mpf(10)**-15)
+            assert val <= 1 + 4*mp.zeta(2*p - mp.mpf(1)/2)*mp.mpf(h)**(-2*p)*mp.exp(mp.mpf(z)**2/2)
+# u_j = h_j: the factors grow without limit; u_j^2 = 2 log h_j: A_j - 1 falls off like h_j^(1-2p)
+big = [Afac(z, z, 2) for z in (7, 9, 11, 13)]
+assert big[0] > 10 and all(z1 > 1000*z0 for z0, z1 in zip(big, big[1:]))
+sm = [(Afac(mp.sqrt(2*mp.log(h)), h, 3) - 1)*mp.mpf(h)**5 for h in (9, 81, 729)]
+assert max(sm) < 20
+print('ok   factors of |ev_y|^2 on V_R: bounds; finite product for u_j^2 = 2 log h_j, not for u_j = h_j (numerical)')
+
+# M particles in a superposition of r modes: the mean of (n_1...n_r)^2 grows like M^(2r) (exact)
+for r in (1, 2, 3):
+    wt = [Fraction(1, r + 1)]*(r + 1)
+    means = []
+    for M_ in (6, 12):
+        tot = 0
+        for n in itertools.product(range(M_ + 1), repeat=r):
+            rest = M_ - sum(n)
+            if rest >= 0:
+                cf = math.factorial(M_)//math.prod(math.factorial(z) for z in n)//math.factorial(rest)
+                tot += cf*math.prod(n)**2*wt[0]**M_
+        low = (math.prod(M_ - i for i in range(r))*wt[0]**r)**2
+        assert tot >= low
+        means.append(tot)
+    assert means[1] > 2**(2*r - 1)*means[0]
+print('ok   particles in a superposition of r modes: E[(n_1...n_r)^2] >= (M(M-1)...(M-r+1) prod |f_j|^2)^2')
+
+# ------------------------------------------------------------------ the field at a point
+# ||a^+(f) psi||^2 = ||a(f) psi||^2 + ||f||^2 ||psi||^2 (exact)
 def up_f(f, v):
     return add(*[scale(c, up(j, v)) for j, c in enumerate(f)])
 
@@ -581,21 +658,8 @@ def rand_real(m):
     return {tuple(random.randint(0, 3) for _ in range(m)): Fraction(random.randint(-9, 9), 4) for _ in range(6)}
 
 
-vac = {(0, 0, 0): 1}
 for _ in range(20):
-    fs = [[random.randint(-3, 3) for _ in range(3)] for _ in range(4)]
     w = [random.randint(-3, 3) for _ in range(3)]
-    prod = vac
-    for f in fs:
-        prod = up_f(f, prod)
-    rhs = {}
-    for i in range(4):
-        q = vac
-        for i1 in range(4):
-            if i1 != i:
-                q = up_f(fs[i1], q)
-        rhs = add(rhs, scale(sum(z*y for z, y in zip(w, fs[i])), q))
-    assert same(down_f(w, prod), rhs)
     v = rand_real(3)
     assert nrm2(up_f(w, v)) == nrm2(down_f(w, v)) + sum(z*z for z in w)*nrm2(v)
     # ||a(zeta) psi||^2 <= ||h^-k zeta||^2 ||D^k psi||^2
@@ -603,7 +667,7 @@ for _ in range(20):
     for k in (1, 2, 3):
         Dk = {n: c*sum(hj*nj for hj, nj in zip(lv, n))**k for n, c in v.items()}
         assert nrm2(down_f(w, v)) <= sum(Fraction(z*z, hj**(2*k)) for z, hj in zip(w, lv))*nrm2(Dk)
-print('ok   a(w) on products; ||a^+(f) psi||; ||a(zeta) psi|| <= ||h^-k zeta|| ||D^k psi||')
+print('ok   ||a^+(f) psi||; ||a(zeta) psi|| <= ||h^-k zeta|| ||D^k psi||')
 
 # the constant of the bound for the mean field at a point: int d^3p/(c^2p^2+m^2c^4)^2 = pi^2/(m c^5)
 P_, m_, c_ = sp.symbols('p m c', positive=True)

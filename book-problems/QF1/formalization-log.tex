@@ -40,11 +40,11 @@ formalization says about them.
 Of QF1 it covers: the fields alone, and the fields with the energy, do not give finite entropy; the space $V$, its fields, and its description by the
 particles; the entropy and the ensemble space; the
 energy and the fields at a fixed time; the failure of the count condition for $V$, and the white noise space $V_G$, which satisfies it; the
-eigenstates of the field and the wave function over the field configurations; the space of the energy and Wightman's domain; the field at a point.
+eigenstates of the field and the wave function over the field configurations; a third space $V_R$ with the count condition and the thermal states of a mode; the field at a point.
 Of QF1-op1 it covers: a transformation of one particle that preserves the Schwartz space gives one of the field that preserves $V$ and
 $V_G$; the time evolution and the changes of the inertial frame, also of the field averaged over space and time; the growth of the mean of
-$D$ and of the distances of the particles from a point; the positions, the momenta and $D$ in a moving frame; the field translations; the massless field. Section~\ref{sec:not} lists what is not
-formalized. Of the numbered statements of QF1 these are only parts of the examples, and the theorem that Remark~24 cites.
+$D$ and of the distances of the particles from a point; the positions, the momenta and $D$ in a moving frame; the field translations; the massless field; the space of the energy and Wightman's domain. Section~\ref{sec:not} lists what is not
+formalized. Of the numbered statements of QF1 these are only parts of the examples and of Proposition~22.
 
 \section*{Setup}
 
@@ -80,13 +80,14 @@ File & Content \\
 \lean{WhiteNoiseStates} & QF1, Examples~12 and~20 \\
 \lean{FieldEigenstates}, \lean{FieldEigenstatesWhiteNoise} & QF1, Theorem~21(1) to~(4) \\
 \lean{FieldConfigurations}, \lean{FieldWaveFunction} & QF1, Theorem~21(5) and~(6) \\
-\lean{OneBodyOrder}, \lean{EnergyBounds} & bounds by the energy, for QF1, Proposition~22 \\
-\lean{EnergySpace} & QF1, Proposition~22, and Proposition~23(3) for $V_H$ \\
-\lean{WightmanDomain} & QF1, Proposition~23(2) and~(3) \\
-\lean{TransitionState}, \lean{SpacetimeField} & QF1, Proposition~23(1); the field averaged over space and time \\
-\lean{SmoothFieldStates} & QF1, Remark~24 \\
-\lean{DistributionAnnihilation} & QF1, Proposition~25(1) \\
-\lean{DistributionField}, \lean{DistributionBound}, \lean{FieldAtPoint} & QF1, Proposition~25(2) and~(3), first for a general distribution \\
+\lean{MixedWeight} & QF1, Proposition~22, in part \\
+\lean{OneBodyOrder}, \lean{EnergyBounds} & bounds by the energy, for QF1-op1, Proposition~12 \\
+\lean{EnergySpace} & QF1-op1, Proposition~12, and Proposition~13(3) for $V_H$ \\
+\lean{WightmanDomain} & QF1-op1, Proposition~13(2) and~(3) \\
+\lean{TransitionState}, \lean{SpacetimeField} & QF1-op1, Proposition~13(1); the field averaged over space and time \\
+\lean{SmoothFieldStates} & QF1-op1, Remark~14 \\
+\lean{DistributionAnnihilation} & QF1, Proposition~23(1) \\
+\lean{DistributionField}, \lean{DistributionBound}, \lean{FieldAtPoint} & QF1, Proposition~23(2) and~(3), first for a general distribution \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -313,35 +314,12 @@ Theorem~21(6) & $\mu$, \lean{vacuumMeasure}; \lean{ae_isTempered}; Eq.~(25), \le
 \toprule
 Note & Lean \\
 \midrule
-$V_H$ & \lean{EnergySpace}, \lean{exists_energySpace_iff} \\
-Proposition~22(1) & \lean{isQuantumVectorSpace_energy}, \lean{isStateSpace_energy}; the observables, \lean{energyObs}; the topology,
-  \lean{topology_energyObs}; the fields, \lean{fieldH}, \lean{momentumH}, \lean{fieldH_toEnergySpace},
-  \lean{momentumH_toEnergySpace} \\
-$N\le H/mc^2$ & \lean{norm_numberOp_pow_le} \\
-Proposition~22(2) & \lean{exists_evolution_energySpace}, \lean{exists_poincare_energySpace}, \lean{exists_poincare_eq_energySpace}; the
-  bound, \lean{norm_fieldEnergy_pow_poincare_le} \\
-Proposition~22(3) & \lean{not_entropyCondition_energySpace}, \lean{not_countCondition_energySpace} \\
-Eq.~(26) & $w_F$, \lean{spacetimeState}, \lean{fromModes_spacetimeState}; $\varphi[F]$, \lean{spacetimeField}; the integral over the time,
-  \lean{inner_spacetimeField}, \lean{integrable_inner_fieldAtC} \\
-\bottomrule
-\end{tabularx}
-\end{center}
-\begin{center}
-\begin{tabularx}{\textwidth}{@{}BL@{}}
-\toprule
-Note & Lean \\
-\midrule
-$F_{\mathrm W}$, $F$ & \lean{wightmanDomain}, \lean{finiteStates} \\
-Proposition~23(1) & \lean{span_fieldState_spacetimeField}; at a fixed time, \lean{span_fieldState_fieldAtC}; every $f\in\Sch$ is a $w_F$,
-  \lean{surjective_spacetimeState} \\
-Proposition~23(2) & \lean{field_mem_wightmanDomain}, \lean{momentum_mem_wightmanDomain}, \lean{fockOp_mem_wightmanDomain},
-  \lean{prodOp_mem_wightmanDomain}; $H$, \lean{dGamma_mem_wightmanDomain}; time evolution and frames,
-  \lean{exists_gamma_mem_wightmanDomain}; field translations, \lean{not_exists_weyl_vacuum_mem} \\
-Proposition~23(3) & $F\subset F_{\mathrm W}$, \lean{finiteStates_lt}; $F_{\mathrm W}\subset V_G$, \lean{wightmanDomain_le},
-  \lean{wightmanDomain_lt}; $V_G\subset V$, \lean{range_toFock_lt}; $V\subset V_H$, \lean{range_incl_lt}; dense,
-  \lean{dense_wightmanDomainG}, \lean{dense_wightmanDomain}, \lean{exists_wightmanDomain_norm_lt} \\
-Remark~24 & \lean{exists_fock_iff_contDiff}, \lean{contDiff_weylGroup}, \lean{exists_fock_iff_contDiff_all}; for one generator,
-  \lean{IsGeneratedOn.exists_powerInclusion_iff_contDiff}$^\dagger$ \\
+$V_R$, $R$ & \lean{MixedSpace}, \lean{inclR}, \lean{mixedValue}, \lean{mixedOp}, \lean{mixedTopology} \\
+Proposition~22(1), in part & \lean{one_add_fockValue_le_mixedValue}, \lean{mixedValue_le_prodValue_sq}; $a(f)$ and $a^\dagger(f)$,
+  \lean{exists_annihilation_mixed}, \lean{exists_creation_mixed} \\
+Proposition~22(2), in part & \lean{summable_mixedValue}, \lean{countCondition_mixed}, \lean{isNuclearSpace_mixed}; for the oscillator,
+  \lean{countCondition_mixed_modeValue}, \lean{isNuclearSpace_mixed_modeValue} \\
+Proposition~22(3), in part & thermal states of a mode, \lean{isEnsemble_modeThermal_mixed}; squeezed states, \lean{exists_mixed_squeezed} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -351,12 +329,12 @@ Remark~24 & \lean{exists_fock_iff_contDiff}, \lean{contDiff_weylGroup}, \lean{ex
 Note & Lean \\
 \midrule
 $a(\zeta)$ & \lean{annihilationDist}; for $\zeta\in\Sch$, \lean{annihilationDist_innerFunctional} \\
-Proposition~25(1) & \lean{hasSum_annihilationDist}; Eq.~(28), \lean{enorm_annihilationDist_sq_le}; \lean{continuous_annihilationDist} \\
-Proposition~25(2) & $\varphi_\rho\in\Sch$, \lean{classicalField}; its formula, \lean{hasSum_classicalField}; a statistical quantity,
-  \lean{respectsMixing_classicalField}, \lean{continuous_classicalField}; $E[\varphi(g)|\rho]$, \lean{expectation_fieldAt}; Eq.~(29),
+Proposition~23(1) & \lean{hasSum_annihilationDist}; Eq.~(31), \lean{enorm_annihilationDist_sq_le}; \lean{continuous_annihilationDist} \\
+Proposition~23(2) & $\varphi_\rho\in\Sch$, \lean{classicalField}; its formula, \lean{hasSum_classicalField}; a statistical quantity,
+  \lean{respectsMixing_classicalField}, \lean{continuous_classicalField}; $E[\varphi(g)|\rho]$, \lean{expectation_fieldAt}; Eq.~(32),
   \lean{abs_classicalField_le} \\
-$f_\rho$, Eq.~(30) & \lean{meanState}, \lean{expectation_annihilationDist}, \lean{expectation_field} \\
-Proposition~25(3) & \lean{not_isObservable_classicalField}, \lean{lintegral_classicalField_eq_top}; $\|\zeta_{\mathbf x}\|=\infty$,
+$f_\rho$, Eq.~(33) & \lean{meanState}, \lean{expectation_annihilationDist}, \lean{expectation_field} \\
+Proposition~23(3) & \lean{not_isObservable_classicalField}, \lean{lintegral_classicalField_eq_top}; $\|\zeta_{\mathbf x}\|=\infty$,
   \lean{tsum_pointFunctional_mode} \\
 \bottomrule
 \end{tabularx}
@@ -384,9 +362,6 @@ Proposition~25(3) & \lean{not_isObservable_classicalField}, \lean{lintegral_clas
 \item \emph{Proposition~8(3) and~18(4).} First it is proved that $h'$ has discrete values. $D'$ and $G'$ are then given by their values
   $\sum_kn_kh'_k$ and $\prod_kh_k'^{\,n_k}$ for the occupation numbers of the eigenstates of $h'$, and $\Gamma(u)$ is the change of the basis. The bounds are
   those of QF1-op1, Theorem~2.
-\item \emph{Theorem~9(4).} The proof in Lean changes the ensemble and not the space: $\Gamma(u)$ with a change $u$ of the length scale and of the origins of
-  $\mathbf x$ and $\mathbf p$ keeps the entropy, and Eq.~(12) is applied to the result. So Proposition~8(3) is not used, and $P=0$ or $X=0$ needs no separate
-  argument.
 \item \emph{Lemma~13} is proved for modes with $\sum_jh_j^{-p}<\infty$ for some $p$ (\lean{IsPowerSummable}), which holds for the oscillator.
   $\dG(b)$ is defined as $\sum_ja^\dagger(be_j)a_j$, and the assumption makes this sum converge. The note uses functions of $n$ momenta
   instead, and needs no assumption.
@@ -407,17 +382,11 @@ Proposition~25(3) & \lean{not_isObservable_classicalField}, \lean{lintegral_clas
 \item \emph{Theorem~21(6).} The probability distribution of the values of finitely many fields is given by the product of the spectral projections of their
   closures, for all lists of modes and Borel sets. The spectral theorem of physlib treats one operator, and the projections of different
   $\Phi_j$ commute because the isometry turns them into indicator functions.
-\item \emph{Proposition~22(1), (2).} $H\ge|m|c^2N$ and the bound for a change of frame are proved for all powers, by $\mathrm{Re}\langle\dG(s^2)\psi|
-  \dG(d)\psi\rangle\ge0$ for functions $s$ and $d\ge0$ of the momentum (\lean{inner_dGamma_dGamma_nonneg}). The proof removes one
-  particle, and does not use functions of all momenta. The mass is any $m\ne0$, with $|m|$ in the bound.
-\item \emph{Proposition~22(1).} The fields on $V_H$ are the continuous extensions of those on $V$.
-\item \emph{Proposition~23(1).} The integral over the time holds for the matrix elements between the states of $V$. The proof uses that
-  $\langle\chi|a^\dagger(f)\psi\rangle=\bk vf$ with a one-particle state $v\in\Sch$ (\lean{inner_creation_eq_transitionState}).
-\item \emph{Proposition~23(3).} That $V\ne V_H$ is proved with the entropy condition, which holds for $V$ and fails for $V_H$. The note gives a
-  one-particle state.
-\item \emph{Remark~24.} The theorem of Neeb, Salmasian and Zellner that the remark cites is not formalized.
-\item \emph{Proposition~25.} $\zeta$ is given by the continuous functional $T(f)=\sum_j\overline{\zeta_j}f_j$ on the one-particle states, and
-  $(a(\zeta)\psi)(n)$ is the value of $T$ on the one-particle state with the amplitudes $\sqrt{n_j+1}\,\psi(n+1_j)$. Eq.~(29) is proved with
+\item \emph{Proposition~22.} In Lean $R$ is the only defining observable, and the fields act on the space as continuous maps. The bounds of $a(f)$ and
+  $a^\dagger(f)$ use the same general criterion as those on $V$ and $V_G$ (\lean{IsFieldBound} in \lean{Basic}). $R\le G^2$ is proved for $h\ge2$. $\operatorname{tr}R^{-p}$ is finite if
+  $p\ge2$ and $\sum_jh_j^{-p}<\infty$; the product formula for the trace is not stated.
+\item \emph{Proposition~23.} $\zeta$ is given by the continuous functional $T(f)=\sum_j\overline{\zeta_j}f_j$ on the one-particle states, and
+  $(a(\zeta)\psi)(n)$ is the value of $T$ on the one-particle state with the amplitudes $\sqrt{n_j+1}\,\psi(n+1_j)$. Eq.~(32) is proved with
   $\langle\psi|\dG(b)\psi\rangle=\sum_n\langle\psi_n|b\psi_n\rangle$ for these states $\psi_n$ (\lean{hasSum_inner_fibre}), and an estimate for one particle.
   In~(3) that $\|\zeta_{\mathbf x}\|$ is infinite is proved with functions of the momentum that are constant for $|\mathbf p|\le R$. (1) and (3), and that
   $f_\rho\in\Sch$, are proved for every $\zeta$, with $\sum_j|\zeta_j|^2=\infty$ in~(3).
@@ -547,6 +516,43 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
 \bottomrule
 \end{tabularx}
 \end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$V_H$ & \lean{EnergySpace}, \lean{exists_energySpace_iff} \\
+Proposition~12(1) & \lean{isQuantumVectorSpace_energy}, \lean{isStateSpace_energy}; the observables, \lean{energyObs}; the topology,
+  \lean{topology_energyObs}; the fields, \lean{fieldH}, \lean{momentumH}, \lean{fieldH_toEnergySpace},
+  \lean{momentumH_toEnergySpace} \\
+$N\le H/mc^2$ & \lean{norm_numberOp_pow_le} \\
+Proposition~12(2) & \lean{exists_evolution_energySpace}, \lean{exists_poincare_energySpace}, \lean{exists_poincare_eq_energySpace}; the
+  bound, \lean{norm_fieldEnergy_pow_poincare_le} \\
+Proposition~12(3) & \lean{not_entropyCondition_energySpace}, \lean{not_countCondition_energySpace} \\
+Eq.~(25) & $w_F$, \lean{spacetimeState}, \lean{fromModes_spacetimeState}; $\varphi[F]$, \lean{spacetimeField}; the integral over the time,
+  \lean{inner_spacetimeField}, \lean{integrable_inner_fieldAtC} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Note & Lean \\
+\midrule
+$F_{\mathrm W}$, $F_0$ & \lean{wightmanDomain}, \lean{finiteStates} \\
+Proposition~13(1) & \lean{span_fieldState_spacetimeField}; at a fixed time, \lean{span_fieldState_fieldAtC}; every $f\in\Sch$ is a $w_F$,
+  \lean{surjective_spacetimeState} \\
+Proposition~13(2) & \lean{field_mem_wightmanDomain}, \lean{momentum_mem_wightmanDomain}, \lean{fockOp_mem_wightmanDomain},
+  \lean{prodOp_mem_wightmanDomain}; $H$, \lean{dGamma_mem_wightmanDomain}; time evolution and frames,
+  \lean{exists_gamma_mem_wightmanDomain}; field translations, \lean{not_exists_weyl_vacuum_mem} \\
+Proposition~13(3) & $F_0\subset F_{\mathrm W}$, \lean{finiteStates_lt}; $F_{\mathrm W}\subset V_G$, \lean{wightmanDomain_le},
+  \lean{wightmanDomain_lt}; $V_G\subset V$, \lean{range_toFock_lt}; $V\subset V_H$, \lean{range_incl_lt}; dense,
+  \lean{dense_wightmanDomainG}, \lean{dense_wightmanDomain}, \lean{exists_wightmanDomain_norm_lt} \\
+Remark~14 & \lean{exists_fock_iff_contDiff}, \lean{contDiff_weylGroup}, \lean{exists_fock_iff_contDiff_all}; for one generator,
+  \lean{IsGeneratedOn.exists_powerInclusion_iff_contDiff}$^\dagger$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection*{Differences from the note}
 
@@ -572,8 +578,8 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
   with the modes $e_j$. It is proved that this is $\sum_N\sum_{k\le N}\int|\mathbf x_k|^2|\psi_N|^2$ for every state $\psi$ of the field, with the
   functions $\psi_N$ of the positions, and the average of $\dG(\mathbf x^2)$ for the ensembles over $V$. The bound is the limit $m\to0$ of the
   bounds for $m>0$. The note uses the velocity $c\,\mathbf p/|\mathbf p|$ of the massless particle.
-\item \emph{Theorem~8.} The bounds are locally uniform in $(a,\Lambda)$, but the power of $D$ on the right is not controlled. The proof does not
-  decompose $\Lambda$ into a boost and rotations.
+\item \emph{Theorem~8(1).} The theorem has some power $m'$ of $D$ on the right, and so has Lean. The proof in the note decomposes $\Lambda$ into a boost and
+  rotations and gives $m'=k$. Lean does not decompose $\Lambda$, and the power is not controlled.
 \item \emph{Theorem~8(3)} is a special case of a theorem on all one-parameter subgroups $(a(s),\Lambda(s))$ of the Poincar\'e group. With the
   derivatives $\alpha$ and $A$ at $s=0$, the generator for one particle is
   $-\alpha^0E_{\mathbf p}/c+\boldsymbol\alpha\cdot\mathbf p-\frac12\sum_i(V_ix_i+x_iV_i)$, where $\mathbf V$ is the space part of $A\,(E_{\mathbf p}/c,\mathbf p)$. Only the
@@ -598,6 +604,15 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
 \item \emph{Theorem~10(1)} for $V_G$: the unitary group is generated by $a^\dagger(f)-a(f)$ on $V_G$. The convergence of the series is
   proved in $V$, as in the note.
 \item \emph{Eq.~(19)} is proved for $h\ge c$ with $\|G^{k+s}\psi\|$ on the right, if $c^{2s}\ge3$. The note has $c=3$, $s=1$.
+\item \emph{Proposition~12(1), (2).} $H\ge|m|c^2N$ and the bound for a change of frame are proved for all powers, by $\mathrm{Re}\langle\dG(s^2)\psi|
+  \dG(d)\psi\rangle\ge0$ for functions $s$ and $d\ge0$ of the momentum (\lean{inner_dGamma_dGamma_nonneg}). The proof removes one
+  particle, and does not use functions of all momenta. The mass is any $m\ne0$, with $|m|$ in the bound.
+\item \emph{Proposition~12(1).} The fields on $V_H$ are the continuous extensions of those on $V$.
+\item \emph{Proposition~13(1).} The integral over the time holds for the matrix elements between the states of $V$. The proof uses that
+  $\langle\chi|a^\dagger(f)\psi\rangle=\bk vf$ with a one-particle state $v\in\Sch$ (\lean{inner_creation_eq_transitionState}).
+\item \emph{Proposition~13(3).} That $V\ne V_H$ is proved with the entropy condition, which holds for $V$ and fails for $V_H$. The note gives a
+  one-particle state.
+\item \emph{Remark~14.} The theorem of Neeb, Salmasian and Zellner that the remark cites is not formalized.
 \end{itemize}
 
 %======================================================================
@@ -607,18 +622,22 @@ $X_t$ for $m=0$ & \lean{positionMean}; \lean{positionMean_eq_expectation}, \lean
 \begin{itemize}
 \item \emph{QF1, examples}: $E[D]$ in a coherent state, the spreads and the normalization of squeezed states, the thermal field in all of space,
   the formula for $H$ in terms of the fields, the case $m=0$.
-\item \emph{QF1, section~8}: the field translations on $V_H$, and that $V_H$ has no eigenstates of all $\Phi_j$ (Table~3).
-\item \emph{QF1, the field at a point}: that the constant in Eq.~(29) cannot be improved, Eq.~(31), and the remarks after Proposition~25 on averages over time
+\item \emph{QF1, Proposition~22}: in~(1) that $\dG(b)$ acts on $V_R$, the symmetric polynomials as further observables, and that no two of the
+  three spaces are equal; in~(2) the product formula for the trace, and that the trace is infinite for $p\le3$; in~(3) the thermal states of $D$ and
+  the coherent states; (4) and~(5).
+\item \emph{QF1, the field at a point}: that the constant in Eq.~(32) cannot be improved, Eq.~(34), and the remarks after Proposition~23 on averages over time
   and on products in normal order.
 \item \emph{QF1-op1, averages}: Eq.~(5) and Eq.~(7).
-\item \emph{QF1-op1, frames}: the bound by the same power of $D$ in Theorem~8(1).
+\item \emph{QF1-op1, frames}: that $m'=k$ is possible in Theorem~8(1), which the note says after the proof.
+\item \emph{QF1-op1, section~9}: the field translations on $V_H$, and that $V_H$ has no eigenstates of all $\Phi_j$ (Table~3); the theorem that
+  Remark~14 cites.
 \item \emph{QF1-op1, other}: Remark~7, antiunitary $u$ and the reversal of time, the last line of Table~2.
 \end{itemize}
 
 \section{What the formalization says about the notes}
 
 One false statement was found: Eq.~(13) of QF1 had the constant $1.7898$, which is rounded down from $1.78982$, and the thermal ensembles of $D$ come
-arbitrarily close to the exact constant. Eq.~(13) now has the exact one. One condition was corrected: after Corollary~11 the set with the bounds $c_k$ contains the vacuum if $c_0\ge1$,
+arbitrarily close to the exact constant. Eqs.~(12) and~(13) now have the exact constants, and their decimals $1.0643$ and $1.7899$ are rounded up. One condition was corrected: after Corollary~11 the set with the bounds $c_k$ contains the vacuum if $c_0\ge1$,
 and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following improvements were found, and are now in the notes.
 
 \paragraph{QF1.}
@@ -626,14 +645,13 @@ and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following impr
 \item \emph{Corollary~3}: two of the assumptions follow from the others.
 \item \emph{Proposition~4}: the description of $V_0$ by the numbers of particles.
 \item \emph{Remark~5}: the one-particle states of the example were discontinuous functions of the momentum, so they were not in $\Sch$. They are now smooth.
+\item \emph{Theorem~9(4)}: a proof that changes the ensemble and not the space. $\Gamma(u)$ with a change $u$ of the length scale and of the origins
+  of $\mathbf x$ and $\mathbf p$ keeps the entropy, and Eq.~(12) is applied to the result. The note used Proposition~8(3) and treated $P=0$ or $X=0$ separately.
 \item \emph{Proposition~8(3)}: every $h'$ as in the proposition has discrete values.
 \item \emph{Proposition~7(5)}: all $\Phi(f)$ and $\Pi(f)$ are generators, not only those of the modes, with a short proof of the commutator theorem on
   $V$. \emph{Proposition~18(3)}: they are generators on $V_G$ too, with the same closures.
 \item \emph{Theorem~19(3)} holds for $c>1$. The note had $c\ge2$.
-\item \emph{Proposition~22(1)}: a direct proof that $V_H$ is separable. The note used Proposition~23(3).
-\item \emph{Proposition~23(3)}: $F_{\mathrm W}$ is dense in $V_H$, because it is dense in $\Hil$ and the time evolution maps it to itself. The
-  note used states with bounded momenta and a bounded number of particles.
-\item \emph{Proposition~25(2)}: $\varphi_\rho$ is in $\Sch$, because the averages $E[a_j|\rho]$ are the amplitudes of a state in $\Sch$. The note had that it is
+\item \emph{Proposition~23(2)}: $\varphi_\rho$ is in $\Sch$, because the averages $E[a_j|\rho]$ are the amplitudes of a state in $\Sch$. The note had that it is
   smooth and bounded with all derivatives. The new proof does not use the derivatives of $\zeta_{\mathbf x}$.
 \end{itemize}
 
@@ -648,6 +666,9 @@ and not only $c_0\ge0$, because the average for $k=0$ is $1$. The following impr
 \item \emph{Proposition~11}: a finite mean of $h^2$ makes the wave function a continuous function of the momentum, and a finite mean of $h^3$ makes it
   continuously differentiable. The massless evolution produces a kink at $\mathbf p=0$, and a boost a jump. So the means are infinite. The note computed
   the singular part of the derivatives.
+\item \emph{Proposition~12(1)}: a direct proof that $V_H$ is separable. The note used Proposition~13(3).
+\item \emph{Proposition~13(3)}: $F_{\mathrm W}$ is dense in $V_H$, because it is dense in $\Hil$ and the time evolution maps it to itself. The
+  note used states with bounded momenta and a bounded number of particles.
 \end{itemize}
 
 \end{document}

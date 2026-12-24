@@ -396,4 +396,31 @@ assert abs(vals[2]/lim - 1) < 0.01 and abs(vals[2] - lim) < abs(vals[0] - lim)
 print('ok   m = 0: the wave function falls off like |x|^-4 (numerical): |x|^4 |f| =',
       ', '.join(mp.nstr(z, 5) for z in vals), '->', mp.nstr(lim, 5))
 
+# one particle for m = 0, in units of hbar/ell: the lowest eigenfunctions at p = 0 if 1/p^2 or 1/p^4 is added to h
+s_ = (sp.sqrt(5) - 1)/2
+assert sp.simplify(s_*(s_ + 1) - 1) == 0 and abs(float(s_) - 0.62) < 0.005
+assert sp.simplify(lap(r**s_) - r**s_/r**2) == 0                      # -Laplacian + 1/r^2 on r^s
+e4 = sp.exp(-1/r)
+assert sp.simplify(lap(e4) - e4/r**4) == 0                            # -Laplacian + 1/r^4 on e^(-1/r)
+print('ok   m = 0: |p|^0.62 for h + 1/p^2, e^(-1/|p|) for h + 1/p^4')
+
+# ------------------------------------------------------------------ Wightman's domain
+# a(w) a^+(f_1)...a^+(f_n) Omega = sum_i <w|f_i> times the product without f_i (exact)
+vac = {(0, 0, 0): sp.Integer(1)}
+for _ in range(20):
+    fs = [[cint() for _ in range(3)] for _ in range(4)]
+    wv = [cint() for _ in range(3)]
+    prod = vac
+    for f_ in fs:
+        prod = cr(f_, prod)
+    rhs = {}
+    for i in range(4):
+        q_ = vac
+        for i1 in range(4):
+            if i1 != i:
+                q_ = cr(fs[i1], q_)
+        rhs = add(rhs, scale(sum(sp.conjugate(a)*b for a, b in zip(wv, fs[i])), q_))
+    assert not add(an(wv, prod), scale(-1, rhs))
+print('ok   a(w) on products of creation operators')
+
 print('all checks passed')

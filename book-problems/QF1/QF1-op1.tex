@@ -32,7 +32,8 @@
 \newcommand{\Alg}{\mathcal{A}}
 \newcommand{\Grp}{\mathcal{G}}
 \newcommand{\Vfin}{V_{\mathrm{fin}}}
-\newcommand{\Fin}{F}
+\newcommand{\Fin}{F_0}
+\newcommand{\FW}{F_{\mathrm W}}
 \newcommand{\bk}[2]{\langle #1|#2\rangle}
 \newcommand{\ket}[1]{|#1\rangle}
 \newcommand{\grp}[1]{e^{\frac{#1}{\imath\hbar}}}
@@ -45,7 +46,7 @@
 
 \title{The free massive scalar field: time evolution and changes of frame}
 \author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
-\date{22 December 2026}
+\date{24 December 2026}
 
 \begin{document}
 \maketitle
@@ -59,6 +60,7 @@ continuous maps that respect mixing and leave the entropy unchanged. The equatio
 does change is the observable $D$ that bounds the others, and we give the change of its mean: a state spreads at most with the speed of light, and a boost with rapidity $\eta$
 enlarges the root mean square distance of the particles by at most the factor $e^\eta$ and an amount of the order of the Compton wavelength. The translations of the field by classical configurations preserve $V$ too.
 All this holds also for the white noise space. For $m=0$ it fails: a massless particle whose momentum can be arbitrarily close to zero leaves the Schwartz space at once.
+Both spaces are completions of the domain that is used in the axioms of Wightman. That domain does not decide between them, and with the energy as the additional observable it leads to a third space, which all observers share too, but which has ensembles of infinite entropy.
 \end{abstract}
 
 \section{The question and the answer}
@@ -71,6 +73,8 @@ The question is not a technical one. $V$ is defined with the observable $D$, whi
 a moving observer needed another $V$, then $V$ would not describe the system but the situation of one observer. The book raises this worry when it asks whether an expectation can be finite in one frame and infinite in another. The note \cite{QM3op3} answers it for groups whose generators are the
 defining observables \cite[Prop.~16]{QM3op3} and leaves the time evolution open. For the field the energy is not a polynomial of the defining observables (Remark~\ref{rem:notalg}).
 
+With the time evolution at hand a second question can be answered: how are $V$ and $V_G$ related to the domain on which quantum field theory defines the fields? This is section~\ref{sec:qft}.
+
 \paragraph{The answer in brief.}
 \begin{enumerate}
 \item \emph{It is enough to know one particle.} Let $u$ be a unitary transformation of the one-particle states. If it maps the Schwartz space $\Sch$ to itself, then its product over the particles, $\Gamma(u)$, maps $V$ to $V$ and the white noise space $V_G$ to $V_G$, and
@@ -82,15 +86,21 @@ defining observables \cite[Prop.~16]{QM3op3} and leaves the time evolution open.
   their own, and Proposition~\ref{prop:boost} compares them.
 \item \emph{Field translations.} The addition of a classical field to the quantum field maps $V$ onto $V$ if the initial values of the classical field are Schwartz functions, and only then (Theorem~\ref{thm:weyl}).
 \item \emph{The mass matters.} For $m=0$ the statements on time evolution and boosts are false, though the mean of $D$ still stays finite in time (Proposition~\ref{prop:massless}).
+\item \emph{Wightman's domain.} The states obtained from the vacuum by polynomials of the averaged fields form a common dense subspace of $V$, of $V_G$ and of the space $V_H$ of the states on which all powers of the energy are finite. Which of them is the completion depends on
+  the observable that is added to the fields. $V_H$ is the same for all observers too, but it does not have finite entropy (Propositions~\ref{prop:VH} and~\ref{prop:wightman}).
 \end{enumerate}
+
+\paragraph{Why it works for a mass and fails without one.} The definition of $V$ refers to the position $\x=\imath\hbar\nabla_\p$ of the particles, which depends on the frame. But finite moments of the position only say that the wave functions are smooth functions of the momenta. The state of a particle is a function on the surface of the possible energies and momenta,
+$E_\p=\sqrt{c^2\p^2+m^2c^4}$, and $V$ asks that this function is smooth and rapidly decreasing. For $m>0$ the surface is a smooth hyperboloid. A Lorentz transformation maps it smoothly onto itself, and a displacement in space or time multiplies the function by a smooth phase. So the requirement is the same in every frame. For $m=0$ the surface is the cone $E_\p=c|\p|$. The phase
+$e^{-\imath c|\p|t/\hbar}$ of the time evolution has a kink at the tip $\p=0$, which makes the mean of $h^3$ infinite, and a boost produces a jump there, which makes the mean of $h^2$ infinite (Proposition~\ref{prop:massless}). The rest of the note makes this precise, with bounds, and carries it from one particle to the field.
+
 Formulas marked \chk{} were verified with the script \texttt{QF1-op1-check.py} that accompanies this note. The proofs are complete, except where a known theorem is cited.
 
-\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:interpolation}, Theorems~\ref{thm:gamma} and~\ref{thm:action}, Corollary~\ref{cor:gamma}; Theorem~\ref{thm:dynamics} except the equation \eqref{eq:ehrenfest} for the averages; Theorem~\ref{thm:poincare}(1) and~(2)
-except the bound with the same power of $D$ on both sides; Theorem~\ref{thm:poincare}(3) and~(4); Propositions~\ref{prop:spread} and~\ref{prop:boost}; Theorem~\ref{thm:weyl}; that $W(f)$ with \eqref{eq:classical} adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ to the fields; and Proposition~\ref{prop:massless}. There a state of the field is given by its amplitudes for the occupation numbers of the modes, and not as functions of the momenta of the particles. The rest is proved by hand only.
+\paragraph{Formal proofs.} The following is also proved in Lean~4, in the directory \texttt{SchwartzEnsembles} of this repository: Lemma~\ref{lem:interpolation}, Theorems~\ref{thm:gamma} and~\ref{thm:action}, Corollary~\ref{cor:gamma}; Theorem~\ref{thm:dynamics} except the equation \eqref{eq:ehrenfest} for the averages; Theorem~\ref{thm:poincare}; Propositions~\ref{prop:spread} and~\ref{prop:boost}; Theorem~\ref{thm:weyl}; that $W(f)$ with \eqref{eq:classical} adds $\varphi_{\mathrm c}$ and $\pi_{\mathrm c}$ to the fields; Proposition~\ref{prop:massless}; and Propositions~\ref{prop:VH} and~\ref{prop:wightman} with what Remark~\ref{rem:smooth} says on $V$. There a state of the field is given by its amplitudes for the occupation numbers of the modes, and not as functions of the momenta of the particles. The rest is proved by hand only. Among it are the equation \eqref{eq:heisenberg}, and the field translations and the missing eigenstates for $V_H$ in Table~\ref{tab:qft}.
 The file \texttt{formalization-log.tex} next to this note lists the names of the theorems in Lean and the differences. The bounds \eqref{eq:GWbound} and \eqref{eq:DWk}, the proof of \eqref{eq:GWbound}, and the proof in Proposition~\ref{prop:massless} that the means are infinite were found there.
 
 \paragraph{What is known.} That $\Gamma(u)$ preserves $V$ is a theorem of Baez, Segal and Zhou \cite[Thm.~7.4]{BSZ}, with a weaker bound. For the white noise space and one-parameter groups see Hida, Obata and Sait\^o \cite[Thm.~4.1]{HOS}. That the field translations preserve $V$ is due to
-Kristensen, Mejlbo and Poulsen \cite[Cor.~3, Thm.~5]{KMP2}. We have not found the application to the relativistic time evolution and the Poincar\'e group, the statements on ensembles, and Propositions~\ref{prop:spread} and~\ref{prop:boost} for the field.
+Kristensen, Mejlbo and Poulsen \cite[Cor.~3, Thm.~5]{KMP2}. The space $V_H$ is used as a domain of the fields in \cite[\S7.4]{BSZ} and \cite{FredenhagenHertel}. We have not found the application to the relativistic time evolution and the Poincar\'e group, the statements on ensembles and on the entropy, and Propositions~\ref{prop:spread} and~\ref{prop:boost} for the field.
 
 \section{Setting, notation and units}\label{sec:setting}
 
@@ -296,7 +306,7 @@ sum over $j$ with the weights $p_j$ in the norm.
 \paragraph{Meaning.} If the particles are at the root mean square distance $R=\sqrt{X_0/\bar N}$ from a point, then after the time $t$ this distance is at most $R+c|t|$, for any number of particles and any correlations between them. The reason is \eqref{eq:worldline}: every particle moves uniformly, and slower than light. This is a statement on the positions $\x$ of the particles.
 It is a bound on a mean value, and does not say that a particle found in a region at one time cannot be found outside the light cone of the region at a later time.
 
-The entropy does not change, but the bound $S\le1.0642\,E[D|\rho_t]^{3/4}$ of \cite[Thm.~9]{QF1} becomes weaker with time. The states over which the ensemble extends become wider, not more numerous. Late in the evolution the position of a particle and its velocity are strongly correlated, and $D$, which adds the squares of momentum and position, does not notice this. The observable
+The entropy does not change, but the bound $S\le1.0643\,E[D|\rho_t]^{3/4}$ of \cite[Thm.~9]{QF1} becomes weaker with time. The states over which the ensemble extends become wider, not more numerous. Late in the evolution the position of a particle and its velocity are strongly correlated, and $D$, which adds the squares of momentum and position, does not notice this. The observable
 $U(t)DU(t)^\dagger=\dG(\ell^2\p^2/\hbar^2+(\x-t\mathbf v)^2/\ell^2)$ does: its mean in $\rho_t$ is the mean of $D$ at the time $0$.
 
 \begin{remark}[The energy is not in the algebra]\label{rem:notalg}
@@ -317,7 +327,7 @@ The root makes $u(a,\Lambda)$ unitary, because the volume elements satisfy $d^3q
 \begin{theorem}[Changes of frame]\label{thm:poincare}
 Let $m>0$, and let $U(a,\Lambda)=\Gamma(u(a,\Lambda))$.
 \begin{enumerate}
-\item $U$ is a representation of the Poincar\'e group. Each $U(a,\Lambda)$ maps $V$ onto $V$ and $V_G$ onto $V_G$. For every $k\ge1$ there is a bound $\|D^kU(a,\Lambda)\psi\|\le C_k(a,\Lambda)\,\|D^k\psi\|$ where $C_k$ is bounded on bounded sets of $(a,\Lambda)$.
+\item $U$ is a representation of the Poincar\'e group. Each $U(a,\Lambda)$ maps $V$ onto $V$ and $V_G$ onto $V_G$. For every $k\ge1$ there are an $m'\ge k$ and numbers $C_k(a,\Lambda)$, bounded on bounded sets of $(a,\Lambda)$, with $\|D^kU(a,\Lambda)\psi\|\le C_k(a,\Lambda)\,\|D^{m'}\psi\|$.
 \item The group acts continuously on $V$ and on $\Dens(V)$, respects mixing and leaves the entropy unchanged. The same holds for $V_G$.
 \item The generators $H$, $\mathbf P$, $\mathbf J$ and $\mathbf K$ map $V$ to $V$ and $V_G$ to $V_G$, and are generators there. $\grp{\mathbf P\cdot\mathbf a}$ is the displacement by $\mathbf a$, $\grp{\mathbf J\cdot\boldsymbol\theta}$ the rotation about $\boldsymbol\theta$ by the angle $|\boldsymbol\theta|$, and the boost in the direction $\mathbf n$ with the rapidity
   $\eta$ is $\grp{-\eta\,c\,\mathbf K\cdot\mathbf n}$ \chk. On $V$, $\frac{[\mathbf K,H]}{\imath\hbar}=\mathbf P$ \chk.
@@ -329,7 +339,7 @@ U(a,\Lambda)\,\varphi[F]\,U(a,\Lambda)^\dagger=\varphi[F'],\qquad F'(x)=F\big(\L
 \end{theorem}
 
 \begin{proof}
-(1) $\Gamma$ respects products, so $U$ is a representation. We show \eqref{eq:one} with $m=k$ and a locally bounded constant; the rest is Theorem~\ref{thm:gamma}. Displacements in time are treated in Theorem~\ref{thm:dynamics}. For a displacement in space $\x$ becomes $\x+\mathbf a$, and the constant is at most a multiple of $(1+|\mathbf a|/\ell)^{2k}$. Rotations and the
+(1) $\Gamma$ respects products, so $U$ is a representation. We show \eqref{eq:one} with the same power $k$ on both sides and a locally bounded constant; the rest is Theorem~\ref{thm:gamma}. Displacements in time are treated in Theorem~\ref{thm:dynamics}. For a displacement in space $\x$ becomes $\x+\mathbf a$, and the constant is at most a multiple of $(1+|\mathbf a|/\ell)^{2k}$. Rotations and the
 reflection of space commute with $h$. Every $\Lambda$ is a product $R\,B\,R'$, where $R$ and $R'$ are rotations, perhaps with a reflection, and $B$ is a boost in the direction of the third axis with the rapidity $\eta\ge0$, $\cosh\eta=\Lambda^0{}_0$. So only $B$ is left. For it
 \begin{equation}\label{eq:boost}
 q_1=p_1,\quad q_2=p_2,\quad q_3=p_3\cosh\eta-\frac{E_\p}c\sinh\eta,\qquad p_3=q_3\cosh\eta+\frac{E_{\mathbf q}}c\sinh\eta\qquad\chk ,
@@ -339,7 +349,7 @@ and by the chain rule, with $u=u(0,B)$,
 x_a\,uf=u\Big(\sum_bM_{ba}\,x_bf+\frac{\imath\hbar}2\,L_a\,f\Big),\qquad M_{ba}=\frac{\partial q_b}{\partial p_a},\quad L_a=\frac\partial{\partial p_a}\log\frac{E_{\mathbf q}}{E_\p}\qquad\chk ,
 \end{equation}
 where $M_{ba}$ and $L_a$ are taken as functions of $\mathbf q$. They are rational functions of $\mathbf q$ and $E_{\mathbf q}$, whose denominators are products of $E_{\mathbf q}$ and $E_\p\ge e^{-\eta}E_{\mathbf q}$. All their derivatives are bounded, uniformly for bounded $\eta$. Repeated use of \eqref{eq:xboost}, and $p_a\,uf=u(p_a(\mathbf q)f)$ with $|p_a(\mathbf q)|\le e^\eta E_{\mathbf q}/c$,
-bound $\|\p^\alpha\x^\beta uf\|$ for $|\alpha|+|\beta|\le2k$ by the norms $\|\p^{\alpha'}\x^{\beta'}f\|$ with $|\alpha'|+|\beta'|\le2k$. By (iii) of section~\ref{sec:setting} this is \eqref{eq:one} with $m=k$.
+bound $\|\p^\alpha\x^\beta uf\|$ for $|\alpha|+|\beta|\le2k$ by the norms $\|\p^{\alpha'}\x^{\beta'}f\|$ with $|\alpha'|+|\beta'|\le2k$. By (iii) of section~\ref{sec:setting} this is \eqref{eq:one} with the same power on both sides.
 
 (2) If $(a_j,\Lambda_j)\to(a,\Lambda)$ and $\hat f$ is continuous with compact support, the functions \eqref{eq:poincare} converge uniformly and vanish outside a common bounded set. So they converge in the Hilbert space. Such $f$ are dense and the $u(a,\Lambda)$ are unitary, so Corollary~\ref{cor:gamma} and Theorem~\ref{thm:action} apply.
 
@@ -357,6 +367,8 @@ Now use the last part of Corollary~\ref{cor:gamma}. The commutator is $\dG$ of $
 The integral is a Schwartz function of four variables, restricted to the energy and momentum of a particle of mass $m$. For $m>0$ this restriction is smooth, and $\hat w_F\in\Sch$. So (ii) of section~\ref{sec:setting} applies. $\p\cdot\x-E_\p t$ does not change if $(E_\p/c,\p)$ and $x$ are transformed together. Hence $u(a,\Lambda)w_F=w_{F'}$: the
 substitution $x=\Lambda x'+a$ in the integral for $w_{F'}$ gives the phase in \eqref{eq:poincare}, and $\sqrt{E_{\mathbf q}/E_\p}$ turns $\omega^{-1/2}$ at $\mathbf q$ into $\omega^{-1/2}$ at $\p$. Finally $\Gamma(u)a^\dagger(f)\Gamma(u)^\dagger=a^\dagger(uf)$.
 \end{proof}
+
+The proof gives (1) with $m'=k$. This uses the decomposition of $\Lambda$ into a boost and rotations. The weaker form in the theorem, which is the one proved in Lean, needs no decomposition and is enough for everything that follows.
 
 \paragraph{Meaning.} All inertial observers describe the field by the same states and the same ensembles, and small changes of the frame have small effects on all averages. An average that is finite in one frame is finite in every frame. By \eqref{eq:covariance} the field is the same field for all of them. The reversal of time belongs to this picture too. It is represented by the complex conjugation of the
 wave functions over the positions, which commutes with $D$ and with $G$.
@@ -546,31 +558,151 @@ tends to $\sqrt\kappa\,\hat f(0)$. This limit depends on the ray. So the boosted
 \end{proof}
 
 \paragraph{Meaning.} A massless particle whose momentum can be close to zero has a definite speed, but its direction changes abruptly with the momentum. In the course of time this produces a wave function that falls off only like $|\x|^{-4}$ at large distances \chk. The mean of $\x^4$ is then finite, the mean of $\x^6$ is not. The entropy stays finite: the proof of
-$S\le1.0642\,E[D|\rho]^{3/4}$ in \cite[Thm.~9]{QF1} uses only that the mean of $D$ is finite. So for $m=0$ it is not the entropy but the requirement of finite averages of all polynomials that fails, and $V$ is not the right space. A state in which the probability of momenta near zero vanishes fast enough does not have this problem. To describe such states one needs a further observable that is large for small momenta, and we do not pursue this here.
+$S\le1.0643\,E[D|\rho]^{3/4}$ in \cite[Thm.~9]{QF1} uses only that the mean of $D$ is finite. So for $m=0$ it is not the entropy but the requirement of finite averages of all polynomials that fails, and $V$ is not the right space. A state in which the probability of momenta near zero vanishes fast enough does not have this problem. To describe such states one needs a further observable that is large for small momenta, and we do not pursue this here.
+
+\section{Wightman's domain}\label{sec:qft}
+
+Schwartz spaces appear in quantum field theory in another role. In the axioms of Wightman the field is averaged over space and time with a function $F\in\Sch(\R^4)$. Such an $F$ describes the apparatus: where, when and with which weight it responds. $V$ is
+a space of states. It describes the preparations. For the free field the two roles are related, because $F$ determines the state $\varphi[F]\Omega$ of one particle. In this section $m>0$.
+
+For $F\in\Sch(\R^4)$ let $\varphi[F]$ be the averaged field of Theorem~\ref{thm:poincare}(4), extended linearly from real to complex $F$. By the proof there
+\begin{equation}\label{eq:wF}
+\varphi[F]=\sqrt{\tfrac\hbar2}\,\big(a^\dagger(w_F)+a(w_{\overline F})\big),\qquad
+\hat w_F(\p)=\frac{\omega^{-1/2}}{(2\pi\hbar)^{3/2}}\int e^{\frac{\p\cdot\x-\hbar\omega t}{\imath\hbar}}F(t,\x)\,dt\,d^3x ,
+\end{equation}
+and $w_F\in\Sch$. The axioms ask for a dense subspace that contains the vacuum and that the $\varphi[F]$ and the changes of frame map to itself \cite[\S9.1]{BLT}. The smallest candidate is the set $\FW$ of the finite sums of the states
+$\varphi[F_1]\cdots\varphi[F_k]\Omega$ with $k\ge0$ and $F_i\in\Sch(\R^4)$. We call it \emph{Wightman's domain}. It is natural to ask whether it is a quantum vector space, and how it is related to $V$ and $V_G$. A third space enters the comparison. Let
+\[
+V_H=\{\psi\in\Hil:\ \|H^k\psi\|<\infty\text{ for all }k\}.
+\]
+
+\begin{proposition}[The energy as the additional observable]\label{prop:VH}
+\begin{enumerate}
+\item $V_H$ is a quantum vector space with the defining observables $H$, $I$ and $\Phi(f)$, $\Pi(f)$, where $f$ runs through the functions $\omega^ie_j$ with $i\ge0$, $j\ge1$. The powers of $1+H/mc^2$ generate its topology. For all real $f\in\Sch$, $\Phi(f)$ and $\Pi(f)$ map $V_H$ to $V_H$ continuously.
+\item The time evolution and all changes of frame map $V_H$ onto $V_H$.
+\item The entropy condition fails for $V_H$, and so does the count condition.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Every particle has at least the energy $mc^2$, so $N\le H/mc^2$. For $f\in\Sch$ we have $\|a(f)\psi\|\le\|f\|\,\|N^{1/2}\psi\|$ and $\|a^\dagger(f)\psi\|\le\|f\|\,\|(N+1)^{1/2}\psi\|$. All $\omega^if$ are in $\Sch$, and
+\[H^ka^\dagger(f)=\sum_i\binom ki\,a^\dagger\big((\hbar\omega)^if\big)\,H^{k-i}.\]
+ The same holds for $a(f)$ with
+$-\hbar\omega$ in place of $\hbar\omega$. So polynomials of the observables are bounded by powers of $1+H/mc^2$. The commutators are those in the proof of \cite[Prop.~14]{QF1}. They lead from $f$ to $\omega f$, so the observables listed, which are countably many, span a Lie algebra. The powers of $H$ are closed operators, so $V_H$ is complete.
+It is separable, because $\psi\mapsto(\psi,H\psi,H^2\psi,\dots)$ identifies it, with its topology, with a part of the product of countably many copies of $\Hil$.
+
+(2) The displacements in space and time commute with $H$. A Lorentz transformation $u$ turns the multiplication by $E_\p=\hbar\omega$ into the multiplication by the energy $E_{\mathbf q}$ in another frame, and $E_{\mathbf q}\le e^\eta E_\p$ for a boost with the rapidity $\eta$. These functions of the momenta commute, so
+$\|H^k\Gamma(u)^\dagger\psi\|\le e^{k\eta}\|H^k\psi\|$.
+
+(3) Take the states of one particle $a^\dagger(g_s)\Omega$ of \cite[Remark~5]{QF1}. They are orthonormal, their momenta are bounded, and $\|(1+H/mc^2)^ka^\dagger(g_s)\Omega\|$ does not depend on $s$, because the $g_s$ differ by displacements. By (1) $\|A\,a^\dagger(g_s)\Omega\|$ is bounded in $s$ for every $A$ in the algebra. So the entropy condition fails by
+\cite[Lem.~1]{QF1}. $H$ maps $V$ to $V$ continuously, so $V\subseteq V_H$, and the count condition fails by \cite[Thm.~16(2)]{QF1}.
+\end{proof}
+
+\begin{proposition}[Wightman's domain]\label{prop:wightman}
+\begin{enumerate}
+\item $\FW$ is the set of the finite sums of the states $a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$ with $n\ge0$ and $f_i\in\Sch$. The fields $\varphi(g)$, $g\in\Sch$ complex, at one fixed time are enough to obtain all of them from the vacuum.
+\item The fields, $H$, $D$ and $G$ map $\FW$ to $\FW$. So do the time evolution and all changes of frame. The field translation $W(f)$ of Theorem~\ref{thm:weyl} by a function $f\ne0$ in $\Sch$ does not.
+\item With the space $\Fin$ of the finite linear combinations of the $\ket n$,
+\[
+\Fin\subset\FW\subset V_G\subset V\subset V_H ,
+\]
+and no two of these are equal. $\FW$ is dense in $V_G$, in $V$ and in $V_H$, each with its own topology.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $a^\dagger(w)$ adds a factor to a product $a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$, and
+\[
+a(w)\,a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega=\sum_i\bk w{f_i}\prod_{i'\ne i}a^\dagger(f_{i'})\,\Omega\qquad\chk .
+\]
+So by \eqref{eq:wF} the states in $\FW$ are sums of such products. For the converse we first show that every $f\in\Sch$ is a $w_F$. Let $\eta$ be a smooth function on $\R$ that vanishes outside a bounded set, with $\eta(0)=1$. The function $(2\pi\hbar)^{3/2}\omega^{1/2}\hat f(\p)\,\eta\big(\frac{E-\hbar\omega}{mc^2}\big)$ is in $\Sch(\R^4)$, because $\omega$ is a smooth
+function of $\p$ for $m>0$. So it is the integral in \eqref{eq:wF}, with $E$ in place of $\hbar\omega$, for some $F\in\Sch(\R^4)$. For $E=\hbar\omega$ this gives $w_F=f$. Now $\varphi[F_1]\cdots\varphi[F_n]\Omega$ with $w_{F_i}=f_i$ is $(\hbar/2)^{n/2}a^\dagger(f_1)\cdots a^\dagger(f_n)\Omega$ plus products with fewer factors, and the statement follows by induction on $n$.
+For the fields at a fixed time $w=\omega^{-1/2}g$, which also takes every value in $\Sch$.
+
+(2) $[H,a^\dagger(f)]=a^\dagger(\hbar\omega f)$, $[D,a^\dagger(f)]=a^\dagger(hf)$ and $G\,a^\dagger(f)=a^\dagger(hf)\,G$. A product $\Gamma(u)$ with a $u$ that maps $\Sch$ to $\Sch$ replaces every $f_i$ by $uf_i$; the changes of frame are of this kind (Theorem~\ref{thm:poincare}). The translation of the vacuum by $f\ne0$ is a coherent state, whose number of particles is not bounded.
+
+(3) The modes are in $\Sch$. So $\Fin\subseteq\FW$, and one particle in a state that is not a finite combination of modes shows that they are different. The states in $\FW$ have a bounded number $n$ of particles, and their $n$-particle parts are in $\Sch(\R^{3n})$, so they are in $V_G$. The coherent states are in $V_G$ and not in $\FW$. $V_G\ne V$ by \cite[Ex.~20]{QF1}. $V\subseteq V_H$ was
+shown above, and one particle with bounded momentum in a state $f\notin\Sch$ is in $V_H$ and not in $V$.
+
+$\Fin$ is dense in $V$ and in $V_G$, so $\FW$ is. For $V_H$ let $K=H/mc^2$. We show that $(K+\imath)^k\FW$ is dense in $\Hil$ for every $k\ge0$. For $k=0$ this holds because $\Fin\subseteq\FW$. Let $M=(K+\imath)^k\FW$ be dense, and let $\chi$ be orthogonal to $(K+\imath)M$. By (2) the time evolution $\psi_t=\grp{Ht}\psi$ of a $\psi\in M$ is in $M$, so
+$\bk\chi{K\psi_t}=-\imath\,\bk\chi{\psi_t}$ and
+\[
+\frac d{dt}\bk\chi{\psi_t}=\frac{mc^2}{\imath\hbar}\,\bk\chi{K\psi_t}=-\frac{mc^2}\hbar\,\bk\chi{\psi_t} .
+\]
+The solution is a multiple of $e^{-mc^2t/\hbar}$. It is bounded for all $t$, so it vanishes. Hence $\chi$ is orthogonal to $M$, and $\chi=0$.
+For $\psi\in V_H$ and a given $k$ there is now a $\phi\in\FW$ for which $\|(K+\imath)^k(\psi-\phi)\|$ is as small as we want. It bounds $\|K^i(\psi-\phi)\|$ for all $i\le k$, because $\|(K+\imath)\chi\|^2=\|K\chi\|^2+\|\chi\|^2$.
+\end{proof}
+
+\paragraph{Meaning.} Wightman's domain is not a quantum vector space, because it is not complete. The axioms leave open how it is to be completed, and for their purpose this does not matter. For ensembles it does. A mixture of infinitely many states, or a limit of preparations, needs a complete space, and the completion depends on which averages are asked to be finite.
+Next to the fields one can ask it for
+\begin{itemize}
+\item the sum $D$ of the squared momenta and positions. The completion is $V$, with finite entropy;
+\item the product $G$. The completion is $V_G$, with finite entropy and with eigenstates of the field;
+\item the energy $H$. The completion is $V_H$, and there are ensembles with infinite entropy, since nothing limits the position of a particle;
+\item nothing. The completion contains all states for which the number of particles has finite moments, since a polynomial of the fields is bounded by a power of $1+N$. Again some ensembles have an infinite entropy, by the remark that follows \cite[Prop.~4]{QF1}.
+\end{itemize}
+So the fields and their vacuum do not determine the state space. The missing information is what a preparation can limit. The fields themselves do not contain it, and the energy alone contains only a part of it. Table~\ref{tab:qft} collects the comparison.
+
+The weight $R$ of \cite[Prop.~22]{QF1} gives a further completion of $\FW$, with the count condition and with the thermal states of a mode. It is not in the table, because the time evolution does not map it to itself.
+
+\begin{table}[!tp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+ & $\FW$ (Wightman) & $V_G$ & $V$ & $V_H$\\\hline
+observable next to the fields & none & $G$ & $D$ & $H$\\
+complete & no & yes & yes & yes\\
+states of one particle & $\Sch$ & $\Sch$ & $\Sch$ & all moments of the energy finite\\
+number of particles & bounded & falls off faster than exponentials & falls off faster than powers & as for $V$\\
+fields act & yes & yes & yes & yes\\
+time evolution, frames & yes & yes & yes & yes\\
+field translations, $f\in\Sch$ & no & yes & yes & yes\\
+finite entropy & --- & yes & yes & no\\
+count condition & --- & yes & no & no\\
+eigenstates of all $\Phi_j$ & --- & for tempered distributions & none & none
+\end{tabular}
+\caption{Wightman's domain and three completions, for $m>0$. The first row names the observable whose powers, together with the fields, give the topology. Entropy, count condition and eigenstates: \cite[Thms.~9, 16, 19, 21]{QF1}. Time evolution, frames and field translations: Theorems~\ref{thm:dynamics}, \ref{thm:poincare} and~\ref{thm:weyl}, and for $V_H$ Proposition~\ref{prop:VH}(2) and the proof of Theorem~\ref{thm:weyl}
+with $H/mc^2$ and $\hbar\omega/mc^2$ in place of $D$ and $h$. An eigenstate of all $\Phi_j$ on $V_H$ would also be one on $V$, which is dense in $V_H$.}\label{tab:qft}
+\end{table}
+
+\begin{remark}[$V$ as a space of smooth states]\label{rem:smooth}
+By the spectral theorem $\psi\in V$ if and only if $s\mapsto e^{-\imath sD}\psi$ can be differentiated any number of times. In this case the same holds for the field translations $W(sf)$, $f\in\Sch$, because $W(f)$ acts on $V$ and the derivative of $W(sf)\psi$ is $(a^\dagger(f)-a(f))W(sf)\psi$ in the topology of $V$ (Theorems~\ref{thm:action} and~\ref{thm:weyl}). So $V$ consists of
+the states that change smoothly under all these transformations. It is the analogue of \cite[Prop.~14]{QM3op1} for infinitely many observables. That one generator determines the smooth states is a general theorem for unitary representations whose generators are bounded below in a suitable sense \cite[Thm.~3.1]{NSZ}.
+\end{remark}
 
 \section{What is settled and what is not}\label{sec:settled}
 
 \paragraph{Settled.} The question quoted at the beginning. The time evolution, the Poincar\'e group and the field translations act on $V$ and on its ensembles, and on $V_G$ and its ensembles (Theorems~\ref{thm:dynamics}, \ref{thm:poincare} and~\ref{thm:weyl}). The spaces do not depend on the observer. The means that define them change by explicit amounts (Propositions~\ref{prop:spread}
-and~\ref{prop:boost}). Transformations of one particle determine what happens to the field (Theorem~\ref{thm:gamma}).
+and~\ref{prop:boost}). Transformations of one particle determine what happens to the field (Theorem~\ref{thm:gamma}). $V$ and $V_G$ are completions of Wightman's domain, which by itself does not determine the space (Proposition~\ref{prop:wightman}), and the energy cannot replace $D$ (Proposition~\ref{prop:VH}).
 
 \paragraph{Consequences for the companion notes, now carried out there.}
 \begin{enumerate}
 \item \cite[Prop.~16]{QM3op3} holds for all transformations that preserve $V$ with locally uniform bounds, not only for those generated by the defining observables (Theorem~\ref{thm:action}).
 \item The second open item of \cite{QM3op3} asks which $V$ belongs to a given dynamics, and proposes to take the Hamiltonian as a defining observable. For the free field this is not necessary: the energy is not in the algebra (Remark~\ref{rem:notalg}), and $V$ is preserved. The question stays open for systems with interaction.
-\item The choice between $V$ and $V_G$ in \cite{QF1} cannot be made on the basis of the time evolution or of the changes of frame. Both spaces pass this test.
+\item The third open item of \cite{QM3op1} asks whether $V$ should be invariant under the groups of the defining observables. Here it is, and also under groups whose generators are not polynomials of them.
+\item The choice between $V$ and $V_G$ in \cite{QF1} cannot be made on the basis of the time evolution or of the changes of frame. Both spaces pass this test. The space $V_R$ of \cite[Prop.~22]{QF1} does not.
 \end{enumerate}
 
 \paragraph{Open.}
 \begin{enumerate}
 \item \emph{Interaction.} The proofs use that the particles evolve independently of each other. An interaction that creates particles does not have the form $\Gamma(u)$. Which space it preserves, if any on this $\Hil$, is not known to us.
-\item \emph{The massless field.} Which additional observables define the space for $m=0$, and does it have the entropy condition?
+\item \emph{The massless field.} Which additional observables define the space for $m=0$? The trouble comes from the momentum $\p=0$ alone, so a candidate for the states of one particle is the set $\Sch_0$ of the $f\in\Sch$ for which $\hat f$ and all its derivatives vanish at $\p=0$. On these states all polynomials of $\x$, $\p$ and $1/|\p|$ are finite. This raises three questions of different kinds.
+  \begin{enumerate}
+  \item[(i)] \emph{Frames.} Is the space the same for all observers? For one particle we expect no difficulty: away from $\p=0$ the phase of the time evolution and the functions in \eqref{eq:poincare} are smooth, and their derivatives grow at most like powers of $1/|\p|$ at $\p=0$.
+  \item[(ii)] \emph{Entropy.} Which observable $h'$ takes the place of $h$? To add a positive function of $|\p|$ to $h$ does no harm to the entropy. $h'\ge h$ has at most as many independent states below a bound as $h$, and \cite[Thm.~10]{QF1} applies. But $h'$ must have powers that define $\Sch_0$, and the inverse square of the momentum is not enough for this: the eigenfunction of the lowest value of
+    $h+\hbar^2/\ell^2\p^2$ behaves like $|\p|^s$ at $\p=0$ with $s(s+1)=1$, $s\approx0.62$ \chk, and is not smooth. With $\hbar^4/\ell^4|\p|^4$ in place of it the eigenfunctions fall off like $e^{-\hbar/\ell|\p|}$ \chk.
+  \item[(iii)] \emph{Meaning.} What does it mean to exclude soft particles, and is the price acceptable? If $g\ne0$ vanishes outside a bounded region, $\hat g$ is an analytic function and cannot vanish with all derivatives at $\p=0$. Then the state $\varphi(g)\Omega$ is not in the space. So the fields averaged over a bounded region would not act on it.
+  \end{enumerate}
 \end{enumerate}
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
 \bibitem{BSZ} J.~C.~Baez, I.~E.~Segal and Z.~Zhou, \emph{Introduction to Algebraic and Constructive Quantum Field Theory}, Princeton University Press (1992).
+\bibitem{BLT} N.~N.~Bogolubov, A.~A.~Logunov and I.~T.~Todorov, \emph{Introduction to Axiomatic Quantum Field Theory}, Benjamin, Reading (1975).
+\bibitem{FredenhagenHertel} K.~Fredenhagen and J.~Hertel, \emph{Local algebras of observables and pointlike localized fields}, Commun. Math. Phys. \textbf{80} (1981) 555--561.
 \bibitem{HOS} T.~Hida, N.~Obata and K.~Sait\^o, \emph{Infinite dimensional rotations and Laplacians in terms of white noise calculus}, Nagoya Math. J. \textbf{128} (1992) 65--93.
 \bibitem{KMP2} P.~Kristensen, L.~Mejlbo and E.~Thue Poulsen, \emph{Tempered distributions in infinitely many dimensions II. Displacement operators}, Math. Scand. \textbf{14} (1964) 129--150.
+\bibitem{NSZ} K.-H.~Neeb, H.~Salmasian and C.~Zellner, \emph{Smoothing operators and $C^*$-algebras for infinite dimensional Lie groups}, arXiv:1505.02659v2 (2017).
 \bibitem{NewtonWigner} T.~D.~Newton and E.~P.~Wigner, \emph{Localized states for elementary systems}, Rev. Mod. Phys. \textbf{21} (1949) 400--406.
 \bibitem{QF1} R.~Stephan, \emph{The free massive scalar field as a quantum vector space}, \texttt{book-problems/QF1/QF1.tex} in this repository (2026).
 \bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem
