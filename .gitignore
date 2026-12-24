@@ -14,8 +14,10 @@
 *.synctex.gz
 *.toc
 
-# Book-problem notes: track only the .tex sources and their check scripts
+# Book-problem notes: track only the .tex sources, their check scripts, and the
+# Markdown problem maps, diagnoses and issue summaries
 /book-problems/**
 !/book-problems/**/
 !/book-problems/**/*.tex
 !/book-problems/**/*.py
+!/book-problems/**/*.md
