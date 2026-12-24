@@ -57,8 +57,10 @@ other spaces: all powers of the energy and of the distance, finitely many powers
 each whether the time evolution maps it to itself, whether the entropy is finite on all ensembles, and which
 observables act on it. The choice between them is left to the authors of the book.
 
-This document grows by chapters. The present version contains Chapter~1: the question, the setting, and a comparison
-of the four spaces. Results that later chapters are to prove are marked as announced.
+This document grows by chapters. Chapter~1 gives the question, the setting, and a comparison of the four spaces.
+Chapter~2 treats the point nucleus: neither position nor momentum can act next to the energy on a space with a bound
+state, and the energy fixes half of the shape of every state at the nucleus. Results that later chapters are to prove
+are marked as announced.
 \end{abstract}
 
 \tableofcontents
@@ -69,7 +71,7 @@ of the four spaces. Results that later chapters are to prove are marked as annou
 \begin{tabular}{@{}rL{9.3cm}ll@{}}
  & chapter & date & state\\\hline
 1 & The question, the setting, the four spaces & 24 Dec 2026 & draft\\
-2 & The point nucleus: which observables cannot act, and the shape of every state at the nucleus & & planned\\
+2 & The point nucleus: which observables cannot act, and the shape of every state at the nucleus & 24 Dec 2026 & draft\\
 3 & All powers of energy and distance: the space, its ensembles, their entropy and time evolution & & planned\\
 4 & The other spaces: a nucleus of finite size, finitely many powers, external fields & & planned\\
 5 & Observables, symmetries and eigenstates & & planned
@@ -81,12 +83,17 @@ For a quick view read Sections~\ref{sec:question} and~\ref{sec:routes}. A short 
 \texttt{hydrogen-brief.md} next to this file.
 
 \include{hydrogen/01-question}
+\include{hydrogen/02-nucleus}
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
+\bibitem{Berndl} K.~Berndl, D.~D\"urr, S.~Goldstein, G.~Peruzzi and N.~Zangh\`i, \emph{On the global existence of Bohmian mechanics}, Commun. Math. Phys. \textbf{173} (1995) 647, arXiv:quant-ph/9503013.
+\bibitem{BernsteinSubag} J.~Bernstein and E.~Subag, \emph{A new model for the quantum mechanics of the hydrogen atom}, arXiv:2603.14969 (2026).
 \bibitem{Bourilkov} D.~Bourilkov, \emph{Search for TeV strings and new phenomena in Bhabha scattering at LEP2}, Phys. Rev. D \textbf{62} (2000) 076005, arXiv:hep-ph/0002172.
 \bibitem{CODATA} P.~J.~Mohr, D.~B.~Newell, B.~N.~Taylor and E.~Tiesinga, \emph{CODATA recommended values of the fundamental physical constants: 2022}, Rev. Mod. Phys. \textbf{97} (2025) 025002.
+\bibitem{Dehesa} J.~S.~Dehesa and D.~Puertas-Centeno, \emph{Multidimensional hydrogenic states: position and momentum expectation values}, arXiv:2011.12242 (2021).
 \bibitem{Dubin} D.~A.~Dubin, \emph{Smoothed Coulomb potentials for quantum mechanics}, J. Phys. A: Math. Gen. \textbf{18} (1985) 1203--1208.
+\bibitem{FHHS} S.~Fournais, M.~Hoffmann-Ostenhof, T.~Hoffmann-Ostenhof and T.~{\O}stergaard S{\o}rensen, \emph{Analytic structure of many-body Coulombic wave functions}, Commun. Math. Phys. \textbf{289} (2009) 291--310, arXiv:0806.1004.
 \bibitem{FLLS} S.~Fournais, J.~Lampart, M.~Lewin and T.~{\O}stergaard S{\o}rensen, \emph{Coulomb potentials and Taylor expansions in time-dependent density functional theory}, arXiv:1603.02219 (2016).
 \bibitem{FrieseckeKoppen} G.~Friesecke and M.~Koppen, \emph{On the Ehrenfest theorem of quantum mechanics}, arXiv:0907.1877 (2009).
 \bibitem{Hunziker} W.~Hunziker, \emph{On the space-time behavior of Schr\"odinger wavefunctions}, J. Math. Phys. \textbf{7} (1966) 300--304.
@@ -95,6 +102,8 @@ For a quick view read Sections~\ref{sec:question} and~\ref{sec:routes}. A short 
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op1.tex} in this repository (2026).
 \bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op3.tex} in this repository (2026).
 \bibitem{RadinSimon} C.~Radin and B.~Simon, \emph{Invariant domains for the time-dependent Schr\"odinger equation}, J. Differential Equations \textbf{29} (1978) 289--296.
+\bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional Analysis}, Academic Press, New York (1980).
+\bibitem{ReedSimonII} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness}, Academic Press, New York (1975).
 \bibitem{Roberts} J.~E.~Roberts, \emph{Rigged Hilbert spaces in quantum mechanics}, Commun. Math. Phys. \textbf{3} (1966) 98--119.
 \bibitem{Strickler} S.~J.~Strickler, \emph{Electronic partition function paradox}, J. Chem. Educ. \textbf{43} (1966) 364.
 \end{thebibliography}

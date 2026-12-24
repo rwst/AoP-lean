@@ -1,0 +1,548 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\chapter{The point nucleus}\label{ch:nucleus}
+
+\section{The question and the answer}\label{sec:nq}
+
+With a point nucleus, the potential $-\kappa/r$ has no finite value at the nucleus. What does this demand of the states
+if every power of the energy has a finite mean, and which observables can then act on them?
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{One component of the position, or of the momentum, next to $H$ is enough to exclude all bound states}
+  (Theorem~\ref{thm:obstruction}). With all three components, only states remain that vanish at the nucleus with all
+  their derivatives, and on these $H$ does not determine the time evolution.
+\item \emph{The energy fixes half of the shape of a state at the nucleus} (Theorems~\ref{thm:half} and~\ref{thm:every}).
+  In every state with finite means of all powers of $H$, each partial wave has a Taylor series
+  $r^\ell(c_0+c_1r+c_2r^2+\dots)$. The coefficients $c_0,c_2,c_4,\dots$ are free, and they determine $c_1,c_3,c_5,\dots$
+\item \emph{A smooth function of the position acts on these states only if it is constant at the nucleus up to a
+  part that vanishes there with all derivatives} (Theorem~\ref{thm:multiplier}). The ground state alone shows this.
+\item \emph{Another Hamiltonian fixes this half differently.} For another charge, or with a smooth radial potential added
+  that is not constant at the nucleus in the sense of item 3, the common states are those that vanish at the nucleus with all
+  derivatives (Theorem~\ref{thm:shared}). For a general smooth potential we show that the ground state is not among the
+  common states (Corollary~\ref{cor:field}).
+\end{enumerate}
+
+\paragraph{Notation.} In terms of $a$ and $E_h$ the Hamiltonian is
+\begin{equation}\label{eq:Ha}
+\frac{H}{E_h}=-\frac{a^2}2\Delta-\frac ar .
+\end{equation}
+We write $\mathcal W^k$ for the Sobolev space of the functions whose derivatives up to order $k$ are square integrable. So
+$\mathcal W^2$ is the domain of $P^2$ and of $H$. $C^\infty(H)$ is the intersection of the domains of all powers of $H$: the
+pure states on which every power of the energy has a finite mean. The space $\Vpt$ is contained in it, and so is
+every space on which $H$ acts. An operator \emph{acts} on a subspace $V\subset\Hil$ if $V$ is in its domain and it maps $V$ to
+$V$. A function \emph{is flat} at the nucleus if it is smooth near the nucleus and vanishes there with all its
+derivatives.
+
+The mean of $H^{2k}$ in $v$ is finite if $v$ is in the domain of $H^k$. The mean of $H^{2k+1}$ is finite if in addition
+$H^kv$ has a finite mean kinetic energy, that is $H^kv\in\mathcal W^1$.
+
+\begin{lemma}\label{lem:prep}\leavevmode
+\begin{enumerate}
+\item Every $v\in\mathcal W^2$ is continuous, and $|v(x)|\le C\,(a^{-3/2}\|v\|+a^{1/2}\|\Delta v\|)$ with a number $C$.
+\item The smooth functions with compact support that vanish near the nucleus are dense in $\{v\in\mathcal W^2:v(0)=0\}$, in the norm
+  of $\mathcal W^2$.
+\item If $v\in\mathcal W^2$ and $v(0)=0$, then $v/r\in\mathcal W^1$ and $\|\nabla(v/r)\|\le6\,\|\Delta v\|$.
+\item $P^2\le4m(H+E_h)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) is \cite[Thm.~IX.28]{ReedSimonII}. (2) A bounded linear functional on $\mathcal W^2$ is a distribution in the dual space
+$\mathcal W^{-2}$. If it is zero on the functions named, it is supported at the point $0$, so it is a finite sum of derivatives of
+the delta function. The Fourier transform of a derivative of order $j$ is a homogeneous polynomial of degree $j$. Divided
+by $1+a^2k^2$ it is square integrable in three dimensions only for $j=0$. So the functional is a multiple of $v(0)$.
+
+(3) By (2) it is enough to take $v$ smooth, with compact support, and zero near the nucleus. On each ray Hardy's inequality
+in one dimension gives $\int|v|^2r^{-2}dr\le4\int|\partial_rv|^2dr$, so $\|v/r^2\|\le2\,\|\nabla v/r\|$. Hardy's
+inequality in three dimensions, applied to each $\partial_iv$, gives $\|\nabla v/r\|\le2\,\|\Delta v\|$. Hence
+$\|\nabla(v/r)\|\le\|\nabla v/r\|+\|v/r^2\|\le6\,\|\Delta v\|$. (4) $H-P^2/4m=P^2/4m-\kappa/r$ is the Hamiltonian of an atom
+with the mass $2m$. Its lowest energy is $-E_h$ \chk.
+\end{proof}
+
+\section{Position or momentum next to the energy}\label{sec:obstruction}
+
+\begin{theorem}\label{thm:obstruction}
+Let $V\subset\Hil$ be a subspace on which $H$ acts.
+\begin{enumerate}
+\item If one component of the momentum or one component of the position acts on $V$, then $V$ contains no bound state, and
+  no finite sum of bound states except $0$.
+\item If $P_1,P_2,P_3$ act on $V$, or $x_1,x_2,x_3$ do, then every state of $V$ is flat at the nucleus.
+\item In the case of (2) let $V$ be dense in $\Hil$. Then $H$ on $V$ is not essentially self-adjoint, and no time evolution
+  generated by a self-adjoint extension of $H$ on $V$ maps $V$ to $V$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+As distributions, for $v\in V$ \chk,
+\begin{equation}\label{eq:comm}
+Hx_jv-x_jHv=-\frac{\imath\hbar}m\,P_jv,\qquad HP_jv-P_jHv=\imath\hbar\kappa\,\frac{x_j}{r^3}\,v .
+\end{equation}
+In the second equation the product rule for $\partial_j(v/r)$ holds because $v\in\mathcal W^2$.
+
+(1) If $x_j$ acts on $V$, then by the first equation so does $P_j$. If $P_j$ acts on $V$, then by the second equation so does
+multiplication by $x_j/r^3$. So $(x_j/r^3)^kv$ is square integrable for every $k$. A finite sum of bound states has near
+the nucleus a convergent series $\sum_{s\ge0}r^sG_s(\omega)$, where the $G_s$ are finite sums of spherical harmonics. If it
+is not zero, let $s$ be the lowest power with $G_s\ne0$. There is a cone of directions in which $|G_s|$ and $|x_j|/r$ stay above
+positive constants. On it $|(x_j/r^3)^kv|^2$ is at least a constant times $r^{2s-4k}$ near the nucleus, and
+this is not integrable for $4k\ge2s+3$.
+
+(2) By the first equation it is enough to treat the momentum. Then all products of the $P_j$ are defined on $V$, so $v$ is
+smooth. Also
+$\kappa v/r=P^2v/2m-Hv$ is in $V$, so $r^{-k}v$ is in $V$, and square integrable, for every $k$. If the Taylor polynomials of
+$v$ at the nucleus were not all zero, the lowest one, of some degree $s$, would make $|v|^2r^{-2k}$ of the size $r^{2s-2k}$ in a
+cone. This is not integrable for $2k\ge2s+3$.
+
+(3) All $v\in V$ have $v(0)=0$. By Lemma~\ref{lem:prep}(1) the value $v(0)$ is continuous in the norm $\|v\|+\|Hv\|$, which on the
+domain of $H$ is equivalent to that of $\mathcal W^2$. So the closure of $H$ on $V$ has only functions with $v(0)=0$
+in its domain. It is a proper restriction of the self-adjoint operator $H$, because $\psi_0(0)\ne0$, and
+so it is not self-adjoint. Now let $K$ be a self-adjoint extension of $H$ on $V$ whose evolution maps $V$ to $V$. The orbits
+of the states of $V$ are differentiable, because $V$ is in the domain of $K$. Then $K$ on $V$, which is $H$ on $V$, is essentially
+self-adjoint \cite[Thm.~VIII.10]{ReedSimonI}, a contradiction.
+\end{proof}
+
+For position, momentum and Hamiltonian together, and without a statement on the evolution, the obstruction is due to
+Roberts \cite[Thm.~2]{Roberts}: the functions of a common domain vanish where the potential is not smooth.
+
+\begin{proposition}[What remains]\label{prop:V0}
+Let $V_0$ be the space of the functions in $\Sch(\R^3)$ that are flat at the nucleus.
+\begin{enumerate}
+\item All $x_i$, $P_i$ and $H$ act on $V_0$, and $V_0$ contains every space on which they all act.
+\item The closure of $H$ on $V_0$ is $H$ restricted to $\{v\in\mathcal W^2:v(0)=0\}$. Its deficiency indices are $(1,1)$, so
+  $H$ on $V_0$ has a one-parameter family of self-adjoint extensions.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $v$ is flat and in $\Sch(\R^3)$, so is $v/r$. Conversely, a state on which all products of the $x_i$ and $P_i$ are
+defined is in $\Sch(\R^3)$, and it is flat by Theorem~\ref{thm:obstruction}(2). (2) The first statement follows from
+Lemma~\ref{lem:prep}(2). The domain of the closure is the kernel of one linear functional on the domain of the self-adjoint
+operator $H$. Since $H\pm\imath E_h$ maps the domain of $H$ one to one onto $\Hil$, it maps the domain of the closure onto a
+closed subspace of codimension $1$.
+\end{proof}
+
+\paragraph{Meaning.} $V_0$ is a space for an electron that is never found at the nucleus. On it position, momentum and energy
+can all be measured in any order. But these observables do not say what happens when the electron reaches the nucleus: this needs one
+more parameter, and each value of it is a different dynamics. The Hamiltonian of the atom is one member of the family. A
+point nucleus by itself does not single it out. Berndl et al.\ \cite[Sec.~4]{Berndl} make the same remark, for
+the functions that are zero near the nucleus, and know of no convincing argument for the usual choice unless the
+singularity is small in some sense or in reality smeared out.
+
+\paragraph{The dynamical group.} The generators of the group $SO(4,2)$ of the atom do not help. In the inner product of $\Hil$ two of them
+are combinations of $r$ and $\sqrt r\,P^2\sqrt r$. Neither $r\,\psi_0$ nor $\sqrt r\,P^2\sqrt r\,\psi_0$ is in the domain of
+every power of $H$: the mean of $H^3$ is infinite in the first, and the second has a term $1/r$ \chk, so that it is not in the
+domain of $H$. Bernstein and Subag \cite{BernsteinSubag} note that the Hamiltonian ``is not directly a part of the
+action'' of this group.
+
+\subsection*{The high moments of the momentum}
+
+\begin{proposition}\label{prop:P6}\leavevmode
+\begin{enumerate}
+\item In the ground state the momentum has the density $n(p)=8p_0^5/\pi^2(p^2+p_0^2)^4$ with $p_0=\hbar/a$. The mean of
+  $|P|^\alpha$ is finite exactly for $-3<\alpha<5$, and that of $P^4$ is $5\hbar^4/a^4$ \chk.
+\item Let $v$ be a state with a finite mean of $H^3$. If $v(0)\ne0$, the mean of $|P|^5$ is infinite. If $v(0)=0$, the mean of $P^6$ is
+  finite.
+\item Let $\rho$ be an ensemble with a finite mean of $H^3$. The mean of $P^6$ is finite if and only if the density of the
+  position at the nucleus, $n_\rho(0)=\sum_ip_i|v_i(0)|^2$ for $\rho=\sum_ip_i\rho_{v_i}$, is zero. If it is not, the mean of $|P|^5$ is infinite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The density follows from the Fourier transform. The integral of $p^{2+\alpha}(p^2+p_0^2)^{-4}$ converges at $0$ for
+$\alpha>-3$ and at infinity for $\alpha<5$. All moments are given in \cite{Dehesa}.
+
+(2) By \eqref{eq:Ha}
+\begin{equation}\label{eq:lapv}
+-\Delta v=\frac2{a^2}\Big(\frac{Hv}{E_h}+\frac ar\,v\Big),
+\end{equation}
+and $Hv\in\mathcal W^1$ by assumption. If $v(0)=0$, then $v/r\in\mathcal W^1$ by Lemma~\ref{lem:prep}(3), so
+$\Delta v\in\mathcal W^1$ and $|P|^3v$ is square integrable. If $v(0)\ne0$, let $\chi$ be a smooth function of $r$ with compact support and
+$\chi=1$ near the nucleus. By the first case $(v-v(0)\chi)/r\in\mathcal W^1$. So $-\Delta v$ is $(2/a)\,v(0)\,\chi/r$ plus a
+function in $\mathcal W^1$. The Fourier transform of $\chi/r$ is $4\pi/k^2$ up to a part that decreases faster than any power, and
+$\int^\infty k\cdot k^{-4}\cdot k^2dk$ diverges. So $|P|^{1/2}\Delta v$ is not square integrable.
+
+(3) If $n_\rho(0)\ne0$, some $v_i(0)\ne0$, and (2) applies. If $n_\rho(0)=0$, all $v_i(0)$ are zero. From \eqref{eq:lapv} and
+Lemma~\ref{lem:prep}(3)
+\[
+\||P|^3v_i\|\le2m\,\||P|Hv_i\|+\frac{12\hbar}a\,\|P^2v_i\| .
+\]
+By Lemma~\ref{lem:prep}(4), $\||P|Hv_i\|^2\le4m\,\langle Hv_i|(H+E_h)Hv_i\rangle$. The operators $P^2$ and $H$ have the same
+domain, so $\|P^2v_i\|\le C\,\|(H+E_h)v_i\|$. Both squares are bounded by a constant times the mean of $(H+E_h)^3$ in $v_i$, since $H+E_h\ge E_h/2$. The
+sum with the weights $p_i$ is finite.
+\end{proof}
+
+That a value at the nucleus makes the mean of $|P|^5$ infinite was shown by Radin and Simon for $C^\infty(H)$
+\cite[proof of Thm.~3.1]{RadinSimon}. In the bound states the density of the momentum falls off as
+$8\hbar^5n(0)/\pi a^2p^8$ if the density $n(0)$ of the position at the nucleus is not zero \chk{} (1s, 2s, 3s). This is the
+Fourier transform of the kink $-v(0)\,r/a$.
+
+\paragraph{Meaning.} The large momenta of the electron come from the nucleus. A mean of $P^6$ asks how
+often the electron is there. In almost every preparation the answer is ``sometimes'', and then the mean is infinite,
+although every power of the energy has a finite mean.
+
+\section{The conditions at the nucleus}\label{sec:conditions}
+
+Let $Y$ be a spherical harmonic of degree $\ell$ and $v=r^\ell\,Y\,q(r)$ with a smooth function $q$ on $[0,\infty)$, whose Taylor series at $r=0$
+is $c_0+c_1r+c_2r^2+\dots$ From $\Delta(r^sY)=(s-\ell)(s+\ell+1)r^{s-2}Y$ one finds that $Hv/E_h$ is $Y$ times a function with the
+series \chk
+\begin{equation}\label{eq:T}
+-a\,\tau(c)\,r^{\ell-1}+\sum_{k\ge0}(Tc)_k\,r^{\ell+k},\qquad
+\begin{aligned}
+\tau(c)&=c_0+(\ell+1)\,a\,c_1,\\
+(Tc)_k&=-\tfrac{a^2}2(k+2)(2\ell+k+3)\,c_{k+2}-a\,c_{k+1}.
+\end{aligned}
+\end{equation}
+So $Hv$ has again the form $r^\ell\,Y\,q(r)$ exactly if $\tau(c)=0$.
+
+\begin{definition}\label{def:conditions}
+\emph{Condition $k$ at the nucleus} is $\tau(T^{k-1}c)=0$, for $k=1,2,\dots$
+\end{definition}
+
+Condition 1 is $c_1=-c_0/(\ell+1)a$. This is Kato's condition for the cusp.
+
+\begin{theorem}[Half of the shape is fixed]\label{thm:half}\leavevmode
+\begin{enumerate}
+\item Condition $k$ has the form
+  \begin{equation}\label{eq:beta}
+  \sum_{n=k-1}^{2k-1}\beta_{k,n}\,a^n\,c_n=0\qquad\text{with }\beta_{k,n}>0 .
+  \end{equation}
+\item So $c_0,c_2,c_4,\dots$ can be chosen freely, and conditions $1,2,3,\dots$ then determine $c_1,c_3,c_5,\dots$ one after the
+  other. For every choice there is a function $r^\ell\,Y\,q(r)$ with $q$ smooth and of compact support that satisfies all
+  conditions.
+\item For any $J$ and any $c_0,c_2,\dots,c_{2J}$ there is a sum of $J+1$ bound states of angular momentum $\ell$ with these coefficients.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By \eqref{eq:T}, $-T$ takes $c_{k+1}$ and $c_{k+2}$ to position $k$, both with positive factors. So $(-T)^{k-1}$
+takes to position $0$ the coefficients $c_{k-1},\dots,c_{2k-2}$, and to position $1$ the coefficients $c_k,\dots,c_{2k-1}$, all with
+positive factors. The functional $\tau$ adds the two with positive factors. The powers of $a$ follow from the units. (2) The
+coefficient of $c_{2k-1}$ in condition $k$ is not zero, and the later $c_n$ do not occur in it. By Borel's lemma there is a smooth
+$q$ with any given Taylor series, and it can be cut off away from the nucleus.
+
+(3) In a bound state with the energy $E$, $T$ multiplies the sequence by $E/E_h$. So \eqref{eq:T} determines all $c_n$ from $c_0=1$, and
+$c_{2j}$ is a polynomial in $E$ of degree $j$. For $J+1$ different energies, such as those of the levels
+$\ell+1,\dots,\ell+J+1$, the vectors $(c_0,c_2,\dots,c_{2J})$ are then linearly independent, as in Vandermonde's determinant.
+\end{proof}
+
+Explicitly \chk,
+\[
+c_1=-\frac{c_0}{(\ell+1)\,a},\qquad c_3=-\frac{(3\ell+4)\,a\,c_2+c_1}{3(\ell+1)(\ell+2)\,a^2}.
+\]
+
+\begin{theorem}[Which power of the energy sees which condition]\label{thm:order}
+Let $v=r^\ell\,Y\,q(r)$, where $q$ is smooth on $[0,\infty)$ and decreases with all its derivatives faster than any power. If $v$ satisfies all
+conditions, then $v\in C^\infty(H)$. If condition $k$ is the first that fails, the means of $H,\dots,H^{2k+\ell}$ are finite, and that of
+$H^{2k+\ell+1}$ is infinite.
+\end{theorem}
+
+\begin{proof}
+Consider functions $r^s\,Y\,h(r)$ with $h$ smooth on $[0,\infty)$, rapidly decreasing, and $h(0)\ne0$. Such a function is square integrable exactly
+for $s\ge-1$. For $s\ge0$ and $\ell\ge1$, and for $s=\ell=0$, it is in $\mathcal W^1$; for $s=-1$ it is not, since its gradient has
+the size $r^{-2}$. It is in the domain of $H$ if $s\ge1$ or $s=\ell=0$, because it is then bounded with a bounded gradient, and its
+Laplacian is square integrable. For $0\le s<\ell$, $H/E_h$ takes it to $r^{s-2}\,Y\,\tilde h(r)$ with
+$\tilde h(0)=-\frac{a^2}2(s-\ell)(s+\ell+1)h(0)\ne0$.
+
+While the conditions hold, $H$ takes $v$ to functions of the same form $r^\ell\,Y\,q(r)$, which are in the domain of $H$. This proves
+the first statement. If condition $k$ is the first that fails, $H^kv$ is defined and has the form with $s=\ell-1$. Each further
+application of $H$ lowers $s$ by $2$.
+If $\ell=2i$ is even, $H^{k+i}v$ is defined and has $s=-1$. So it is square integrable and not in $\mathcal W^1$: the mean of
+$H^{2k+2i}$ is finite and that of $H^{2k+2i+1}$ is not. If $\ell=2i+1$ is odd, $H^{k+i}v$ is defined and has $s=0$. So it is in
+$\mathcal W^1$, and it is not in the domain of $H$, since its Laplacian has the size $r^{-2}$: the mean of $H^{2k+2i+1}$ is finite and that
+of $H^{2k+2i+2}$ is not. In both cases the first infinite mean is that of $H^{2k+\ell+1}$.
+\end{proof}
+
+\begin{example}\label{ex:order}
+A Gaussian, $e^{-2r/a}$ and $r\,\psi_0$ fail condition 1 with $\ell=0$, so the mean of $H^3$ is infinite. For $x_1\psi_0$ condition 1 fails with
+$\ell=1$: the mean of $H^4$ is infinite. For $r^2\psi_0$ condition 2 fails with $\ell=0$, and for
+$(x_1^2-x_2^2)\,\psi_0$ condition 1 fails with $\ell=2$: in both the mean of $H^5$ is infinite. The derivative $\partial_1\psi_0$ is not of the form of the
+theorem. It has $s=0$ and $\ell=1$, so the mean of $H^2$ is infinite \chk.
+\end{example}
+
+\section{Every state has this shape}\label{sec:every}
+
+The functions in Section~\ref{sec:conditions} were assumed to have a Taylor series in each partial wave. This is no
+restriction.
+
+\begin{theorem}\label{thm:every}
+Let $v\in C^\infty(H)$, and let $Y$ be a normalized spherical harmonic of degree $\ell$. The partial wave
+$f(r)=\int\overline{Y(\omega)}\,v(r\omega)\,d\omega$ is $r^\ell q(r)$ with a function $q$ that is smooth on $[0,\infty)$, up to and including
+$r=0$. Its Taylor coefficients satisfy all conditions at the nucleus.
+\end{theorem}
+
+\begin{proof}
+Let $v_j=(H/E_h)^jv$, let $f_j$ be its partial wave, and $f_j=r^\ell q_j$. All $v_j$ are in $\mathcal W^2$, so all $f_j$ are continuous
+and bounded. Since $H$ commutes with rotations,
+\begin{equation}\label{eq:radial}
+f_j''+\frac2rf_j'-\frac{\ell(\ell+1)}{r^2}f_j=F_j,\qquad F_j=-\frac2{ar}f_j-\frac2{a^2}f_{j+1},\qquad r>0 .
+\end{equation}
+
+\emph{Step 1: $f_j=O(r^\ell)$ at $r=0$ for all $j$.} Suppose that $f_j=O(r^\sigma)$ for all $j$, with some $0\le\sigma<\ell$. This holds for
+$\sigma=0$. Then $F_j=O(r^{\sigma-1})$. A solution of \eqref{eq:radial} for $r<R$ is
+\[
+-\frac1{2\ell+1}\Big(r^\ell\int_r^Rs^{1-\ell}F_j\,ds+r^{-\ell-1}\int_0^rs^{\ell+2}F_j\,ds\Big)
+=O\big(r^{\min(\ell,\,\sigma+1/2)}\big).
+\]
+The exponent would be $\sigma+1$ but for a logarithm when $\sigma+1=\ell$. $f_j$ differs from it by a sum of $r^\ell$ and
+$r^{-\ell-1}$, and the second does not occur because $f_j$ is bounded. So $\sigma$ can be raised by $1/2$, until it is $\ell$.
+
+\emph{Step 2: $q_j$ is smooth.} By Step 1 all $q_j$ are bounded near $0$. Equation \eqref{eq:radial} reads
+\[
+\big(r^{2\ell+2}q_j'\big)'=-r^{2\ell+2}\Big(\frac2{ar}\,q_j+\frac2{a^2}\,q_{j+1}\Big).
+\]
+The right-hand side is integrable at $0$, so $r^{2\ell+2}q_j'$ has a limit there. The limit is $0$, since otherwise $q_j$ would not
+be bounded. Integration, with $s=\theta r$, gives
+\begin{equation}\label{eq:qprime}
+q_j'(r)=-\frac2a\int_0^1\theta^{2\ell+1}q_j(\theta r)\,d\theta-\frac{2r}{a^2}\int_0^1\theta^{2\ell+2}q_{j+1}(\theta r)\,d\theta .
+\end{equation}
+So $q_j'$ is bounded, and $q_j$ extends continuously to $r=0$, for every $j$. If all $q_j$ are $n$ times continuously differentiable on
+$[0,R]$, the right-hand side is too, so all $q_j$ are $n+1$ times continuously differentiable. By induction they are
+smooth.
+
+\emph{Step 3: the conditions.} $H/E_h$ takes $r^\ell q_jY$ to $r^\ell q_{j+1}Y$. By \eqref{eq:T} there is no term with $r^{\ell-1}$, so
+$\tau$ vanishes on the coefficients of $q_j$, and $T$ takes these coefficients to those of $q_{j+1}$. This is condition $j+1$ for $v$.
+\end{proof}
+
+At $r=0$, \eqref{eq:qprime} is Kato's condition. For $\ell=0$ it needs only that $v$ and $Hv$ are bounded near the nucleus, so it
+holds for every state with a finite mean of $H^4$. For $\ell=0$ the conditions are in \cite[App.~A]{FLLS}, as necessary conditions on
+smooth functions of $r$.
+
+\begin{corollary}[Smooth states]\label{cor:smooth}
+If $v\in C^\infty(H)$ is smooth in a neighbourhood of the nucleus, it is flat there. So
+$\Sch(\R^3)\cap C^\infty(H)=V_0$.
+\end{corollary}
+
+\begin{proof}
+The part of degree $j$ of the Taylor series of a smooth function has only partial waves with $\ell=j,j-2,\dots$ So in the
+partial wave $r^\ell q(r)$ all coefficients $c_1,c_3,\dots$ of $q$ vanish. If $c_0,\dots,c_{2k-3}$ are zero, then condition $k$ in the form
+\eqref{eq:beta} is $\beta_{k,2k-2}\,a^{2k-2}c_{2k-2}=0$. By induction all coefficients vanish. The converse holds because $H$ acts on $V_0$.
+\end{proof}
+
+\paragraph{Meaning.} Every preparation of the atom with finite means of all powers of the energy, bound or not, has the cusp and the higher conditions, each
+in the same way as the bound states: by Theorem~\ref{thm:half}(3) bound states already show every shape that is allowed, to
+any finite order. A Schwartz function is such a preparation only if the electron is not at the nucleus.
+
+\subsection*{States without a Taylor series at the nucleus}
+
+If all coefficients vanish in every partial wave, is the state flat, as a function on $\R^3$? This does not follow at once, because there
+are infinitely many partial waves. We need two estimates.
+
+\begin{lemma}\label{lem:interior}
+Let $v\in C^\infty(H)$. Then $v$ is smooth away from the nucleus. For every derivative $\partial^\alpha$ there are $C$ and $M$, which do not
+depend on $v$, such that for all $x\ne0$, with $d=\frac12\min(|x|,a)$,
+\[
+|\partial^\alpha v(x)|\le C\,d^{-M}\sum_{i\le M}\Big(\int_{|y-x|<d}|(H/E_h)^iv(y)|^2d^3y\Big)^{1/2}.
+\]
+In particular, all derivatives of $v$ are square integrable outside every ball around the nucleus, and near the nucleus they are
+bounded by powers of $1/r$.
+\end{lemma}
+
+\begin{proof}
+In the ball $|y-x|<d$ one has $r\ge d$. With $y=x+d\,\eta$ equation \eqref{eq:lapv} becomes
+$\Delta_\eta v=-2\,\frac{d^2}{a^2}\big(\frac{Hv}{E_h}+\frac ar\,v\big)$, where the function $d^2/ar$ and all its derivatives with respect to $\eta$ are bounded for
+$|\eta|<1$ by constants that do not depend on $x$. The interior estimate for the Laplacian bounds the Sobolev norm of order $s+2$ on a ball by that of
+order $s$ of the right-hand side, and by the norm of $v$, on a slightly larger ball. Applied to $v,Hv,H^2v,\dots$ on a finite sequence of balls it
+bounds each Sobolev norm for $|\eta|<\frac12$. The derivatives with respect to $\eta$ are bounded by Sobolev's lemma. Going back to $y$ gives powers
+of $1/d$. The last statement follows by integrating the square over $x$ with $|x|\ge\delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:flat}
+Let $v\in C^\infty(H)$, and let all Taylor coefficients of all partial waves vanish. Then $v$ is flat at the nucleus.
+\end{lemma}
+
+\begin{proof}
+\emph{An inequality.} Let $f$ be smooth on $[0,\infty)$, with compact support and all derivatives zero at $r=0$. Let $s\ge0$ be an integer and $\sigma=s+\frac12$.
+With $t=\log r$ and $g(t)=e^{-\sigma t}f$,
+\[
+\int_0^\infty\big|r^{-s-2}f\big|^2r^2dr=\int|g|^2dt,\qquad
+\int_0^\infty\big|r^{-s}\Delta_\ell f\big|^2r^2dr=\int\big|(\partial_t+\sigma-\ell)(\partial_t+\sigma+\ell+1)g\big|^2dt,
+\]
+where $\Delta_\ell f=f''+2f'/r-\ell(\ell+1)f/r^2$. A Fourier transformation in $t$ shows that the second integral is at least
+$(\sigma-\ell)^2(\sigma+\ell+1)^2$ times the first. As $\sigma$ is half an odd integer, $|\sigma-\ell|(\sigma+\ell+1)\ge\frac34$ \chk. This bound does not
+depend on $\ell$. So we may sum over the partial waves: if $w$ has compact support and all its partial waves are of this kind,
+$\|r^{-s-2}w\|\le\frac43\|r^{-s}\Delta w\|$.
+
+\emph{Application.} Let $\chi$ be a smooth function of $r$ with compact support, constant near $r=0$. We claim that $r^{-s}\chi H^jv$ is square integrable
+for all $s$, $j$ and $\chi$. For $s=0$ and $s=1$ this holds because $H^jv$ is bounded. If it holds for $s$ and $s+1$, it holds for $s+2$ by the
+inequality with $w=\chi H^jv$, because by \eqref{eq:lapv} $\Delta w$ is a sum of $\chi H^{j+1}v$ and $\chi H^jv/r$ with constant factors and of terms with derivatives of
+$\chi$, which vanish near the nucleus and are square integrable. The partial waves of $w$ are of the required kind, because by \eqref{eq:T} those
+of $H^jv$ have zero Taylor coefficients too. By Lemma~\ref{lem:interior} all derivatives of $v$ are then
+$O(r^s)$ at the nucleus for every $s$. So $v$, with $v(0)=0$, is smooth there and flat.
+\end{proof}
+
+\section{Functions of the position}\label{sec:multipliers}
+
+\begin{theorem}\label{thm:multiplier}
+Let $g$ be a function on $\R^3$ that is smooth near the nucleus and for which $g\,\psi_0$ is square integrable. If $g\,\psi_0$ is in $C^\infty(H)$, then
+$g-g(0)$ is flat at the nucleus. If $g$ is smooth and bounded with all its derivatives, the following are equivalent:
+\begin{enumerate}
+\item[(a)] $g\,\psi_0\in C^\infty(H)$;
+\item[(b)] $g-g(0)$ is flat at the nucleus;
+\item[(c)] multiplication by $g$ maps $C^\infty(H)$ to itself.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{The first statement.} $G=g-g(0)$ also has $G\psi_0\in C^\infty(H)$. Suppose that $G$ is not flat. As in Corollary~\ref{cor:smooth}, each partial wave
+of $G$ has a series $r^\ell(b_0+b_2r^2+\dots)$, and in some partial wave there is a lowest $b_{2k}\ne0$. Since $G(0)=0$, $\ell+2k\ge1$. The same partial wave of
+$G\psi_0$ is that of $G$ times $\psi_0$. Up to a common factor its coefficients are
+\[
+c_0=\dots=c_{2k-1}=0,\qquad c_{2k}=1,\qquad c_{2k+1}=-1/a .
+\]
+By Theorem~\ref{thm:every} they satisfy all conditions. We show that condition $k+1$ fails.
+
+Apply $T$. The two lowest coefficients move from the positions $2\mu,2\mu+1$ to $2\mu-2,2\mu-1$, where $\mu=k,k-1,\dots,1$. Write them as $A$ and
+$-\varrho A/a$. By \eqref{eq:T} the ratio $\varrho$ becomes
+\begin{equation}\label{eq:ratio}
+\varrho'=\varphi_\mu(\varrho)=\frac{(2\mu+1)(2\ell+2\mu+2)\,\varrho-2}{2\mu\,(2\ell+2\mu+1)},\qquad
+\varphi_\mu(\varrho)-\varrho=\frac{(2\ell+4\mu+2)\,\varrho-2}{2\mu\,(2\ell+2\mu+1)} ,
+\end{equation}
+and $A$ is multiplied by $-a^2\mu(2\ell+2\mu+1)\ne0$ \chk. At the start $\varrho=1$. By the second formula it increases with each step. After $k$ steps the
+coefficients are at the positions $0$ and $1$, and
+\begin{equation}\label{eq:taurho}
+\tau=A\,\big(1-(\ell+1)\varrho\big).
+\end{equation}
+If $k\ge1$, then $\varrho>1$. If $k=0$, then $\varrho=1$ and $\ell\ge1$. In both cases $(\ell+1)\varrho>1$, so $\tau\ne0$.
+
+\emph{The equivalence.} (a)$\Rightarrow$(b) is proved, and (c)$\Rightarrow$(a) is clear. (b)$\Rightarrow$(c): let $v\in C^\infty(H)$. It is enough to
+treat $Gv$. By Lemma~\ref{lem:interior} the derivatives of $v$ are bounded near the nucleus by powers of $1/r$, and those of $G$ vanish faster than any power
+of $r$. So $Gv$ is flat at the nucleus. Away from it all derivatives of $Gv$ are square integrable. Hence $H^j(Gv)$ is square integrable and in
+$\mathcal W^2$ for every $j$.
+\end{proof}
+
+For functions $g(r)$ the implication (c)$\Rightarrow$(b) is due to Fournais, Lampart, Lewin and S\o rensen \cite[Thm.~5]{FLLS}. They
+state the converse without proof and call the case of general $g$ ``probably true''.
+
+\begin{proposition}[The order at which it shows]\label{prop:multorder}
+Let $g$ be smooth, with derivatives that grow at most like powers of $r$, and let the lowest non-zero part of the Taylor series of $g-g(0)$ at the nucleus have
+the degree $j\ge1$. In the state $\big(g-g(0)\big)\psi_0$ the means of $H,\dots,H^{j+2}$ are finite, and that of $H^{j+3}$ is infinite.
+\end{proposition}
+
+\begin{proof}
+Let $\Sigma_s$ be the set of functions that are smooth for $x\ne0$, decrease with all derivatives faster than any power, and whose derivatives $\partial^\alpha$ are
+$O(r^{s-|\alpha|})$ at the nucleus. $H$ maps $\Sigma_s$ to $\Sigma_{s-2}$. Functions in $\Sigma_s$ are square integrable for $s\ge-1$, in $\mathcal W^1$ for $s\ge0$, and in the
+domain of $H$ for $s\ge1$. So in a state of $\Sigma_s$ the means up to $H^{s+1}$ are finite. Let $g-g(0)=p+R$, where $p$ is the Taylor polynomial of degree
+$j+3$. Then $R\,\psi_0\in\Sigma_{j+4}$, and its means up to $H^{j+5}$ are finite. $p\,\psi_0$ is a finite sum of partial waves. In one with the lowest term $r^{\ell+2k}$
+the first condition that fails is number $k+1$, by the proof of Theorem~\ref{thm:multiplier}. By Theorem~\ref{thm:order} the first infinite mean is that of
+$H^{\ell+2k+3}$. The smallest value of $\ell+2k$ is $j$.
+\end{proof}
+
+\paragraph{Meaning.} A device that acts as a function of the electron's position, for example a filter with a smooth profile, keeps all means of powers of the
+energy finite only if its profile has no gradient at the nucleus, no curvature, and so on. This is what the position
+$\tilde X_i=x_ie^{-a^2/2r^2}$ of Chapter~\ref{ch:question} satisfies. If only finitely many powers are required, a finite number of derivatives has to vanish.
+
+\section{Another Hamiltonian}\label{sec:other}
+
+\begin{corollary}[A smooth field]\label{cor:field}
+Let $W$ be a potential that is smooth near the nucleus. If $H$ and $H+W$ both act on a space that contains $\psi_0$, then $W-W(0)$ is flat at the nucleus.
+\end{corollary}
+
+\begin{proof}
+$W=(H+W)-H$ acts on the space, so $W\psi_0\in C^\infty(H)$. Theorem~\ref{thm:multiplier} applies.
+\end{proof}
+
+A uniform field, $W=Fx_3$, and the term $e^2B^2(x_1^2+x_2^2)/8m$ of a uniform magnetic field are excluded. The ground state shows the conflict at a definite
+power:
+
+\begin{proposition}\label{prop:fieldorder}
+Let $W$ be smooth and bounded with all its derivatives, and let the lowest non-zero part of the Taylor series of $W-W(0)$ have the degree $j\ge1$. In the ground state
+$\psi_0$ of $H$ the means of $(H+W)^i$ are finite for $i\le j+4$, and infinite for $i=j+5$ \chk.
+\end{proposition}
+
+\begin{proof}
+Subtract constants and write $K=K_0+G$ with $K_0=H+E_h/2$ and $G=W-W(0)$. Then $K_0\psi_0=0$, and $G$ maps $\Sigma_s$ to $\Sigma_{s+j}$. So
+\[
+K^n\psi_0=K^{n-1}G\psi_0=K_0^{n-1}G\psi_0+(\text{products with at least two factors }G),
+\]
+where the last terms are in $\Sigma_{2j-2(n-2)}$. The first is known from Proposition~\ref{prop:multorder}. If $j$ is odd, take $n=(j+3)/2$. Then
+$K_0^{n-1}G\psi_0$ is in $\mathcal W^1$ and not in the domain of $H$, and the last terms are in $\Sigma_{j+1}$, so they are in the domain of $H$. Hence the mean of
+$K^{2n+1}=K^{j+4}$ is finite, and that of $K^{j+5}$ is not. If $j$ is even, take $n=(j+4)/2$. Then $K_0^{n-1}G\psi_0$ is square integrable and not in $\mathcal W^1$,
+and the last terms are in $\Sigma_j$, so they are in $\mathcal W^1$. Hence the mean of $K^{2n}=K^{j+4}$ is finite, and that of $K^{j+5}$ is not. $H+W$ and $H$ have the same
+domain, and $H+W$ defines the same $\mathcal W^1$, because $W$ is bounded.
+\end{proof}
+
+So for a field that is uniform in the region of the atom it is the sixth power, and for the magnetic term, cut off far away, the seventh.
+
+If the field is radial, or if the charge changes, more is true: no state but the flat ones survives.
+
+\begin{theorem}[Shared states]\label{thm:shared}
+Let $K$ be one of the following:
+\begin{enumerate}
+\item[(a)] the Hamiltonian $P^2/2m-Z\kappa/r$ of another charge, with a real number $Z\ne1$;
+\item[(b)] $H+W$, where $W(r)$ is a radial potential, smooth and bounded with all its derivatives as a function on $\R^3$, and $W-W(0)$ is not flat at the nucleus.
+\end{enumerate}
+Then every state in $C^\infty(H)\cap C^\infty(K)$ is flat at the nucleus.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:every} holds for $K$ with the same proof. In \eqref{eq:radial} the term with $f_j/r$ gets the factor $Z$, or a bounded term $W f_j$ is added,
+which leads to one more smooth integral in \eqref{eq:qprime}. So each partial wave $r^\ell q(r)$ of a common state satisfies the conditions of both Hamiltonians, with the
+same $c_n$. We show that all $c_n$ vanish. Lemma~\ref{lem:flat} then gives the theorem.
+
+(a) Each time $T$ or $\tau$ takes a coefficient one position down, it uses the potential once, and gives a factor $Z$. When it takes a coefficient two positions
+down, or takes $c_1$ in $\tau$, it uses the kinetic energy. Counting the steps, the conditions for charge $Z$ are \chk
+\[
+\sum_{n=k-1}^{2k-1}\beta_{k,n}\,Z^{2k-1-n}\,a^n\,c_n=0 .
+\]
+Suppose that $c_n=0$ for $n\le2k-3$. Condition $k$ is then $\beta_{k,2k-2}\,Z\,c_{2k-2}+\beta_{k,2k-1}\,a\,c_{2k-1}=0$. It holds for $Z$ and
+for $1$, so $c_{2k-2}=c_{2k-1}=0$.
+
+(b) We may subtract $W(0)$. Let $W/E_h=w\,r^{2i}+O(r^{2i+2})$ with $w\ne0$ and $i\ge1$; only even powers occur, since $W$ is smooth on $\R^3$. On the coefficients,
+$K/E_h$ is $T_W=T+\hat W$, where $\hat W$ is multiplication by the series of $W/E_h$, and $\tau$ is unchanged. Suppose that not all $c_n$ vanish. The lowest non-zero coefficient has
+an even number $2p$: if it were $c_{2p+1}$, condition $p+1$ for $H$ would be $\beta_{p+1,2p+1}\,a^{2p+1}\,c_{2p+1}=0$. Take condition $p+i+2$ for $K$ and subtract the same condition for
+$H$. The difference is
+\[
+\tau\big(T_W^{\,p+i+1}c\big)-\tau\big(T^{\,p+i+1}c\big)=0 .
+\]
+We expand it in products of $T$ and $\hat W$ and show that it is not zero.
+
+\emph{Which products count.} $\tau$ sees only the positions $0$ and $1$. $T$ lowers the position of the lowest coefficient by at most $2$, and not below $0$. $\hat W$ raises
+it by $2i$. In a product with one factor $\hat W$, $T^\alpha\hat WT^\beta c$ with $\alpha+\beta=p+i$, let first $\beta>p$. Then $\hat W$ takes the lowest position to at
+least $2i$, and the $\alpha<i$ steps that follow leave it at $2$ or more. So $\tau$ gives $0$. For $\beta\le p$ the lowest position is $2(p-\beta)$, then $2(p-\beta+i)=2\alpha$, and at the end $0$. Only
+the term $w\,r^{2i}$ of $W$ and the two lowest coefficients contribute. In a product with two or more factors $\hat W$ there are at most $p+i-1$ factors $T$. The last factor
+$\hat W$ leaves the lowest position at $2i$ or more, and if at most $i-1$ factors $T$ follow it, the end is at $2$ or more. If at least $i$ factors $T$ follow, at most $p-1$
+come before it. Then the lowest position is lowered by at most $2(p+i-1)$ in all and raised by at least $4i$, so the end is at $2p+4i-2(p+i-1)=2i+2$ or more. So $\tau$ gives $0$ in all these cases.
+
+\emph{The sign.} For $\beta\le p$ let $\varrho_\beta$ be the ratio \eqref{eq:ratio} of the two lowest coefficients of $T^\beta c$. Since condition $p+1$ holds for $H$,
+\eqref{eq:taurho} gives $\varrho_p=1/(\ell+1)$, and $\varrho_{\beta+1}=\varphi_{p-\beta}(\varrho_\beta)$. The map $\varphi_\mu$ is increasing. Its fixed point is
+$\varrho^*_\mu=1/(\ell+2\mu+1)$, which decreases with $\mu$, and it raises every ratio above the fixed point. From $\varrho_p=1/(\ell+1)>\varrho^*_1$ it
+follows step by step, for $\beta=p-1,p-2,\dots,0$, that $\varrho_\beta>\varrho^*_{p-\beta}$. Now $\hat W$ leaves the ratio
+$\varrho_\beta$ unchanged and moves the coefficients up by $2i$. The first $i$ of the following steps are $\varphi_\mu$ with $\mu=p-\beta+i,\dots,p-\beta+1$. Their fixed points are
+below $\varrho_\beta$, so they raise the ratio to some $\varrho>\varrho_\beta$. The remaining steps are those that lead from $\varrho_\beta$ to $1/(\ell+1)$. They are increasing maps, so from $\varrho$ they lead to a
+ratio above $1/(\ell+1)$. By \eqref{eq:taurho}, $\tau$ is then the coefficient $A$ at position $0$ times a negative number. Each $T$ has multiplied $A$ by a negative number, and there were
+$\alpha+\beta=p+i$ of them. So for every $\beta=0,\dots,p$ the contribution has the sign of $-(-1)^{p+i}\,w\,c_{2p}$ (for complex $c_{2p}$: it is $-(-1)^{p+i}w\,c_{2p}$ times a positive number). They do not cancel, and the
+difference is not zero.
+\end{proof}
+
+\paragraph{Meaning.} If all powers of the energy are required, a change of the charge or a radial field that is not constant at the nucleus replaces the whole set of states with the electron at
+the nucleus by another one. This happens for an arbitrarily small change. The conditions are on the shape at one point, and the size of the change enters only as a factor that is not zero.
+This is hard to read as physics: one expects a weak field to change the states a little.
+
+\section{What is settled and what is not}\label{sec:nsettled}
+
+\paragraph{Settled,} subject to an independent review of the proofs in this chapter:
+\begin{enumerate}
+\item With a point nucleus, no space that contains a bound state has both $H$ and a component of position or momentum acting on it.
+\item For the powers of the energy the conditions on each partial wave are necessary, and by Theorem~\ref{thm:order} sufficient for a single partial wave.
+\item The functions $g$ in Theorem~\ref{thm:multiplier}, radial or not. For their action on $\Vpt$ the powers of the distance have to be added (Chapter~3).
+\item For another charge and for radial fields, the common states are those that are flat at the nucleus. For non-radial fields only the ground state is excluded.
+\end{enumerate}
+
+\paragraph{New or known.} The theorem of Roberts, the infinite mean of $|P|^5$, the conditions for $\ell=0$ and the theorem on radial $g$ are known, as cited. We have not found the following
+in the literature: the conditions for all $\ell$ with the free and the fixed coefficients, Theorem~\ref{thm:every} for all of $C^\infty(H)$, the case of general $g$, and Theorem~\ref{thm:shared}. We have
+not made an exhaustive search.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{Fields that are not radial.} Do $H$ and $H+W$ share any states besides the flat ones? The proof of Theorem~\ref{thm:shared} uses the sign of the contributions of a single
+  partial wave. A uniform field couples the partial waves, and the contributions can have different signs.
+\item \emph{One expansion for the whole state.} Is every $v\in C^\infty(H)$ near the nucleus of the form $\alpha+r\beta$ with smooth functions $\alpha$ and $\beta$ on $\R^3$? Theorem~\ref{thm:every} gives this for
+  each partial wave, but not uniformly in $\ell$. For solutions of equations with analytic data, which include the bound states, it is known \cite[Thm.~1.1]{FHHS}.
+\item \emph{Two electrons.} For two electrons that repel each other, without a nucleus, a smooth external potential that leaves the
+  domain of the fourth power of the Hamiltonian unchanged is constant \cite[Thm.~6]{FLLS}. What can stand for the position in an atom with two electrons?
+\end{enumerate}
+
+\paragraph{For the questions in Section~\ref{sec:open}.} The first two questions, on the point nucleus and on the powers, now have a sharper form. The demand for all powers of the energy adds,
+beyond a finite mean of $H^2$, only conditions on the state at a single point. A finite number of powers gives a finite number of conditions, in the order of
+Theorem~\ref{thm:order}. Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-02.py}.
