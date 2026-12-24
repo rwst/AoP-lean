@@ -1,0 +1,102 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+%
+% Master file. Each chapter is a file in hydrogen/ and can be compiled alone, e.g. with
+%   \includeonly{hydrogen/01-question}
+\documentclass[11pt,a4paper]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{url}
+\def\UrlBreaks{\do\-\do\/}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lbl}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sch}{\mathcal{S}}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\Dens}{\mathcal{D}}
+\newcommand{\Alg}{\mathcal{A}}
+\newcommand{\Vpt}{V_{\mathrm{pt}}}
+\newcommand{\Vb}{V_{\mathrm{b}}}
+\newcommand{\chk}{\emph{(checked)}}
+\DeclareMathOperator{\tr}{tr}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter\@beginparpenalty=10000\makeatother
+
+\title{The hydrogen atom as an ensemble space}
+\author{Ralf Stephan\\ for the Assumptions of Physics collaboration}
+\date{24 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The book \emph{Assumptions of Physics} describes a quantum system by a quantum vector space: the states on which all
+polynomials of a set of defining observables are defined. For position and momentum this is the Schwartz space. We
+ask which space belongs to the hydrogen atom. The Schwartz space does not: the ground state is not in it. The
+difficulty comes from two assumptions together, a nucleus that is a point and a finite mean for every power of the
+energy. If the nucleus has a finite size, the space is the Schwartz space again. If it is a point, we compare three
+other spaces: all powers of the energy and of the distance, finitely many powers, and the bound states only. We ask of
+each whether the time evolution maps it to itself, whether the entropy is finite on all ensembles, and which
+observables act on it. The choice between them is left to the authors of the book.
+
+This document grows by chapters. The present version contains Chapter~1: the question, the setting, and a comparison
+of the four spaces. Results that later chapters are to prove are marked as announced.
+\end{abstract}
+
+\tableofcontents
+
+\section*{The chapters and their state}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}rL{9.3cm}ll@{}}
+ & chapter & date & state\\\hline
+1 & The question, the setting, the four spaces & 24 Dec 2026 & draft\\
+2 & The point nucleus: which observables cannot act, and the shape of every state at the nucleus & & planned\\
+3 & All powers of energy and distance: the space, its ensembles, their entropy and time evolution & & planned\\
+4 & The other spaces: a nucleus of finite size, finitely many powers, external fields & & planned\\
+5 & Observables, symmetries and eigenstates & & planned
+\end{tabular}
+\end{center}
+The states are: planned, draft, reviewed. Whether a chapter is formalized in Lean is added when it is. A chapter cites
+only the chapters before it. The exception is the overview in Chapter~1, which says where each result is to be found.
+For a quick view read Sections~\ref{sec:question} and~\ref{sec:routes}. A short map of the problem, without proofs, is
+\texttt{hydrogen-brief.md} next to this file.
+
+\include{hydrogen/01-question}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\small
+\bibitem{Bourilkov} D.~Bourilkov, \emph{Search for TeV strings and new phenomena in Bhabha scattering at LEP2}, Phys. Rev. D \textbf{62} (2000) 076005, arXiv:hep-ph/0002172.
+\bibitem{CODATA} P.~J.~Mohr, D.~B.~Newell, B.~N.~Taylor and E.~Tiesinga, \emph{CODATA recommended values of the fundamental physical constants: 2022}, Rev. Mod. Phys. \textbf{97} (2025) 025002.
+\bibitem{Dubin} D.~A.~Dubin, \emph{Smoothed Coulomb potentials for quantum mechanics}, J. Phys. A: Math. Gen. \textbf{18} (1985) 1203--1208.
+\bibitem{FLLS} S.~Fournais, J.~Lampart, M.~Lewin and T.~{\O}stergaard S{\o}rensen, \emph{Coulomb potentials and Taylor expansions in time-dependent density functional theory}, arXiv:1603.02219 (2016).
+\bibitem{FrieseckeKoppen} G.~Friesecke and M.~Koppen, \emph{On the Ehrenfest theorem of quantum mechanics}, arXiv:0907.1877 (2009).
+\bibitem{Hunziker} W.~Hunziker, \emph{On the space-time behavior of Schr\"odinger wavefunctions}, J. Math. Phys. \textbf{7} (1966) 300--304.
+\bibitem{Kato1951} T.~Kato, \emph{Fundamental properties of Hamiltonian operators of Schr\"odinger type}, Trans. Amer. Math. Soc. \textbf{70} (1951) 195--211.
+\bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3/QM3.tex} in this repository (2026).
+\bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op3.tex} in this repository (2026).
+\bibitem{RadinSimon} C.~Radin and B.~Simon, \emph{Invariant domains for the time-dependent Schr\"odinger equation}, J. Differential Equations \textbf{29} (1978) 289--296.
+\bibitem{Roberts} J.~E.~Roberts, \emph{Rigged Hilbert spaces in quantum mechanics}, Commun. Math. Phys. \textbf{3} (1966) 98--119.
+\bibitem{Strickler} S.~J.~Strickler, \emph{Electronic partition function paradox}, J. Chem. Educ. \textbf{43} (1966) 364.
+\end{thebibliography}
+
+\end{document}

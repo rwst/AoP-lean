@@ -1,0 +1,270 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\chapter{The question, the setting, the four spaces}\label{ch:question}
+
+\section{The question and the answer}\label{sec:question}
+
+A quantum vector space is given by its defining observables: it contains the states on which all their polynomials are
+defined (\lbl{mr-fa-quantumVectorSpaceDefinition}). For position and momentum it is the Schwartz space $\Sch(\R^3)$.
+This fixes the states before anything is said about forces. The note \cite{QM3op3} found that the hydrogen atom does
+not fit, and left a question open:
+\begin{quote}
+\emph{Time evolution.} [\dots] A Hamiltonian need not map $V$ to $V$. In the ground state of the hydrogen atom [\dots]
+the mean of $P^4$ is $5\hbar^4/a^4$, and the mean of $P^6$ is infinite. So it is not a state of $\Sch(\R^3)$. Which $V$
+belongs to a given dynamics? A candidate is to take the Hamiltonian as one of the defining observables.
+\end{quote}
+We ask for a space $V$ of states of the atom with four properties:
+\begin{enumerate}
+\item the bound states are in $V$;
+\item the time evolution maps $V$ to itself, so that a preparation stays a preparation;
+\item every ensemble over $V$ has a finite entropy;
+\item position and momentum, or something that can stand for them, are observables that act on $V$.
+\end{enumerate}
+The book's definition asks for none of the first three. The third is what the ensembles over $V$ need to form an
+ensemble space in the sense of the book \cite[Thm.~6]{QM3op3}.
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{With a point nucleus, the Hamiltonian and the position cannot both act on a space that contains the bound
+  states.} The same holds for the Hamiltonian and the momentum. For position, momentum and Hamiltonian together this
+  is known \cite[Thm.~2]{Roberts}.
+\item \emph{The conflict needs two assumptions: a point nucleus, and a finite mean for every power of the energy.} If
+  either is given up, one space serves the atom with and without external fields.
+\item \emph{Finite entropy needs neither.} A finite mean energy and a finite mean square distance are enough. The
+  higher powers of the energy only fix the shape of the state at the nucleus.
+\item \emph{If both assumptions are kept, the space of states depends on the forces.} Another nuclear charge, or a
+  uniform electric field, needs another space.
+\end{enumerate}
+These statements are announced here and are to be proved in Chapters~2 to~4. Section~\ref{sec:results} lists them with
+their sources and their state. Which assumption to give up is a question about physics. Section~\ref{sec:open} puts it
+to the authors of the book.
+
+\section{Setting, notation and units}\label{sec:setting}
+
+\paragraph{The atom.} The atom is one particle, the electron relative to the nucleus, with the reduced mass $m$. It is
+attracted by a point charge at the origin of $\R^3$:
+\begin{equation}\label{eq:H}
+H=\frac{P^2}{2m}-\frac{\kappa}{r},\qquad \kappa=\frac{e^2}{4\pi\epsilon_0}.
+\end{equation}
+$H$ is self-adjoint on the domain of $P^2$ \cite{Kato1951}. Its lowest state is
+\begin{equation}\label{eq:ground}
+\psi_0=\frac{e^{-r/a}}{\sqrt{\pi a^3}},\qquad H\psi_0=-\tfrac12E_h\psi_0,\qquad
+a=\frac{\hbar^2}{m\kappa},\quad E_h=\frac{\kappa}{a}\qquad\chk.
+\end{equation}
+For the mass of the electron, $a\approx0.0529$~nm and $E_h\approx27.2$~eV \chk. The levels are $-E_h/2n^2$ with
+$n=1,2,\dots$, each with $n^2$ independent states. Spin is left out. With $m$ half the mass of the electron,
+\eqref{eq:H} is also the Hamiltonian of positronium.
+
+\paragraph{A nucleus of finite size.} Here $-\kappa/r$ is replaced by a smooth potential $W_\varepsilon$ that
+approaches it at distances much larger than a length $\varepsilon$. The standard example is
+\begin{equation}\label{eq:soft}
+H_\varepsilon=\frac{P^2}{2m}+W_\varepsilon(r),\qquad W_\varepsilon(r)=-\frac{\kappa}{\sqrt{r^2+\varepsilon^2}}.
+\end{equation}
+
+\paragraph{Ensembles.} We write $\Hil=L^2(\R^3)$. A quantum vector space $V\subset\Hil$ with defining observables $X_i$
+has the topology of the semi-norms $\|Av\|$, where $A$ runs through the algebra $\Alg$ of the polynomials of the $X_i$.
+It is complete and second-countable. The ensembles over $V$ are the density operators for which $E[A^\dagger A|\rho]$ is
+finite for every $A\in\Alg$ \cite[Def.~2, Thm.~3]{QM3op1}. For an operator $B$ that is bounded below, $E[B|\rho]$ is the
+mean of the values of $B$ in $\rho$, with the value $+\infty$ allowed. The mean of $H^k$ is understood as that of
+$(H+E_h)^k$. This operator is positive, and the two differ only by lower powers.
+
+\paragraph{Entropy.} $S(\rho)=-\tr(\rho\log\rho)$ with the natural logarithm, as in the notes. In bits, the unit of the
+book, the entropy is $S/\ln2\approx1.443\,S$ \chk.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lL{10.4cm}l@{}}
+symbol & physical meaning & units\\\hline
+$x_i$, $r$; $P_i$ & position of the electron relative to the nucleus, its distance; the momentum & m; kg\,m/s\\
+$m$, $\kappa$ & reduced mass; strength of the attraction & kg; J\,m\\
+$a$, $E_h$ & Bohr radius $\hbar^2/m\kappa$; Hartree energy $\kappa/a$, twice the binding energy & m; J\\
+$H$, $\psi_0$ & Hamiltonian with a point nucleus; its ground state & J; m$^{-3/2}$\\
+$\varepsilon$, $H_\varepsilon$ & size of the nucleus; Hamiltonian with a nucleus of that size & m; J\\
+$\tilde X_i$ & position that is blind at the nucleus, $x_i\,e^{-a^2/2r^2}$ & m\\
+$f$ & extension of the atom, $\sum_i\tilde X_i^2=r^2e^{-a^2/r^2}$ \chk & m$^2$\\
+$N$ & count operator $H/E_h+f/a^2+2$: energy and extension in atomic units & 1\\
+$V$ & a space of states; the four candidates are $\Vpt$, $\Sch$, $V_2$, $\Vb$ (Definition~\ref{def:spaces}) & \\
+$\Dens(V)$, $\rho$ & the ensembles over $V$; an ensemble & 1\\
+$E[B|\rho]$ & mean of $B$ in the ensemble $\rho$ & of $B$\\
+$S(\rho)$ & entropy & 1
+\end{tabular}
+\end{center}
+
+\section{Four choices and four spaces}\label{sec:routes}
+
+\paragraph{The choices.} Four things have to be decided before one can speak of \emph{the} space of the atom.
+\begin{enumerate}
+\item \emph{Nucleus.} Is it a point, or does it have a finite size?
+\item \emph{Powers.} Must every power of the energy have a finite mean, or only the first few?
+\item \emph{Size.} What limits the size of the atom: nothing, the distance $r$, or the level $n$?
+\item \emph{States.} Do unbound states belong to the atom, or only the bound ones?
+\end{enumerate}
+
+\begin{definition}[The four spaces]\label{def:spaces}\leavevmode
+\begin{enumerate}
+\item[(1)] \emph{Point nucleus, all powers.} $\Vpt$ consists of the $v\in\Hil$ that are in the domain of every $H^k$ and
+  for which $r^jH^kv$ is square integrable for all $j,k\ge0$. Its topology is given by the semi-norms $\|r^jH^kv\|$.
+\item[(2)] \emph{Nucleus of finite size.} The same definition with $H_\varepsilon$ in place of $H$. The result is
+  announced to be $\Sch(\R^3)$, for every $\varepsilon>0$.
+\item[(3)] \emph{Finitely many powers.} $V_2$ consists of the $v$ in the domain of $H$ for which $r^2v$ is square
+  integrable. It is a Hilbert space with the norm $(\|v\|^2+\|Hv\|^2/E_h^2+\|r^2v\|^2/a^4)^{1/2}$. The ensembles over
+  $V_2$ are the density operators with finite means of $H^2$ and $r^4$.
+\item[(4)] \emph{Bound states only.} $\Vb$ consists of the $v=\sum_nv_n$, with $v_n$ an eigenstate of level $n$ or zero,
+  for which $\sum_nn^{2k}\|v_n\|^2$ is finite for all $k$.
+\end{enumerate}
+\end{definition}
+
+The space $\Vpt$ is the space $D_\infty$ of Hunziker \cite{Hunziker}. Spaces (1) and (2) have the same definition, and
+only the potential differs. For a free particle, with no potential at all, this definition gives $\Sch(\R^3)$ too. So the
+free particle does not show the conflict.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llllll@{}}
+ & space & nucleus & powers & size limited by & states\\\hline
+(0) & energy alone & point & all & nothing & all\\
+(1) & $\Vpt$ & point & all & distance & all\\
+(2) & $\Sch(\R^3)$ & finite & all & distance & all\\
+(3) & $V_2$ & point & up to $H^2$, $r^4$ & distance & all\\
+(4) & $\Vb$ & point & all & level & bound
+\end{tabular}
+\end{center}
+Row (1) differs from row (2) only in the nucleus, from row (3) only in the powers, and from row (0) only in what limits
+the size. So these three choices can be made separately. The fourth is not cleanly separated here: row (4) also changes
+what limits the size, because a bound state of level $n$ has a radius of about $n^2a$. The bound states in $\Vpt$ differ
+from row (1) in the fourth choice alone. Whether they form the space $\Vb$ is open.
+
+Row (0) shows that something has to limit the size. The bound states are infinitely many orthogonal states with energies
+between $-E_h/2$ and $0$. With weights that fall off slowly enough they form an ensemble of infinite entropy on which
+every power of the energy has a finite mean. This is the known divergence of the partition function of the atom
+\cite{Strickler}, in terms of ensembles.
+
+\paragraph{What each space gives and costs.}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{2.8cm}L{3.2cm}L{2.7cm}L{3.0cm}L{2.4cm}@{}}
+ & (1) $\Vpt$ & (2) $\Sch(\R^3)$ & (3) $V_2$ & (4) $\Vb$\\\hline
+Fits the book's definition & yes, with infinitely many defining observables & yes, with $x_i,P_i$ & no & not examined\\
+Contains the bound states & yes & yes, those of $H_\varepsilon$ & yes & yes, and no others\\
+Evolution stays in the space & yes & yes & yes & yes\\
+Finite entropy & yes & yes & yes & yes\\
+Position and momentum act & no, their means are finite & yes & no, their mean squares are finite & no\\
+Another charge, a uniform field & another space & same space & same space & another space\\
+Mean of $P^6$ & infinite if the density at the nucleus is not zero & finite, grows like $1/\varepsilon$ & can be infinite & as for $\Vpt$
+\end{tabular}
+\end{center}
+The sources and the state of these entries are in Section~\ref{sec:results}. Three of them need a comment.
+
+\emph{The definition.} $V_2$ does not fit because a defining observable has to map the space to itself. $H$ maps a state
+of $V_2$ to a square integrable function, and in general that function is not in $V_2$. For $\Vpt$ the obvious defining
+observables are $H$ and the $\tilde X_i$. The book asks that they satisfy a given Lie algebra. The commutators of $H$ and
+$\tilde X_i$ bring in new operators, and their commutators further ones. So the list of defining observables has to be
+extended by them, and it is infinite.
+
+\emph{Position in $\Vpt$.} The observable $\tilde X_i$ stands for the position. It agrees with $x_i$ far from the nucleus,
+and all its derivatives vanish at the nucleus. The ordinary position still has a finite mean on every ensemble. But it
+leads out of the space, so products like $Hx_i$ are not defined on all states.
+
+\emph{From (2) to (1).} When $\varepsilon\to0$, the evolution with $H_\varepsilon$ converges to that with $H$ at each
+time. The error is at most of the order $\sqrt\varepsilon$, uniformly on ensembles with a bounded mean of $H^2$. The high
+moments of the momentum do not converge. In the ground state of $H_\varepsilon$ the mean of $P^6$ is finite and grows
+without bound.
+
+\section{Which power of the energy does what}\label{sec:orders}
+
+One can require the powers of the energy one at a time. Each row of the table adds a requirement to the rows above it.
+The mean of $r^2$ is finite throughout.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{1.9cm}L{5.3cm}L{7.4cm}@{}}
+finite mean of & what it gives & what it demands at the nucleus\\\hline
+$H$ & finite entropy; Ehrenfest's equations for the means of position and momentum & nothing\\
+$H^2$ & the limit $\varepsilon\to0$ is uniform & nothing; the condition is the same for every charge\\
+$H^3$ & & Kato's cusp: for states without angular momentum the ratio of slope to value is $-1/a$. A Gaussian fails, and
+  so does the ground state of another charge \chk\\
+$H^6$ & & a uniform field with the force $F$ matters: the mean of $(H+Fz)^6$ is infinite in $\psi_0$ \chk\\
+all powers & the book's definition can be met & half of the shape of the state is fixed, and it depends on the charge
+\end{tabular}
+\end{center}
+The third row can be seen directly. Let $g$ be a function of $r$ with the value $g(0)\ne0$ and the slope $g'(0)$ at the
+nucleus. Then
+\begin{equation}\label{eq:cusp}
+Hg=-\Big(\frac{\hbar^2}{m}\,g'(0)+\kappa\,g(0)\Big)\frac1r+\text{bounded terms}\qquad\chk.
+\end{equation}
+This is square integrable, so the mean of $H^2$ is finite at the nucleus whatever the slope. The mean of $H^3$ contains the
+kinetic energy of $Hg$. If the bracket is not zero, this is the integral of $|\nabla(1/r)|^2=1/r^4$ over a neighbourhood of
+the nucleus, which diverges. The bracket is zero exactly for $g'(0)=-g(0)/a$ \chk. The function $e^{-r/a}$ has this slope,
+a Gaussian does not.
+
+\paragraph{Meaning.} The first two rows limit how fast and how far the electron moves. The higher powers of the energy
+add conditions on the shape of the state at a single point. Finite entropy is decided in the first row.
+
+\section{The results and where they are proved}\label{sec:results}
+
+This table grows with the document. ``Known'' means that a proof is published. ``Announced'' means that we have an
+argument, which is to be written out in the chapter named and has not been reviewed.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{6.5cm}cL{7.2cm}@{}}
+result & chapter & state and source\\\hline
+$H$ with position, or with momentum, excludes the bound states & 2 & announced; for all three together known \cite[Thm.~2]{Roberts}\\
+The energy fixes half of the shape of a state at the nucleus & 2 & announced; for states without angular momentum known in part \cite[App.~A]{FLLS}\\
+A smooth function of position acts on a space with $\psi_0$ and all powers of $H$ only if its derivatives vanish at the
+  nucleus & 2 & announced; for functions of $r$ known \cite[Thm.~5]{FLLS}\\
+Mean of $P^6$ and the density at the nucleus & 2 & announced; infinite if the density is not zero: from \cite[proof of Thm.~3.1]{RadinSimon}\\
+The evolution maps $\Vpt$ to itself & 3 & known \cite[Thm.~1]{Hunziker}, also \cite[Thm.~4.1]{RadinSimon}\\
+$\Vpt$ is a quantum vector space, with finite entropy & 3 & announced\\
+Ehrenfest's equations & 3 & pure states with finite means of $H^2$ and $r^2$ known \cite[Thm.~1.3]{FrieseckeKoppen}; ensembles announced\\
+The evolution maps $\Sch(\R^3)$ to itself for $H_\varepsilon$ & 4 & known \cite[Thm.~2]{Hunziker}\\
+Finite entropy on $\Dens(\Sch)$ & --- & known \cite[Prop.~7]{QM3}\\
+Limit $\varepsilon\to0$ & 4 & convergence known for another cut-off \cite{Dubin}; the order $\sqrt\varepsilon$ announced;
+  growth of $E[P^6|\rho]$ like $1/\varepsilon$ only numerical\\
+The evolution maps $V_2$ to itself & 4 & \cite[Thm.~2.2]{RadinSimon}, where the proof is called formal; with an external field open\\
+Finite entropy on $V_2$; the same $V_2$ for all charges and with a uniform field & 4 & announced\\
+No space with $\psi_0$ has both $H$ and $H+W$ acting on it, if $W$ is smooth with a non-zero derivative at the nucleus & 4 & announced;
+  for $W(r)$ known \cite[Thm.~5]{FLLS}\\
+$\Vb$ & --- & the evolution is immediate, the entropy follows from the $n^2$ states of level $n$; the rest is not examined
+\end{tabular}
+\end{center}
+Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-01.py}.
+
+\section{What is settled and what is not}\label{sec:open}
+
+\paragraph{Settled if the definition is kept.} If the Hamiltonian is a defining observable in the sense of the book, it
+maps the space to itself. Then all powers of $H$ are defined, and $V_2$ is excluded. For a point nucleus the Schwartz
+space is excluded, because its evolution leads out of it \cite[Thm.~3.1]{RadinSimon}. The energy alone is excluded if the
+entropy has to be finite.
+
+\paragraph{Questions for the authors.}
+\begin{enumerate}
+\item \emph{Is the point nucleus part of the physics, or an idealization?} A small finite size is not always at hand. In
+  positronium the place of the proton is taken by a positron. Collisions of electrons with positrons have shown no size
+  of either, with an upper limit of $2.8\times10^{-19}$~m \cite{Bourilkov}. In muonium it is an antimuon, for which we know of no
+  measured size. On the other hand, the Schr\"odinger equation is not reliable at distances below the reduced Compton
+  wavelength of the electron, $\hbar/m_ec\approx386$~fm. This is more than 400 times the radius of the proton, $0.841$~fm
+  \cite{CODATA} \chk. So the shape of the state at a point nucleus is a property of the model and not a tested fact about
+  the atom. Dubin makes a similar point: effects from distances less than the radius of a nucleon are outside elementary quantum
+  mechanics \cite[p.~1203]{Dubin}.
+\item \emph{Must every power of a defining observable have a finite mean?} Is there a procedure that verifies a finite
+  mean of $H^3$?
+\item \emph{May the space of states depend on the forces?} Then switching on a field changes what the system is.
+\item \emph{Must position and momentum act on the space, or is it enough that their means are finite?}
+\item \emph{Is an ionized atom still a hydrogen atom?} If not, $\Vb$ is a candidate.
+\end{enumerate}
+
+\paragraph{Open.}
+\begin{enumerate}
+\item The entries marked as announced in Section~\ref{sec:results}.
+\item Do $H$ and $H+W$, with $W$ smooth, share any states with finite means of all powers, besides those that vanish at
+  the nucleus with all derivatives? The announced result only excludes the ground state.
+\item Does the evolution with an external field map $V_2$ to itself?
+\item The space $\Vb$: its defining observables, and its relation to the bound states in $\Vpt$.
+\item Finite expectations and velocity. The book conjectures that finite expectations are mapped to finite expectations
+  if and only if the velocity is bounded (chapter on quantum mechanics, ``Probability on a continuum''). In the atom the
+  energy bounds the mean square of the velocity, and if it is finite, a finite mean of $r^2$ stays finite
+  \cite[Thm.~2.1]{RadinSimon}. A finite mean of $P^6$ need not stay finite. For which expectations is the conjecture meant?
+\end{enumerate}
