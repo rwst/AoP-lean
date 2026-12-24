@@ -105,6 +105,12 @@ can become infinite. So the conjecture has to say which expectations it means.
 
 1. Is the point nucleus part of the physics, or an idealization that may be replaced by a small
    nucleus whenever it causes trouble? (Route 1 or 2)
+   A finite size is not always at hand: in positronium and muonium a positron or an antimuon takes
+   the place of the proton, and no experiment has found a size for either *(standard, cited from
+   memory)*. But the Schrödinger equation itself is not reliable below the reduced Compton wavelength
+   of the electron, $\hbar/m_e c \approx 386$ fm, more than 400 times the radius of the proton, so the
+   shape of the state at a point nucleus is a property of the model and not a tested fact about the
+   atom *(standard, cited from memory)*.
 2. Must every power of a defining observable have a finite mean? Is there a procedure that verifies a
    finite mean of $H^3$, or is this a convenience of the mathematics? (Route 1 or 3)
 3. May the space of states depend on the forces? Then switching on a field changes what the
