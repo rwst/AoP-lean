@@ -94,6 +94,7 @@ k = e**2/(4*pi*eps0)
 a0 = hbar**2/(me*k)
 lc = hbar/(me*clight)
 ok(f"a = {a0*1e9:.4f} nm, E_h = {k/a0/e:.2f} eV", abs(a0*1e9 - 0.0529) < 5e-5 and abs(k/a0/e - 27.2) < 0.05)
+ok(f"binding energy E_h/2 = {k/a0/e/2:.2f} eV", abs(k/a0/e/2 - 13.6) < 0.05)
 ok(f"hbar/(m_e c) = {lc*1e15:.1f} fm = {lc/rp:.0f} proton radii", abs(lc*1e15 - 386) < 0.5 and lc/rp > 400)
 ok(f"1/ln 2 = {1/log(2):.3f}", abs(1/log(2) - 1.443) < 5e-4)
 

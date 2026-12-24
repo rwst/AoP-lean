@@ -153,8 +153,9 @@ data = [ground(t, 1500 if t > 1 else 3000, 45.0 if t > 1 else 20.0) for t in eps
 for t, (E, p4, p6) in zip(eps, data):
     print(f"       e = {t:<7} E = {E:.8f}  <P^4> = {p4:.4f}  e<P^6> = {p6:.4f}")
 ok("e = 4: the energy is -1/8", abs(data[0][0] + 1/8) < 1e-6)
-ok("0 <= E_1(e) - E_1 <= e^2 (5/2 + 2 log(1/e))",
+ok("0 <= E_1(e) - E_1 <= e^2 (5/2 + 2 log(1/e)) for e <= 1",
    all(-1e-10 <= E + 0.5 <= t*t*(2.5 + 2*math.log(1/t)) + 1e-10 for t, (E, _, _) in zip(eps[1:], data[1:])))
+ok("this bound needs e <= 1: it fails at e = 4", data[0][0] + 0.5 > 16*(2.5 + 2*math.log(1/4)))
 gap4 = [5 - v[1] for v in data[1:]]
 gap6 = [3*math.pi - v[2] for v in data[1:]]
 ok("<P^4> -> 5", all(m < n/3 for n, m in zip(gap4, gap4[1:])) and abs(gap4[-1]) < 0.01)

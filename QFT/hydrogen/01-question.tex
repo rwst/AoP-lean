@@ -56,6 +56,16 @@ For the mass of the electron, $a\approx0.0529$~nm and $E_h\approx27.2$~eV \chk. 
 $n=1,2,\dots$, each with $n^2$ independent states. Spin is left out. With $m$ half the mass of the electron,
 \eqref{eq:H} is also the Hamiltonian of positronium.
 
+\paragraph{What is put in.} The Hamiltonian \eqref{eq:H} is an input of this document and not a result. Besides the non-relativistic kinetic energy $P^2/2m$ it has three inputs:
+\begin{enumerate}
+\item \emph{the form $1/r$ of the potential}. The conditions at the nucleus come from it;
+\item \emph{the mass $m$};
+\item \emph{the strength $\kappa$ of the attraction}.
+\end{enumerate}
+We do not derive them from the assumptions of the book. With $\hbar$, the last two fix the scales $a$ and $E_h$ and nothing else: with lengths in units of $a$ and energies in units of $E_h$,
+\eqref{eq:H} contains no number that depends on the atom. So values such as the binding energy $E_h/2\approx13.6$~eV \chk{} are not predictions, and agreement with the known properties of the atom is a test of
+consistency. What we ask is which states and ensembles belong to this Hamiltonian. A nucleus of finite size brings a fourth input, the length $\varepsilon$, and external fields bring their strengths.
+
 \paragraph{A nucleus of finite size.} Here $-\kappa/r$ is replaced by a smooth potential $W_\varepsilon$ that
 approaches it at distances much larger than a length $\varepsilon$. The standard example is
 \begin{equation}\label{eq:soft}
@@ -77,7 +87,7 @@ book, the entropy is $S/\ln2\approx1.443\,S$ \chk.
 \begin{tabular}{@{}lL{10.4cm}l@{}}
 symbol & physical meaning & units\\\hline
 $x_i$, $r$; $P_i$ & position of the electron relative to the nucleus, its distance; the momentum & m; kg\,m/s\\
-$m$, $\kappa$ & reduced mass; strength of the attraction & kg; J\,m\\
+$m$, $\kappa$ & reduced mass; strength of the attraction (inputs) & kg; J\,m\\
 $a$, $E_h$ & Bohr radius $\hbar^2/m\kappa$; Hartree energy $\kappa/a$, twice the binding energy & m; J\\
 $H$, $\psi_0$ & Hamiltonian with a point nucleus; its ground state & J; m$^{-3/2}$\\
 $\varepsilon$, $H_\varepsilon$ & size of the nucleus; Hamiltonian with a nucleus of that size & m; J\\
