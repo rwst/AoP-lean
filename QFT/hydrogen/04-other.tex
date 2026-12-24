@@ -1,0 +1,372 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\chapter{The other spaces}\label{ch:other}
+
+\section{The question and the answer}\label{sec:oq}
+
+Chapters~\ref{ch:nucleus} and~\ref{ch:space} kept two assumptions: the nucleus is a point, and every power of the energy has a finite mean. What
+becomes of the space of states if one of them is given up? And what happens when the forces on the atom change?
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{With a nucleus of finite size the space is $\Sch(\R^3)$, for every size, every charge, and in external fields} (Theorems~\ref{thm:smoothspace}
+  and~\ref{thm:onespace}). Position, momentum and energy act on it, and the evolution keeps it, also if a uniform electric field depends on time.
+\item \emph{The point nucleus is the limit of small nuclei} (Theorem~\ref{thm:limit}). The levels and the evolution converge. The mean of
+  $P^6$ does not: it grows like $1/\varepsilon$, with a coefficient given by the density at the nucleus (Theorem~\ref{thm:P6limit}).
+\item \emph{With a point nucleus and finite means of $H^2$ and $r^4$ only, there is again one space for all charges and all these fields}
+  (Theorem~\ref{thm:V2}). Finite means of $H$ and $r^2$ are preserved too, and they are enough for a finite entropy.
+\item \emph{How many powers can be asked for?} Up to $H^2$ the condition is the same for all charges. Up to $H^5$ it is the same with and without
+  a smooth field. From $H^6$ on it depends on the field (Proposition~\ref{prop:orders}).
+\item \emph{With a point nucleus and all powers, only the linear term of a magnetic field is harmless} (Proposition~\ref{prop:fields}). A uniform electric field, a trap and the quadratic
+  term of a magnetic field each need another space.
+\end{enumerate}
+
+\paragraph{Notation.} As in Chapters~\ref{ch:question} to~\ref{ch:space}. $W_\varepsilon=-\kappa/\sqrt{r^2+\varepsilon^2}$ and $H_\varepsilon=P^2/2m+W_\varepsilon$ with $\varepsilon>0$. Then
+\begin{equation}\label{eq:order}
+-\frac\kappa r\le W_\varepsilon<0,\qquad H\le H_\varepsilon .
+\end{equation}
+A potential is called \emph{smooth and bounded} if it is a real smooth function that is bounded with all its derivatives. $W_\varepsilon$ is of this kind. A nucleus with a sharp surface is not.
+
+\paragraph{External fields.} We treat them all together. Let
+\begin{equation}\label{eq:K0}
+K_0=\frac{P^2}{2m}+\Omega L_3+\frac m2\sum_i\omega_i^2x_i^2 ,\qquad K_0(t)=K_0+F(t)\cdot x ,
+\end{equation}
+with real numbers $\Omega$ and $\omega_i\ge0$, where $\omega_1=\omega_2$ if $\Omega\ne0$, and a continuously differentiable $F(t)\in\R^3$. This contains
+\begin{itemize}
+\item a uniform electric field that may depend on time: $-F(t)$ is the force on the electron;
+\item a harmonic trap with the frequencies $\omega_i$;
+\item a constant uniform magnetic field $B$ along the third axis: with the charge $-e$ of the electron, the vector potential $\frac12B\times x$, and a nucleus at rest,
+  \begin{equation}\label{eq:zeeman}
+  \frac1{2m}\Big(P+\frac e2B\times x\Big)^2=\frac{P^2}{2m}+\frac{eB}{2m}L_3+\frac{e^2B^2}{8m}(x_1^2+x_2^2)\qquad\chk,
+  \end{equation}
+  which is $K_0$ with $\Omega=\omega_1=\omega_2=eB/2m$ and $\omega_3=0$. The spin is left out.
+\end{itemize}
+
+\begin{lemma}\label{lem:Sk}
+Let $\mathfrak S_k$ be the space of the $v\in\Hil$ for which $x^\alpha P^\beta v$ is square integrable for $|\alpha|+|\beta|\le k$, with the norm
+$\|v\|_k=\sum_{|\alpha|+|\beta|\le k}\|(x/a)^\alpha(aP/\hbar)^\beta v\|$.
+\begin{enumerate}
+\item $\Sch(\R^3)$ is dense in every $\mathfrak S_k$. It is their intersection, and the norms $\|v\|_k$ generate its topology.
+\item A smooth and bounded potential $W$ maps $\mathfrak S_k$ to itself, and $\|Wv\|_k\le C_k\|v\|_k$.
+\item $\mathfrak S_2=V_2$, and its norm is equivalent to $\|v\|+a^2\|\Delta v\|+\|r^2v\|/a^2$, to the norm of $V_2$, and to $\|N_0v\|$ with the oscillator $N_0$ of \eqref{eq:between}. $\mathfrak S_1$ consists of
+  the $v$ with finite means of $H$ and $r^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Cut $v$ off at the distance $R$, let $R\to\infty$, and smooth the result. The rest is the definition of $\Sch(\R^3)$. (2) is the product rule. (3) For $v\in\Sch(\R^3)$ \chk
+\begin{equation}\label{eq:rP}
+\sum_j\|r\,P_jv\|^2=\mathrm{Re}\,\langle r^2v|P^2v\rangle+3\hbar^2\|v\|^2 .
+\end{equation}
+With $\|P_iP_jv\|\le\|P^2v\|$ this bounds $\|v\|_2$ by the second norm. By (1), whose proof works for that norm too, the bound holds for all $v$ for which it is finite. The norms $\|v\|+\|Hv\|/E_h$ and $\|v\|+a^2\|\Delta v\|$ are equivalent on the domain of $H$. \eqref{eq:rP} also gives
+$\|N_0v\|^2\ge\frac{a^4}{16\hbar^4}\|P^2v\|^2+a^{-4}\|r^2v\|^2-\frac32\|v\|^2$, and $\|v\|\le\frac23\|N_0v\|$. The last statement follows from $P^2/4m-E_h\le H\le P^2/2m$.
+\end{proof}
+
+\section{A nucleus of finite size}\label{sec:finite}
+
+\begin{theorem}\label{thm:smoothspace}
+Let $W$ be smooth and bounded and $K=P^2/2m+W$, for example $K=H_\varepsilon$.
+\begin{enumerate}
+\item The states $v$ for which $r^jK^kv$ is square integrable for all $j,k\ge0$ are those of $\Sch(\R^3)$, and the semi-norms $\|r^jK^kv\|$ generate its topology.
+\item $K$, $x_i$ and $P_i$ act on $\Sch(\R^3)$.
+\item If $W\to0$ at infinity, all eigenstates of $K$ with negative energy are in $\Sch(\R^3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $W$ maps every Sobolev space $\mathcal W^s$ to itself. So if $v$ and $Kv$ are in $\mathcal W^s$, then $P^2v\in\mathcal W^s$ and $v\in\mathcal W^{s+2}$. Hence the domain of $K^k$ is $\mathcal W^{2k}$, and a state in all these domains has square integrable derivatives of
+every order. Let all $r^jv$ be square integrable too. For $u=\partial^\alpha v$ integration by parts gives, with $\langle x\rangle=(1+r^2/a^2)^{1/2}$,
+\[
+\|\langle x\rangle^j\partial_iu\|^2\le\|\langle x\rangle^{2j}u\|\,\big(\|\partial_i^2u\|+C_ja^{-1}\|\partial_iu\|\big) .
+\]
+By induction on $|\alpha|$ all $r^j\partial^\alpha v$ are square integrable, so $v\in\Sch(\R^3)$. The converse is clear. Both topologies are complete with countably many semi-norms and finer than that of $\Hil$, so they agree by the closed graph theorem. (2) is clear.
+
+(3) Let $Kv=Ev$ with $E<0$. By (1) it is enough that $r^jv$ is square integrable for every $j$. Let $G=(r/a)^j$, cut off as in the proof of Theorem~\ref{thm:N}. The identity \eqref{eq:ims} for $K-E$ gives
+$\langle Gv|(K-E)Gv\rangle=\frac{\hbar^2}{2m}\||\nabla G|v\|^2$. Outside some ball $W-E\ge|E|/2$. So $\|Gv\|^2$ is bounded by a constant times $\|(1+r/a)^{j-1}v\|^2+\|v\|^2$, and induction on $j$ gives the claim.
+\end{proof}
+
+So the definition that gives $\Vpt$ for a point nucleus gives the Schwartz space for a nucleus of finite size. What is known about $\Sch(\R^3)$ applies to the atom without change: it is a quantum vector space with the defining observables $x_i$ and $P_i$, all its ensembles
+have finite entropy \cite[Prop.~7]{QM3}, and they form an ensemble space \cite[Thm.~6]{QM3op3}. By \eqref{eq:order} the bound \eqref{eq:Sbound} holds with the mean of $H_\varepsilon$ in place of that of $H$. It does not depend on $\varepsilon$.
+
+\begin{theorem}[One space in all fields]\label{thm:onespace}
+Let $W$ be smooth and bounded, and $K(t)=K_0(t)+W$ with $K_0(t)$ as in \eqref{eq:K0}. There is exactly one family of unitary operators $U(t,s)$ that map $\Sch(\R^3)$ to itself and for which $t\mapsto U(t,s)v$ is differentiable in $\Sch(\R^3)$ for each $v\in\Sch(\R^3)$, with
+\[
+\imath\hbar\,\frac d{dt}U(t,s)v=K(t)\,U(t,s)v,\qquad U(s,s)v=v .
+\]
+For every $k$ and every bounded interval of times there is a $C$ with $\|U(t,s)v\|_k\le C\,\|v\|_k$. $\rho\mapsto U(t,s)\rho\,U(t,s)^\dagger$ is a continuous map of $\Dens(\Sch)$ to itself that respects mixing and leaves the entropy unchanged. If $F$ is constant, $K$ on $\Sch(\R^3)$ is essentially
+self-adjoint, and $U(t,s)$ is the evolution that it generates.
+\end{theorem}
+
+\begin{proof}
+\emph{Uniqueness.} $K(t)$ is symmetric on $\Sch(\R^3)$, so the norm of a solution is constant. The difference of two solutions that agree at $t=s$ is zero.
+
+\emph{Without $W$.} $K_0$ is a sum of terms that commute: the rotation about the third axis, and for each coordinate a free particle or an oscillator (if $\Omega\ne0$, the first two coordinates have the same frequency, so the rotation commutes with their sum). For each of these the evolution is known explicitly and maps $\Sch(\R^3)$ to itself.
+Under it the operators $x_i$ and $P_i$ go to linear combinations of the $x_j$ and $P_j$, with coefficients that are smooth in $t$. So $F(t)\cdot x$ goes to an expression $\alpha(t)\cdot x+\beta(t)\cdot P$. Two such expressions at different times commute up to a number. Hence the evolution of $K_0(t)$ is that of $K_0$, times an operator
+$\exp\frac1{\imath\hbar}\big(\bar\alpha(t)\cdot x+\bar\beta(t)\cdot P+\gamma(t)\big)$ with numbers $\bar\alpha,\bar\beta,\gamma$. This is a translation, a change of the velocity, and a phase. Together, the evolution $U_0(t,s)$ of $K_0(t)$ maps $\Sch(\R^3)$ to itself, and $U_0^\dagger x_iU_0$ and
+$U_0^\dagger P_iU_0$ are combinations of the $x_j$, the $P_j$ and $1$ with continuous coefficients. Since $\|x^\alpha P^\beta U_0v\|=\|U_0^\dagger x^\alpha P^\beta U_0v\|$, there are bounds $\|U_0(t,s)v\|_k\le C\|v\|_k$, and $U_0(t,s)v$ is continuous in every $\mathfrak S_k$.
+
+\emph{With $W$.} Let $B(t)=U_0(t,s)^\dagger\,W\,U_0(t,s)$. By the last step and Lemma~\ref{lem:Sk}(2) it is bounded on every $\mathfrak S_k$, uniformly for $t$ in a bounded interval, and $B(t)v$ is continuous in $t$. So the series
+\[
+D(t)=\sum_{n\ge0}\frac1{(\imath\hbar)^n}\int_{s\le t_1\le\dots\le t_n\le t}B(t_n)\cdots B(t_1)\,dt_1\dots dt_n
+\]
+converges in the norm of the bounded operators on $\mathfrak S_k$, for every $k$, and $\imath\hbar\,\frac d{dt}D(t)v=B(t)D(t)v$. $U=U_0D$ has the required properties. It is unitary, because it is isometric and the same construction gives $U(s,t)$ as its inverse. For $t<s$ the argument is the same.
+
+\emph{Ensembles.} The norms $\|\cdot\|_k$ with their bounds take the place of $\|N^k\cdot\|$ in the proof of Theorem~\ref{thm:evolution}(4). \emph{Constant $F$.} The orbits are differentiable and $\Sch(\R^3)$ is dense and invariant, so \cite[Thm.~VIII.10]{ReedSimonI} applies.
+\end{proof}
+
+That the evolution keeps $\Sch(\R^3)$ is known without a field \cite[Thm.~2]{Hunziker} and with an electric field and a trap that depend on time \cite[Cor.~3.2]{Huang}. We have included the proof because it is short, covers the magnetic field, and gives the bounds that the ensembles need.
+
+\paragraph{Meaning.} With a nucleus of finite size there is one set of preparations. Switching on a field, or changing the charge of the nucleus, changes how the preparations evolve and not which ones there are.
+
+\section{From the finite to the point nucleus}\label{sec:limit}
+
+\begin{theorem}\label{thm:limit}\leavevmode
+\begin{enumerate}
+\item For $v$ in the domain of $H$
+  \begin{equation}\label{eq:Heps}
+  \|(H_\varepsilon-H)v\|\le\kappa\,\sqrt{2\pi(4-\pi)\,\varepsilon}\;\sup|v|\le E_h\sqrt{\frac{2(4-\pi)\varepsilon}a}\,\Big(5\|v\|+\frac{\|Hv\|}{E_h}\Big)\qquad\chk .
+  \end{equation}
+\item Let $U_\varepsilon(t)$ and $U(t)$ be the evolutions with $H_\varepsilon$ and $H$. For every density operator $\rho$ with a finite mean of $H^2$
+  \[
+  \big\|U_\varepsilon(t)\rho\,U_\varepsilon(t)^\dagger-U(t)\rho\,U(t)^\dagger\big\|_1\le\frac{2|t|E_h}\hbar\sqrt{\frac{2(4-\pi)\varepsilon}a}\,\Big(5+\frac{E[H^2|\rho]^{1/2}}{E_h}\Big).
+  \]
+\item Let $E_1\le E_2\le\dots$ be the energies of the bound states of $H$, each repeated according to its multiplicity, and $E_j(\varepsilon)$ the same for $H_\varepsilon$. For each $j$ there is a $C_j$ with
+  $0\le E_j(\varepsilon)-E_j\le C_j\,\varepsilon^2\big(1+\log\frac a\varepsilon\big)$ for $\varepsilon\le a$. For the lowest energy
+  \begin{equation}\label{eq:shift}
+  0\le E_1(\varepsilon)-E_1\le E_h\,\frac{\varepsilon^2}{a^2}\Big(\frac52+2\log\frac a\varepsilon\Big)\qquad\chk .
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $W_\varepsilon+\kappa/r$ is square integrable, $\int\big(\frac1r-\frac1{\sqrt{r^2+\varepsilon^2}}\big)^2d^3x=2\pi(4-\pi)\,\varepsilon$ \chk. This is the first inequality. For the second, $\int(1+b^2k^2)^{-2}d^3k=\pi^2/b^3$ gives
+$\sup|v|\le(8\pi b^3)^{-1/2}\big(\|v\|+b^2\|\Delta v\|\big)$ for every length $b$ \chk. By Hardy's inequality $\|\frac arv\|\le2a\|\nabla v\|\le\frac14a^2\|\Delta v\|+4\|v\|$. So \eqref{eq:lapv} gives
+\begin{equation}\label{eq:relbound}
+a^2\|\Delta v\|\le4\,\frac{\|Hv\|}{E_h}+16\,\|v\| .
+\end{equation}
+Take $b=a/2$.
+
+(2) For $v$ in the domain of $H$, $U_\varepsilon(t)v-U(t)v=\frac1{\imath\hbar}\int_0^tU_\varepsilon(t-\tau)(H_\varepsilon-H)U(\tau)v\,d\tau$. The norms of $U(\tau)v$ and $HU(\tau)v$ do not depend on $\tau$, so (1) bounds the integral. For $\rho=\sum_ip_i\rho_{v_i}$ use
+$\|\rho_u-\rho_v\|_1\le2\|u-v\|$ for unit vectors, and $\sum_ip_i\|Hv_i\|\le E[H^2|\rho]^{1/2}$.
+
+(3) The lower bound is \eqref{eq:order} and the min-max principle. For the upper bound we take the span $M$ of the first $j$ bound states of $H$. $E_j(\varepsilon)$ is at most the largest mean of $H_\varepsilon$ on the unit vectors of $M$. For these the mean of $H$ is at most $E_j$, and $|v|^2$ is at most a number $c_j$. From
+$\frac1r-\frac1{\sqrt{r^2+\varepsilon^2}}\le\min\big(\frac1r,\frac{\varepsilon^2}{2r^3}\big)$ \chk
+\[
+\langle v|(W_\varepsilon+\tfrac\kappa r)v\rangle\le\kappa\Big(c_j\int_0^\varepsilon4\pi r\,dr+c_j\int_\varepsilon^a\frac{2\pi\varepsilon^2}r\,dr+\frac{\varepsilon^2}{2a^3}\Big)
+=\kappa\,\varepsilon^2\Big(2\pi c_j\big(1+\log\tfrac a\varepsilon\big)+\frac1{2a^3}\Big).
+\]
+For the ground state $c_1=1/\pi a^3$.
+\end{proof}
+
+Dubin \cite[Props.~2, 4]{Dubin} showed convergence for another cut-off, without a rate. The logarithm in \eqref{eq:shift} comes from the slow approach of $W_\varepsilon$ to $-\kappa/r$ at large distances.
+
+\begin{theorem}[The sixth power of the momentum]\label{thm:P6limit}
+For $\varepsilon\to0$ let $v_\varepsilon\in\Sch(\R^3)$ be unit vectors that converge to $v$ in $\Hil$, with means of $H_\varepsilon^2$ and $(H_\varepsilon+E_h)^3$ that stay bounded. Then $v$ is in the domain of $H$, and
+\begin{equation}\label{eq:P6lim}
+\varepsilon\,\langle v_\varepsilon|P^6v_\varepsilon\rangle\ \to\ 3\pi^2\,m^2\kappa^2\hbar^2\,|v(0)|^2 .
+\end{equation}
+In particular:
+\begin{enumerate}
+\item In the ground state of $H_\varepsilon$ the mean of $P^4$ converges to its value $5\hbar^4/a^4$ for the point nucleus, and $\frac{a^5\varepsilon}{\hbar^6}$ times the mean of $P^6$ converges to $3\pi$.
+\item Let $v\in V_0$, that is, a Schwartz function that is flat at the nucleus. The limit \eqref{eq:P6lim} holds at each time $t$ for $U_\varepsilon(t)v$, with the density at the nucleus of $U(t)v$ on the right-hand side.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Bounds.} \eqref{eq:relbound} holds with $H_\varepsilon$ in place of $H$, because $|W_\varepsilon|\le\kappa/r$. So the $\Delta v_\varepsilon$ are bounded in $\Hil$, and $v\in\mathcal W^2$. The bound on $\sup|u|$ in the last proof, with the best $b$, is $\sup|u|\le C\|u\|^{1/4}\|\Delta u\|^{3/4}$. With $u=v_\varepsilon-v$ we get
+$v_\varepsilon(0)\to v(0)$. Since $H_\varepsilon\ge H\ge P^2/4m-E_h$, $\||P|H_\varepsilon v_\varepsilon\|^2\le4m\,\langle H_\varepsilon v_\varepsilon|(H_\varepsilon+E_h)H_\varepsilon v_\varepsilon\rangle$, which is bounded.
+
+\emph{The singular part.} From $P^2v_\varepsilon=2m(H_\varepsilon v_\varepsilon-W_\varepsilon v_\varepsilon)$, $\||P|^3v_\varepsilon\|$ differs from $2m\hbar\,\|\nabla(W_\varepsilon v_\varepsilon)\|$ by a bounded amount. We write
+\[
+\nabla(W_\varepsilon v_\varepsilon)=v_\varepsilon(0)\,\nabla W_\varepsilon+(v_\varepsilon-v_\varepsilon(0))\,\nabla W_\varepsilon+W_\varepsilon\nabla v_\varepsilon .
+\]
+The last term is bounded by Hardy's inequality. In the second $|v_\varepsilon(x)-v_\varepsilon(0)|\le C\min(\sqrt{r/a},1)$ by Sobolev's lemma, and $|\nabla W_\varepsilon|=\kappa r(r^2+\varepsilon^2)^{-3/2}$. So the square of its norm is at most a constant times $1+\log\frac a\varepsilon$. The first term has the square of the norm
+\[
+|v_\varepsilon(0)|^2\,\kappa^2\int_0^\infty\frac{r^2}{(r^2+\varepsilon^2)^3}\,4\pi r^2dr=\frac{3\pi^2}{4\,\varepsilon}\,\kappa^2\,|v_\varepsilon(0)|^2\qquad\chk .
+\]
+Multiplied by $\varepsilon$, only this term remains. This is \eqref{eq:P6lim}.
+
+(1) Let $\varphi_\varepsilon>0$ be the ground state. All means of powers of $H_\varepsilon$ are bounded. By \eqref{eq:order} and \eqref{eq:shift} the mean of $H$ in $\varphi_\varepsilon$ converges to $E_1$. $E_1$ is an isolated simple eigenvalue, so $\varphi_\varepsilon\to\psi_0$. With $|\psi_0(0)|^2=1/\pi a^3$ and $m\kappa=\hbar^2/a$ the limit is
+$3\pi\hbar^6/a^5$. The bounds give $\varphi_\varepsilon\to\psi_0$ in $\mathcal W^1$, so $W_\varepsilon\varphi_\varepsilon\to-\frac\kappa r\psi_0$ by Hardy's inequality, and $P^2\varphi_\varepsilon=2m(E_1(\varepsilon)-W_\varepsilon)\varphi_\varepsilon\to P^2\psi_0$ in $\Hil$.
+
+(2) $U_\varepsilon(t)v\in\Sch(\R^3)$ converges to $U(t)v$ by Theorem~\ref{thm:limit}(2), whose proof gives this for vectors. The means of powers of $H_\varepsilon$ do not depend on $t$. At $t=0$ they are bounded for $\varepsilon\to0$: the derivatives of order $j$ of $W_\varepsilon$ are bounded by a multiple of $r^{-1-j}$, and $v$ is flat.
+\end{proof}
+
+Even a packet that starts away from the nucleus therefore has, once it has reached the nucleus, a mean of $P^6$ that is finite for every $\varepsilon>0$ and has no limit. By \cite[proof of Thm.~3.1]{RadinSimon} the density at the nucleus is not zero at almost every time, if the packet is nowhere negative at the start and vanishes near the nucleus and far away.
+
+\begin{example}\label{ex:clark}
+For $\varepsilon=4a$ the ground state of $H_\varepsilon$ is known in closed form. With $\varrho=\sqrt{r^2+16a^2}$ it is $(2a+\varrho)\,e^{-\varrho/2a}$, and its energy is $-E_h/8$, the energy of the second level of the point nucleus. For each $\ell$ and
+$\varepsilon^2=2(\ell+2)^3a^2$ the lowest state with angular momentum $\ell$ is $r^\ell\,Y\,\big((\ell+2)a+\varrho\big)e^{-\varrho/(\ell+2)a}$, with $\varrho=\sqrt{r^2+\varepsilon^2}$ and the energy $-E_h/2(\ell+2)^2$ \chk{} ($\ell\le3$). These states are due to Clark \cite[Eqs.~(17), (18)]{Clark}. They are functions of $r^2$ times $r^\ell Y$. So they are
+smooth at the nucleus and have no cusp.
+\end{example}
+
+\paragraph{Meaning.} At distances much larger than $\varepsilon$ a small nucleus cannot be told from a point. The levels, the evolution and the mean of $P^4$ show the difference only by small amounts. The mean of $P^6$ does show it. For a real atom its value would come from distances of the order of the size of the
+nucleus. There the Schr\"odinger equation is not reliable (Section~\ref{sec:open}). It is not a quantity of the atom that this model can predict.
+
+\paragraph{Which extension.} On $V_0$, the states that vanish at the nucleus with all derivatives, $H$ leaves the time evolution open (Proposition~\ref{prop:V0}). Theorem~\ref{thm:limit} gives a reason for the usual choice. If the point nucleus stands for a small one, the evolution is the limit of the $U_\varepsilon(t)$, and this is the evolution of the atom.
+The proof uses only that the potentials stay between $-\kappa/r$ and $0$ and that their distance from $-\kappa/r$ goes to zero in the mean square. If a short-range force at the nucleus is added whose strength grows without bound as its range shrinks, this argument says nothing.
+
+\section{Finitely many powers}\label{sec:finitely}
+
+Now the nucleus is a point again. We ask only for finite means of $H^2$ and $r^4$. The space is $V_2=\mathfrak S_2$. By Lemma~\ref{lem:Sk}(3) its definition contains no charge.
+
+\begin{theorem}[One space for the point nucleus]\label{thm:V2}
+Let $K(t)=K_0(t)-Z\kappa/r$, with $K_0(t)$ as in \eqref{eq:K0} and any real number $Z$.
+\begin{enumerate}
+\item There is a family of unitary operators $U(t,s)$ that map $V_2$ to itself, with $\|U(t,s)v\|_2\le C\,\|v\|_2$ for $t,s$ in a bounded interval, and
+  \[
+  U(t,s)v=v+\frac1{\imath\hbar}\int_s^tK(\tau)\,U(\tau,s)v\,d\tau,\qquad v\in V_2 .
+  \]
+  It is the only one, and the limit of the evolutions with $W_\varepsilon$ in place of $-\kappa/r$: on $V_2$ the difference is at most $C\sqrt{\varepsilon/a}\,\|v\|_2$.
+\item If $F$ is constant, $K$ on $V_2$ is essentially self-adjoint, and $U(t,s)$ is the evolution that it generates.
+\item Let $\rho$ be a density operator and $\rho_t=U(t,s)\rho\,U(t,s)^\dagger$. If $N_0^2$ has a finite mean in $\rho$, so it has in $\rho_t$. The same holds for $N_0$.
+  Then
+  \[
+  S(\rho_t)=S(\rho)\le3\,s\Big(\frac13E[N_0|\rho]-\frac12\Big)
+  \]
+  with the function $s$ of Theorem~\ref{thm:entropy3}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{A bound that does not depend on $\varepsilon$.} Let $K_\varepsilon(t)=K_0(t)+ZW_\varepsilon$, with the evolution $U_\varepsilon(t,s)$ of Theorem~\ref{thm:onespace}. Let $v\in\Sch(\R^3)$ and $v_t=U_\varepsilon(t,s)v$. All $v_t$ are in $\Sch(\R^3)$, so the following calculations are allowed. $L_3$ and the potentials commute
+with $r$, and by \eqref{eq:rP} \chk
+\begin{equation}\label{eq:r2growth}
+\begin{aligned}
+\frac d{dt}\|r^2v_t\|^2&=\frac4m\,\mathrm{Re}\,\langle r^2v_t|x\cdot Pv_t\rangle\le\frac4m\,\|r^2v_t\|\,\Big(3\sum_j\|r\,P_jv_t\|^2\Big)^{1/2},\\
+\sum_j\|r\,P_jv_t\|^2&\le\|r^2v_t\|\,\|P^2v_t\|+3\hbar^2\|v_t\|^2 .
+\end{aligned}
+\end{equation}
+We need a bound on $\|P^2v_t\|$. Let $w_t=K_\varepsilon(t)v_t$. From $\imath\hbar\,\frac d{dt}w_t=K_\varepsilon(t)w_t+\imath\hbar\,F'(t)\cdot x\,v_t$ we get $\big|\frac d{dt}\|w_t\|\big|\le\|F'(t)\cdot x\,v_t\|\le|F'(t)|\,\|rv_t\|$. On the other hand
+\[
+\frac1{2m}\|P^2v_t\|\le\|w_t\|+|\Omega|\,\|L_3v_t\|+C\big(\|r^2v_t\|+\|rv_t\|\big)+|Z|\,\kappa\,\Big\|\frac{v_t}r\Big\| .
+\]
+$\|v_t/r\|$ is bounded by $\|Pv_t\|$ (Hardy) and $\|L_3v_t\|$ by the $\|rP_jv_t\|$. Both are at most a small multiple of $\|P^2v_t\|$ plus a multiple of $\|r^2v_t\|+\|v_t\|$. So in units of $a$, $\hbar$ and $E_h$, $\|P^2v_t\|\le C(\|w_t\|+\|r^2v_t\|+\|v_t\|)$. Therefore
+the sum $\|w_t\|+\|r^2v_t\|+\|v_t\|$ grows at most at a rate proportional to itself. At $t=s$ it is at most $C\|v\|_2$, since $|W_\varepsilon|\le\kappa/r$. By Gronwall's inequality
+\begin{equation}\label{eq:uniform}
+\|U_\varepsilon(t,s)v\|_2\le C\,\|v\|_2 ,
+\end{equation}
+with the same $C$ for all $\varepsilon>0$ and all $t,s$ in a bounded interval.
+
+\emph{The limit.} For $\varepsilon,\eta>0$ the difference of $U_\varepsilon(t,s)v$ and $U_\eta(t,s)v$ is $\frac1{\imath\hbar}\int_s^tU_\varepsilon(t,\tau)\,Z(W_\varepsilon-W_\eta)\,U_\eta(\tau,s)v\,d\tau$. By the first inequality in \eqref{eq:Heps} and \eqref{eq:uniform} its norm is at most
+$C\big(\sqrt{\varepsilon/a}+\sqrt{\eta/a}\big)\|v\|_2$. So $U_\varepsilon(t,s)v$ converges, uniformly for $t,s$ in bounded intervals, first for $v\in\Sch(\R^3)$ and then for all $v\in\Hil$. The limits $U(t,s)$ are isometric, continuous in $t$ and $s$, and $U(t,s)U(s,t)=I$, so they are unitary. A sequence that is bounded in the Hilbert space $V_2$ and
+converges in $\Hil$ has its limit in $V_2$, with the same bound. So \eqref{eq:uniform} holds for $U(t,s)$, for $v\in\Sch(\R^3)$ and by density for $v\in V_2$.
+
+\emph{The equation.} For $\phi,v\in\Sch(\R^3)$ we have $\langle\phi|U_\varepsilon(t,s)v\rangle=\langle\phi|v\rangle+\frac1{\imath\hbar}\int_s^t\langle K_\varepsilon(\tau)\phi|U_\varepsilon(\tau,s)v\rangle d\tau$, and $K_\varepsilon(\tau)\phi\to K(\tau)\phi$ in $\Hil$. In the limit, and by density, the equation in (1) holds for $v\in V_2$ in the product with
+every $\phi\in\Sch(\R^3)$. Since $\|K(\tau)u\|\le C\|u\|_2$, the integrand is bounded in $\Hil$, and the equation holds in $\Hil$. If $u_t$ is another solution that is bounded in $V_2$, the difference has a constant norm, because $K(t)$ is symmetric on $V_2$, and it is zero at $t=s$.
+
+(2) For constant $F$ the $U(t,0)$ are limits of one-parameter groups, so they form one. For $v\in V_2$ the quotients $(U(t,0)v-v)/t$ are bounded for $t\to0$. So $v$ is in the domain of the generator, and by (1) the generator is $K$ on $V_2$. $V_2$ is dense and invariant, so $K$ on $V_2$ is essentially self-adjoint
+\cite[Thm.~VIII.10]{ReedSimonI}.
+
+(3) By (1) and Lemma~\ref{lem:Sk}(3) $\|N_0U(t,s)v\|\le C\|N_0v\|$, that is $U^\dagger N_0^2U\le C^2N_0^2$. The square root of positive operators preserves the order, so $U^\dagger N_0U\le C\,N_0$. This gives both statements on the means. The bound on the entropy is in the proof of Theorem~\ref{thm:entropy3}(1).
+\end{proof}
+
+The theorem is known in its main part. Without a field Radin and Simon \cite[Thm.~2.2]{RadinSimon} give a proof that they call formal, and Ozawa \cite[Thm.~1]{Ozawa} a complete one. With fields that depend on time, and in much greater generality, the invariance of $V_2$ is due to Yajima \cite[Thm.~1.8]{Yajima}. The proof
+here is elementary, and its bounds hold for the nucleus of finite size and for the point nucleus together.
+
+For the atom without a field Ehrenfest's equations hold on these ensembles (Theorem~\ref{thm:ehrenfest}), since they need only the means of $H$ and $r^2$.
+
+\paragraph{What is lost.} $V_2$ is not a quantum vector space with $H$ as a defining observable, because $H$ does not map it to itself. For a Gaussian $g$, $Hg$ has the size $1/r$ at the nucleus by \eqref{eq:cusp}, so it is not in the domain of $H$. The means of $H$, $H^2$, $x_i$, $P_i$, $r^4$ and $P^4$ are finite on all ensembles with finite means of $H^2$ and $r^4$. For the mean of
+$H^3$ or $P^6$ this is not so.
+
+\begin{proposition}[How many powers can be shared]\label{prop:orders}
+Consider density operators and the means of the powers of $H$ and of another Hamiltonian $K$, as in Section~\ref{sec:setting}.
+\begin{enumerate}
+\item \emph{Another charge}, $K=P^2/2m-Z\kappa/r$ with $Z\ne1$. $K^i$ has a finite mean exactly if $H^i$ has, for $i=1,2$. The means of $H^3$ and $K^3$ are both finite only if the density at the nucleus is zero.
+\item \emph{A smooth field}, $K=H+W$ with $W$ smooth and bounded. $K^i$ has a finite mean exactly if $H^i$ has, for $i=1,\dots,5$. If $\nabla W(0)\ne0$, this fails for $i=6$ in the ground state $\psi_0$ of $H$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+It is enough to treat pure states, with bounds for the norms: for a mixture one adds the terms. The bounds follow from the closed graph theorem, or directly from the steps below.
+
+(1) For $i\le2$ the mean is finite exactly for $v\in\mathcal W^i$. Let $v\in\mathcal W^2$ with $Hv,Kv\in\mathcal W^1$. Then $(Z-1)\kappa\,v/r\in\mathcal W^1$. If $v(0)\ne0$, then as in the proof of Proposition~\ref{prop:P6}(2) $\chi/r$ would be in $\mathcal W^1$, which is false.
+
+(2) $W$ maps $\mathcal W^1$ and $\mathcal W^2$ to themselves. So for $v\in\mathcal W^2$, $Hv$ is in $\mathcal W^1$ exactly if $Kv$ is, and in $\mathcal W^2$ exactly if $Kv$ is. These are the cases $i=3,4$. For $i=5$ let $v$ and $Hv$ be in $\mathcal W^2$. Then
+\[
+K^2v-H^2v=2W\,Hv+W^2v-\frac{\hbar^2}{2m}\big(2\nabla W\cdot\nabla v+(\Delta W)v\big)\qquad\chk .
+\]
+All terms are in $\mathcal W^1$, because $\nabla v$ is. So $H^2v\in\mathcal W^1$ exactly if $K^2v\in\mathcal W^1$. The last statement is Proposition~\ref{prop:fieldorder} with $j=1$.
+\end{proof}
+
+The means of all powers of $K$ are constant in the evolution with $K$. So for each $i\le5$ the ensembles with a finite mean of $H^i$ are mapped to themselves by the evolution of the atom and by that in any smooth and bounded static field.
+
+\paragraph{Meaning.} There are three steps. Up to the mean of $H^2$ nothing is asked at the nucleus, and the states do not depend on the forces. From $H^3$ to $H^5$ the states have Kato's cusp. They depend on the charge of the nucleus, but not yet on a smooth field. From $H^6$ on they
+depend on the field as well. A finite entropy is obtained before the first of these steps, and Ehrenfest's equations are too.
+
+\section{Fields next to a point nucleus with all powers}\label{sec:fields}
+
+\begin{proposition}\label{prop:fields}\leavevmode
+\begin{enumerate}
+\item $H+\Omega L_3$ acts on $\Vpt$, and the evolution that it generates maps $\Vpt$ to itself.
+\item No space that contains $\psi_0$ and on which $H$ acts is mapped to itself by any of the following:
+  \begin{enumerate}
+  \item[(a)] $H+F\cdot x$ with $F\ne0$, a uniform electric field;
+  \item[(b)] $(P-A)^2/2m-\kappa/r$ with a constant vector $A\ne0$, the same field in another gauge;
+  \item[(c)] $H+\frac m2\sum_i\omega_i^2x_i^2$ with some $\omega_i\ne0$, a trap;
+  \item[(d)] $H+\Omega L_3+\frac m2\Omega^2(x_1^2+x_2^2)$ with $\Omega\ne0$, a uniform magnetic field;
+  \item[(e)] $P^2/2m-Z\kappa/r$ with $Z\ne1$, another charge.
+  \end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $L_3$ acts on $\Vpt$ by Proposition~\ref{prop:act}. It commutes with $H$, so the evolution is that of $H$ followed by a rotation. (2) (a) and (c) are Corollary~\ref{cor:field}. (b) The difference from $H$ is $-A\cdot P/m$ plus a number, so one component of $P$ acts, and Theorem~\ref{thm:obstruction}(1) applies. (d) Since $L_3\psi_0=0$, the
+operator takes $\psi_0$ to $-\frac12E_h\psi_0+\frac m2\Omega^2(x_1^2+x_2^2)\psi_0$. So $(x_1^2+x_2^2)\psi_0\in C^\infty(H)$, against Theorem~\ref{thm:multiplier}. (e) $\psi_0/r$ would be in the space, and it is not in the domain of $H$.
+\end{proof}
+
+For an electric field that changes with time this means: with a point nucleus and all powers there is no fixed space with the ground state on which the Hamiltonians at all times act, in either gauge. This table sums up the chapter. It says for each choice whether one space serves the atom with and without the change. The last two rows recall which observables act.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}L{4.4cm}L{2.7cm}L{4.1cm}L{3.0cm}@{}}
+change & point nucleus, all powers & point nucleus, powers up to $H^2$ and $r^4$ & nucleus of finite size, all powers\\\hline
+linear term of a magnetic field & yes & yes & yes\\
+electric field, trap, full magnetic field & no & yes & yes\\
+electric field that depends on time & no & yes & yes\\
+another charge & no & yes & yes\\
+$H$ maps the space to itself & yes & no & yes\\
+position and momentum act & no & no & yes
+\end{tabular}
+\end{center}
+
+\section{The bound states alone}\label{sec:boundonly}
+
+Let $\Hil_{\mathrm b}$ be the closed span of the bound states of $H$, and $\hat n$ the self-adjoint operator on it with the value $n$ on the states of level $n$. So $H=-\frac12E_h\,\hat n^{-2}$ on $\Hil_{\mathrm b}$, and $\Vb$ is the intersection of the domains of all powers of $\hat n$.
+
+\begin{proposition}\label{prop:Vb}\leavevmode
+\begin{enumerate}
+\item With $\hat n$ as the only defining observable, $\Vb$ is a quantum vector space in $\Hil_{\mathrm b}$. $H$ and the angular momentum $L_i$ act on it. No component of position or momentum does.
+\item $\tr\hat n^{-p}$ is finite exactly for $p>3$. Every density operator on $\Hil_{\mathrm b}$ with a finite mean of $\hat n$ has finite entropy. The ensembles over $\Vb$ form an ensemble space.
+\item The evolution maps $\Vb$ to itself and acts continuously on its ensembles.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\hat n$ is self-adjoint, so the intersection of the domains of its powers is dense and complete, and all states in the domains of the closures of its powers are in it. $H$ is bounded and commutes with $\hat n$. $L_i$ commutes with $\hat n$, and $\|L_iv\|\le\hbar\|\hat nv\|$, since $\ell<n$. The last statement is Theorem~\ref{thm:obstruction}(1).
+(2) $\tr\hat n^{-p}=\sum_nn^{2-p}$. For $\beta>0$, $S(\rho)\le\beta\,E[\hat n|\rho]+\log\sum_nn^2e^{-\beta n}$, as in Theorem~\ref{thm:entropy3}. The sum $\sum_nn^2e^{-n^2}$ is finite, so \cite[Thm.~6]{QM3op3} applies. (3) $U(t)$ commutes with $\hat n$, so it does not change the semi-norms.
+\end{proof}
+
+So this space meets the definition in a trivial way. A single observable distinguishes only the levels, and all observables named here except the $L_i$ are functions of it. An observable that connects different levels, as a position does, is not among them. An electric field, a trap, the full magnetic field and another charge need another space here
+too, by Proposition~\ref{prop:fields}(2). And an electric field can ionize the atom: then the electron leaves the states that this space can describe.
+
+\section{What is settled and what is not}\label{sec:osettled}
+
+\paragraph{Settled,} subject to an independent review of the proofs in this chapter: the conflict of Chapter~\ref{ch:nucleus} needs both assumptions, the point nucleus and all powers of the energy. Without the first, one can keep the definition of the book, with position, momentum and energy. Without the second, one can keep the point nucleus, and the
+definition of the book has to be changed. In both cases one space serves all charges and all the fields in \eqref{eq:K0}.
+
+\paragraph{New or known.} Known are the invariance of $\Sch(\R^3)$ and of $V_2$ and the convergence for $\varepsilon\to0$ without a rate, as cited. We have not found the following in the literature: the bounds with their constants in Theorem~\ref{thm:limit}, Theorem~\ref{thm:P6limit}, and the thresholds in Proposition~\ref{prop:orders}. We have not
+made an exhaustive search.
+
+\paragraph{For the questions in Section~\ref{sec:open}.} \emph{The point nucleus (question 1).} If it is an idealization, nothing is lost by a small $\varepsilon$ except the values of quantities that depend on $\varepsilon$, such as the mean of $P^6$. \emph{Every power (question 2).} There is a natural place to stop, the mean of $H^2$. Up to it the
+states do not depend on the forces. \emph{Dependence on the forces (question 3).} It is a consequence of the two assumptions together, not of either one.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{A definition for finitely many powers.} $V_2$ is a space of states without being a quantum vector space. What would a definition look like that admits it? Do the ensembles over $V_2$ form an ensemble space, and for which topology?
+\item \emph{The rate.} The error in Theorem~\ref{thm:limit}(2) is at most of the order $\sqrt\varepsilon$. We do not know whether this is the true order. The levels converge faster.
+\item \emph{Short-range forces at the nucleus.} Which limits other than $H$ occur if such a force is added, and is there a physical reason to exclude them?
+\item \emph{The bound states.} Which observable that connects the levels should be added to $\hat n$?
+\end{enumerate}
+Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-04.py}.

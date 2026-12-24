@@ -36,8 +36,7 @@ ensemble space in the sense of the book \cite[Thm.~6]{QM3op3}.
 \item \emph{If both assumptions are kept, the space of states depends on the forces.} Another nuclear charge, or a
   uniform electric field, needs another space.
 \end{enumerate}
-The first statement is proved in Chapter~2, and so is the part of the last that concerns the ground state. The third is
-proved in Chapter~3. The rest is announced here and is to be proved in Chapter~4. Section~\ref{sec:results} lists the results with
+The first and the last statement are proved in Chapter~2, the second in Chapter~4, and the third in Chapter~3. Section~\ref{sec:results} lists the results with
 their sources and their state. Which assumption to give up is a question about physics. Section~\ref{sec:open} puts it
 to the authors of the book.
 
@@ -107,7 +106,7 @@ $S(\rho)$ & entropy & 1
 \item[(1)] \emph{Point nucleus, all powers.} $\Vpt$ consists of the $v\in\Hil$ that are in the domain of every $H^k$ and
   for which $r^jH^kv$ is square integrable for all $j,k\ge0$. Its topology is given by the semi-norms $\|r^jH^kv\|$.
 \item[(2)] \emph{Nucleus of finite size.} The same definition with $H_\varepsilon$ in place of $H$. The result is
-  announced to be $\Sch(\R^3)$, for every $\varepsilon>0$.
+  $\Sch(\R^3)$, for every $\varepsilon>0$ (Theorem~\ref{thm:smoothspace}).
 \item[(3)] \emph{Finitely many powers.} $V_2$ consists of the $v$ in the domain of $H$ for which $r^2v$ is square
   integrable. It is a Hilbert space with the norm $(\|v\|^2+\|Hv\|^2/E_h^2+\|r^2v\|^2/a^4)^{1/2}$. The ensembles over
   $V_2$ are the density operators with finite means of $H^2$ and $r^4$.
@@ -147,7 +146,7 @@ every power of the energy has a finite mean. This is the known divergence of the
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{@{}L{2.8cm}L{3.2cm}L{2.7cm}L{3.0cm}L{2.4cm}@{}}
  & (1) $\Vpt$ & (2) $\Sch(\R^3)$ & (3) $V_2$ & (4) $\Vb$\\\hline
-Fits the book's definition & yes, with infinitely many defining observables & yes, with $x_i,P_i$ & no & not examined\\
+Fits the book's definition & yes, with infinitely many defining observables & yes, with $x_i,P_i$ & no & yes, with the level $\hat n$ alone\\
 Contains the bound states & yes & yes, those of $H_\varepsilon$ & yes & yes, and no others\\
 Evolution stays in the space & yes & yes & yes & yes\\
 Finite entropy & yes & yes & yes & yes\\
@@ -171,7 +170,7 @@ leads out of the space, so products like $Hx_i$ are not defined on all states.
 \emph{From (2) to (1).} When $\varepsilon\to0$, the evolution with $H_\varepsilon$ converges to that with $H$ at each
 time. The error is at most of the order $\sqrt\varepsilon$, uniformly on ensembles with a bounded mean of $H^2$. The high
 moments of the momentum do not converge. In the ground state of $H_\varepsilon$ the mean of $P^6$ is finite and grows
-without bound.
+without bound, like $1/\varepsilon$.
 
 \section{Which power of the energy does what}\label{sec:orders}
 
@@ -183,9 +182,10 @@ The mean of $r^2$ is finite throughout.
 \begin{tabular}{@{}L{1.9cm}L{5.3cm}L{7.4cm}@{}}
 finite mean of & what it gives & what it demands at the nucleus\\\hline
 $H$ & finite entropy; Ehrenfest's equations for the means of position and momentum & nothing\\
-$H^2$ & the limit $\varepsilon\to0$ is uniform & nothing; the condition is the same for every charge\\
+$H^2$ & the limit $\varepsilon\to0$ is uniform & nothing; the condition is the same for every charge. This is the last power for which it is\\
 $H^3$ & & Kato's cusp: for states without angular momentum the ratio of slope to value is $-1/a$. A Gaussian fails, and
   so does the ground state of another charge \chk\\
+$H^4$, $H^5$ & & more conditions, which are the same with and without a smooth bounded field\\
 $H^6$ & & a uniform field with the force $F$ matters: the mean of $(H+Fz)^6$ is infinite in $\psi_0$ \chk\\
 all powers & the book's definition can be met & half of the shape of the state is fixed, and it depends on the charge
 \end{tabular}
@@ -206,8 +206,7 @@ add conditions on the shape of the state at a single point. Finite entropy is de
 \section{The results and where they are proved}\label{sec:results}
 
 This table grows with the document. ``Known'' means that a proof is published. ``Proved'' means that the proof is in this
-document; its review is shown by the state of the chapter. ``Announced'' means that we have an
-argument, which is to be written out in the chapter named and has not been reviewed.
+document; its review is shown by the state of the chapter.
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.3}
@@ -223,17 +222,19 @@ $\Vpt$ is a quantum vector space & 3 & proved, Theorem~\ref{thm:qvs}\\
 Finite entropy from finite means of $H$ and $r^2$, so for $\Vpt$ and $V_2$ & 3 & proved, Theorem~\ref{thm:entropy3}\\
 The ensembles over $\Vpt$ form an ensemble space & 3 & proved, Corollary~\ref{cor:ensemblespace}\\
 Ehrenfest's equations & 3 & pure states with finite means of $H^2$ and $r^2$ known \cite[Thm.~1.3]{FrieseckeKoppen}; ensembles with finite means of $H$ and $r^2$ proved, Theorem~\ref{thm:ehrenfest}\\
-The evolution maps $\Sch(\R^3)$ to itself for $H_\varepsilon$ & 4 & known \cite[Thm.~2]{Hunziker}\\
+With a nucleus of finite size the space is $\Sch(\R^3)$ & 4 & proved, Theorem~\ref{thm:smoothspace}\\
+The evolution maps $\Sch(\R^3)$ to itself for $H_\varepsilon$, also in external fields & 4 & without a field known \cite[Thm.~2]{Hunziker}, with an electric field \cite[Cor.~3.2]{Huang}; proved with a magnetic field too, Theorem~\ref{thm:onespace}\\
 Finite entropy on $\Dens(\Sch)$ & --- & known \cite[Prop.~7]{QM3}\\
-Limit $\varepsilon\to0$ & 4 & convergence known for another cut-off \cite{Dubin}; the order $\sqrt\varepsilon$ announced;
-  growth of $E[P^6|\rho]$ like $1/\varepsilon$ only numerical\\
-The evolution maps $V_2$ to itself & 4 & \cite[Thm.~2.2]{RadinSimon}, where the proof is called formal; with an external field open\\
-The same $V_2$ for all charges and with a uniform field & 4 & announced\\
+Limit $\varepsilon\to0$ & 4 & convergence known for another cut-off \cite{Dubin}; an error of at most the order $\sqrt\varepsilon$ proved, Theorem~\ref{thm:limit};
+  growth of the mean of $P^6$ like $1/\varepsilon$ proved, Theorem~\ref{thm:P6limit}\\
+The evolution maps $V_2$ to itself & 4 & known: \cite[Thm.~2.2]{RadinSimon}, where the proof is called formal, \cite[Thm.~1]{Ozawa}, with external fields \cite[Thm.~1.8]{Yajima}; also proved, Theorem~\ref{thm:V2}\\
+The same $V_2$ for all charges and with external fields & 4 & proved, Theorem~\ref{thm:V2}; the invariance is known, see above\\
+Which powers have finite means on the same states, for two charges or with a field & 4 & proved, Proposition~\ref{prop:orders}\\
 No space with $\psi_0$ has both $H$ and $H+W$ acting on it, if $W$ is smooth with a non-zero derivative at the nucleus & 2 & proved, Corollary~\ref{cor:field};
   for $W(r)$ known \cite[Thm.~5]{FLLS}\\
 $H$ and $H+W(r)$, or $H$ and the Hamiltonian of another charge, share only states that vanish at the nucleus with all
   derivatives & 2 & proved, Theorem~\ref{thm:shared}\\
-$\Vb$ & --- & the evolution is immediate, the entropy follows from the $n^2$ states of level $n$; $\Vb\subset\Vpt$ is proved in Proposition~\ref{prop:bound}; the rest is not examined
+$\Vb\subset\Vpt$; $\Vb$ is a quantum vector space with finite entropy & 3, 4 & proved, Propositions~\ref{prop:bound} and~\ref{prop:Vb}
 \end{tabular}
 \end{center}
 Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-01.py}.
@@ -264,12 +265,11 @@ entropy has to be finite.
 
 \paragraph{Open.}
 \begin{enumerate}
-\item The entries marked as announced in Section~\ref{sec:results}.
 \item Do $H$ and $H+W$, with $W$ smooth, share any states with finite means of all powers, besides those that vanish at
   the nucleus with all derivatives? For $W(r)$ and for another charge they do not (Theorem~\ref{thm:shared}). For other
   $W$ only the ground state is excluded so far.
-\item Does the evolution with an external field map $V_2$ to itself?
-\item The space $\Vb$: its defining observables, and whether it contains all states of $\Vpt$ that are made of bound states.
+\item A definition that admits $V_2$: which conditions replace those on the defining observables if only finitely many powers are required?
+\item The space $\Vb$: which observable that connects the levels belongs to it, and whether it contains all states of $\Vpt$ that are made of bound states.
 \item Finite expectations and velocity. The book conjectures that finite expectations are mapped to finite expectations
   if and only if the velocity is bounded (chapter on quantum mechanics, ``Probability on a continuum''). In the atom the
   energy bounds the mean square of the velocity, and if it is finite, a finite mean of $r^2$ stays finite
