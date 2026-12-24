@@ -36,8 +36,8 @@ ensemble space in the sense of the book \cite[Thm.~6]{QM3op3}.
 \item \emph{If both assumptions are kept, the space of states depends on the forces.} Another nuclear charge, or a
   uniform electric field, needs another space.
 \end{enumerate}
-The first statement is proved in Chapter~2, and so is the part of the last that concerns the ground state. The rest is
-announced here and is to be proved in Chapters~3 and~4. Section~\ref{sec:results} lists the results with
+The first statement is proved in Chapter~2, and so is the part of the last that concerns the ground state. The third is
+proved in Chapter~3. The rest is announced here and is to be proved in Chapter~4. Section~\ref{sec:results} lists the results with
 their sources and their state. Which assumption to give up is a question about physics. Section~\ref{sec:open} puts it
 to the authors of the book.
 
@@ -134,7 +134,7 @@ free particle does not show the conflict.
 Row (1) differs from row (2) only in the nucleus, from row (3) only in the powers, and from row (0) only in what limits
 the size. So these three choices can be made separately. The fourth is not cleanly separated here: row (4) also changes
 what limits the size, because a bound state of level $n$ has a radius of about $n^2a$. The bound states in $\Vpt$ differ
-from row (1) in the fourth choice alone. Whether they form the space $\Vb$ is open.
+from row (1) in the fourth choice alone. They include $\Vb$ (Proposition~\ref{prop:bound}). Whether there are more is open.
 
 Row (0) shows that something has to limit the size. The bound states are infinitely many orthogonal states with energies
 between $-E_h/2$ and $0$. With weights that fall off slowly enough they form an ensemble of infinite entropy on which
@@ -219,19 +219,21 @@ A smooth function of position acts on a space with $\psi_0$ and all powers of $H
   nucleus & 2 & proved, Theorem~\ref{thm:multiplier}; for functions of $r$ known \cite[Thm.~5]{FLLS}\\
 Mean of $P^6$ and the density at the nucleus & 2 & proved, Proposition~\ref{prop:P6}; infinite if the density is not zero: from \cite[proof of Thm.~3.1]{RadinSimon}\\
 The evolution maps $\Vpt$ to itself & 3 & known \cite[Thm.~1]{Hunziker}, also \cite[Thm.~4.1]{RadinSimon}\\
-$\Vpt$ is a quantum vector space, with finite entropy & 3 & announced\\
-Ehrenfest's equations & 3 & pure states with finite means of $H^2$ and $r^2$ known \cite[Thm.~1.3]{FrieseckeKoppen}; ensembles announced\\
+$\Vpt$ is a quantum vector space & 3 & proved, Theorem~\ref{thm:qvs}\\
+Finite entropy from finite means of $H$ and $r^2$, so for $\Vpt$ and $V_2$ & 3 & proved, Theorem~\ref{thm:entropy3}\\
+The ensembles over $\Vpt$ form an ensemble space & 3 & proved, Corollary~\ref{cor:ensemblespace}\\
+Ehrenfest's equations & 3 & pure states with finite means of $H^2$ and $r^2$ known \cite[Thm.~1.3]{FrieseckeKoppen}; ensembles with finite means of $H$ and $r^2$ proved, Theorem~\ref{thm:ehrenfest}\\
 The evolution maps $\Sch(\R^3)$ to itself for $H_\varepsilon$ & 4 & known \cite[Thm.~2]{Hunziker}\\
 Finite entropy on $\Dens(\Sch)$ & --- & known \cite[Prop.~7]{QM3}\\
 Limit $\varepsilon\to0$ & 4 & convergence known for another cut-off \cite{Dubin}; the order $\sqrt\varepsilon$ announced;
   growth of $E[P^6|\rho]$ like $1/\varepsilon$ only numerical\\
 The evolution maps $V_2$ to itself & 4 & \cite[Thm.~2.2]{RadinSimon}, where the proof is called formal; with an external field open\\
-Finite entropy on $V_2$; the same $V_2$ for all charges and with a uniform field & 4 & announced\\
+The same $V_2$ for all charges and with a uniform field & 4 & announced\\
 No space with $\psi_0$ has both $H$ and $H+W$ acting on it, if $W$ is smooth with a non-zero derivative at the nucleus & 2 & proved, Corollary~\ref{cor:field};
   for $W(r)$ known \cite[Thm.~5]{FLLS}\\
 $H$ and $H+W(r)$, or $H$ and the Hamiltonian of another charge, share only states that vanish at the nucleus with all
   derivatives & 2 & proved, Theorem~\ref{thm:shared}\\
-$\Vb$ & --- & the evolution is immediate, the entropy follows from the $n^2$ states of level $n$; the rest is not examined
+$\Vb$ & --- & the evolution is immediate, the entropy follows from the $n^2$ states of level $n$; $\Vb\subset\Vpt$ is proved in Proposition~\ref{prop:bound}; the rest is not examined
 \end{tabular}
 \end{center}
 Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-01.py}.
@@ -267,7 +269,7 @@ entropy has to be finite.
   the nucleus with all derivatives? For $W(r)$ and for another charge they do not (Theorem~\ref{thm:shared}). For other
   $W$ only the ground state is excluded so far.
 \item Does the evolution with an external field map $V_2$ to itself?
-\item The space $\Vb$: its defining observables, and its relation to the bound states in $\Vpt$.
+\item The space $\Vb$: its defining observables, and whether it contains all states of $\Vpt$ that are made of bound states.
 \item Finite expectations and velocity. The book conjectures that finite expectations are mapped to finite expectations
   if and only if the velocity is bounded (chapter on quantum mechanics, ``Probability on a continuum''). In the atom the
   energy bounds the mean square of the velocity, and if it is finite, a finite mean of $r^2$ stays finite

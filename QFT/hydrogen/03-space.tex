@@ -1,0 +1,333 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\chapter{All powers of the energy and the distance}\label{ch:space}
+
+\section{The question and the answer}\label{sec:sq}
+
+Here the nucleus is a point and all powers of the energy and of the distance have finite means. The space of the pure states is
+$\Vpt$ (Definition~\ref{def:spaces}). Is it a quantum vector space? Do its ensembles have finite entropy? Does the time evolution keep it?
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{$\Vpt$ is a quantum vector space} (Theorem~\ref{thm:qvs}). Its defining observables are $H$, the three positions $\tilde X_i$ that are
+  blind at the nucleus, and their iterated commutators. There are infinitely many of these.
+\item \emph{One observable counts the states.} $\Vpt$ consists of the states on which all powers of $N=H/E_h+f/a^2+2$ have finite means
+  (Theorem~\ref{thm:N}). $N$ lies above the count operator of a three-dimensional oscillator.
+\item \emph{All ensembles have finite entropy, and form an ensemble space} (Theorem~\ref{thm:entropy3}, Corollary~\ref{cor:ensemblespace}). The bound on the entropy
+  uses only the means of $H$ and $r^2$. So it does not need all powers.
+\item \emph{The evolution maps $\Vpt$ to itself, and $H$ on $\Vpt$ determines it} (Theorem~\ref{thm:evolution}). The ensembles evolve continuously, with constant entropy. The size
+  of the atom grows at most linearly in time, with a speed that is bounded by the energy (Proposition~\ref{prop:size}).
+\item \emph{The means of the ordinary position and momentum obey Ehrenfest's equations} (Theorem~\ref{thm:ehrenfest}), although these two observables lead out of $\Vpt$.
+\end{enumerate}
+That the evolution keeps the space is Hunziker's theorem \cite{Hunziker}. We use it and do not prove it again.
+
+\paragraph{Notation.} As in Chapters~\ref{ch:question} and~\ref{ch:nucleus}. $F=f/a^2=(r/a)^2e^{-a^2/r^2}$, so that $N=H/E_h+F+2$. A \emph{cut-off} $\chi$ is a smooth function of $r$ with compact
+support that is $1$ near the nucleus. A function is \emph{of polynomial growth} if it is smooth and each of its derivatives is bounded by a power of $1+r/a$.
+
+\section{The states}\label{sec:states}
+
+\begin{lemma}\label{lem:Vpt}\leavevmode
+\begin{enumerate}
+\item A state $v$ is in $\Vpt$ if and only if $v\in C^\infty(H)$ and $r^jv$ is square integrable for every $j$. Then all $r^j\partial^\alpha v$ are square integrable outside every ball around the
+  nucleus.
+\item Let $\chi$ be a cut-off. $v\in\Vpt$ if and only if $\chi v\in C^\infty(H)$ and $(1-\chi)v\in\Sch(\R^3)$.
+\item Let $D=\sum_\alpha g_\alpha\partial^\alpha$ be a finite sum in which each $g_\alpha$ is of polynomial growth and flat at the nucleus. Then $D$ maps $\Vpt$ into $V_0\subset\Vpt$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) One direction is clear. Let $v\in C^\infty(H)$ and all $r^jv$ be square integrable. For $|x|\ge a$ let $B$ and $B'$ be the balls around $x$ with the radii $a/4$ and $a/2$. Interpolation between Sobolev norms
+and Lemma~\ref{lem:interior} give
+\[
+\|\partial^\alpha v\|_B^2\le C\,\|v\|_{B'}\sum_{i\le M}\|(H/E_h)^iv\|_{B'} ,
+\]
+with $C$ and $M$ independent of $x$. We multiply by $|x|^{2j}$ and integrate over $x$. By Schwarz's inequality the right-hand side is at most a constant times $\|(1+r)^{2j}v\|\sum_i\|H^iv\|$ (with $r$ in units of $a$). So $r^j\partial^\alpha v$
+is square integrable for $r\ge a$. Between a small ball and $r=a$ this is Lemma~\ref{lem:interior}. As $H^kv$ is a sum of derivatives of $v$ with bounded coefficients away from the nucleus, and is square integrable near it,
+$r^jH^kv$ is square integrable.
+
+(2) If $v\in\Vpt$, then $(1-\chi)v$ is in $\Sch(\R^3)$ by (1), and it vanishes near the nucleus. So it is in $V_0\subset C^\infty(H)$, and so is the difference $\chi v$ in $C^\infty(H)$. The converse follows from (1), since $\chi v$ has compact support.
+
+(3) Near the nucleus the derivatives of $v$ are bounded by powers of $1/r$ (Lemma~\ref{lem:interior}), and the $g_\alpha$ with their derivatives vanish faster than any power of $r$. So $Dv$ is flat there. Away from
+the nucleus $r^j\partial^\beta Dv$ is square integrable by (1). Hence $Dv\in V_0$.
+\end{proof}
+
+So a state of $\Vpt$ is a Schwartz function away from the nucleus, and at the nucleus it has the shape described in Chapter~\ref{ch:nucleus}. The bound states are in $\Vpt$: they are polynomials times
+decreasing exponentials.
+
+$\Vpt$ with the semi-norms $\|r^jH^kv\|$ is complete: if a sequence converges in all of them, the limits fit together, because $H^k$ and $r^j$ are closed operators. We use the closed graph theorem in the following form. A linear map of $\Vpt$ to itself that is
+continuous for the norm of $\Hil$, or that is given by a differential operator with smooth coefficients for $x\neq0$, is continuous on $\Vpt$. And if a complete topology on $\Vpt$ with countably many semi-norms is finer than that of $\Hil$, it is the topology of $\Vpt$.
+
+\begin{proposition}[Observables that act]\label{prop:act}
+The following act on $\Vpt$, and are continuous on it:
+\begin{enumerate}
+\item $H$, and the angular momentum $L_i$;
+\item multiplication by $g$, if $g$ is of polynomial growth and $g-g(0)$ is flat at the nucleus; in particular $\tilde X_i$ and $f$;
+\item the momentum that is blind at the nucleus, $\tilde P_i=\frac12\big(e^{-a^2/2r^2}P_i+P_i\,e^{-a^2/2r^2}\big)$.
+\end{enumerate}
+Multiplication by a function $g$ of polynomial growth with $g-g(0)$ not flat does not act on $\Vpt$, and neither do $x_i$ and $P_i$.
+\end{proposition}
+
+\begin{proof}
+$H$ acts by definition. (2) and (3) follow from Lemma~\ref{lem:Vpt}(3). For $L_i$ let $w=H^kv$. All $x_j\partial_lw$ are square integrable, near the nucleus because $w\in\mathcal W^2$, and far away by Lemma~\ref{lem:Vpt}(1). So $L_iH^kv$ is square integrable for every $k$, with every power of $r$. The rotations
+about the axis $i$ commute with $H$. We differentiate $HU(\theta)v=U(\theta)Hv$ with respect to the angle. Since $H$ is closed, $L_iv$ is in its domain and $HL_iv=L_iHv$. By induction $L_iv\in\Vpt$. The last statement is
+Theorem~\ref{thm:multiplier}, whose first part needs no bound on $g$, and Theorem~\ref{thm:obstruction}(1).
+\end{proof}
+
+\section{The count operator}\label{sec:count}
+
+$N$ is essentially self-adjoint on the smooth functions with compact support, because $F\ge0$ is bounded on compact sets and $a/r$ is small relative to $\Delta$ \cite[Thm.~X.29]{ReedSimonII}. We write $N$ also for its closure. Its domain
+consists of all $v\in\Hil$ for which $Nv$, taken as a distribution, is in $\Hil$.
+
+\begin{lemma}\label{lem:between}
+Between two oscillators,
+\begin{equation}\label{eq:between}
+N_0:=\frac{a^2P^2}{4\hbar^2}+\frac{r^2}{a^2}\ \le\ N\ \le\ \frac{a^2P^2}{2\hbar^2}+\frac{r^2}{a^2}+2 .
+\end{equation}
+$N_0$ has the values $k+\frac32$, $k=0,1,2,\dots$, each with $\frac12(k+1)(k+2)$ independent states, and the operator on the right the values $\sqrt2\,(k+\frac32)+2$ with the same multiplicity \chk.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:prep}(4), $H/E_h\ge a^2P^2/4\hbar^2-1$. From $e^{-s}\ge1-s$ with $s=a^2/r^2$ we have $F\ge r^2/a^2-1$. On the other side $H\le P^2/2m$ and $F\le r^2/a^2$.
+\end{proof}
+
+\begin{theorem}\label{thm:N}
+$\Vpt$ is the intersection of the domains of all powers of $N$, and the semi-norms $\|N^kv\|$ generate its topology.
+\end{theorem}
+
+\begin{proof}
+$N$ acts on $\Vpt$ by Proposition~\ref{prop:act}, so $\Vpt$ is contained in the intersection. Conversely let $v$ be in the domain of all $N^k$, and $v_j=N^jv$.
+
+\emph{Near the nucleus.} By \eqref{eq:between} $v_j\in\mathcal W^1$. So $v_j/r$ is square integrable, and since $Nv_j=v_{j+1}$, $\Delta v_j$ is square integrable on every bounded set. Hence $\chi v_j\in\mathcal W^2$ for every cut-off $\chi$. Lemma~\ref{lem:interior}
+holds near the nucleus with $N$ in place of $H$, by the same proof, because $F$ is smooth. So $v_j$ is smooth for $x\ne0$, and its derivatives are bounded near the nucleus by powers of $1/r$. Therefore $F\chi v_j$ is flat at the nucleus and in $V_0$. The commutator
+$[H,\chi]v_j$ is smooth and vanishes near the nucleus and far from it, so it is in $V_0$ too. Hence
+\[
+\frac H{E_h}\,\chi v_j=\chi v_{j+1}-2\chi v_j+(\text{a function in }V_0).
+\]
+All $\chi v_j$ are in the domain of $H$. If they are all in the domain of $H^k$, the equation shows that they are all in that of $H^{k+1}$. So $\chi v\in C^\infty(H)$.
+
+\emph{Far from the nucleus.} We show that $F^{j/2}v_i$ is square integrable for all $i$ and $j$. This is clear for $j=0$. Let $G$ be smooth, real and bounded, with a bounded gradient. For $w$ in the domain of $N$ \chk
+\begin{equation}\label{eq:ims}
+\langle Gw|N\,Gw\rangle=\mathrm{Re}\,\langle G^2w|Nw\rangle+\frac{a^2}2\,\big\|\,|\nabla G|\,w\,\big\|^2 ,
+\end{equation}
+where the left-hand side is the quadratic form of $N$. Take $G=(F/(1+\delta F))^{j/2}$ with $j\ge1$ and $\delta>0$. From $a^2|\nabla F|^2\le(16/e)F$ \chk{} we get $a|\nabla G|\le C_jF^{(j-1)/2}$, with $C_j$ independent of $\delta$. Since $F\le N$ by \eqref{eq:between},
+\[
+\|F^{1/2}Gw\|^2\le\|F^{j/2}w\|\,\|F^{j/2}Nw\|+C\,\|F^{(j-1)/2}w\|^2 .
+\]
+Let $w=v_i$, so that $Nw=v_{i+1}$. If the claim holds for $j-1$ and $j$, the right-hand side is finite, and for $\delta\to0$ the claim follows for $j+1$. To pass from $j=0$ to $j=1$ use $\|F^{1/2}w\|^2\le\langle w|Nw\rangle$.
+
+So all $r^jv_i$ are square integrable. For $|x|\ge a$ the coefficients of $N$ and their derivatives are bounded by powers of $|x|$ on the ball of radius $a/2$ around $x$. So interior estimates bound $|\partial^\alpha v(x)|$ by a power of $|x|$ times the
+norms of finitely many $v_i$ on this ball, and all $r^j\partial^\alpha v$ are square integrable for $r\ge a$. Hence $(1-\chi)v\in\Sch(\R^3)$, and $v\in\Vpt$ by Lemma~\ref{lem:Vpt}(2).
+
+\emph{The topology.} The intersection of the domains with the norms $\|N^kv\|$ is complete, and its topology is finer than that of $\Hil$. By the closed graph theorem it is that of $\Vpt$.
+\end{proof}
+
+\section{A quantum vector space}\label{sec:qvs}
+
+\begin{theorem}\label{thm:qvs}
+Let $\Alg$ be the algebra generated by $I$, $H$ and $\tilde X_1,\tilde X_2,\tilde X_3$ on $\Vpt$.
+\begin{enumerate}
+\item $\Vpt$ is dense in $\Hil$, the elements of $\Alg$ map it to itself, and the semi-norms $\|Av\|$ with $A\in\Alg$ generate its topology. With this topology it is complete and second-countable. Every $v\in\Hil$ that is in the domain of the closure of each $A\in\Alg$ is in $\Vpt$.
+\item Let $\mathfrak g$ be the smallest real vector space of operators that contains $I,H,\tilde X_i$, and with $A$ and $B$ also $\imath[A,B]$. $\mathfrak g$ is a Lie algebra of symmetric operators on $\Vpt$, it generates the same algebra $\Alg$, and its dimension is countably infinite.
+\end{enumerate}
+So $\Vpt$ is a quantum vector space, with a basis of $\mathfrak g$ as defining observables.
+\end{theorem}
+
+\begin{proof}
+(1) $\Vpt$ contains $V_0$, which is dense. By Proposition~\ref{prop:act} the elements of $\Alg$ act and are continuous, so the semi-norms $\|Av\|$ generate no finer topology than that of $\Vpt$. They generate no coarser one, because
+\[
+N=\frac H{E_h}+\frac1{a^2}\sum_i\tilde X_i^2+2
+\]
+and its powers are in $\Alg$, and by Theorem~\ref{thm:N}. $\Vpt$ is complete. Countably many semi-norms and the separable space $\Hil$ give a countable base. For the last statement: since $\Vpt$ contains the states with a bounded range of $N$, the closure of $N^k$ from $\Vpt$ is the $k$-th power of the
+self-adjoint operator $N$. So a state in the domains of all these closures is in $\Vpt$ by Theorem~\ref{thm:N}.
+
+(2) Only the dimension is not clear. It is at most countable, since $\Alg$ has a countable basis. For functions $g,h$ one has $[g,[H,h]]=(\hbar^2/m)\,\nabla g\cdot\nabla h$ \chk. So $\mathfrak g$ contains, up to constants, the functions $g_1=\tilde X_1$ and
+$g_{n+1}=\nabla g_n\cdot\nabla\tilde X_1$. With $\varphi=e^{-a^2/2r^2}$ and $\nabla\varphi=\varphi\,a^2x/r^4$, $g_n$ is $\varphi^n$ times a rational function of $x$ and $r$, whose most singular part at the nucleus is $(n-1)!\,a^{4(n-1)}x_1^n/r^{6(n-1)}$: in each step it comes
+from the derivatives of the two exponentials \chk. In a linear combination that vanishes, the term with the lowest $n$ would dominate all others at the nucleus. So the $g_n$ are linearly independent.
+\end{proof}
+
+\begin{proposition}[Nothing commutes with all of them]\label{prop:irred}
+Let $T$ be a bounded operator on $\Hil$ that commutes with the self-adjoint operators $H$ and $\tilde X_i$, that is, with all their spectral projections. Then $T$ is a multiple of $I$.
+\end{proposition}
+
+\begin{proof}
+The map $x\mapsto\tilde X(x)$ is one to one, because $r\,e^{-a^2/2r^2}$ increases strictly \chk. So $T$ commutes with multiplication by every bounded function of $x$, and $T$ is itself multiplication by a bounded function $\theta$. It commutes with $H$, so for every smooth $v$ that vanishes near the nucleus and far away
+$0=[H,\theta]v=-\frac{\hbar^2}{2m}(2\nabla\theta\cdot\nabla v+(\Delta\theta)v)$ as a distribution. Where $v=1$ this gives $\Delta\theta=0$, and with $v=x_i$ near a point $\partial_i\theta=0$. So $\theta$ is constant.
+\end{proof}
+
+\paragraph{Meaning.} The book asks that the defining observables satisfy a given Lie algebra. For position and momentum this algebra is small, and it is given first. Here it is not: one has to take all the commutators that $H$ and $\tilde X_i$
+generate, and the result is infinite. The requirement can be met, but it selects nothing. What does the work is the algebra $\Alg$ and the single observable $N$. The function $e^{-a^2/2r^2}$ in $\tilde X_i$ is one choice among many. By Proposition~\ref{prop:act} any other smooth position that is blind at the nucleus
+and is of polynomial growth also acts on $\Vpt$, and the definition of $\Vpt$ uses only $H$ and $r$.
+
+\section{Ensembles and entropy}\label{sec:entropy3}
+
+\begin{theorem}\label{thm:entropy3}
+Let $s(\nu)=(\nu+1)\log(\nu+1)-\nu\log\nu$, the entropy of an oscillator with the mean number $\nu$.
+\begin{enumerate}
+\item Every density operator $\rho$ with finite means of $H$ and $r^2$ has finite entropy,
+  \begin{equation}\label{eq:Sbound}
+  S(\rho)\le3\,s\Big(\frac13\Big[\frac{E[H|\rho]}{E_h}+\frac{E[r^2|\rho]}{a^2}+1\Big]-\frac12\Big).
+  \end{equation}
+\item $\tr N^{-p}$ is finite exactly for $p>3$, and $\tr e^{-\beta N}\le(2\sinh\frac\beta2)^{-3}$ for $\beta>0$.
+\item The ensembles over $\Vpt$ are the density operators on which every $N^k$ has a finite mean. Their weights $p_1\ge p_2\ge\dots$ satisfy $p_i\le C_ki^{-k}$ for every $k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) As forms $N_0\le H/E_h+1+r^2/a^2$, by Lemma~\ref{lem:prep}(4). For $\beta>0$ the thermal state of $N_0$ gives $S(\rho)\le\beta\,E[N_0|\rho]+\log\tr e^{-\beta N_0}$, as in \cite[Thm.~9]{QM3op1}, and $\tr e^{-\beta N_0}=(2\sinh\frac\beta2)^{-3}$ \chk. With $E[N_0|\rho]=3(\nu+\frac12)$ the minimum over $\beta$
+is at $\beta=\log\frac{\nu+1}\nu$ and has the value $3s(\nu)$ \chk. $s$ increases with $\nu$.
+
+(2) By the min-max principle and \eqref{eq:between} the eigenvalues of $N$ lie between those of the two oscillators. For these the number of states below $E$ grows like $E^3$.
+
+(3) Each $\|Av\|$, $A\in\Alg$, is bounded by a multiple of some $\|N^kv\|$, and $N\ge\frac32$. The second statement is \cite[Prop.~6]{QM3op1}, whose condition is (2).
+\end{proof}
+
+For the ground state the means are $-\frac12E_h$ and $3a^2$. So no ensemble with these two means has more entropy than $3s(\frac23)\approx3.37$, or $4.9$ bits \chk.
+
+\begin{corollary}\label{cor:ensemblespace}
+The ensembles over $\Vpt$, with the topology in which the means of all observables on $\Vpt$ are continuous, form an ensemble space in the sense of the book. The entropy is continuous on it.
+\end{corollary}
+
+\begin{proof}
+$N\in\Alg$ and $\tr e^{-N^2}$ is finite, so the entropy condition holds, and \cite[Thm.~6]{QM3op3} applies.
+\end{proof}
+
+\begin{example}\label{ex:ensembles}
+\emph{Ensembles over $\Vpt$}: finite mixtures of bound states; the thermal states of $N$, with the density operator $e^{-\beta N}/\tr e^{-\beta N}$, which describe an atom in a trap that does not reach the nucleus. \emph{Not ensembles over $\Vpt$}: a Gaussian, which has no cusp (Example~\ref{ex:order}); a mixture in which any component with
+non-zero weight is a Gaussian; a thermal state of the atom without a trap, since $\tr e^{-\beta H}=\infty$.
+\end{example}
+
+\begin{proposition}[Energy alone]\label{prop:alone}
+There is a density operator $\rho$, a mixture of bound states, for which every power of $H$ has a finite mean and $S(\rho)=\infty$. The mean of $r^2$ in every such $\rho$ is infinite.
+\end{proposition}
+
+\begin{proof}
+Take orthonormal bound states $\varphi_i$, $i\ge3$, and weights proportional to $1/(i\log^2i)$. The sum of the weights converges, and that of $-p_i\log p_i$ diverges. The means of $(H+E_h)^k$ are at most $E_h^k$. The second statement is Theorem~\ref{thm:entropy3}(1).
+\end{proof}
+
+This is how the known divergence of the sum over the states of the atom \cite{Strickler} appears for ensembles. The divergent sum is $\sum_nn^2e^{\beta E_h/2n^2}$.
+
+\begin{proposition}[The bound states]\label{prop:bound}
+The space $\Vb$ of Definition~\ref{def:spaces} is contained in $\Vpt$, and the inclusion is continuous.
+\end{proposition}
+
+\begin{proof}
+Let $v$ be an eigenstate of level $n$ and $u_j=\|(r/a)^jv\|$. As in \eqref{eq:ims}, with $G=(r/a)^j$ and $H-E$ in place of $N$,
+\[
+\Big\langle Gv\Big|\Big(\frac{H-E}{E_h}\Big)Gv\Big\rangle=\frac{j^2}2\,u_{j-1}^2,\qquad j\ge1 .
+\]
+The kinetic energy is positive, and $-a/r+1/2n^2\ge1/4n^2$ for $r\ge4n^2a$. Hence $u_j^2/4n^2\le\frac{j^2}2u_{j-1}^2+C_j\,(4n^2)^{2j-1}\|v\|^2$, where the last term bounds the part with $r<4n^2a$. By induction $u_j\le C_j'\,n^{2j}\|v\|$. For $v=\sum_nv_n\in\Vb$ the sum of
+$\|r^jH^kv_n\|\le C\,n^{2j}\|v_n\|$ converges and is bounded by a semi-norm of $\Vb$, by Schwarz's inequality.
+\end{proof}
+
+\paragraph{Meaning.} To bound the entropy one has to know how much energy the electron has and how far it may be from the nucleus. These two means are enough. A third, about the nucleus, is not needed.
+Two ensembles with the same means of $H$ and $r^2$ obey the same bound, whether they satisfy the conditions of Chapter~\ref{ch:nucleus} or not.
+
+\section{Time evolution}\label{sec:evolution}
+
+Let $U(t)=e^{-\imath Ht/\hbar}$ and $\rho_t=U(t)\rho\,U(t)^\dagger$.
+
+\begin{proposition}[Size]\label{prop:size}
+Let $\rho$ be a density operator with finite means of $H$ and $r^2$. Then $\rho_t$ has finite means of $H$ and $r^2$ at every time, and
+\begin{equation}\label{eq:size}
+E[r^2|\rho_t]^{1/2}\le E[r^2|\rho]^{1/2}+2\,|t|\,\Big(\frac{E[H|\rho]+E_h}m\Big)^{1/2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The mean of $H$ is constant. Let $F_\delta=r^2/(1+\delta r^2)$ with $\delta>0$. It is bounded with bounded derivatives, and $|\nabla F_\delta|\le2F_\delta^{1/2}$. For $v$ in the domain of $H$ and $v_t=U(t)v$,
+\[
+\frac d{dt}\|F_\delta^{1/2}v_t\|^2=\frac1m\,\mathrm{Re}\,\langle\nabla F_\delta\,v_t|Pv_t\rangle\le\frac2m\,\|F_\delta^{1/2}v_t\|\,\|Pv_t\| .
+\]
+By Lemma~\ref{lem:prep}(4) $\|Pv_t\|^2\le4m\langle v|(H+E_h)v\rangle$, which does not depend on $t$. Integration gives $\|F_\delta^{1/2}v_t\|\le\|F_\delta^{1/2}v\|+2|t|\,\langle v|(H+E_h)v\rangle^{1/2}/\sqrt m$. Both sides are continuous in the norm of $\mathcal W^1$, so this holds for
+$v\in\mathcal W^1$. For $\rho=\sum_ip_i\rho_{v_i}$ we multiply the squares by $p_i$ and add, using Minkowski's inequality, and let $\delta\to0$.
+\end{proof}
+
+For pure states and with unnamed constants this is due to Radin and Simon \cite[Thm.~2.1]{RadinSimon}. The speed in \eqref{eq:size} is $\sqrt2\,\hbar/ma$ for the energy of the ground state.
+
+\begin{theorem}[Evolution]\label{thm:evolution}\leavevmode
+\begin{enumerate}
+\item $U(t)$ maps $\Vpt$ to itself, and for all $j,k$ there is a $C$ with
+  \[
+  \|r^jH^kU(t)v\|\le C\,\Big(1+\frac{|t|E_h}\hbar\Big)^j\,\sum_{i+l\le j}\,a^{j-i}E_h^{-l}\,\|r^iH^{k+l}v\| .
+  \]
+\item For $v\in\Vpt$ the orbit $t\mapsto U(t)v$ is differentiable in the topology of $\Vpt$, with the derivative $-\frac\imath\hbar HU(t)v$.
+\item $H$ on $\Vpt$ is essentially self-adjoint. So no other time evolution has $H$ on $\Vpt$ as its generator.
+\item $(t,\rho)\mapsto\rho_t$ is a continuous map of $\R\times\Dens(\Vpt)$ to $\Dens(\Vpt)$. It respects mixing and leaves the entropy unchanged.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For $k=0$ this is \cite[Thm.~1]{Hunziker}: the Coulomb potential satisfies the assumption, and $r^j$ is bounded by the monomials of degree $j$ in the $x_i$. For $k>0$ apply it to $H^kv\in\Vpt$, since $H^k$ commutes with $U(t)$. The same theorem says that the orbits are continuous in these norms.
+
+(2) $U(t)v-v=-\frac\imath\hbar\int_0^tU(\tau)Hv\,d\tau$. The integrand is continuous in $\Vpt$, since $Hv\in\Vpt$. So the integral can be differentiated in $\Vpt$.
+
+(3) $\Vpt$ is dense, invariant, and the orbits are differentiable, so \cite[Thm.~VIII.10]{ReedSimonI} applies.
+
+(4) Let $A\in\Alg$. By (1) and Theorem~\ref{thm:N} there are $k$ and a continuous function $C(t)$ with $\|AU(t)v\|\le C(t)\|N^kv\|$. So $E[A^\dagger A|\rho_t]\le C(t)^2E[N^{2k}|\rho]$, and $\rho_t\in\Dens(\Vpt)$. Let $t_n\to t$ and $\rho_n\to\rho$ in $\Dens(\Vpt)$. Then $U(t_n)\rho_nU(t_n)^\dagger$ converges to $\rho_t$ in trace norm, and the means of
+all $A^\dagger A$ stay bounded. This is convergence in $\Dens(\Vpt)$ \cite[Sect.~2~(iii)]{QM3op3}. The topology is metrizable, so sequences are enough. The eigenvalues of $\rho_t$ are those of $\rho$.
+\end{proof}
+
+\paragraph{Meaning.} On $\Vpt$ the observable $H$ says by itself how the atom evolves. On $V_0$ it did not (Proposition~\ref{prop:V0}): the missing parameter is what happens at the nucleus. The states of $\Vpt$ contain this information in their cusp. Each power of the distance costs at most one power of the energy: a finite mean of
+$r^{2j}$ stays finite if the mean of $H^{2j}$ is finite too. For $r^2$ the mean of $H$ is enough (Proposition~\ref{prop:size}).
+
+\begin{proposition}[Other transformations]\label{prop:others}
+The rotations and the transformations $e^{\imath s\tilde X_i}$ map $\Vpt$ to itself, for all real $s$. Translations, changes of the velocity (multiplication by $e^{\imath p\cdot x/\hbar}$) and changes of the scale do not, except the identity.
+\end{proposition}
+
+\begin{proof}
+Rotations commute with $H$ and $r$. $g=e^{\imath s\tilde X_i}$ is of polynomial growth and $g-1$ is flat, so Proposition~\ref{prop:act} applies. The other three move the ground state out of $C^\infty(H)$: after a translation it is smooth at the nucleus and not zero there (Corollary~\ref{cor:smooth}); $e^{\imath p\cdot x/\hbar}$ is not constant to all orders at the nucleus
+(Theorem~\ref{thm:multiplier}); and $e^{-\lambda r/a}$ with $\lambda\ne1$ fails Kato's condition.
+\end{proof}
+
+That translations fail is no surprise, since the nucleus is held at a fixed place. $\Sch(\R^3)$ and $V_0$ are not mapped to themselves by $U(t)$. For a smooth state that is nowhere negative and vanishes near the nucleus and far away, the density at the nucleus is not zero at almost every later time \cite[proof of Thm.~3.1]{RadinSimon}.
+
+\section{Ehrenfest's equations}\label{sec:ehrenfest}
+
+Position and momentum do not act on $\Vpt$, but they are symmetric operators from $\Vpt$ to $\Hil$, so they have finite means on every ensemble over $\Vpt$. These means obey the classical equations. For this one power of the energy is enough.
+
+\begin{theorem}\label{thm:ehrenfest}
+Let $\rho$ be a density operator with finite means of $H$ and $r^2$. The means of position and momentum in $\rho_t$ are continuously differentiable, and
+\begin{equation}\label{eq:ehrenfest}
+m\frac d{dt}E[x_j|\rho_t]=E[P_j|\rho_t],\qquad\frac d{dt}E[P_j|\rho_t]=-\kappa\,E\Big[\frac{x_j}{r^3}\Big|\rho_t\Big].
+\end{equation}
+The mean force is finite, $\kappa\,E[1/r^2|\rho]\le\frac{4\kappa}{\hbar^2}E[P^2|\rho]\le\frac{16m\kappa}{\hbar^2}\big(E[H|\rho]+E_h\big)$. The mean square of the force is infinite if the density of the position at the nucleus is continuous there and not zero.
+\end{theorem}
+
+\begin{proof}
+\emph{Pure states in $\Vpt$.} $x_j$ and $P_j$ are continuous from $\Vpt$ to $\Hil$. By Theorem~\ref{thm:evolution}(2) the means are differentiable, with the derivative $\frac\imath\hbar\big(\langle Hv|Bv\rangle-\langle Bv|Hv\rangle\big)$ at $v=v_t$ for $B=x_j,P_j$. For $B=x_j$, $x_jv$ is in the domain of $H$, and \eqref{eq:comm} gives the first equation. For
+$B=P_j$, $P_jv\in\mathcal W^1$, and we use the quadratic form of $H$. The kinetic part cancels, because $P_j$ commutes with the $P_k$ and is symmetric. The potential part is
+\[
+\frac\imath\hbar(-\kappa)\Big(\Big\langle\frac vr\Big|P_jv\Big\rangle-\Big\langle P_jv\Big|\frac vr\Big\rangle\Big)=-\kappa\int\frac{\partial_j|v|^2}r\,d^3x=-\kappa\int\frac{x_j}{r^3}|v|^2d^3x .
+\]
+\emph{Pure states with finite means of $H$ and $r^2$.} They form the Hilbert space $Q$ with the norm $(\|v\|^2+\|a\nabla v\|^2+\|rv/a\|^2)^{1/2}$. By Proposition~\ref{prop:size} $U(t)$ maps $Q$ to itself, with a bound that is uniform for $t$ in bounded intervals. $\Vpt$ is dense in $Q$: the smooth functions with compact support are, and cutting out a ball of radius
+$\delta$ around the nucleus changes the gradient by a term whose norm goes to $0$ like $\sqrt\delta$. For $v\in\Vpt$ the orbits are continuous in $Q$, so by the uniform bound this holds for all $v\in Q$. The means $\langle v|x_jv\rangle$, $\langle v|P_jv\rangle$ and $\langle v|x_jr^{-3}v\rangle$ are continuous on $Q$, the last by Hardy's inequality
+$\|v/r\|\le2\|\nabla v\|$. So the integrated form of \eqref{eq:ehrenfest} extends from $\Vpt$ to $Q$, with integrands that are continuous in $t$.
+
+\emph{Ensembles.} Let $\rho=\sum_ip_i\rho_{v_i}$ with $v_i\in Q$. Up to constants, the three means in $U(t)v_i$ are bounded by the squares of the norm of $U(t)v_i$ in $Q$, and by Proposition~\ref{prop:size} by the squares of the norm of $v_i$, uniformly for $t$ in bounded intervals. The sum of these with the weights $p_i$ is finite. So the sums over $i$ converge uniformly, and
+the integrated equations hold with continuous integrands.
+
+\emph{The force.} The bounds are Hardy's inequality and Lemma~\ref{lem:prep}(4). The mean square contains the integral of the density times $1/r^4$.
+\end{proof}
+
+For pure states with finite means of $H^2$ and $r^2$ the theorem is due to Friesecke and Koppen \cite[Thm.~1.3]{FrieseckeKoppen}.
+
+\paragraph{Meaning.} A quantity can have a definite mean, and a law of motion for its mean, without being an observable that acts on the space of states. The product $HP_j$ has no meaning on every state of the atom, and the mean of $P_j$ still changes at a definite rate. If only means can be verified, the list of what is needed of position
+and momentum may end here.
+
+\section{What is settled and what is not}\label{sec:ssettled}
+
+\paragraph{Settled,} subject to an independent review of the proofs in this chapter: $\Vpt$ has the first three of the four properties in Section~\ref{sec:question}, and it fits the book's definition. For the fourth, the $\tilde X_i$ and $\tilde P_i$ act and stand for position and momentum away from the nucleus. The ordinary ones have finite means that obey
+Ehrenfest's equations.
+
+\paragraph{What needs all powers and what does not.} Theorem~\ref{thm:entropy3}(1), Proposition~\ref{prop:size} and Theorem~\ref{thm:ehrenfest} use only the means of $H$ and $r^2$. All powers are used to have a space on which $H$ and $\tilde X_i$ act without limit, which is what the definition of a quantum vector space asks for.
+
+\paragraph{New or known.} The space and its invariance are Hunziker's. We have not found the following in the literature: the operator $N$ and Theorem~\ref{thm:N}, the entropy bound and the ensembles for the atom, and Ehrenfest's equations for ensembles under these assumptions. We have not made an exhaustive search.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{The Lie algebra.} Is there a finite-dimensional Lie algebra of observables, with $H$ in it, for which $\Vpt$ is the quantum vector space? If the definition keeps the Lie algebra, one would like to know what it is to express for the atom.
+\item \emph{The bound states.} By Proposition~\ref{prop:bound} $\Vb\subset\Vpt$. Is $\Vb$ all of the part of $\Vpt$ that is spanned by bound states? The question is whether finite means of all powers of $r$ force the weights of high levels to fall off faster than any power of $n$.
+\item \emph{Which transformations belong to the atom?} The evolution, the rotations and the $e^{\imath s\tilde X_i}$ map $\Vpt$ to itself. Does the group generated by $\tilde P_i$ do so?
+\end{enumerate}
+Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-03.py}.
