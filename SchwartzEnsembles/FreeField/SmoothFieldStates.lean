@@ -12,8 +12,8 @@ public import SchwartzEnsembles.QuantumVectorSpace.SmoothStates
 /-!
 # The free scalar field: the states of `V` change smoothly
 
-Remark 24 of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`). A state `ψ` is in `V` if and only if `s ↦ e^{-i s D} ψ` can be
+Remark 14 of the note "The free massive scalar field: time evolution and changes of frame"
+(`book-problems/QF1/QF1-op1.tex`). A state `ψ` is in `V` if and only if `s ↦ e^{-i s D} ψ` can be
 differentiated any number of times. In this case the same holds for the field translations
 `s ↦ W(s f) ψ`, `f ∈ 𝒮`. So `V` consists of the states that change smoothly under all these
 transformations.
@@ -25,8 +25,8 @@ transformations.
 ## Main results
 
 * `exists_diagonalSpace_iff_contDiff`: the first statement, for any diagonal observable;
-* `exists_fock_iff_contDiff`: **Remark 24**, for `D`;
-* `contDiff_weylGroup`: **Remark 24**, for the field translations;
+* `exists_fock_iff_contDiff`: **Remark 14**, for `D`;
+* `contDiff_weylGroup`: **Remark 14**, for the field translations;
 * `exists_fock_iff_contDiff_all`: both together.
 -/
 
@@ -130,13 +130,13 @@ namespace FreeField
 variable {ι : Type u} {h : ι → ℝ} [IsBoundedBelow h]
 
 omit [IsBoundedBelow h] in
-/-- **Remark 24**: `ψ` is in `V` if and only if `s ↦ e^{-i s D} ψ` can be differentiated any number
+/-- **Remark 14**: `ψ` is in `V` if and only if `s ↦ e^{-i s D} ψ` can be differentiated any number
 of times. -/
 theorem exists_fock_iff_contDiff (ψ : ℓ²(ι →₀ ℕ, ℂ)) : (∃ φ : FockSpace h, incl h φ = ψ) ↔
     ContDiff ℝ ∞ fun s => lp.diagonalEvolution (fockValue h) s ψ :=
   exists_diagonalSpace_iff_contDiff _ ψ
 
-/-- **Remark 24**: for `ψ ∈ V` and `f ∈ 𝒮` the state `W(s f) ψ` can be differentiated any number of
+/-- **Remark 14**: for `ψ ∈ V` and `f ∈ 𝒮` the state `W(s f) ψ` can be differentiated any number of
 times with respect to `s`. -/
 theorem contDiff_weylGroup [Countable ι] (f : OneParticle h) (ψ : FockSpace h) :
     ContDiff ℝ ∞ fun s : ℝ => weylIso ((s : ℂ) • diagonalInclusion h f) (incl h ψ) := by
@@ -144,7 +144,7 @@ theorem contDiff_weylGroup [Countable ι] (f : OneParticle h) (ψ : FockSpace h)
   exact (h1.exists_powerInclusion_iff_contDiff one_ne_zero denseRange_diagonalInclusion).1
     ⟨powerMap (h1.mem_graph one_ne_zero denseRange_diagonalInclusion) ψ, rfl⟩
 
-/-- **Remark 24**: `V` consists of the states that change smoothly under the group of `D` and under
+/-- **Remark 14**: `V` consists of the states that change smoothly under the group of `D` and under
 all field translations. -/
 theorem exists_fock_iff_contDiff_all [Countable ι] (ψ : ℓ²(ι →₀ ℕ, ℂ)) :
     (∃ φ : FockSpace h, incl h φ = ψ) ↔

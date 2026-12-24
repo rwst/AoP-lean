@@ -12,10 +12,11 @@ public import SchwartzEnsembles.FreeField.WightmanDomain
 /-!
 # The free scalar field: the space of the energy
 
-This file is on the space `V_H` of the note "The free massive scalar field as a quantum vector
-space" (`book-problems/QF1/QF1.tex`), section 8. It consists of the states on which all powers of
-the energy `H` are finite. It is a quantum vector space on which the fields act, but its ensembles
-can have infinite entropy, because the energy does not limit the position of a particle.
+This file is on the space `V_H` of the note "The free massive scalar field: time evolution and
+changes of frame" (`book-problems/QF1/QF1-op1.tex`), section 9. It consists of
+the states on which all powers of the energy `H` are finite. It is a quantum vector space on which
+the fields act, but its ensembles can have infinite entropy, because the energy does not limit the
+position of a particle.
 
 ## Main definitions
 
@@ -27,13 +28,13 @@ can have infinite entropy, because the energy does not limit the position of a p
 ## Main results
 
 * `exists_energySpace_iff`: `V_H` is the intersection of the domains of the powers of `H`;
-* `isQuantumVectorSpace_energy`, `topology_energyObs`: **Proposition 22 (1)**: `V_H` is a quantum
+* `isQuantumVectorSpace_energy`, `topology_energyObs`: **Proposition 12 (1)**: `V_H` is a quantum
   vector space with countably many defining observables, and the powers of `H` give its topology;
-* `exists_poincare_energySpace`, `exists_poincare_eq_energySpace`: **Proposition 22 (2)**: the
+* `exists_poincare_energySpace`, `exists_poincare_eq_energySpace`: **Proposition 12 (2)**: the
   changes of the inertial frame map `V_H` onto `V_H`, with `‖Hᵏ Γ(u) ψ‖ ≤ e^{kη} ‖Hᵏ ψ‖`;
-* `not_entropyCondition_energySpace`, `not_countCondition_energySpace`: **Proposition 22 (3)**;
-* `range_incl_lt`: **Proposition 23 (3)**: `V ⊂ V_H`, and they are different;
-* `exists_wightmanDomain_norm_lt`: **Proposition 23 (3)**: Wightman's domain is dense in `V_H`.
+* `not_entropyCondition_energySpace`, `not_countCondition_energySpace`: **Proposition 12 (3)**;
+* `range_incl_lt`: **Proposition 13 (3)**: `V ⊂ V_H`, and they are different;
+* `exists_wightmanDomain_norm_lt`: **Proposition 13 (3)**: Wightman's domain is dense in `V_H`.
 -/
 
 open Complex Filter Topology MeasureTheory SchwartzMap QuantumMechanics QuantumVectorSpaces
@@ -105,13 +106,13 @@ def fieldH (f : OneParticle modeValue) : EnergySpace hc hm hħ →L[ℂ] EnergyS
 def momentumH (f : OneParticle modeValue) : EnergySpace hc hm hħ →L[ℂ] EnergySpace hc hm hħ :=
   extendH hc hm hħ (isPowerBoundedBy_momentum hc hm hħ f)
 
-/-- **Proposition 22 (1): all `Φ(f)`, `f ∈ 𝒮`, map `V_H` to `V_H` continuously**, and extend the
+/-- **Proposition 12 (1): all `Φ(f)`, `f ∈ 𝒮`, map `V_H` to `V_H` continuously**, and extend the
 fields on `V`. -/
 theorem fieldH_toEnergySpace (f : OneParticle modeValue) (ψ : FockSpace modeValue) :
     fieldH hc hm hħ f (toEnergySpace hc hm hħ ψ) = toEnergySpace hc hm hħ (field ħ f ψ) :=
   extendH_toEnergySpace hc hm hħ _ ψ
 
-/-- **Proposition 22 (1)**, for the conjugate fields. -/
+/-- **Proposition 12 (1)**, for the conjugate fields. -/
 theorem momentumH_toEnergySpace (f : OneParticle modeValue) (ψ : FockSpace modeValue) :
     momentumH hc hm hħ f (toEnergySpace hc hm hħ ψ) = toEnergySpace hc hm hħ (momentum ħ f ψ) :=
   extendH_toEnergySpace hc hm hħ _ ψ
@@ -190,14 +191,14 @@ instance : Countable EnergyIndex := by
   refine Function.Injective.countable (f := f) fun a b h => ?_
   cases a <;> cases b <;> simp_all [f]
 
-/-- **Proposition 22 (1): `V_H` is a quantum vector space**, and Fock space is its Hilbert
+/-- **Proposition 12 (1): `V_H` is a quantum vector space**, and Fock space is its Hilbert
 completion. -/
 theorem isStateSpace_energy : IsStateSpace (inclH hc hm hħ) (energyObs hc hm hħ) := by
   have := UniformSpace.secondCountable_of_separable ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)
   exact ((isGeneratedOn_energy hc hm hħ).isStateSpace_extend hħ.ne' denseRange_diagonalInclusion
     (isPowerBoundedBy_energyObsV hc hm hħ) (inner_energyObsV hc hm hħ) (a₀ := .energy) rfl).1
 
-/-- **Proposition 22 (1): the powers of `H` generate the topology of `V_H`**: it is the topology of
+/-- **Proposition 12 (1): the powers of `H` generate the topology of `V_H`**: it is the topology of
 the convergence of `ψ`, `H ψ`, `H² ψ`, … in Fock space. -/
 theorem topology_energyObs : topology (core (inclH hc hm hħ)) (energyObs hc hm hħ) =
     topology (core (inclH hc hm hħ)) fun _ : Unit => powerShift (energyOp hc hm hħ) := by
@@ -340,7 +341,7 @@ lemma energyObsV_comm (a b : EnergyIndex) :
     | one => exact (one_comm _).trans h0.symm
     | energy => exact (self_comm _).trans h0.symm
 
-/-- **Proposition 22 (1): `V_H` is a quantum vector space in the sense of the brief** "Physical
+/-- **Proposition 12 (1): `V_H` is a quantum vector space in the sense of the brief** "Physical
 vector spaces for quantum mechanics", with the countably many defining observables `Φ(ωⁱ eⱼ)`,
 `Π(ωⁱ eⱼ)`, `I` and `H`. -/
 theorem isQuantumVectorSpace_energy : IsQuantumVectorSpace (core (inclH hc hm hħ))
@@ -375,9 +376,9 @@ theorem isQuantumVectorSpace_energy : IsQuantumVectorSpace (core (inclH hc hm h�
         energyObs_toEnergySpace] at h1 ⊢
       exact h1
 
-/-! ### Proposition 22 (2) -/
+/-! ### Proposition 12 (2) -/
 
-/-- **Proposition 22 (2): the changes of the inertial frame map `V_H` to `V_H`**, and
+/-- **Proposition 12 (2): the changes of the inertial frame map `V_H` to `V_H`**, and
 `‖Hᵏ Γ(u) ψ‖ ≤ e^{kη} ‖Hᵏ ψ‖` with the rapidity `η`. The time evolution is a special case,
 by `fieldPoincare_time`. -/
 theorem exists_poincare_energySpace (g : (Fin 1 ⊕ Fin 3 → ℝ) × orthochronous 3)
@@ -399,7 +400,7 @@ lemma fieldPoincare_symm {μ : ℝ} (hμ : μ ≠ 0) (g : (Fin 1 ⊕ Fin 3 → �
   congr 2
   exact LinearIsometryEquiv.ext fun y => onePoincare_symm hħ hμ g y
 
-/-- **Proposition 22 (2): the changes of the inertial frame map `V_H` onto `V_H`.** -/
+/-- **Proposition 12 (2): the changes of the inertial frame map `V_H` onto `V_H`.** -/
 theorem exists_poincare_eq_energySpace (g : (Fin 1 ⊕ Fin 3 → ℝ) × orthochronous 3)
     (y : EnergySpace hc hm hħ) : ∃ x : EnergySpace hc hm hħ,
       fieldPoincare (mul_ne_zero hm hc.ne') hħ g (inclH hc hm hħ x) = inclH hc hm hħ y := by
@@ -407,7 +408,7 @@ theorem exists_poincare_eq_energySpace (g : (Fin 1 ⊕ Fin 3 → ℝ) × orthoch
   refine ⟨x, ?_⟩
   rw [hx, ← fieldPoincare_symm, LinearIsometryEquiv.apply_symm_apply]
 
-/-- **Proposition 22 (2): the time evolution maps `V_H` to `V_H`**, and the energy is conserved:
+/-- **Proposition 12 (2): the time evolution maps `V_H` to `V_H`**, and the energy is conserved:
 `‖Hᵏ U(t) ψ‖ = ‖Hᵏ ψ‖`. -/
 theorem exists_evolution_energySpace (t : ℝ) (x : EnergySpace hc hm hħ) :
     ∃ y : EnergySpace hc hm hħ, inclH hc hm hħ y = fieldEvolution hc hm hħ t (inclH hc hm hħ x) ∧
@@ -426,9 +427,9 @@ theorem exists_evolution_energySpace (t : ℝ) (x : EnergySpace hc hm hħ) :
   · rw [powerInclusion_pow, powerInclusion_pow]
     exact Unitary.norm_map ⟨U t, U.mem_unitary t⟩ _
 
-/-! ### Proposition 22 (3) -/
+/-! ### Proposition 12 (3) -/
 
-/-- **Proposition 22 (3): the entropy condition fails for `V_H`**, so some ensembles over `V_H` have
+/-- **Proposition 12 (3): the entropy condition fails for `V_H`**, so some ensembles over `V_H` have
 infinite entropy. -/
 theorem not_entropyCondition_energySpace :
     ¬ EntropyCondition (inclH hc hm hħ) (energyObs hc hm hħ) := by
@@ -443,15 +444,15 @@ theorem not_entropyCondition_energySpace :
   · exact (isGeneratedOn_energy hc hm hħ).powerInclusion_extendOp hħ.ne'
       denseRange_diagonalInclusion (isPowerBoundedBy_energyObsV hc hm hħ a) hw
 
-/-- **Proposition 22 (3): the count condition fails for `V_H`.** -/
+/-- **Proposition 12 (3): the count condition fails for `V_H`.** -/
 theorem not_countCondition_energySpace :
     ¬ CountCondition (inclH hc hm hħ) (energyObs hc hm hħ) :=
   not_countCondition_of_inclusion (isStateSpace_energy hc hm hħ) (toEnergySpace hc hm hħ)
     fun _ => rfl
 
-/-! ### Proposition 23 (3) -/
+/-! ### Proposition 13 (3) -/
 
-/-- **Proposition 23 (3): `V ⊂ V_H`, and the two spaces are different**, because all ensembles over
+/-- **Proposition 13 (3): `V ⊂ V_H`, and the two spaces are different**, because all ensembles over
 `V` have finite entropy. -/
 theorem range_incl_lt : LinearMap.range (incl modeValue) < LinearMap.range (inclH hc hm hħ) := by
   refine lt_of_le_of_ne ?_ fun heq => not_entropyCondition_energySpace hc hm hħ ?_
@@ -513,7 +514,7 @@ lemma denseRange_wightmanDomain :
   simp only [map_sum, map_smul]
   rfl
 
-/-- **Proposition 23 (3): Wightman's domain is dense in `V_H`**, in the topology of the powers of
+/-- **Proposition 13 (3): Wightman's domain is dense in `V_H`**, in the topology of the powers of
 `H`: for every `ψ ∈ V_H`, `K` and `ε > 0` there is a `φ ∈ 𝓕_W` with `‖Hᵏ ψ - Hᵏ φ‖ < ε` for all
 `k ≤ K`. The proof uses only that `𝓕_W` is dense in Fock space, and that the time evolution maps it
 to itself. -/

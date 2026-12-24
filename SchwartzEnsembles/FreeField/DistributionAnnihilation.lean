@@ -12,7 +12,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.DiagonalMoments
 /-!
 # Annihilation operators for distributions
 
-Proposition 25 (1) of the note "The free massive scalar field as a quantum vector space"
+Proposition 23 (1) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`).
 
 The annihilation operator `a(f) = ∑ⱼ conj (fⱼ) aⱼ` exists on `V` also if `f` is replaced by a
@@ -32,7 +32,7 @@ this form over the particles.
 
 ## Main results
 
-* `enorm_annihilationDist_sq_le`: **Proposition 25 (1)**,
+* `enorm_annihilationDist_sq_le`: **Proposition 23 (1)**,
   `‖a(ζ) ψ‖ ≤ ‖h⁻ᵏ ζ‖ ‖Dᵏ ψ‖` for `k ≥ 1`;
 * `hasSum_annihilationDist`: **the series `∑ⱼ conj (ζⱼ) aⱼ ψ` converges in `V`**;
 * `continuous_annihilationDist`: `a(T)` is continuous on `V`.
@@ -277,7 +277,7 @@ lemma enorm_annihilationDist_sq_le_of_bound {K : ℝ≥0∞} {k : ℕ} (hk : 1 �
   refine (hK _).trans (le_of_eq ?_)
   simp only [coeff_fibre]
 
-/-- **Proposition 25 (1), Eq. (28)**: `‖a(ζ) ψ‖ ≤ ‖h⁻ᵏ ζ‖ ‖Dᵏ ψ‖` for `k ≥ 1`, where
+/-- **Proposition 23 (1), Eq. (31)**: `‖a(ζ) ψ‖ ≤ ‖h⁻ᵏ ζ‖ ‖Dᵏ ψ‖` for `k ≥ 1`, where
 `‖h⁻ᵏ ζ‖² = ∑ⱼ hⱼ⁻²ᵏ |ζⱼ|²` and `|ζⱼ| = |T(eⱼ)|`. -/
 theorem enorm_annihilationDist_sq_le {k : ℕ} (hk : 1 ≤ k) (ψ : FockSpace h) :
     ‖incl h (annihilationDist T hT ψ)‖ₑ ^ 2 ≤
@@ -350,7 +350,7 @@ lemma annihilationDist_eq_sum_add (s : Finset ι) (ψ : FockSpace h) :
   simp only [h1]
   ring
 
-/-- **Proposition 25 (1): the series `a(ζ) ψ = ∑ⱼ conj (ζⱼ) aⱼ ψ` converges in `V`**, with
+/-- **Proposition 23 (1): the series `a(ζ) ψ = ∑ⱼ conj (ζⱼ) aⱼ ψ` converges in `V`**, with
 `conj (ζⱼ) = T(eⱼ)`. -/
 theorem hasSum_annihilationDist (ψ : FockSpace h) :
     letI := fockTopology h

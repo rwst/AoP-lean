@@ -12,10 +12,10 @@ public import SchwartzEnsembles.FreeField.SmearedFields
 /-!
 # The free scalar field: Wightman's domain
 
-This file is on Proposition 23 of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`). Wightman's domain is the set of the finite sums of the states
-`a†(f₁) ⋯ a†(fₙ) Ω` with `n ≥ 0` and `fᵢ ∈ 𝒮`. It is a subspace of `V` and of the white noise space
-`V_G`. The observable `h` is general here. The fields that are averaged over space and time are in
+This file is on Proposition 13 of the note "The free massive scalar field: time evolution
+and changes of frame" (`book-problems/QF1/QF1-op1.tex`). Wightman's domain is the set of
+the finite sums of the states `a†(f₁) ⋯ a†(fₙ) Ω` with `n ≥ 0` and `fᵢ ∈ 𝒮`. It is a subspace of `V`
+and of the white noise space `V_G`. The observable `h` is general here. The fields that are averaged over space and time are in
 `SpacetimeField`, and the space `V_H` of the energy is in `EnergySpace`.
 
 ## Main definitions
@@ -26,13 +26,13 @@ This file is on Proposition 23 of the note "The free massive scalar field as a q
 
 ## Main results
 
-* `span_fieldState`: **Proposition 23 (1)**: the states `F(s₁) ⋯ F(sₖ) Ω` span Wightman's domain, if
+* `span_fieldState`: **Proposition 13 (1)**: the states `F(s₁) ⋯ F(sₖ) Ω` span Wightman's domain, if
   `F(s) = c (a†(w(s)) + a(w'(s)))` with `c ≠ 0` and `w(s)` takes every value in `𝒮`;
 * `field_mem_wightmanDomain`, `fockOp_mem_wightmanDomain`, `dGamma_mem_wightmanDomain`,
-  `prodOp_mem_wightmanDomain`, `exists_gamma_mem_wightmanDomain`: **Proposition 23 (2)**: the
+  `prodOp_mem_wightmanDomain`, `exists_gamma_mem_wightmanDomain`: **Proposition 13 (2)**: the
   fields, `D`, `dΓ(b)`, `G` and `Γ(u)` map it to itself;
 * `not_exists_weyl_vacuum_mem`: the field translations do not;
-* `finiteStates_lt`, `wightmanDomain_lt`, `range_toFock_lt`: **Proposition 23 (3)**: the inclusions
+* `finiteStates_lt`, `wightmanDomain_lt`, `range_toFock_lt`: **Proposition 13 (3)**: the inclusions
   `𝓕_fin ⊂ 𝓕_W ⊂ V_G ⊂ V`, and they are strict;
 * `dense_wightmanDomain`, `dense_wightmanDomainG`: `𝓕_W` is dense in `V` and in `V_G`.
 -/
@@ -70,7 +70,7 @@ lemma map_mem_of_prodState {W : Type*} [AddCommGroup W] [Module ℂ W] {T : Fock
   have h1 : wightmanDomain h ≤ S.comap T := Submodule.span_le.2 (by rintro _ ⟨l, rfl⟩; exact hT l)
   exact h1 hψ
 
-/-! ### Proposition 23 (2) -/
+/-! ### Proposition 13 (2) -/
 
 theorem creation_mem_wightmanDomain (f : OneParticle h) {ψ : FockSpace h}
     (hψ : ψ ∈ wightmanDomain h) : creation f ψ ∈ wightmanDomain h :=
@@ -129,19 +129,19 @@ theorem annihilation_mem_wightmanDomain (f : OneParticle h) {ψ : FockSpace h}
     (hψ : ψ ∈ wightmanDomain h) : annihilation f ψ ∈ wightmanDomain h :=
   map_mem_of_prodState (fun l => prodLE_le _ (annihilation_mem_prodLE f l)) hψ
 
-/-- **Proposition 23 (2): `Φ(f)` maps Wightman's domain to itself.** -/
+/-- **Proposition 13 (2): `Φ(f)` maps Wightman's domain to itself.** -/
 theorem field_mem_wightmanDomain (f : OneParticle h) {ψ : FockSpace h}
     (hψ : ψ ∈ wightmanDomain h) : field ħ f ψ ∈ wightmanDomain h :=
   Submodule.smul_mem _ _ (add_mem (annihilation_mem_wightmanDomain f hψ)
     (creation_mem_wightmanDomain f hψ))
 
-/-- **Proposition 23 (2): `Π(f)` maps Wightman's domain to itself.** -/
+/-- **Proposition 13 (2): `Π(f)` maps Wightman's domain to itself.** -/
 theorem momentum_mem_wightmanDomain (f : OneParticle h) {ψ : FockSpace h}
     (hψ : ψ ∈ wightmanDomain h) : momentum ħ f ψ ∈ wightmanDomain h := by
   rw [momentum_eq_field]
   exact field_mem_wightmanDomain _ hψ
 
-/-- **Proposition 23 (2): `D` maps Wightman's domain to itself.** -/
+/-- **Proposition 13 (2): `D` maps Wightman's domain to itself.** -/
 theorem fockOp_mem_wightmanDomain {ψ : FockSpace h} (hψ : ψ ∈ wightmanDomain h) :
     fockOp h ψ ∈ wightmanDomain h := by
   classical
@@ -153,13 +153,13 @@ theorem fockOp_mem_wightmanDomain {ψ : FockSpace h} (hψ : ψ ∈ wightmanDomai
     simp
   · rw [mul_zero]
 
-/-- **Proposition 23 (2): `dΓ(b)` maps Wightman's domain to itself**, for example the energy. -/
+/-- **Proposition 13 (2): `dΓ(b)` maps Wightman's domain to itself**, for example the energy. -/
 theorem dGamma_mem_wightmanDomain [Countable ι] [IsPowerSummable h]
     {b : Module.End ℂ (OneParticle h)} (hb : IsBoundedOneBody b) {ψ : FockSpace h}
     (hψ : ψ ∈ wightmanDomain h) : dGamma b hb ψ ∈ wightmanDomain h :=
   mem_wightmanDomain_of_commutator (dGamma_vacuum hb) (dGamma_mul_creation hb) hψ
 
-/-- **Proposition 23 (2): `Γ(u)` maps Wightman's domain to itself**, if `u` maps `𝒮` to itself. For
+/-- **Proposition 13 (2): `Γ(u)` maps Wightman's domain to itself**, if `u` maps `𝒮` to itself. For
 example the time evolution and the changes of the inertial frame are of this kind. -/
 theorem exists_gamma_mem_wightmanDomain {κ : Type*} {h' : κ → ℝ} [IsBoundedBelow h']
     {u : ℓ²(ι, ℂ) →ₗᵢ[ℂ] ℓ²(κ, ℂ)} (hu : MapsOneParticle h h' u) {ψ : FockSpace h}
@@ -189,7 +189,7 @@ lemma exists_mem_degreeLE {ψ : FockSpace h} (hψ : ψ ∈ wightmanDomain h) :
     obtain ⟨M, hM⟩ := h1
     exact ⟨M, degreeLE_smul c hM⟩
 
-/-- **Proposition 23 (2): the field translation by `f ≠ 0` does not map Wightman's domain to
+/-- **Proposition 13 (2): the field translation by `f ≠ 0` does not map Wightman's domain to
 itself.** It maps the vacuum to a coherent state, in which the number of particles is not
 bounded. -/
 theorem not_exists_weyl_vacuum_mem {f : ℓ²(ι, ℂ)} (hf : f ≠ 0) :
@@ -212,14 +212,14 @@ theorem not_exists_weyl_vacuum_mem {f : ℓ²(ι, ℂ)} (hf : f ≠ 0) :
   rw [degree_single] at h2
   omega
 
-/-! ### Proposition 23 (1) -/
+/-! ### Proposition 13 (1) -/
 
 /-- The state `F(s₁) ⋯ F(sₖ) Ω`. -/
 def fieldState {σ : Type*} (F : σ → Module.End ℂ (FockSpace h)) : List σ → FockSpace h
   | [] => occ h 0
   | s :: l => F s (fieldState F l)
 
-/-- **Proposition 23 (1): the fields generate Wightman's domain from the vacuum.** Let
+/-- **Proposition 13 (1): the fields generate Wightman's domain from the vacuum.** Let
 `F(s) = c (a†(w(s)) + a(w'(s)))` with `c ≠ 0`, where `w(s)` takes every value in `𝒮`. Then the
 finite sums of the states `F(s₁) ⋯ F(sₖ) Ω` are those of the states `a†(f₁) ⋯ a†(fₙ) Ω`. -/
 theorem span_fieldState {σ : Type*} {F : σ → Module.End ℂ (FockSpace h)} {c : ℂ} (hc : c ≠ 0)
@@ -267,7 +267,7 @@ theorem span_fieldState {σ : Type*} {F : σ → Module.End ℂ (FockSpace h)} {
     rintro _ ⟨l, rfl⟩
     exact key l.length (prodState_mem_prodLE le_rfl)
 
-/-! ### Proposition 23 (3) -/
+/-! ### Proposition 13 (3) -/
 
 /-- `𝓕_fin ⊆ 𝓕_W`, since the modes are in `𝒮`. -/
 theorem finiteStates_le : finiteStates h ≤ wightmanDomain h := by
@@ -317,7 +317,7 @@ lemma exists_oneParticle_ne_zero (hs : Summable fun j => Real.exp (-h j)) :
   · rw [coeff_mk]
     exact Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
 
-/-- **Proposition 23 (3): `𝓕_fin ⊂ 𝓕_W`**, and they are different. -/
+/-- **Proposition 13 (3): `𝓕_fin ⊂ 𝓕_W`**, and they are different. -/
 theorem finiteStates_lt [Infinite ι] (hs : Summable fun j => Real.exp (-h j)) :
     finiteStates h < wightmanDomain h := by
   refine lt_of_le_of_ne finiteStates_le fun heq => ?_
@@ -368,7 +368,7 @@ theorem map_wightmanDomainG : (wightmanDomainG g).map (toFock g) = wightmanDomai
   congr 2
   exact funext toFock_prodStateG
 
-/-- **Proposition 23 (3): `𝓕_W ⊆ V_G`.** -/
+/-- **Proposition 13 (3): `𝓕_W ⊆ V_G`.** -/
 theorem wightmanDomain_le : wightmanDomain g ≤ LinearMap.range (toFock g) := by
   rw [← map_wightmanDomainG]
   exact LinearMap.map_le_range
@@ -401,7 +401,7 @@ theorem prodOp_prodStateG (l : List (OneParticle g)) :
     rw [mul_apply_eq_comp, mul_apply_eq_comp, ih] at h1
     exact h1
 
-/-- **Proposition 23 (2): `G` maps Wightman's domain to itself.** -/
+/-- **Proposition 13 (2): `G` maps Wightman's domain to itself.** -/
 theorem prodOp_mem_wightmanDomain {ψ : WhiteNoiseSpace g} (hψ : ψ ∈ wightmanDomainG g) :
     prodOp g ψ ∈ wightmanDomainG g := by
   have h1 : wightmanDomainG g ≤ (wightmanDomainG g).comap (prodOp g) := Submodule.span_le.2 (by
@@ -410,7 +410,7 @@ theorem prodOp_mem_wightmanDomain {ψ : WhiteNoiseSpace g} (hψ : ψ ∈ wightma
     exact Submodule.subset_span ⟨_, rfl⟩)
   exact h1 hψ
 
-/-- **Proposition 23 (3): `𝓕_W ≠ V_G`**, because the coherent states are in `V_G`. -/
+/-- **Proposition 13 (3): `𝓕_W ≠ V_G`**, because the coherent states are in `V_G`. -/
 theorem wightmanDomain_lt [Countable ι] [Nonempty ι] :
     wightmanDomain g < LinearMap.range (toFock g) := by
   refine lt_of_le_of_ne wightmanDomain_le fun heq => ?_
@@ -423,7 +423,7 @@ theorem wightmanDomain_lt [Countable ι] [Nonempty ι] :
   rw [diagonalInclusion_diagonalMap, hφ, diagonalInclusion_basisState (a := prodValue g),
     diagonalInclusion_basisState (a := fockValue g)]
 
-/-- **Proposition 23 (3): `V_G ≠ V`**, because the squeezed states are in `V` and not in `V_G`. -/
+/-- **Proposition 13 (3): `V_G ≠ V`**, because the squeezed states are in `V` and not in `V_G`. -/
 theorem range_toFock_lt [Nonempty ι] : LinearMap.range (toFock g) < ⊤ := by
   refine lt_of_le_of_ne le_top fun heq => ?_
   let j := Classical.arbitrary ι
@@ -434,7 +434,7 @@ theorem range_toFock_lt [Nonempty ι] : LinearMap.range (toFock g) < ⊤ := by
   rw [← hψ, ← hφ]
   exact funext fun n => (coeff_diagonalMap _ φ n).symm
 
-/-- **Proposition 23 (3): `𝓕_W` is dense in `V_G`**, in the topology of `V_G`. -/
+/-- **Proposition 13 (3): `𝓕_W` is dense in `V_G`**, in the topology of `V_G`. -/
 theorem dense_wightmanDomainG [Countable ι] :
     @Dense _ (whiteNoiseTopology g) (wightmanDomainG g : Set (WhiteNoiseSpace g)) := by
   let := whiteNoiseTopology g
@@ -454,7 +454,7 @@ theorem dense_finiteStates [Countable ι] :
   exact mem_closure_of_tendsto (tendsto_sum_basisState fockValue_nonneg ψ) (.of_forall fun s =>
     Submodule.sum_mem _ fun n _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨n, rfl⟩))
 
-/-- **Proposition 23 (3): `𝓕_W` is dense in `V`**, in the topology of `V`. -/
+/-- **Proposition 13 (3): `𝓕_W` is dense in `V`**, in the topology of `V`. -/
 theorem dense_wightmanDomain [Countable ι] :
     @Dense _ (fockTopology h) (wightmanDomain h : Set (FockSpace h)) :=
   @Dense.mono _ (fockTopology h) _ _ finiteStates_le dense_finiteStates

@@ -12,7 +12,7 @@ public import SchwartzEnsembles.QuantumVectorSpace.FormQuantity
 /-!
 # The field smeared with a distribution, as a statistical quantity
 
-Proposition 25 (2) and (3) of the note "The free massive scalar field as a quantum vector space"
+Proposition 23 (2) and (3) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for a general continuous functional `T` on the one-particle states in
 place of the point evaluation. The field at a point is in
 `SchwartzEnsembles.FreeField.FieldAtPoint`.
@@ -39,7 +39,7 @@ with this mean has an infinite mean square on every ensemble over `V`.
 * `expectation_field`: `E[Φ(f)|ρ] = √(2ħ) Re ⟨f, meanState ρ⟩`;
 * `hasSum_fieldQuantity`, `respectsMixing_fieldQuantity`, `continuous_fieldQuantity`:
   **a statistical quantity**;
-* `not_isObservable_fieldQuantity`, `lintegral_fieldQuantity_eq_top`: **Proposition 25 (3)**.
+* `not_isObservable_fieldQuantity`, `lintegral_fieldQuantity_eq_top`: **Proposition 23 (3)**.
 -/
 
 open Filter Topology QuantumMechanics QuantumVectorSpaces Finsupp MeasureTheory
@@ -479,7 +479,7 @@ lemma coeff_creation_partOf (s : Finset ι) (ψ : FockSpace h) (n : ι →₀ �
         rwa [Finsupp.tsub_apply, single_eq_of_ne' hij, tsub_zero]
     all_goals simp
 
-/-- **The core of Proposition 25 (3)**: if `∑ⱼ |ζⱼ|² = ∞`, then for no state `ψ ≠ 0` is the form
+/-- **The core of Proposition 23 (3)**: if `∑ⱼ |ζⱼ|² = ∞`, then for no state `ψ ≠ 0` is the form
 `b(·, ψ)` given by a vector of the Hilbert space. -/
 theorem not_exists_fieldForm_eq_inner (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode h j)‖ₑ ^ 2 = ⊤)
     {ψ : FockSpace h} (hψ : incl h ψ ≠ 0) :
@@ -544,7 +544,7 @@ lemma incl_injective : Function.Injective (incl h) := fun x y hxy => by
   exact congrArg (fun z : ℓ²(ι →₀ ℕ, ℂ) => z n) hxy
 
 include hT in
-/-- **Proposition 25 (3)**: if `∑ⱼ |ζⱼ|² = ∞`, then there is no observable `A` on `V` with
+/-- **Proposition 23 (3)**: if `∑ⱼ |ζⱼ|² = ∞`, then there is no observable `A` on `V` with
 `F(ρ) = E[A|ρ]` for all ensembles `ρ` over `V`. -/
 theorem not_isObservable_fieldQuantity (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode h j)‖ₑ ^ 2 = ⊤) :
     ¬ ∃ A : FockSpace h →ₗ[ℂ] ℓ²(ι →₀ ℕ, ℂ), IsObservable (incl h) A ∧
@@ -565,7 +565,7 @@ theorem not_isObservable_fieldQuantity (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode
     simp
 
 include hT in
-/-- **Proposition 25 (3)**: if `∑ⱼ |ζⱼ|² = ∞` and the outcomes of a measurement have the mean `F(ρ)`
+/-- **Proposition 23 (3)**: if `∑ⱼ |ζⱼ|² = ∞` and the outcomes of a measurement have the mean `F(ρ)`
 on every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
 theorem lintegral_fieldQuantity_eq_top (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode h j)‖ₑ ^ 2 = ⊤)
     {μ : Ensembles (incl h) (fieldObs h ħ) → Measure ℝ} (hμ : IsRandomVariable μ)

@@ -18,8 +18,8 @@ which all powers of `Ā` are finite form a space `V_A ⊇ V`, and `V` is dense i
 many `‖Aⁱ v‖`. The equations between such operators extend too, and `V_A` is a quantum vector space
 with `Ā` and the extended observables.
 
-In section 8 of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`) `A` is the energy of the field and the `B` are the fields.
+In section 9 of the note "The free massive scalar field: time evolution and changes of frame"
+(`book-problems/QF1/QF1-op1.tex`) `A` is the energy of the field and the `B` are the fields.
 
 ## Main definitions
 

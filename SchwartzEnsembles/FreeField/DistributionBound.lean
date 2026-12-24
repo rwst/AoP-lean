@@ -11,7 +11,7 @@ public import SchwartzEnsembles.FreeField.OneBody
 /-!
 # The bound of `a(T)` by a one-particle observable
 
-The estimate behind Eq. (29) of the note "The free massive scalar field as a quantum vector space"
+The estimate behind Eq. (32) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for a general continuous functional `T` on the one-particle states
 and a general one-particle operator `b`:
 

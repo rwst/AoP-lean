@@ -20,8 +20,9 @@ of `Ā` are finite.
 * `V` is dense in it, in the topology of the powers of `Ā`. So a dense subspace that the group maps
   to itself determines the powers of `Ā`, and not only `Ā`.
 
-They are used in section 8 of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`).
+They are used in section 9 of the note
+"The free massive scalar field: time evolution and changes of frame"
+(`book-problems/QF1/QF1-op1.tex`).
 
 ## Main results
 

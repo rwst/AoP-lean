@@ -14,7 +14,7 @@ public import SchwartzEnsembles.FreeField.FieldDynamics
 /-!
 # The free scalar field at a point
 
-Proposition 25 (2) and (3) of the note "The free massive scalar field as a quantum vector space"
+Proposition 23 (2) and (3) of the note "The free massive scalar field as a quantum vector space"
 (`book-problems/QF1/QF1.tex`), for `m > 0`.
 
 In the quantum theory only the averages `φ(g) = ∫ g(x) φ(x) d³x` of the field over space are
@@ -25,7 +25,7 @@ average `φ_ρ(x)` of the field at `x`.
 all its derivatives fall off faster than every power of the distance. For real `g`,
 `E[φ(g)|ρ] = ∫ g(x) φ_ρ(x) d³x`. And `ρ ↦ φ_ρ(x)` respects mixing and is continuous.
 
-**The bound.** `|φ_ρ(x)| ≤ E[dΓ((ħω)³)|ρ]^{1/2} / √(4π ħ m c⁵)`   (Eq. (29)).
+**The bound.** `|φ_ρ(x)| ≤ E[dΓ((ħω)³)|ρ]^{1/2} / √(4π ħ m c⁵)`   (Eq. (32)).
 
 **The spread.** No observable on `V` has the average `φ_ρ(x)`. If the outcomes of a measurement have
 this mean on every ensemble over `V`, then their mean square is infinite on every ensemble over `V`,
@@ -44,8 +44,8 @@ the momentum it is `(2πħ)^{-3/2} ∫ e^{ip·x/ħ} ω(p)^{-1/2} f̂(p) d³p`, a
 
 * `hasSum_classicalField`: `φ_ρ(x) = √(2ħ) Re ∑ᵢ pᵢ ⟨ψᵢ, a(ζ_x) ψᵢ⟩`;
 * `respectsMixing_classicalField`, `continuous_classicalField`, `expectation_fieldAt`,
-  `abs_classicalField_le`: **Proposition 25 (2)**;
-* `not_isObservable_classicalField`, `lintegral_classicalField_eq_top`: **Proposition 25 (3)**.
+  `abs_classicalField_le`: **Proposition 23 (2)**;
+* `not_isObservable_classicalField`, `lintegral_classicalField_eq_top`: **Proposition 23 (3)**.
 -/
 
 open Complex Filter Topology MeasureTheory SchwartzMap QuantumMechanics QuantumVectorSpaces
@@ -429,12 +429,12 @@ theorem hasSum_classicalField (x : EuclideanSpace ℝ (Fin 3)) {κ : Type*} {p :
         (classicalField c m ρ x) :=
   hasSum_fieldQuantity (continuous_pointFunctional x) ρ hp hdec
 
-/-- **Proposition 25 (2)**: `ρ ↦ φ_ρ(x)` respects mixing. -/
+/-- **Proposition 23 (2)**: `ρ ↦ φ_ρ(x)` respects mixing. -/
 theorem respectsMixing_classicalField (x : EuclideanSpace ℝ (Fin 3)) : RespectsMixing
     fun ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ) => classicalField c m ρ x :=
   respectsMixing_fieldQuantity (continuous_pointFunctional x)
 
-/-- **Proposition 25 (2)**: `ρ ↦ φ_ρ(x)` is continuous on the ensembles over `V`. -/
+/-- **Proposition 23 (2)**: `ρ ↦ φ_ρ(x)` is continuous on the ensembles over `V`. -/
 theorem continuous_classicalField (x : EuclideanSpace ℝ (Fin 3)) :
     Continuous fun ρ : Ensembles (incl modeValue) (fieldObs modeValue ħ) =>
       classicalField c m ρ x :=
@@ -445,7 +445,7 @@ section Mass
 variable (hc : 0 < c) (hħ : 0 < ħ)
 include hc hħ
 
-/-- **Proposition 25 (2)**: `E[φ(g)|ρ] = ∫ g(x) φ_ρ(x) d³x` for real `g ∈ 𝓢(ℝ³)`. -/
+/-- **Proposition 23 (2)**: `E[φ(g)|ρ] = ∫ g(x) φ_ρ(x) d³x` for real `g ∈ 𝓢(ℝ³)`. -/
 theorem expectation_fieldAt (hm : m ≠ 0) {g : 𝓢₃} (hg : ∀ x, conj (g x) = g x) :
     expectation (incl modeValue) (incl modeValue ∘ₗ fieldAt c m ħ g) ρ.1 =
       ((∫ x, (g x).re * classicalField c m ρ x : ℝ) : ℂ) := by
@@ -485,7 +485,7 @@ lemma isBoundedOneBody_energyOne_pow (hm : m ≠ 0) (k : ℕ) :
     IsBoundedOneBody (energyOne c m ħ ^ k) :=
   isBoundedOneBody_of_inner (inner_energyOne_pow hc hħ hm k)
 
-/-- **Proposition 25 (2), Eq. (29)**: `|φ_ρ(x)| ≤ E[dΓ((ħω)³)|ρ]^{1/2} / √(4π ħ m c⁵)`. -/
+/-- **Proposition 23 (2), Eq. (32)**: `|φ_ρ(x)| ≤ E[dΓ((ħω)³)|ρ]^{1/2} / √(4π ħ m c⁵)`. -/
 theorem abs_classicalField_le (hm : 0 < m) (x : EuclideanSpace ℝ (Fin 3)) :
     |classicalField c m ρ x| ≤ √(expectation (incl modeValue) (incl modeValue ∘ₗ
       dGamma (energyOne c m ħ ^ 3) (isBoundedOneBody_energyOne_pow hc hħ hm.ne' 3)) ρ.1).re /
@@ -506,7 +506,7 @@ theorem abs_classicalField_le (hm : 0 < m) (x : EuclideanSpace ℝ (Fin 3)) :
   field_simp
   ring
 
-/-- **Proposition 25 (3)**: there is no observable `A` on `V` with `φ_ρ(x) = E[A|ρ]` for all
+/-- **Proposition 23 (3)**: there is no observable `A` on `V` with `φ_ρ(x) = E[A|ρ]` for all
 ensembles `ρ` over `V`. -/
 theorem not_isObservable_classicalField (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin 3)) :
     ¬ ∃ A : FockSpace modeValue →ₗ[ℂ] ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ), IsObservable (incl modeValue) A ∧
@@ -515,7 +515,7 @@ theorem not_isObservable_classicalField (hm : m ≠ 0) (x : EuclideanSpace ℝ (
   not_isObservable_fieldQuantity (continuous_pointFunctional x) hħ
     (tsum_pointFunctional_mode hc hm hħ x)
 
-/-- **Proposition 25 (3), infinite spread**: if the outcomes of a measurement have the mean `φ_ρ(x)`
+/-- **Proposition 23 (3), infinite spread**: if the outcomes of a measurement have the mean `φ_ρ(x)`
 on every ensemble `ρ` over `V`, then their mean square is infinite on every ensemble over `V`. -/
 theorem lintegral_classicalField_eq_top (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin 3))
     {μ : Ensembles (incl modeValue) (fieldObs modeValue ħ) → Measure ℝ} (hμ : IsRandomVariable μ)

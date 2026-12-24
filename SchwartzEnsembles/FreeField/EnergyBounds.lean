@@ -14,8 +14,8 @@ public import SchwartzEnsembles.QuantumVectorSpace.PowerSpaceExtension
 # The free scalar field: bounds by the energy
 
 This file has the inequalities on `V` that are needed for the space `V_H` of the energy, in
-Proposition 22 of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`):
+Proposition 12 of the note "The free massive scalar field: time evolution and changes of frame"
+(`book-problems/QF1/QF1-op1.tex`):
 
 * every particle has at least the energy `|m| c²`, so `(|m| c²)ᵏ ‖Nᵏ ψ‖ ≤ ‖Hᵏ ψ‖`;
 * the fields are bounded by powers of the energy, `‖Hᵏ a†(f) ψ‖ ≤ C ∑_{i ≤ k+1} ‖Hⁱ ψ‖`;

@@ -13,9 +13,8 @@ public import TauCeti.Analysis.Distribution.SchwartzSpace.Prod
 /-!
 # The free scalar field averaged over space and time
 
-Proposition 23 (1) of the note "The free massive scalar field as a quantum vector space"
-(`book-problems/QF1/QF1.tex`), and a part of Theorem 8 (4) of the note "The dynamics of the free
-massive scalar field" (`book-problems/QF1/QF1-op1.tex`).
+Proposition 13 (1) and a part of Theorem 8 (4) of the note "The free massive scalar field: time
+evolution and changes of frame" (`book-problems/QF1/QF1-op1.tex`).
 
 For `F ∈ 𝒮(ℝ⁴)` the averaged field is `φ[F] = √(ħ/2) (a†(w_F) + a(w_{F̄}))` with the one-particle
 state
@@ -38,10 +37,10 @@ the fields at one fixed time do the same.
 
 ## Main results
 
-* `fromModes_spacetimeState`: the formula for `w_F`, **Eq. (26)** of the note;
+* `fromModes_spacetimeState`: the formula for `w_F`, **Eq. (25)** of the note;
 * `inner_spacetimeField`: `⟨χ, φ[F] ψ⟩ = ∫ ⟨U(t) χ, φ(F(t, ·)) U(t) ψ⟩ dt` for `χ, ψ ∈ V`;
 * `surjective_spacetimeState`: every state in `𝒮` is a `w_F`;
-* `span_fieldState_spacetimeField`, `span_fieldState_fieldAtC`: **Proposition 23 (1)**.
+* `span_fieldState_spacetimeField`, `span_fieldState_fieldAtC`: **Proposition 13 (1)**.
 -/
 
 open Complex Filter Topology MeasureTheory SchwartzMap QuantumMechanics QuantumVectorSpaces
@@ -192,7 +191,7 @@ lemma toMomentum_eq_integral (g : 𝓢₃) (p : EuclideanSpace ℝ (Fin 3)) :
     field_simp
   simp only [smul_eq_mul, h2]
 
-/-- **Eq. (26) of the note**:
+/-- **Eq. (25) of the note**:
 `ŵ_F(p) = ω(p)^{-1/2} (2πħ)^{-3/2} ∫ dt ∫ d³x e^{-i(p·x - ħω(p) t)/ħ} F(t, x)`. -/
 theorem fromModes_spacetimeState (F : 𝓢₄) (p : EuclideanSpace ℝ (Fin 3)) :
     fromModes hħ (spacetimeState hc hm hħ F) p =
@@ -502,9 +501,9 @@ theorem inner_spacetimeField (F : 𝓢₄) (χ ψ : FockSpace modeValue) :
     inner_smul_right, inner_add_right, inner_creation_eq_transitionState,
     inner_annihilation_eq_transitionState, inner_conj_symm]
 
-/-! ### Proposition 23 (1) -/
+/-! ### Proposition 13 (1) -/
 
-/-- **Proposition 23 (1): Wightman's domain**, the set of the finite sums of the states
+/-- **Proposition 13 (1): Wightman's domain**, the set of the finite sums of the states
 `φ[F₁] ⋯ φ[Fₖ] Ω` with `Fᵢ ∈ 𝓢(ℝ⁴)`, is the set of the finite sums of the states
 `a†(f₁) ⋯ a†(fₙ) Ω` with `fᵢ ∈ 𝒮`. -/
 theorem span_fieldState_spacetimeField :
@@ -514,7 +513,7 @@ theorem span_fieldState_spacetimeField :
     (surjective_spacetimeState hc hm hħ)
 
 include hc hm hħ in
-/-- **Proposition 23 (1): the fields `φ(g)` at one fixed time** are enough to obtain all states in
+/-- **Proposition 13 (1): the fields `φ(g)` at one fixed time** are enough to obtain all states in
 Wightman's domain from the vacuum. -/
 theorem span_fieldState_fieldAtC :
     Submodule.span ℂ (Set.range (fieldState (fieldAtC c m ħ))) = wightmanDomain modeValue :=

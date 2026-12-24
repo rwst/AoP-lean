@@ -13,9 +13,10 @@ public import SchwartzEnsembles.FreeField.OneBodyUnitary
 
 Let `b` and `b'` be observables of one particle with `0 ≤ b ≤ b'` that commute. Then
 `‖dΓ(b)ᵏ ψ‖ ≤ ‖dΓ(b')ᵏ ψ‖` for the sums over all particles. For functions of the momenta this is the
-inequality `(∑ᵢ b(pᵢ))ᵏ ≤ (∑ᵢ b'(pᵢ))ᵏ`. It is used for the space of the energy in section 8 of the
-note "The free massive scalar field as a quantum vector space" (`book-problems/QF1/QF1.tex`), with
-`b = 1` and with the energy of a particle in another inertial frame.
+inequality `(∑ᵢ b(pᵢ))ᵏ ≤ (∑ᵢ b'(pᵢ))ᵏ`. It is used for the space of the energy in section 9 of the
+note "The free massive scalar field: time evolution and changes of frame"
+(`book-problems/QF1/QF1-op1.tex`), with `b = 1` and with the energy of a particle in
+another inertial frame.
 
 **The proof** does not use functions of the momenta. For every occupation number `n` the amplitudes
 `(aⱼ ψ)(n)`, `j = 1, 2, …`, are those of a one-particle state, `removeOne ψ n`. This gives
