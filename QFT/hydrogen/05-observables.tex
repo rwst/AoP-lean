@@ -1,0 +1,333 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+\chapter{Observables, symmetries and eigenstates}\label{ch:observables}
+
+\section{The question and the answer}\label{sec:pq}
+
+The space $\Vpt$ was built from the energy and the distance. What else can be measured on it? Do the known levels of the atom follow from the observables that act on it?
+Where are the states of the ionized atom? And which tests, such as ``is the electron bound?'', can be applied to an ensemble so that the result is again an ensemble?
+
+\paragraph{The answer in brief.}
+\begin{enumerate}
+\item \emph{Position and momentum are observables on $\Vpt$ with definite means, although they do not act on it} (Proposition~\ref{prop:xp}). All moments of the position are finite, and those of the momentum below the fifth.
+\item \emph{The Runge--Lenz vector acts on $\Vpt$} (Theorem~\ref{thm:RL}). It is conserved. The nucleus could only spoil this through the ground state, and the Runge--Lenz vector of the ground state is zero.
+\item \emph{The levels $-E_h/2n^2$ and their $n^2$ states follow from the angular momentum and the Runge--Lenz vector} (Theorem~\ref{thm:levels}). This is Pauli's argument. On $\Vpt$ every step of it is defined.
+\item \emph{The states with definite energy and angular momentum are the bound states and the scattering states, and no others} (Theorem~\ref{thm:eigenstates}). The scattering states are not in $\Vpt$. They are amplitudes that depend continuously on
+  the state.
+\item \emph{A filter for the energy with a smooth edge acts on $\Vpt$. The sharp question ``is the electron bound?'' does not} (Theorem~\ref{thm:bound}). In general the electrons that pass this test have an infinite mean square distance from the nucleus. The same is true for a nucleus of finite
+  size and for finitely many powers.
+\end{enumerate}
+
+\paragraph{Notation.} As in the chapters before. $\mathfrak S_1$ is the space of the states with finite means of $H$ and $r^2$ (Lemma~\ref{lem:Sk}). An \emph{observable on} a space $V$ is a linear map $A:V\to\Hil$ with $\langle v|Aw\rangle=\langle Av|w\rangle$
+\cite[Sect.~3]{QM3op1}. It need not map $V$ to $V$. If it does, it acts on $V$. The mean of an observable on $\Vpt$ is finite and continuous on $\Dens(\Vpt)$. $\epsilon_{ijk}$ is the totally antisymmetric symbol, and repeated indices are summed. $\varepsilon$ is still the size of the nucleus.
+
+\section{Position and momentum}\label{sec:xp}
+
+\begin{proposition}\label{prop:xp}\leavevmode
+\begin{enumerate}
+\item All $x^\alpha$, and all symmetric combinations of $x^\alpha P^\beta$ with $|\beta|\le2$, are observables on $\Vpt$. Their means are finite and continuous on $\Dens(\Vpt)$.
+\item The mean of $|P|^\alpha$, $\alpha\ge0$, is finite on all ensembles over $\Vpt$ exactly for $\alpha<5$. Then it is continuous on $\Dens(\Vpt)$.
+\item $x_j$, $P_j$ and $P^2$ on $\Vpt$ are essentially self-adjoint.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\partial^\beta v$ with $|\beta|\le2$ is square integrable near the nucleus, because $v\in\mathcal W^2$. Away from it all $r^j\partial^\beta v$ are, by Lemma~\ref{lem:Vpt}(1). So the operators are defined on $\Vpt$. Their means are continuous by \cite[Thm.~1]{QM3op3}.
+
+(2) For $\alpha\ge5$ the mean is infinite if $v(0)\ne0$ (Proposition~\ref{prop:P6}). Let $\alpha=4+2s$ with $0\le s<\frac12$. In \eqref{eq:lapv} $Hv\in\mathcal W^1$. As in the proof of Proposition~\ref{prop:P6}, $v/r$ is $v(0)\chi/r$ plus a function in $\mathcal W^1$, and the Fourier transform of $\chi/r$ falls off as $k^{-2}$. Since
+$\int^\infty k^{2s-4}k^2dk$ converges, $|P|^{2+s}v$ is square integrable. The map $v\mapsto|P|^{\alpha/2}v$ from $\Vpt$ to $\Hil$ is continuous by the closed graph theorem, so it is bounded by $\|Bv\|$ for some $B\in\Alg$, and \cite[Thm.~2]{QM3op2} applies. Smaller $\alpha$ follow from $|P|^\alpha\le1+|P|^4$ in units of $\hbar/a$.
+
+(3) $\Vpt$ contains the smooth functions with compact support that vanish near the nucleus. For $x_j$ these are enough. If $w\in\Hil$ is orthogonal to $(P_j\pm\imath\hbar/a)g$ for all such $g$, then $\partial_jw=\pm w/a$ away from the nucleus. On almost every line parallel to the axis $j$, $w$ is then an exponential function, which is square integrable only if it is zero.
+For $P^2$: by \eqref{eq:relbound} the norms $\|v\|+\|Hv\|/E_h$ and $\|v\|+a^2\|\Delta v\|$ are equivalent. $\Vpt$ is dense in the domain of $H$ for the first, by Theorem~\ref{thm:evolution}(3), so it is dense in the domain of $P^2$ for the second.
+\end{proof}
+
+\paragraph{Meaning.} Each of these quantities, measured by itself, is determined by what $\Vpt$ says about it: (3) fixes the probabilities of its values. What is missing are products of high order, and products with high powers of $H$. The distribution of the momentum is defined on every state. Its tail of the size $p^{-8}$ limits the moments.
+
+\section{Angular momentum and the Runge--Lenz vector}\label{sec:RL}
+
+In the Kepler problem the ellipse does not turn. The vector that points along its long axis is conserved. In quantum mechanics it is
+\begin{equation}\label{eq:RL}
+A_i=\frac1{2m\kappa}\,\epsilon_{ijk}(P_jL_k-L_jP_k)-\frac{x_i}r
+=a\Big(-x_i\Delta+(x\cdot\nabla)\partial_i+\partial_i\Big)-\frac{x_i}r\qquad\chk.
+\end{equation}
+It has no units. Classically its length is the eccentricity of the orbit. The angular momentum $L_i$ acts on $\Vpt$ (Proposition~\ref{prop:act}). For $A_i$ this is less clear, since $x_i/r$ alone does not act, and neither does $P_j$.
+
+\begin{theorem}\label{thm:RL}
+The $A_i$ map $\Vpt$ to itself, and are symmetric and continuous on it. On $\Vpt$ \chk
+\begin{equation}\label{eq:relations}
+\begin{gathered}
+{}[H,A_i]=[H,L_i]=0,\qquad[L_i,L_j]=\imath\hbar\,\epsilon_{ijk}L_k,\qquad[L_i,A_j]=\imath\hbar\,\epsilon_{ijk}A_k,\\
+{}[A_i,A_j]=-2\imath\,\epsilon_{ijk}\frac H{E_h}\frac{L_k}\hbar,\qquad L_iA_i=A_iL_i=0,\qquad A_iA_i=1+\frac{2H}{E_h}\Big(\frac{L_iL_i}{\hbar^2}+1\Big).
+\end{gathered}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{$A_i$ is symmetric.} By \eqref{eq:RL} and Proposition~\ref{prop:xp}(1) $A_iv$ is defined in $\Hil$ for $v\in\Vpt$. Let $v,w\in\Vpt$. $L_kv\in\Vpt$ is in $\mathcal W^1$, so $\langle w|P_jL_kv\rangle=\langle P_jw|L_kv\rangle$. The functions $x_lP_jw$ are in $\mathcal W^1$ too, because $x_l\partial_i\partial_jw$ is square integrable. So $L_k$ can also be moved to the left, and
+$\langle w|\epsilon_{ijk}P_jL_kv\rangle=\langle\epsilon_{ijk}L_kP_jw|v\rangle=-\langle\epsilon_{ijk}L_jP_kw|v\rangle$. Hence $A_i$ is symmetric.
+
+\emph{$A_iv$ is in the domain of $H$, and $HA_iv=A_iHv$.} The first relation in \eqref{eq:relations} holds for smooth functions away from the nucleus. We show
+\begin{equation}\label{eq:weakRL}
+\langle Hw|A_iv\rangle=\langle w|A_iHv\rangle
+\end{equation}
+for two kinds of $w$. Let first $w$ be smooth, with compact support and zero near the nucleus. Then $A_iw$ is of the same kind, and $A_iHw=HA_iw$. All these functions are in $\Vpt$, and so is $Hv$. By the symmetry of $A_i$ and $H$ both sides of \eqref{eq:weakRL} are $\langle A_iw|Hv\rangle$. Secondly let $w=\psi_0$. By \eqref{eq:RL} \chk
+\begin{equation}\label{eq:Apsi0}
+A_i\,\psi_0=0 .
+\end{equation}
+So $\langle\psi_0|A_iHv\rangle=0$, and $\langle H\psi_0|A_iv\rangle=-\frac12E_h\langle A_i\psi_0|v\rangle=0$. The sums of the two kinds of $w$ are dense in the domain of $H$ with the norm $\|w\|+\|Hw\|/E_h$: by Lemma~\ref{lem:prep}(2) the first kind is dense in the part with $w(0)=0$, and $\psi_0(0)\ne0$. Both sides of \eqref{eq:weakRL} are continuous in this norm, so
+\eqref{eq:weakRL} holds for all $w$ in the domain of $H$. As $H$ is self-adjoint, this is the claim.
+
+\emph{$A_iv\in\Vpt$.} $Hv\in\Vpt$, so we can repeat the step: $A_iv$ is in the domain of all $H^k$, and $H^kA_iv=A_iH^kv$. By Proposition~\ref{prop:xp}(1) all $r^jA_iH^kv$ are square integrable. So $A_iv\in\Vpt$, and $A_i$ is continuous by the closed graph theorem.
+
+\emph{The relations.} Both sides of each relation are now defined on $\Vpt$ and map it to itself. They agree away from the nucleus as differential operators, so they agree.
+\end{proof}
+
+On states with finitely many values of $\ell$, Higson and Subag \cite[Lemma~9.3.6]{HigsonSubag} show that the $A_i$ commute with the resolvent of $H$. The theorem adds that they act on all of $\Vpt$, and the proof shows what is needed at the nucleus. The Hamiltonians with other conditions at the nucleus (Proposition~\ref{prop:V0}) do not have \eqref{eq:Apsi0} at their
+disposal, as we shall see. For a nucleus of finite size $A_i$ is not conserved.
+
+\begin{corollary}\label{cor:RL}
+In every ensemble over $\Vpt$ the means of $A_i$ and $L_i$, of their products, and the joint means with powers of $H$ are finite. In the time evolution they are constant.
+\end{corollary}
+
+\begin{proof}
+For a polynomial $B$ of $A_i$, $L_i$ and $H$ and $v\in\Vpt$, $t\mapsto U(t)^\dagger BU(t)v$ is differentiable by Theorem~\ref{thm:evolution}(2), with the derivative $\frac\imath\hbar U(t)^\dagger[H,B]U(t)v=0$. So $B$ commutes with $U(t)$.
+\end{proof}
+
+\paragraph{Meaning.} The conserved quantities of the Kepler problem, energy, angular momentum and the direction of the axis, can be measured on $\Vpt$ in any order and to any power. The position and the momentum cannot. On a bound state of level $n$ the last relation gives $A^2=1-(L^2/\hbar^2+1)/n^2$ \chk. This is the classical relation between eccentricity and
+angular momentum, up to the term $1/n^2$.
+
+\section{The levels}\label{sec:levels}
+
+\begin{theorem}\label{thm:levels}
+The eigenvalues of $H$ are $E_n=-E_h/2n^2$, $n=1,2,3,\dots$ The eigenspace of $E_n$ is contained in $\Vpt$. It has the dimension $n^2$ and contains each $\ell=0,\dots,n-1$ once, with its $2\ell+1$ states.
+\end{theorem}
+
+\begin{proof}
+\emph{Eigenvalues are negative.} Let $Hv=Ev$ with $\|v\|=1$ and $v_\lambda(x)=v(\lambda x)$ for $\lambda>0$. From \eqref{eq:H} $Hv_\lambda=\lambda^2Ev_\lambda+(\lambda-1)\frac\kappa rv_\lambda$. So for $\lambda\ne1$
+\[
+0=\frac{\langle v_\lambda|(H-E)v\rangle}{\lambda-1}=\frac{\langle(H-E)v_\lambda|v\rangle}{\lambda-1}=(\lambda+1)E\,\langle v_\lambda|v\rangle+\Big\langle\frac\kappa rv_\lambda\Big|v\Big\rangle .
+\]
+For $\lambda\to1$, $E=-\frac12\langle v|\frac\kappa rv\rangle<0$.
+
+\emph{Eigenstates are in $\Vpt$.} $v\in C^\infty(H)$ is clear. $r^jv$ is square integrable for every $j$ by the proof of Theorem~\ref{thm:smoothspace}(3), which uses only that the potential is small at large distances.
+
+\emph{The eigenspace $\mathcal E$ of $E$ is finite-dimensional.} $L_i$ and $A_i$ act on $\mathcal E$, because they commute with $H$ on $\Vpt$. Let $e=E/E_h$. The mean of $A_iA_i$ is not negative, so $L_iL_i/\hbar^2+1\le1/2|e|$ on $\mathcal E$, and only finitely many $\ell$ occur. For given $\ell$ and $m_\ell$ the radial equation has, up to a factor, one solution that is
+$O(r^\ell)$ at the nucleus, and by Theorem~\ref{thm:every} no other occurs.
+
+\emph{The levels.} Let $K_i=(2|e|)^{-1/2}A_i$ on $\mathcal E$. By \eqref{eq:relations} $[K_i,K_j]=\imath\epsilon_{ijk}L_k/\hbar$. So $M_i^\pm=\frac12(L_i/\hbar\pm K_i)$ are two angular momenta that commute with each other. Because $L_iK_i=K_iL_i=0$ their squares agree, and
+\[
+4M_i^\pm M_i^\pm+1=\frac{L_iL_i}{\hbar^2}+K_iK_i+1=\frac1{2|e|}\qquad\chk .
+\]
+The left-hand side is $4j(j+1)+1=(2j+1)^2$ with $j\in\{0,\frac12,1,\dots\}$. So $e=-1/2n^2$ with $n=2j+1$. $\mathcal E$ is a sum of copies of the space in which both angular momenta have the size $j$. This space has $n^2$ states. As $L/\hbar=M^++M^-$, it contains $\ell=0,\dots,2j$ once each. Since $\ell=0$ occurs at most once in $\mathcal E$, there is one copy.
+
+\emph{All $n$ occur.} $(x_1+\imath x_2)^{n-1}e^{-r/na}$ is an eigenstate with the energy $E_n$ \chk.
+\end{proof}
+
+The argument is Pauli's \cite{Pauli}.
+
+\paragraph{What is put in.} The scale $E_h$ is an input, and so is the Hamiltonian (Section~\ref{sec:setting}). The numbers $1/2n^2$ and the multiplicity $n^2$ come from the relations \eqref{eq:relations} between observables that act on $\Vpt$. But the relations alone are not enough. They also hold on $V_0$, the states that are flat at the nucleus, and there $H$ does not
+determine the levels:
+
+\begin{proposition}\label{prop:otherext}
+Let $K\ne H$ be another self-adjoint extension of $H$ on $V_0$. Then $-E_h/2$ is not an eigenvalue of $K$.
+\end{proposition}
+
+\begin{proof}
+$K$ and $H$ extend the same closed operator, whose domain is $\{v\in\mathcal W^2:v(0)=0\}$, and which contains the whole domain of $H$ for $\ell\ge1$. For $\ell\ge1$ the levels start at $E_2$. For $\ell=0$ the radial equation at $E_1$ has, up to a factor, one solution that is square integrable at large distances, which is $\psi_0$. If $\psi_0$ is in the domain of $K$ with
+$K\psi_0=E_1\psi_0$, then $K$ extends $H$, so $K=H$.
+\end{proof}
+
+So the cusp enters the spectrum in one place. The relations hold wherever the electron does not meet the nucleus. That $A_i$ maps states to states also at the nucleus is what $\Vpt$ adds.
+
+\begin{proposition}\label{prop:generators}
+$L_i$, $L_iL_i$ and $A_i$ on $\Vpt$ are essentially self-adjoint.
+\end{proposition}
+
+\begin{proof}
+The projector $\Pi_\ell$ on the states with angular momentum $\ell$ commutes with $H$ and $r$, so it maps $\Vpt$ to itself. For $L_i$ and $L_iL_i$ the eigenstates in $\Vpt$ span a dense subspace, which is enough. For $A_i$ let $g(H)$ be as in Proposition~\ref{prop:filter} below, with $g=0$ above an energy $E'>0$, and let $w=g(H)\Pi_\ell v$ with $v\in\Vpt$. These $w$ span a dense
+subspace. $A_i$ changes $\ell$ by at most $1$, since it is a vector, and it commutes with $g(H)$ by Corollary~\ref{cor:RL}. So by the last relation in \eqref{eq:relations}
+\[
+\|A_i^kw\|\le C^k\,(\ell+1)(\ell+2)\cdots(\ell+k)\,\|w\|,\qquad C^2=1+2E'/E_h .
+\]
+Hence $\sum_k\|A_i^kw\|\,s^k/k!$ converges for $s<1/C$, and Nelson's theorem on analytic vectors \cite[Thm.~X.39]{ReedSimonII} applies.
+\end{proof}
+
+\paragraph{A weak magnetic field.} The linear term $\Omega L_3$ acts on $\Vpt$ (Proposition~\ref{prop:fields}). It commutes with $H$, so the levels are split into $E_n+\hbar\Omega m_\ell$, with $m_\ell=-(n-1),\dots,n-1$. For this term alone the result is exact. The quadratic term, which goes with it in \eqref{eq:zeeman}, needs another space.
+
+\section{Eigenstates of the energy}\label{sec:eigenstates}
+
+In this section and the next lengths are in units of $a$, energies in units of $E_h$, and $\hbar=1$. So $E_n=-1/2n^2$.
+
+An \emph{eigenstate} of commuting observables that act on $\Vpt$ is a continuous linear functional $F\ne0$ on $\Vpt$ with $F(Bv)=bF(v)$ for each of these observables $B$, with a number $b$ \cite[Sect.~4]{QM2}. $F(v)$ is the amplitude with which the state $v$ has the values $b$. If $F=\langle w|\,\cdot\,\rangle$ with $w\in\Vpt$, then $w$ is an eigenstate in the usual sense.
+
+For $\ell=0,1,\dots$ and a real number $E$ let $\varphi_{E\ell}(r)=r^\ell(1+c_1r+c_2r^2+\dots)$ be the solution of the radial equation with energy $E$ that is regular at the nucleus. The $c_n$ are polynomials in $E$ by \eqref{eq:T}, and $c_1=-1/(\ell+1)$ for all $E$. With spherical harmonics $Y_{\ell m}$ let
+\begin{equation}\label{eq:amplitude}
+\omega_{\ell m}(E;v)=\int\overline{Y_{\ell m}}\;\varphi_{E\ell}\;v\;d^3x .
+\end{equation}
+
+We need bounds on $\varphi_{E\ell}$ at large distances that hold uniformly near $E=0$. For the next section we prove them for the nucleus of finite size too. Let $W$ be $-1/r$ or $W_\varepsilon$, with $\varphi_{E\ell}=r^\ell(1+\dots)$ the regular solution for $W$, and $u_E=r\varphi_{E\ell}$, so that
+\begin{equation}\label{eq:Q}
+u_E''=-Q\,u_E,\qquad Q=2E-2W-\frac{\ell(\ell+1)}{r^2}.
+\end{equation}
+
+\begin{lemma}\label{lem:threshold}
+For each $\ell$ and $E'>0$ there are positive numbers $r_0$, $\delta$ and $C$ with the following properties.
+\begin{enumerate}
+\item $|u_E(r)|\le C\,r^{1/4}$ for $r\ge r_0$ if $0\le E\le E'$, and for $r_0\le r\le\frac3{4|E|}$ if $-\delta\le E<0$. The same bound holds for every solution of \eqref{eq:Q} whose value and slope at $r_0$ are at most $1$. The slopes are bounded.
+\item If $E\ge0$, no solution of \eqref{eq:Q} except $0$ is square integrable at large $r$.
+\item If $-\delta\le E<0$ is an eigenvalue for this $\ell$, then $\int_0^\infty u_E^2\,dr\le C\,|E|^{-3/2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) In the stated ranges $2E\ge-\frac3{2r}$, and $-2W\ge\frac2r-\frac{\varepsilon^2}{r^3}$. So for large $r_0$
+\[
+Q\ge\frac1{4r},\qquad|Q'|\le\frac C{r^2},\qquad|Q''|\le\frac C{r^3} .
+\]
+Let $u$ be a solution, $J=Q^{-1/2}u'^2+Q^{1/2}u^2$ and $\tilde J=J+\frac12Q'Q^{-3/2}uu'$. One finds \chk
+\begin{equation}\label{eq:J}
+\tilde J'=\tfrac12\big(Q'Q^{-3/2}\big)'\,u\,u' .
+\end{equation}
+Since $|uu'|\le\frac12J$ and $|Q'Q^{-3/2}|\le Cr^{-1/2}$, we have $\frac12J\le\tilde J\le2J$ if $r_0$ is large. The bracket in \eqref{eq:J} has a derivative of at most $Cr^{-3/2}$, which is integrable. So $\tilde J$ lies between two positive constants times $\tilde J(r_0)$, and $u^2\le Q^{-1/2}J\le C\sqrt r\,J(r_0)$, $u'^2\le Q^{1/2}J$. For $u_E$ the numbers $J(r_0)$ are bounded, because $u_E$ and
+$u_E'$ at $r_0$ depend continuously on $E$.
+
+(2) $J$ is bounded below by a positive constant. From $(uu')'=u'^2-Qu^2$, by parts,
+\[
+\int_{r_0}^R\big(Q^{-1/2}u'^2-Q^{1/2}u^2\big)dr=\Big[Q^{-1/2}uu'\Big]_{r_0}^R+\frac12\int_{r_0}^RQ'Q^{-3/2}uu'\,dr=O(\sqrt R) .
+\]
+So $2\int_{r_0}^RQ^{1/2}u^2dr=\int_{r_0}^RJ\,dr+O(\sqrt R)$ grows like $R$ at least. As $Q$ is bounded, $u$ is not square integrable.
+
+(3) The eigenstate has finite means of all powers of $r$ (Theorems~\ref{thm:levels} and~\ref{thm:smoothspace}). The step with $v_\lambda$ in the proof of Theorem~\ref{thm:levels}, now for $W$, gives $2|E|\int u_E^2dr=\int(-2W-rW')\,u_E^2\,dr$. Here $-2W-rW'\le\frac1r+\frac C{r^3}$. For $r\ge R=\frac3{4|E|}$ and small $\delta$ this is at most $\frac32|E|$. So
+$\frac12|E|\int u_E^2dr\le\int_0^R(-2W-rW')u_E^2dr$. By (1) this is at most $C+C\int_{r_0}^Rr^{-1/2}dr\le C|E|^{-1/2}$.
+\end{proof}
+
+For the point nucleus the integral in (3) is known: it is $n^3$ times a number that converges for $n\to\infty$, and for $\ell=0$ it is $n^3/4$ \chk.
+
+\begin{theorem}[The eigenstates]\label{thm:eigenstates}
+Consider $H$, $L_iL_i$ and $L_3$ on $\Vpt$.
+\begin{enumerate}
+\item Their joint eigenstates are, up to factors, the functionals $\omega_{\ell m}(E;\cdot)$ with $\ell\ge0$, $|m|\le\ell$, and with $E=E_n$, $n>\ell$, or $E\ge0$. The values are $E$, $\ell(\ell+1)$ and $m$.
+\item They are complete: there are measures $\sigma_\ell$ on $(0,\infty)$ such that for all $v\in\Vpt$
+  \[
+  \|v\|^2=\sum_{n,\ell,m}|\langle\psi_{n\ell m}|v\rangle|^2+\sum_{\ell,m}\int_{(0,\infty)}|\omega_{\ell m}(E;v)|^2\,\sigma_\ell(dE) ,
+  \]
+  where $\psi_{n\ell m}$ are the normalized bound states.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) \emph{These are eigenstates.} For $E=E_n$ the functional is a multiple of $\langle\psi_{n\ell m}|\,\cdot\,\rangle$. For $E\ge0$ Lemma~\ref{lem:threshold}(1) bounds it by $\|(1+r)v\|$, so it is continuous. Integration by parts gives $\omega_{\ell m}(E;Hv)=E\,\omega_{\ell m}(E;v)$. The term at large $r$ vanishes, and so does the term at the nucleus, because both functions are $r^\ell$ times functions
+that are smooth up to $r=0$.
+
+\emph{There are no others.} Let $F$ be a joint eigenstate. The sum of the partial waves of $v$ converges to $v$ in $\Vpt$, because their projectors commute with $N$. So $F$ is not zero on the partial waves of some $\ell,m$. This fixes the values of $L_iL_i$ and $L_3$, and $F$ is zero on all other partial waves. So $F$ is a continuous functional on the space $V_\ell$ of the functions $f$
+of $r$ for which $f\,Y_{\ell m}\in\Vpt$, and $F(H_\ell f)=EF(f)$ with the radial Hamiltonian $H_\ell$.
+
+On functions $f$ with compact support in $(0,\infty)$, $F$ is a distribution that solves the radial equation. So there it is the integral $\int(\alpha\varphi+\beta\chi)f\,r^2dr$, where $\varphi=\varphi_{E\ell}$ and $\chi=r^{-\ell-1}+\dots$ is a second solution. $F$ is bounded by semi-norms $\|r^jH^kv\|$. So on functions of a fixed shape around $r=R$ it grows at most
+like a power of $R$. If $E<0$, $\alpha\varphi+\beta\chi$ then does not grow exponentially, so it decreases exponentially. If $E\ge0$, it is at most of the size $r^{-3/4}$ by Lemma~\ref{lem:threshold}(1). In both cases the integral is defined on all of $V_\ell$ and is continuous, since $\chi f\,r^2$ is integrable at $r=0$. Let $G(f)$ be $F(f)$ minus this integral.
+
+$G$ is continuous and vanishes on the functions with compact support in $(0,\infty)$. So it vanishes on all flat functions of $V_\ell$, since these are limits of the former. By Theorems~\ref{thm:every} and~\ref{thm:half}(2) the map $f\mapsto(c_0,c_2,c_4,\dots)$ takes $V_\ell$ onto the space of all sequences, and its kernel are the flat functions, because then the odd $c_n$ vanish too. It is
+continuous: $c_0(f)=\lim r^{-\ell}f(r)$ is a limit of continuous functionals, so it is continuous by the theorem of Banach and Steinhaus, and $c_{2j}(f)$ is a combination of $c_0(H_\ell^if)$, $i\le j$. By the open mapping theorem $G$ is a continuous functional of the sequence. So it depends on finitely many terms only: $G=\sum_{j\le M}g_jc_{2j}$.
+
+Now insert $F$ in $F((H_\ell-E)f)=0$. Integration by parts leaves a term at the nucleus \chk,
+\[
+\tfrac12(2\ell+1)\,\beta\,c_0(f)+G\big((H_\ell-E)f\big)=0 .
+\]
+If $G\ne0$, let $g_M\ne0$. By \eqref{eq:T} $c_{2M}(H_\ell f)$ is $-(M+1)(2\ell+2M+3)\,c_{2M+2}(f)$ plus a combination of the lower even coefficients. So $c_{2M+2}(f)$ would be a combination of lower ones for all $f$, while it can be chosen freely. Hence $G=0$, and then $\beta=0$. So $F$ is a multiple of $\omega_{\ell m}(E;\cdot)$. If $E<0$, $\varphi$ decreases exponentially, so it is
+an eigenfunction, and $E=E_n$ with $n>\ell$ by Theorem~\ref{thm:levels}.
+
+(2) The three observables are essentially self-adjoint on $\Vpt$ and commute (Theorem~\ref{thm:evolution}(3), Proposition~\ref{prop:generators}). $\tr N^{-4}$ is finite and $N\in\Alg$, so \cite[Thm.~4]{QM2} gives a complete family of joint eigenstates in the dual of $\Vpt$. Its proof uses only one such $N$, not the number of the defining observables. By (1) there is one eigenstate for each set of values. So no further label is
+needed, and the family consists of multiples of the $\omega_{\ell m}(E;\cdot)$. We put the factors into the measures. $E=0$ has the measure $0$, because it is not an eigenvalue of $H$.
+\end{proof}
+
+\paragraph{Meaning.} The scattering states of the textbooks are not preparations. They are the amplitudes with which a preparation has a given energy above zero and a given angular momentum. For a state of $\Vpt$ this amplitude has a definite value at every energy and not only on the average over an interval. Energy and angular momentum are a complete set
+of commuting observables. Nothing has to be said about the nucleus: the solution $\chi$ that is singular there is excluded because $\Vpt$ contains states with $c_0\ne0$. On $V_0$ it would not be excluded. There would be a second eigenstate for every $\ell,m$ and $E\ge0$, and eigenstates
+for every negative energy.
+
+\section{Which tests act on the ensembles}\label{sec:tests}
+
+A test selects a part of an ensemble. With a projector $T$, the electrons that pass are described by $T\rho T$, divided by its trace. The note \cite{QM3op3} leaves open which tests take ensembles over a space $V$ to ensembles over $V$. For the energy we can answer this.
+
+\begin{proposition}[Filters]\label{prop:filter}
+Let $g$ be a smooth function on $\R$ that is constant above some energy. Then $g(H)$ maps $\Vpt$ and $\mathfrak S_1$ to themselves continuously. The projectors on a single bound state, on a level, and on all energies below some $E<0$ map $\Vpt$ to itself.
+\end{proposition}
+
+\begin{proof}
+The spectrum of $H$ is bounded below, so we may change $g$ below it and subtract the constant. Let therefore $g$ have compact support. Then $g(H)v=\int\hat g(t)\,U(t)v\,dt$, where $\hat g$ decreases faster than any power. By Theorem~\ref{thm:evolution}(1) and Proposition~\ref{prop:size} the semi-norms of $U(t)v$ grow at most like a power of $t$, so the integral converges in $\Vpt$ and in $\mathfrak S_1$. The projectors
+have finite rank, and the bound states are in $\Vpt$.
+\end{proof}
+
+Now let the edge be sharp, at an energy $E_c\ge0$. For $E_c=0$ this is the question whether the electron is bound. Again we treat the point nucleus and the nucleus of finite size together: $K$ is $H$ or $H_\varepsilon$.
+
+\begin{theorem}[Is the electron bound?]\label{thm:bound}
+Let $K$ be $H$ or $H_\varepsilon$, let $T$ be the projector on the energies $K<E_c$ with some $E_c\ge0$, and let $v\in\mathfrak S_1$. If $\omega_{\ell m}(E_c;v)\ne0$ for some $\ell,m$, then the mean of $r^2$ is infinite both in $Tv$ and in $(1-T)v$.
+\end{theorem}
+
+\begin{proof}
+Call $E$ \emph{admitted} for $\ell$ if $E\ge0$ or $E<0$ is an eigenvalue of $K$ for this $\ell$. There are infinitely many such eigenvalues, and they converge to $0$: on functions of the form $r^\ell Y\,h(r/R)$ with $h$ fixed the mean of $K$ is negative for all large $R$.
+
+\emph{Step 1: $\omega_{\ell m}(E;v)$ is continuous in $E$ on the admitted energies, for every $v\in\mathfrak S_1$.} Let $E\to E_*\ge0$. For $E\ge0$ Lemma~\ref{lem:threshold}(1) gives an integrable bound, $r^{1/4}\,|rf|=r^{-3/4}\,|r^2f|$ with the partial wave $f$ of $v$, because $r^{-3/4}$ and $r^2f$ are square integrable for $r\ge r_0$. If $E<0$ are eigenvalues that
+converge to $0$, the same bound holds for $r\le R=\frac3{4|E|}$. The rest is at most
+\[
+\Big(\int_0^\infty u_E^2dr\Big)^{1/2}\frac{\|rv\|}R\le C\,|E|^{-3/4}\,|E|\,\|rv\|\to0 .
+\]
+\emph{Step 2: $\omega_{\ell m}(E;g(K)v)=g(E)\,\omega_{\ell m}(E;v)$ for admitted $E$, $v\in\mathfrak S_1$ and smooth $g$ with compact support.} For $v$ in $\Vpt$, or in $\Sch(\R^3)$ if $K=H_\varepsilon$, we have $\omega_{\ell m}(E;Kv)=E\,\omega_{\ell m}(E;v)$ as in Theorem~\ref{thm:eigenstates}. The orbits are differentiable, so $\omega_{\ell m}(E;U(t)v)=e^{-\imath Et}\omega_{\ell m}(E;v)$ with the evolution $U(t)$
+of $K$. These $v$ are dense in $\mathfrak S_1$ (proof of Theorem~\ref{thm:ehrenfest}, Lemma~\ref{lem:Sk}), and the bound of Proposition~\ref{prop:size} holds for $H_\varepsilon$ by the same proof. So this holds for all $v\in\mathfrak S_1$. Multiply by $\hat g(t)$ and integrate.
+
+\emph{Step 3.} The mean of $K$ is finite in $w=Tv$ and in $v-w$. Suppose that the mean of $r^2$ is finite in one of them. Then it is finite in both, and $w$ and $v-w$ are in $\mathfrak S_1$. If $g$ vanishes below $E_c$, $g(K)w=0$. By Step 2 $\omega_{\ell m}(E;w)=0$ for $E>E_c$, and by Step 1 also for $E=E_c$. If $g$ vanishes above $E_c$, $g(K)(v-w)=0$. So
+$\omega_{\ell m}(E;v-w)=0$ for all admitted $E<E_c$, and by Step 1 also for $E=E_c$. For $E_c=0$ this uses the levels. The sum is $\omega_{\ell m}(E_c;v)=0$.
+\end{proof}
+
+$\omega_{\ell m}(E_c;\cdot)$ is not zero on $\Vpt$ or on $\Sch(\R^3)$. So the test ``is the electron bound?'' acts on none of the spaces $\Vpt$, $\Sch(\R^3)$ with $H_\varepsilon$, $V_2$ and $\mathfrak S_1$. If one component $v_i$ of an ensemble $\rho=\sum_ip_i\rho_{v_i}$ has an amplitude at $E=0$, the mean of $r^2$ in $T\rho T$ is infinite. The \emph{probability} $\tr(T\rho)$ that the
+electron is bound is nevertheless a statistical quantity, since $T$ is bounded.
+
+\begin{example}[Sudden change of the charge]\label{ex:tritium}
+When a tritium nucleus decays, its charge changes from $1$ to $2$ in a short time. Leave out the recoil and the emitted electron. Then the atomic electron starts in the ground state of charge $1$ and evolves with the Hamiltonian of charge $2$. In the units of the new atom the starting state is $v=(\lambda^3/\pi)^{1/2}e^{-\lambda r}$ with $\lambda=\frac12$. For general $\lambda>0$ and $\ell=0$ \chk
+\begin{equation}\label{eq:overlap}
+\int_0^\infty\varphi_{E_n0}\,e^{-\lambda r}r^2dr=\frac{2(\lambda-1)\,(\lambda-\frac1n)^{n-2}}{(\lambda+\frac1n)^{n+2}}\ \xrightarrow{\,n\to\infty\,}\ \frac{2(\lambda-1)}{\lambda^4}\,e^{-2/\lambda}=\int_0^\infty\varphi_{00}\,e^{-\lambda r}r^2dr
+\end{equation}
+(for $n=1$ the middle expression is $2/(\lambda+1)^3$, and for $n=2$ the power in the numerator is $1$). This is not zero for $\lambda\ne1$. So the electrons that stay bound have an infinite mean square distance, although it was finite before the decay and is finite at every later time for all electrons together. For $\lambda=\frac12$ the electron stays bound with the probability $0.974$. If only the levels up to
+$n=20$, $40$, $80$ are kept, the mean of $r^2$ in the bound part, times this probability, is $23$, $34$, $56$ \chk. It grows like the first power of $n$.
+\end{example}
+
+\paragraph{Meaning.} The probability of level $n$ falls off as $n^{-3}$, and an atom in this level has a mean square radius of the order $n^4a^2$. The sum diverges. In the whole ensemble the electrons with energies just above zero compensate this. The two parts belong together, and the sharp cut at $E=0$ separates them. It is a cut in the wrong place for a real apparatus as well: a measurement of the
+energy that takes the time $t$ does not distinguish energies closer than about $\hbar/t$. Such a measurement is a filter with a smooth edge, and by Proposition~\ref{prop:filter} it acts on the ensembles.
+
+\begin{proposition}[States made of bound states]\label{prop:rapid}
+Let $v\in\Vpt$ be in the closed span $\Hil_{\mathrm b}$ of the bound states. Then for each $\ell,m$ and every $k$, $n^k\,\langle\psi_{n\ell m}|v\rangle$ is bounded in $n$. If $v$ has only finitely many values of $\ell$, then $v\in\Vb$.
+\end{proposition}
+
+\begin{proof}
+Let $u_E^{(k)}$ be the $k$-th derivative of $u_E$ with respect to $E$. It solves $u^{(k)\prime\prime}+Qu^{(k)}=-2k\,u^{(k-1)}$, and its value and slope at $r_0$ are bounded. By variation of constants with two solutions as in Lemma~\ref{lem:threshold}(1), $|u_E^{(k)}(r)|\le C_kr^{M_k}$ for $0\le E\le E'$, and for $-\delta\le E<0$ if $r\le\frac3{4|E|}$. Hence for $v\in\Vpt$ $\omega_{\ell m}(E;v)$ has
+continuous derivatives $\omega^{(k)}(E)$ of all orders for $E\ge0$, one-sided at $E=0$. For $E=E_n$ and $r\le R_n=\frac3{4|E_n|}$ all energies between $E_n$ and $0$ are in the range of the bound. So Taylor's formula can be used there, and
+\[
+\omega_{\ell m}(E_n;v)=\sum_{k<M}\frac{\omega^{(k)}(0)}{k!}E_n^k+O(|E_n|^M)\qquad\text{for every }M ,
+\]
+because the parts of the integrals with $r>R_n$ are smaller than any power of $1/R_n$. If $v\in\Hil_{\mathrm b}$, then $\omega_{\ell m}(E;v)=0$ for $E>0$ by Step~2 of the last proof, so all $\omega^{(k)}(0)$ are zero. Hence $\omega_{\ell m}(E_n;v)$ decreases faster than any power of $n$. $\langle\psi_{n\ell m}|v\rangle$ is this number divided by $(\int u_{E_n}^2dr)^{1/2}$, which is bounded below by a positive number.
+\end{proof}
+
+This answers the second open question of Chapter~\ref{ch:space} for each angular momentum. For infinitely many $\ell$ it stays open, because the constants depend on $\ell$.
+
+\section{What is settled and what is not}\label{sec:psettled}
+
+\paragraph{Settled, subject to review.}
+\begin{enumerate}
+\item Energy, angular momentum and the Runge--Lenz vector act on $\Vpt$. Position and momentum are observables on it that do not act. The known levels and their multiplicity follow.
+\item The joint eigenstates of energy and angular momentum on $\Vpt$ are the bound states and the scattering states.
+\item Filters for the energy with a smooth edge act on the ensembles. A sharp edge at zero or at a positive energy does not, for any of the spaces that contain unbound states.
+\end{enumerate}
+
+\paragraph{New or known.} Theorem~\ref{thm:levels} is Pauli's, and that the $A_i$ commute with $H$ is known, as cited. The scattering states are in all textbooks. That the amplitudes are smooth at $E=0$ for an attractive Coulomb potential is related to results on its resolvent at low energies \cite{Sussman}. We have not found the following in the literature: that the $A_i$ act on
+$\Vpt$, with the proof from \eqref{eq:Apsi0}; the list of all eigenstates in the dual of $\Vpt$; and Theorem~\ref{thm:bound}. We have not made an exhaustive search.
+
+\paragraph{For the questions in Section~\ref{sec:open}.} \emph{Position and momentum (question 4).} There are three grades: observables that act, observables that have means on all ensembles, and quantities such as $P^6$ that have neither. Position and momentum have the second grade, and the conserved quantities the first. \emph{The ionized atom (question 5).} One can restrict the
+space to the bound states. But this is not the same as taking all preparations of the atom and discarding the ionized ones: what remains is in general not an ensemble over $\Vb$, nor over any of the other spaces.
+
+\paragraph{Open.}
+\begin{enumerate}
+\item \emph{The transformations generated by $A_i$.} $A_i$ is essentially self-adjoint, so it generates a unitary group. Does this group map $\Vpt$ to itself?
+\item \emph{All angular momenta together.} Is $\Vpt\cap\Hil_{\mathrm b}=\Vb$? Proposition~\ref{prop:rapid} gives this for finitely many $\ell$.
+\item \emph{Other tests.} A sharp test for the position, such as ``is the electron closer than $R$?'', does not act, because it makes a jump (Proposition~\ref{prop:act}). Which measurements act in general?
+\item \emph{An observable that connects the levels.} The $A_i$ act on $\Vb$, but they commute with $H$. So they do not answer the question at the end of Chapter~\ref{ch:other}.
+\end{enumerate}
+Formulas marked \chk{} were verified with the script \texttt{hydrogen/check-05.py}.

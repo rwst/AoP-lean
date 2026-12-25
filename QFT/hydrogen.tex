@@ -63,6 +63,8 @@ state, and the energy fixes half of the shape of every state at the nucleus. Cha
 means of all powers of the energy and the distance form a quantum vector space, that its ensembles have finite entropy,
 and that the time evolution keeps it. Chapter~4 gives up one of the two assumptions at a time. In both cases one space serves all
 charges and also the atom in external fields. It also gives the limit from a small nucleus to a point.
+Chapter~5 treats what can be measured on these states: the Runge--Lenz vector, from which the levels follow, the bound and the scattering states as eigenstates, and tests. The sharp question whether the electron is bound
+leads out of all spaces that contain unbound states.
 \end{abstract}
 
 \tableofcontents
@@ -76,7 +78,7 @@ charges and also the atom in external fields. It also gives the limit from a sma
 2 & The point nucleus: which observables cannot act, and the shape of every state at the nucleus & 24 Dec 2026 & reviewed & in part\\
 3 & All powers of energy and distance: the space, its ensembles, their entropy and time evolution & 24 Dec 2026 & reviewed & in part\\
 4 & The other spaces: a nucleus of finite size, finitely many powers, external fields & 24 Dec 2026 & reviewed & no\\
-5 & Observables, symmetries and eigenstates & & planned & 
+5 & Observables, symmetries and eigenstates & 25 Dec 2026 & draft & no
 \end{tabular}
 \end{center}
 The states are: planned, draft, reviewed. A reviewed chapter is changed only by corrections, which are dated; new results go into new chapters. A chapter cites
@@ -95,6 +97,7 @@ coefficients. It is in \texttt{hydrogen/formalization-log.tex}, with the list of
 \include{hydrogen/02-nucleus}
 \include{hydrogen/03-space}
 \include{hydrogen/04-other}
+\include{hydrogen/05-observables}
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\small
@@ -108,18 +111,23 @@ coefficients. It is in \texttt{hydrogen/formalization-log.tex}, with the list of
 \bibitem{FHHS} S.~Fournais, M.~Hoffmann-Ostenhof, T.~Hoffmann-Ostenhof and T.~{\O}stergaard S{\o}rensen, \emph{Analytic structure of many-body Coulombic wave functions}, Commun. Math. Phys. \textbf{289} (2009) 291--310, arXiv:0806.1004.
 \bibitem{FLLS} S.~Fournais, J.~Lampart, M.~Lewin and T.~{\O}stergaard S{\o}rensen, \emph{Coulomb potentials and Taylor expansions in time-dependent density functional theory}, arXiv:1603.02219 (2016).
 \bibitem{FrieseckeKoppen} G.~Friesecke and M.~Koppen, \emph{On the Ehrenfest theorem of quantum mechanics}, arXiv:0907.1877 (2009).
+\bibitem{HigsonSubag} N.~Higson and E.~Subag, \emph{Families of symmetries and the hydrogen atom}, arXiv:1908.01905 (2019; version 4, 2022).
 \bibitem{Huang} M.-J.~Huang, \emph{Commutators and invariant domains for Schr\"odinger propagators}, Pacific J. Math. \textbf{175} (1996) 83--91.
 \bibitem{Hunziker} W.~Hunziker, \emph{On the space-time behavior of Schr\"odinger wavefunctions}, J. Math. Phys. \textbf{7} (1966) 300--304.
 \bibitem{Kato1951} T.~Kato, \emph{Fundamental properties of Hamiltonian operators of Schr\"odinger type}, Trans. Amer. Math. Soc. \textbf{70} (1951) 195--211.
 \bibitem{Ozawa} T.~Ozawa, \emph{Invariant subspaces for the Schr\"odinger evolution group}, Ann. Inst. Henri Poincar\'e A \textbf{54} (1991) 43--57.
+\bibitem{Pauli} W.~Pauli, \emph{\"Uber das Wasserstoffspektrum vom Standpunkt der neuen Quantenmechanik}, Z. Phys. \textbf{36} (1926) 336--363.
+\bibitem{QM2} R.~Stephan, \emph{The spectral theorem on Fr\'echet spaces}, note on the open problem \lbl{rp-qm-spectralTheoremFrechet}, \texttt{book-problems/QM2.tex} in this repository (2026).
 \bibitem{QM3} R.~Stephan, \emph{Ensembles for Schwartz spaces}, note on the open problem \lbl{rp-qm-ensemblesSchwartz}, \texttt{book-problems/QM3/QM3.tex} in this repository (2026).
 \bibitem{QM3op1} R.~Stephan, \emph{Ensembles for quantum vector spaces}, note on the first open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op1.tex} in this repository (2026).
+\bibitem{QM3op2} R.~Stephan, \emph{Statistical quantities and observables}, note on the second open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op2.tex} in this repository (2026).
 \bibitem{QM3op3} R.~Stephan, \emph{The ensemble space of a quantum vector space}, note on the third open item of \cite{QM3}, \texttt{book-problems/QM3/QM3-op3.tex} in this repository (2026).
 \bibitem{RadinSimon} C.~Radin and B.~Simon, \emph{Invariant domains for the time-dependent Schr\"odinger equation}, J. Differential Equations \textbf{29} (1978) 289--296.
 \bibitem{ReedSimonI} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics I: Functional Analysis}, Academic Press, New York (1980).
 \bibitem{ReedSimonII} M.~Reed and B.~Simon, \emph{Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness}, Academic Press, New York (1975).
 \bibitem{Roberts} J.~E.~Roberts, \emph{Rigged Hilbert spaces in quantum mechanics}, Commun. Math. Phys. \textbf{3} (1966) 98--119.
 \bibitem{Strickler} S.~J.~Strickler, \emph{Electronic partition function paradox}, J. Chem. Educ. \textbf{43} (1966) 364.
+\bibitem{Sussman} E.~Sussman, \emph{Hydrogen-like Schr\"odinger operators at low energies}, arXiv:2204.08355 (2022; version 4, 2025).
 \bibitem{Yajima} K.~Yajima, \emph{Existence and regularity of propagators for multi-particle Schr\"odinger equations in external fields}, arXiv:1508.05724 (2015).
 \end{thebibliography}
 
