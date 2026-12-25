@@ -1,0 +1,243 @@
+% (C) 2026 Ralf Stephan, in collaboration with Claude Code.
+% Released under CC0 1.0 Universal (public-domain dedication).
+% See https://creativecommons.org/publicdomain/zero/1.0/
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% Lean names and paths: verbatim, breakable at . _ /
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{B}{>{\raggedright\arraybackslash}p{0.34\textwidth}}
+\emergencystretch=6em
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\Vpt}{V_{\mathrm{pt}}}
+\DeclareMathOperator{\tr}{tr}
+
+\title{Lean formalization of ``The hydrogen atom as an ensemble space'':\\ log}
+\author{}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+This log records which statements of the document \emph{The hydrogen atom as an ensemble space} (\lean{QFT/hydrogen.tex}) were
+checked in Lean, where the formal version differs from the text, and what the formalization says about the text. The numbers are
+those of the document on the date above, with Chapters~1 to~4.
+
+\paragraph{In brief.}
+\begin{itemize}
+\item \emph{Chapter~2.} The conditions at the nucleus are in Lean as statements on the Taylor coefficients of one partial wave, and for
+  functions of $r$. The analysis that leads from a state on $\R^3$ to these coefficients, and back, is not.
+\item \emph{Chapter~3.} The space, its ensembles, their entropy and their time evolution are in Lean as consequences of named
+  assumptions. That the atom satisfies the assumptions is not in Lean: it rests on the proofs in the document and on Hunziker's
+  theorem.
+\item \emph{Chapter~4} is not formalized.
+\item \emph{The Hamiltonian of the atom} as an operator on $L^2(\R^3)$ is not in Lean.
+\item No error was found in the statements that were formalized. Theorem~2.17 has a shorter proof and holds more generally on the
+  coefficients (Section~\ref{sec:says}).
+\end{itemize}
+
+\section*{Setup}
+
+\begin{itemize}
+\item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit \texttt{a1fe45e} of the fork
+  \texttt{rwst/physlib}); TauCeti (commit \texttt{c1cbf6a}).
+\item Build, in the project root: \texttt{lake build} with the modules \lean{SchwartzEnsembles.Hydrogen.RadialSeries},
+  \lean{SchwartzEnsembles.Hydrogen.Confined} and \lean{SchwartzEnsembles.QuantumVectorSpace.WeightPropagation}.
+\item All declarations named below were checked for the axioms they use. These are only \lean{propext}, \lean{Classical.choice} and
+  \lean{Quot.sound}, so there is no \lean{sorry}.
+\end{itemize}
+
+\paragraph{Files.} In \lean{SchwartzEnsembles/}. The namespace is \lean{QuantumEnsembles.Hydrogen} for the files in \lean{Hydrogen/} and
+\lean{QuantumEnsembles} for the others.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{Hydrogen/Tower} & Eq.~(2.4) on the coefficients, Definition~2.5, Theorem~2.6 \\
+\lean{Hydrogen/TowerFlat} & Corollary~2.10, Theorem~2.13, Proposition~2.14 and Theorem~2.17, on the coefficients \\
+\lean{Hydrogen/RadialSeries} & Eq.~(2.4) and Step~3 of Theorem~2.9 for functions of $r$; the results of \lean{TowerFlat} for them \\
+\lean{Hydrogen/Confined} & Chapter~3 from named assumptions \\
+\lean{QuantumVectorSpace/FormComparison} & if $N_0\le N$, the values of $N$ are at least those of $N_0$ \\
+\lean{QuantumVectorSpace/WeightPropagation} & Proposition~3.12 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The definitions of a quantum vector space, of its ensembles and of their entropy, and the general theorems on them, are those of the
+formalization of the notes QM3-op1 and QM3-op3 (\lean{book-problems/QM3/formalization-log.tex}).
+
+\section{Chapter 2: the conditions at the nucleus}
+
+\paragraph{The model.} A partial wave is $r^\ell\,Y\,(c_0+c_1r+c_2r^2+\dots)$. In \lean{Tower} and \lean{TowerFlat} it is the sequence
+$c_0,c_1,\dots$, with values in any real vector space. For wave functions this is $\mathbb C$. The nucleus has any real charge $Z$, and
+there may be a radial field $W(r)$, given by the coefficients of $W/E_h$. In the document mostly $Z=1$ and $W=0$. Condition $k+1$ of
+the document is \lean{condition}~$a$~$\ell$~$Z$~$W$~$k$: Lean counts from $0$. The sequences that satisfy all conditions are
+\lean{admissible}~$a$~$\ell$~$Z$~$W$.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Document & Lean \\
+\midrule
+Eq.~(2.4): $T$, $\tau$ & \lean{energyMap}, \lean{cuspForm}; derived for functions of $r$, \lean{taylorCoeff_radialHamiltonian},
+  \lean{cuspForm_taylorCoeff} \\
+Definition~2.5 & \lean{condition}, \lean{admissible}; condition~1, \lean{condition_zero_eq_zero_iff} \\
+Theorem~2.6(1), Eq.~(2.5) & \lean{condition_eq_sum}, \lean{conditionCoeff_pos}, for every $Z$ \\
+Theorem~2.6(2) & \lean{existsUnique_admissible}, for the coefficients \\
+the formula for $c_3$ & \lean{condition_one_eq_zero_iff} \\
+Theorem~2.6(3) & \lean{exists_sum_regularSeries}, \lean{exists_sum_levels}, for the regular solutions \\
+Theorem~2.9, Step~3 & \lean{HasAllPowers.mem_admissible} \\
+Corollary~2.10 & \lean{eq_zero_of_smooth}; for functions of $r$, \lean{HasAllPowers.taylorCoeff_eq_zero_of_smooth} \\
+Theorem~2.13, (a)$\Rightarrow$(b) & \lean{mul_groundState_mem_admissible_iff}; for functions of $r$,
+  \lean{HasAllPowers.of_mul_groundState} \\
+Proposition~2.14, the first condition that fails & \lean{condition_mul_groundState} \\
+Theorem~2.17(a) & \lean{eq_zero_of_charge_ne}; for functions of $r$, \lean{HasAllPowers.taylorCoeff_eq_zero_of_charge_ne} \\
+Theorem~2.17(b) & \lean{eq_zero_of_field_ne}; for functions of $r$, \lean{HasAllPowers.taylorCoeff_eq_zero_of_field_ne} \\
+the ground state satisfies all conditions & \lean{groundState_mem_admissible}, \lean{hasAllPowers_groundState} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Differences from the document}
+\begin{itemize}
+\item \emph{Theorem~2.6(2).} Lean proves that for all $c_0,c_2,\dots$ there is exactly one sequence that satisfies the conditions. That
+  a smooth function has this Taylor series (Borel's lemma) is not proved.
+\item \emph{Theorem~2.6(3)} is proved for the solutions of $Hv=Ev$ that are regular at the nucleus (\lean{regularSeries}), at any $J+1$
+  different energies. That at the energies of the levels they are the bound states, so that they are square integrable, is not proved.
+\item \emph{Theorem~2.9.} \lean{HasAllPowers} says that all powers of $H$ act on $r^\ell q(r)$, and that each result is $r^\ell$ times a function that
+  is smooth on $[0,\infty)$. Steps~1 and~2 of the proof show this for the partial waves of a state. They are not in Lean.
+\item \emph{Corollary~2.10, Theorems~2.13 and~2.17.} The document concludes that the state, or $g-g(0)$, is flat. Lean concludes that all
+  Taylor coefficients are zero. For a function $g$ that is smooth near the nucleus this is the same. For a state it is
+  Lemma~2.12, which is not in Lean. That only $c_0,c_2,\dots$ occur in a partial wave of a smooth function is an assumption in Lean.
+\item \emph{The proofs of Theorems~2.13 and~2.17(b)} are those of Section~\ref{sec:says}.
+\end{itemize}
+
+\section{Chapter 3: the space, the ensembles, the evolution}
+
+\paragraph{The assumptions.} They are collected in two structures. For the atom they are supplied as follows.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}LL@{}}
+\toprule
+Assumption & For the atom \\
+\midrule
+\multicolumn{2}{@{}l}{\lean{IsConfined}, for the space} \\
+$N$ is closed and symmetric and has a basis of eigenstates & Section~3.3; the discrete values follow from Lemma~3.3 \\
+$N_0\le N$ on $V$, with an oscillator $N_0$ in three dimensions & Lemma~3.3 \\
+the observables are symmetric and continuous on $V$ & Proposition~3.2 and Theorem~3.4 \\
+$N$ is a polynomial in the observables & $N=H/E_h+\sum_i\tilde X_i^2/a^2+2$ \\
+\midrule
+\multicolumn{2}{@{}l}{\lean{IsConfinedEvolution}, for the evolution} \\
+$U(t)$ maps $V$ to $V$, and its derivative at $t=0$ on $V$ is $-\frac{\imath}{\hbar}H$ in the norm of $\Hil$ & Hunziker's theorem;
+  $\Vpt$ is in the domain of $H$ \\
+$\|N^kU(t)v\|\le f_k(t)\,\|B_kv\|$ with a continuous function $f_k$ and a polynomial $B_k$ in the observables & Hunziker's theorem, in the
+  form of Theorem~3.13(1), and Theorem~3.4 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+In Lean $V$ is by definition the space of the states on which all powers of $N$ are defined (\lean{powerSpace}~$N$). That this is $\Vpt$ is Theorem~3.4. The assumptions of
+\lean{IsConfined} can be satisfied: an oscillator does so (\lean{isConfined_oscillator}). For \lean{IsConfinedEvolution} no example is in Lean.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Document & Lean \\
+\midrule
+Theorem~3.5(1) & \lean{IsConfined.isStateSpace}; the last sentence, \lean{IsStateSpace.mem_range_iff} \\
+Theorem~3.7(1) & \lean{toReal_entropy_le_of_energy_le}, from the mean of $N_0$ \\
+Theorem~3.7(2) & \lean{IsConfined.summable_inv_pow}, \lean{IsConfined.not_summable_inv_pow}, \lean{IsConfined.partitionFn_le} \\
+the comparison of the values of $N_0$ and $N$ & \lean{FormLE.exists_injective}, \lean{FormLE.ncard_le}, \lean{FormLE.tsum_le} \\
+Theorem~3.7(3) & \lean{IsConfined.isEnsemble_iff}, \lean{IsConfined.exists_antitone_weight_le} \\
+Corollary~3.8 & \lean{IsConfined.ensembleSpace}, \lean{IsConfined.continuous_entropy} \\
+Proposition~3.10 & \lean{exists_entropy_eq_top_of_bounded} \\
+Proposition~3.12 & \lean{sqrt_weightMean_le}; for pure states, \lean{enorm_apply_le}; the mean energy is constant,
+  \lean{meanSq_groupEquiv} \\
+Theorem~3.13(1), from $k=0$ to all $k$ & \lean{apply_pow_le} \\
+Theorem~3.13(2) & \lean{IsConfinedEvolution.hasDerivAt_orbit} \\
+Theorem~3.13(3) & \lean{IsConfinedEvolution.isSelfAdjoint}, \lean{IsConfinedEvolution.unique} \\
+Theorem~3.13(4) & \lean{IsConfinedEvolution.continuous_act}, \lean{IsConfinedEvolution.act_mix},
+  \lean{IsConfinedEvolution.entropy_act} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Differences from the document}
+\begin{itemize}
+\item \emph{Theorem~3.7(1).} Lean starts from a bound $M$ on the mean of $N_0$. That $M=E[H|\rho]/E_h+E[r^2|\rho]/a^2+1$ is such a bound is
+  Lemma~2.1(4). It holds for all density operators, and for any number of degrees of freedom.
+\item \emph{Theorem~3.7(2).} The document uses the min-max principle. Lean compares the dimensions of the spaces of the states with
+  $N\le E$ and $N_0\le E$, and obtains from Hall's theorem a one-to-one map from the eigenstates of $N$ to those of $N_0$ that does not raise the
+  value. That the trace is infinite for $p\le3$ has the upper oscillator of Lemma~3.3 as a further assumption.
+\item \emph{Proposition~3.10} is proved for every closed symmetric operator with infinitely many orthonormal eigenstates whose energies are bounded, and on
+  which all powers are defined on a dense space. Lean shows that the mean of $N_0$ is infinite. As the mean of $P^2$ is finite, that of $r^2$ is infinite.
+\item \emph{Proposition~3.12.} In place of $r^2/(1+\delta r^2)$ Lean has a sequence of bounded operators $G_n$, and the mean of $r^2$ is the supremum
+  of the means of $G_n^\dagger G_n$. The bound on $\frac{d}{dt}\|G_nv_t\|$ by the energy, which for the atom comes from $P^2\le4m(H+E_h)$, is an assumption. The
+  result holds for all density operators, with the value $\infty$ allowed on both sides.
+\end{itemize}
+
+\section{What is not formalized}\label{sec:not}
+
+\begin{itemize}
+\item \emph{Chapter~2}: Lemma~2.1; the theorem on position or momentum next to the energy (Theorem~2.2) and Propositions~2.3 and~2.4; which power of the energy sees which condition
+  (Theorem~2.7 and Example~2.8), and so the powers in Propositions~2.14 and~2.16; the partial waves on $\R^3$ and Steps~1 and~2 of Theorem~2.9; Lemmas~2.11 and~2.12;
+  (b)$\Rightarrow$(c) in Theorem~2.13; Corollary~2.15 as a statement on spaces.
+\item \emph{Chapter~3}: Lemmas~3.1 and~3.3, Proposition~3.2 and Theorem~3.4, which supply the assumptions; Hunziker's bounds; the infinite Lie algebra (Theorem~3.5(2)); Propositions~3.6, 3.11
+  and~3.14; the examples in~3.9; Ehrenfest's equations (Theorem~3.15).
+\item \emph{Chapter~4}: all of it. Theorem~3.7(1) in Lean covers the bound on the entropy in Theorem~4.7(3), because it holds for all density operators.
+\end{itemize}
+
+\section{What the formalization says about the document}\label{sec:says}
+
+No error was found in Chapters~2 and~3, and no assumption was needed that is not in the text. The following is new. The chapters have not been changed.
+
+\paragraph{The two lowest coefficients decide.} Let $c$ start at an even position: $c_n=0$ for $n<2p$ and $c_{2p}\ne0$. Let the charge be $Z$, and let there be any radial
+field. Each step with $T$ moves the start down by two positions. The two lowest coefficients then depend only on the two lowest ones before, and the field does not
+enter. After $p$ steps they are at the positions $0$ and $1$. So condition $p+1$ is (\lean{StartsWith.condition_eq_zero_iff})
+\begin{equation}\label{eq:theta}
+a\,c_{2p+1}=-Z\,\theta_p\,c_{2p},\qquad \theta_0=\frac1{\ell+1},\qquad
+(2p+1)(2\ell+2p+2)\,\theta_p=2p\,(2\ell+2p+1)\,\theta_{p-1}+2 .
+\end{equation}
+The $\theta_p$ (\lean{cuspRatio}) are positive and decrease strictly (\lean{cuspRatio_strictAnti}). They contain neither the charge nor the field. A sequence that is not zero and satisfies all conditions
+starts at an even position (\lean{exists_startsWith}). Four results of Chapter~2 follow at once.
+\begin{itemize}
+\item \emph{Corollary~2.10.} A smooth function has $c_{2p+1}=0$. This contradicts \eqref{eq:theta} if $Z\ne0$.
+\item \emph{Theorem~2.13.} If a partial wave of $g$ starts at $2p$, that of $g\psi_0$ has $a\,c_{2p+1}=-c_{2p}$. But $\theta_p<1$, except for $\ell=p=0$.
+\item \emph{Theorem~2.17(a).} For $Z\ne Z'$ the numbers $Z\theta_p$ and $Z'\theta_p$ are different.
+\item \emph{Theorem~2.17(b).} Let $W$ and $W'$ be the two fields and $D=W-W'=w\,r^{2i}+\dots$ with $w\ne0$ and $i\ge1$. Let $c$ satisfy the conditions for both, and
+  $d_n=T_W^nc-T_{W'}^nc$. Then
+  \[
+  d_{n+1}=T_W\,d_n+\hat D\,T_{W'}^nc .
+  \]
+  Call $-a\,c_{2q+1}/Zc_{2q}$ the ratio of a sequence that starts at $2q$. For $n\le p$ the sequence $T_{W'}^nc$ starts at $2(p-n)$ with the ratio $\theta_{p-n}$. $\hat D$ moves it up to $2(p-n+i)$ and keeps the
+  ratio, which is above $\theta_{p-n+i}$. $T_W$ takes a ratio above $\theta_q$ at $2q$ to one above $\theta_{q-1}$ at $2q-2$. The two terms have the same sign.
+  By induction $d_{p+1}$ starts at $2i$ with a ratio above $\theta_i$. In the next $i$ steps the second term starts at $2i$ or later and does not reach the two lowest
+  coefficients. So $d_{p+i+1}$ starts at $0$ with a ratio above $\theta_0$, and $\tau(d_{p+i+1})\ne0$. This contradicts condition $p+i+2$ for the two fields.
+\end{itemize}
+The document proves (b) by expanding $T_W^{\,p+i+1}$ in products of $T$ and $\hat W$ and finding the sign of each. The induction does not need the expansion.
+
+\paragraph{More general statements.} On the coefficients, and for functions of $r$:
+\begin{itemize}
+\item Theorem~2.17(a) holds with any two radial fields next to the two charges;
+\item Theorem~2.17(b) holds for any two radial fields that are smooth on $\R^3$ and whose difference is not constant at the nucleus, and for every charge $Z\ne0$;
+\item Corollary~2.10 holds for every charge $Z\ne0$ and in any radial field.
+\end{itemize}
+For the states themselves one also needs Theorem~2.9 and Lemma~2.12 for these Hamiltonians. The document says for Theorem~2.17 that the proof of Theorem~2.9 is the same. We have not written it out for these more
+general cases.
+
+\paragraph{Fields that are not radial} remain open. Such a field couples different $\ell$, and \eqref{eq:theta} is a statement on a single~$\ell$.
+
+\paragraph{The evolution.} Theorem~3.13(2) to~(4) use less than Hunziker's bounds. It is enough that $U(t)$ maps $V$ to $V$ and that each $\|N^kU(t)v\|$ is bounded by some $\|Bv\|$, with $B$ a polynomial in the
+observables, times any continuous function of $t$. How fast this function grows does not matter.
+
+\end{document}
