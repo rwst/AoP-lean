@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 * `MeasureTheory.integrable_of_tendsto_ae_of_integral_le`: the almost everywhere limit of
   non-negative integrable functions with bounded integrals is integrable.
+* `MeasureTheory.integrable_and_integral_le_of_tendsto_ae`: moreover the bound on the integrals
+  passes to the limit.
 * `MeasureTheory.tendsto_integral_of_tendsto_integral_add`: if two sequences of non-negative
   functions converge almost everywhere and the integrals of their sums converge to the integral of
   the sum of the limits, the integrals of each sequence converge to the integral of its limit.
@@ -46,6 +48,31 @@ theorem integrable_of_tendsto_ae_of_integral_le {α : Type*} [MeasurableSpace α
         let ⟨n, hn⟩ := hb'.exists
         hn.trans (hb n)
     _ < ∞ := ENNReal.ofReal_lt_top
+
+/-- **Fatou's lemma**: if `fₙ ≥ 0` are integrable with `∫ fₙ ≤ C` and `fₙ → g` almost everywhere,
+then `g` is integrable and `∫ g ≤ C`. -/
+theorem integrable_and_integral_le_of_tendsto_ae {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f : ℕ → α → ℝ} {g : α → ℝ} {C : ℝ} (hf : ∀ n, Integrable (f n) μ) (hf₀ : ∀ n, 0 ≤ᵐ[μ] f n)
+    (hC : ∀ n, ∫ x, f n x ∂μ ≤ C) (h : ∀ᵐ x ∂μ, Tendsto (fun n ↦ f n x) atTop (𝓝 (g x))) :
+    Integrable g μ ∧ ∫ x, g x ∂μ ≤ C := by
+  have hg := integrable_of_tendsto_ae_of_integral_le hf hf₀ hC h
+  have hg₀ : 0 ≤ᵐ[μ] g := by
+    filter_upwards [h, ae_all_iff.2 hf₀] with x hx h₀ using ge_of_tendsto' hx h₀
+  refine ⟨hg, ?_⟩
+  rw [integral_eq_lintegral_of_nonneg_ae hg₀ hg.1]
+  refine ENNReal.toReal_le_of_le_ofReal ((integral_nonneg_of_ae (hf₀ 0)).trans (hC 0)) ?_
+  calc ∫⁻ x, ENNReal.ofReal (g x) ∂μ = ∫⁻ x, liminf (fun n ↦ ENNReal.ofReal (f n x)) atTop ∂μ :=
+        lintegral_congr_ae (by
+          filter_upwards [h] with x hx
+          exact ((ENNReal.continuous_ofReal.tendsto _).comp hx).liminf_eq.symm)
+    _ ≤ liminf (fun n ↦ ∫⁻ x, ENNReal.ofReal (f n x) ∂μ) atTop :=
+        lintegral_liminf_le' fun n ↦ (hf n).1.aemeasurable.ennreal_ofReal
+    _ ≤ ENNReal.ofReal C := by
+        refine liminf_le_of_le (by isBoundedDefault) fun b hb ↦ ?_
+        obtain ⟨n, hn⟩ := hb.exists
+        refine hn.trans ?_
+        rw [← ofReal_integral_eq_lintegral_ofReal (hf n) (hf₀ n)]
+        exact ENNReal.ofReal_le_ofReal (hC n)
 
 /-- If the integrals of `f n + g n` converge to the integral of `F + G` for non-negative functions
 with `f n → F` and `g n → G` almost everywhere, the integrals of `f n` converge to the integral

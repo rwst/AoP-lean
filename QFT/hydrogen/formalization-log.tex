@@ -33,7 +33,7 @@
 \noindent
 This log records which statements of the document \emph{The hydrogen atom as an ensemble space} (\lean{QFT/hydrogen.tex}) were
 checked in Lean, where the formal version differs from the text, and what the formalization says about the text. The numbers are
-those of the document on the date above, with Chapters~1 to~4.
+those of the document on the date above, with Chapters~1 to~5.
 
 \paragraph{In brief.}
 \begin{itemize}
@@ -42,8 +42,10 @@ those of the document on the date above, with Chapters~1 to~4.
 \item \emph{Chapter~3.} The space, its ensembles, their entropy and their time evolution are in Lean as consequences of named
   assumptions. That the atom satisfies the assumptions is not in Lean: it rests on the proofs in the document and on Hunziker's
   theorem.
-\item \emph{Chapter~4} is not formalized.
-\item \emph{The Hamiltonian of the atom} as an operator on $L^2(\R^3)$ is not in Lean.
+\item \emph{Chapters~4 and~5} are not formalized.
+\item \emph{The Hamiltonian of the atom} is in Lean as an operator on $L^2(\R^3)$ (Section~\ref{sec:operator}). It is self-adjoint on the domain
+  of $P^2$, $\psi_0$ is an eigenstate with the energy $-\frac12E_h$, no state has a lower mean energy, and $P^2\le4m(H+E_h)$. This part and the parts on Chapters~2
+  and~3 are not yet connected: that the operator has the properties assumed for Chapter~3 is not in Lean.
 \item No error was found in the statements that were formalized. Theorem~2.17 has a shorter proof and holds more generally on the
   coefficients (Section~\ref{sec:says}).
 \end{itemize}
@@ -54,12 +56,13 @@ those of the document on the date above, with Chapters~1 to~4.
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit \texttt{a1fe45e} of the fork
   \texttt{rwst/physlib}); TauCeti (commit \texttt{c1cbf6a}).
 \item Build, in the project root: \texttt{lake build} with the modules \lean{SchwartzEnsembles.Hydrogen.RadialSeries},
-  \lean{SchwartzEnsembles.Hydrogen.Confined} and \lean{SchwartzEnsembles.QuantumVectorSpace.WeightPropagation}.
+  \lean{SchwartzEnsembles.Hydrogen.Confined}, \lean{SchwartzEnsembles.QuantumVectorSpace.WeightPropagation},
+  \lean{ForPhyslib.QuantumMechanics.Hydrogen.GroundState} and \lean{ForPhyslib.QuantumMechanics.Hydrogen.EssentialSelfAdjoint}.
 \item All declarations named below were checked for the axioms they use. These are only \lean{propext}, \lean{Classical.choice} and
   \lean{Quot.sound}, so there is no \lean{sorry}.
 \end{itemize}
 
-\paragraph{Files.} In \lean{SchwartzEnsembles/}. The namespace is \lean{QuantumEnsembles.Hydrogen} for the files in \lean{Hydrogen/} and
+\paragraph{Files.} For Chapters~2 and~3 in \lean{SchwartzEnsembles/}; those for the Hamiltonian are listed in Section~\ref{sec:operator}. The namespace is \lean{QuantumEnsembles.Hydrogen} for the files in \lean{Hydrogen/} and
 \lean{QuantumEnsembles} for the others.
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -182,19 +185,65 @@ Theorem~3.13(4) & \lean{IsConfinedEvolution.continuous_act}, \lean{IsConfinedEvo
 \item \emph{Proposition~3.10} is proved for every closed symmetric operator with infinitely many orthonormal eigenstates whose energies are bounded, and on
   which all powers are defined on a dense space. Lean shows that the mean of $N_0$ is infinite. As the mean of $P^2$ is finite, that of $r^2$ is infinite.
 \item \emph{Proposition~3.12.} In place of $r^2/(1+\delta r^2)$ Lean has a sequence of bounded operators $G_n$, and the mean of $r^2$ is the supremum
-  of the means of $G_n^\dagger G_n$. The bound on $\frac{d}{dt}\|G_nv_t\|$ by the energy, which for the atom comes from $P^2\le4m(H+E_h)$, is an assumption. The
+  of the means of $G_n^\dagger G_n$. The bound on $\frac{d}{dt}\|G_nv_t\|$ by the energy, which for the atom comes from $P^2\le4m(H+E_h)$, is an assumption. The inequality itself is now in Lean (Section~\ref{sec:operator}), the step from it to the bound is not. The
   result holds for all density operators, with the value $\infty$ allowed on both sides.
 \end{itemize}
+
+\section{The Hamiltonian of the atom}\label{sec:operator}
+
+\paragraph{The model.} $V$ is any real inner product space of finite dimension $d$. The operator is $-c\,\Delta-k/r$ on $L^2(V)$ (\lean{Coulomb.hamiltonian}~$V$~$c$~$k$). The
+atom has $d=3$, $c=\hbar^2/2m$ and $k=\kappa$, so $k^2/4c=\frac12E_h$ and $k/2c=1/a$. The kinetic energy $-c\,\Delta$ is multiplication by $c\,(2\pi)^2\|\xi\|^2$ after the Fourier transform. Both terms
+have their largest domain, and the sum has the intersection of the two.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+File & Content \\
+\midrule
+\lean{ForMathlib/Analysis/Distribution/SchwartzSpace/Hardy} & Hardy's inequality and the bound for $1/r$, for Schwartz functions \\
+\lean{ForPhyslib/QuantumMechanics/Operators/Laplacian} & $-c\,\Delta$ as a self-adjoint operator \\
+\lean{ForPhyslib/QuantumMechanics/Hydrogen/Coulomb} & the Hamiltonian, its domain, the bounds for the energy \\
+\lean{ForPhyslib/QuantumMechanics/Hydrogen/GroundState} & the ground state \\
+\lean{ForPhyslib/QuantumMechanics/Hydrogen/EssentialSelfAdjoint} & the Hamiltonian of physlib \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}BL@{}}
+\toprule
+Document & Lean \\
+\midrule
+Eq.~(1.1), $H$ is self-adjoint on the domain of $P^2$ & \lean{isSelfAdjoint_hamiltonian}, \lean{domain_hamiltonian}, for $d\ge3$ and every $k$ \\
+the Schwartz functions determine $H$ & \lean{exists_schwartz_tendsto_hamiltonian}, for $d\ge3$ \\
+Eq.~(1.2), $H\psi_0=-\frac12E_h\psi_0$ & \lean{hamiltonian_groundState}; $\psi_0\ne0$, \lean{toLp_exp_neg_mul_norm_ne_zero} \\
+$H\ge-\frac12E_h$ & \lean{le_re_inner_hamiltonian}, on the whole domain of $H$ \\
+Lemma~2.1(4), $P^2\le4m(H+E_h)$ & \lean{re_inner_negLaplacian_le}, on the whole domain of $H$ \\
+Hardy's inequality, in Lemma~2.1(3) & \lean{SchwartzMap.hardy_inequality}, for Schwartz functions and $d\ge3$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{The proof.} One inequality gives all the bounds. For a Schwartz function $f$ and a smooth radial function $w$,
+\[
+0\le\sum_i\|\partial_if+x_iwf\|^2=\|\nabla f\|^2-\int\bigl(d\,w+r\,w'-r^2w^2\bigr)|f|^2 .
+\]
+For $w$ we take smooth functions that tend to $\frac{d-2}2\,r^{-2}$, which gives Hardy's inequality, and to $b/r$ with a number $b\ge0$, which gives $b(d-1)\int|f|^2/r\le\|\nabla f\|^2+b^2\|f\|^2$. For $d=3$ the
+second one with $b=1/a$ is $H\ge-\frac12E_h$, and with $b=2/a$ it is $P^2\le4m(H+E_h)$. Hardy's inequality makes $1/r$ small relative to $\Delta$, and the theorem of Kato and Rellich
+gives that $H$ is self-adjoint. The Schwartz functions are a core, so the bounds hold on the whole domain. No spherical coordinates are needed.
+
+\paragraph{The Hamiltonian of physlib.} The library physlib defines $H$ for every $d$ on the Schwartz functions for which $f/r$ is square integrable (for $d\ge3$ these are all), and lists as an open task that it is essentially self-adjoint for $d\ge3$. This is
+\lean{HydrogenAtom.hamiltonianOperator_isEssentiallySelfAdjoint}. By \lean{HydrogenAtom.closure_hamiltonianOperator} the closure is the operator of this section.
 
 \section{What is not formalized}\label{sec:not}
 
 \begin{itemize}
-\item \emph{Chapter~2}: Lemma~2.1; the theorem on position or momentum next to the energy (Theorem~2.2) and Propositions~2.3 and~2.4; which power of the energy sees which condition
+\item \emph{The Hamiltonian}: that the ground state is the only state with its energy, and the other levels; the domains of the powers of $H$.
+\item \emph{Chapter~2}: Lemma~2.1(1) to~(3), apart from Hardy's inequality; the theorem on position or momentum next to the energy (Theorem~2.2) and Propositions~2.3 and~2.4; which power of the energy sees which condition
   (Theorem~2.7 and Example~2.8), and so the powers in Propositions~2.14 and~2.16; the partial waves on $\R^3$ and Steps~1 and~2 of Theorem~2.9; Lemmas~2.11 and~2.12;
   (b)$\Rightarrow$(c) in Theorem~2.13; Corollary~2.15 as a statement on spaces.
 \item \emph{Chapter~3}: Lemmas~3.1 and~3.3, Proposition~3.2 and Theorem~3.4, which supply the assumptions; Hunziker's bounds; the infinite Lie algebra (Theorem~3.5(2)); Propositions~3.6, 3.11
   and~3.14; the examples in~3.9; Ehrenfest's equations (Theorem~3.15).
-\item \emph{Chapter~4}: all of it. Theorem~3.7(1) in Lean covers the bound on the entropy in Theorem~4.7(3), because it holds for all density operators.
+\item \emph{Chapters~4 and~5}: all of them. Theorem~3.7(1) in Lean covers the bound on the entropy in Theorem~4.7(3), because it holds for all density operators.
 \end{itemize}
 
 \section{What the formalization says about the document}\label{sec:says}

@@ -16,6 +16,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 * `Function.HasTemperateGrowth.rpow`: if `h > 0` has temperate growth and `1 / h` is polynomially
   bounded, then `h ^ r` has temperate growth for every real `r`.
+* `Function.hasTemperateGrowth_one_add_sq_mul_norm_sq_rpow`: `(1 + t²‖x‖²) ^ r` has temperate
+  growth.
+* `Function.HasTemperateGrowth.exp_neg_mul`: `exp (-b g)` has temperate growth for `b ≥ 0` and
+  `g > 0` of temperate growth.
 
 Derivatives, finite products and Jacobian determinants of functions of temperate growth are in
 TauCeti (`TauCeti.Analysis.Distribution.TemperateGrowth`).
@@ -107,5 +111,33 @@ theorem HasTemperateGrowth.rpow {h : E → ℝ} (hh : h.HasTemperateGrowth) (hpo
         norm_iteratedFDeriv_comp_le' (g := fun y : ℝ => y ^ r) ht hunique hdiff hh.1
           (mod_cast le_top) x hC hD
     _ = _ := by rw [mul_pow, ← pow_mul, pow_add]; ring
+
+/-- `(1 + t²‖x‖²) ^ r` has temperate growth. -/
+lemma hasTemperateGrowth_one_add_sq_mul_norm_sq_rpow {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] (t r : ℝ) :
+    (fun x : V => (1 + t ^ 2 * ‖x‖ ^ 2) ^ r).HasTemperateGrowth := by
+  have h := (Function.hasTemperateGrowth_one_add_norm_sq_rpow V r).comp
+    (t • ContinuousLinearMap.id ℝ V).hasTemperateGrowth
+  convert h using 2 with x
+  simp [norm_smul, mul_pow]
+
+/-- `exp (-b g)` has temperate growth for `b ≥ 0` and `g > 0` of temperate growth. -/
+lemma HasTemperateGrowth.exp_neg_mul {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {g : V → ℝ} (hg : g.HasTemperateGrowth) (h0 : ∀ x, 0 < g x) {b : ℝ} (hb : 0 ≤ b) :
+    (fun x => Real.exp (-b * g x)).HasTemperateGrowth := by
+  have hu : UniqueDiffOn ℝ (Set.Ioi (0 : ℝ)) := isOpen_Ioi.uniqueDiffOn
+  refine Function.HasTemperateGrowth.comp' (g := fun y : ℝ => Real.exp (-b * y))
+    (t := Set.Ioi (0 : ℝ)) (by rintro _ ⟨x, rfl⟩; exact h0 x) hu
+    (by fun_prop) (fun N => ⟨0, ∑ i ∈ Finset.range (N + 1), b ^ i, by positivity, ?_⟩) hg
+  intro n hn y hy
+  have hcd : ContDiffAt ℝ n (fun y : ℝ => Real.exp (-b * y)) y := by fun_prop
+  rw [norm_iteratedFDerivWithin_eq_norm_iteratedDerivWithin,
+    iteratedDerivWithin_eq_iteratedDeriv hu hcd hy, iteratedDeriv_exp_const_mul, pow_zero, mul_one,
+    norm_mul, norm_pow, norm_neg, Real.norm_of_nonneg hb, Real.norm_of_nonneg (Real.exp_pos _).le]
+  have h1 : Real.exp (-b * y) ≤ 1 := by
+    rw [Real.exp_le_one_iff]; nlinarith [Set.mem_Ioi.1 hy]
+  calc b ^ n * Real.exp (-b * y) ≤ b ^ n := mul_le_of_le_one_right (by positivity) h1
+    _ ≤ _ := Finset.single_le_sum (f := fun i => b ^ i) (fun i _ => by positivity)
+      (Finset.mem_range.2 (by omega))
 
 end Function

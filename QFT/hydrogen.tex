@@ -74,7 +74,7 @@ leads out of all spaces that contain unbound states.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}rL{8.2cm}lll@{}}
  & chapter & date & state & Lean\\\hline
-1 & The question, the setting, the four spaces & 24 Dec 2026 & reviewed & ---\\
+1 & The question, the setting, the four spaces & 24 Dec 2026 & reviewed & in part\\
 2 & The point nucleus: which observables cannot act, and the shape of every state at the nucleus & 24 Dec 2026 & reviewed & in part\\
 3 & All powers of energy and distance: the space, its ensembles, their entropy and time evolution & 24 Dec 2026 & reviewed & in part\\
 4 & The other spaces: a nucleus of finite size, finitely many powers, external fields & 24 Dec 2026 & reviewed & no\\
@@ -86,11 +86,12 @@ only the chapters before it. The exception is the overview in Chapter~1, which s
 For a quick view read Sections~\ref{sec:question} and~\ref{sec:routes}. A short map of the problem, without proofs, is
 \texttt{hydrogen-brief.md} next to this file.
 
-\paragraph{Lean.} Two parts are checked by computer in Lean. From Chapter~2 it is the algebra of the conditions at the nucleus, for the Taylor coefficients of a
+\paragraph{Lean.} Three parts are checked by computer in Lean. From Chapter~2 it is the algebra of the conditions at the nucleus, for the Taylor coefficients of a
 partial wave: Theorem~\ref{thm:half}, and the steps on the coefficients in Corollary~\ref{cor:smooth} and Theorems~\ref{thm:multiplier} and~\ref{thm:shared}. From
 Chapter~3 it is what follows for the ensembles, the entropy and the evolution once the properties of the operator $N$ and Hunziker's theorem are given: Theorems~\ref{thm:qvs}(1), \ref{thm:entropy3}
 and~\ref{thm:evolution}(2) to~(4), Corollary~\ref{cor:ensemblespace}, and Propositions~\ref{prop:alone} and~\ref{prop:size}. The
-Hamiltonian of the atom as an operator is not in Lean. No error was found. For Theorem~\ref{thm:shared} there is a shorter proof, which gives a more general statement on the
+third part is the Hamiltonian~\eqref{eq:H} as an operator on $L^2(\R^3)$: it is self-adjoint on the domain of $P^2$, $\psi_0$ is an eigenstate with the lowest energy $-\frac12E_h$, and
+$P^2\le4m(H+E_h)$, which is Lemma~\ref{lem:prep}(4). That this operator has the properties used for Chapter~3 is not in Lean. No error was found. For Theorem~\ref{thm:shared} there is a shorter proof, which gives a more general statement on the
 coefficients. It is in \texttt{hydrogen/formalization-log.tex}, with the list of what is formalized and what is not.
 
 \include{hydrogen/01-question}

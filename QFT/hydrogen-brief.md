@@ -171,8 +171,9 @@ A nucleus with a sharp surface is not covered: Route 2 needs a smooth potential.
 **Checked by computer.** Exact computer algebra checks the formulas (scripts `hydrogen/check-01.py` to
 `check-05.py`). In Lean are the algebra of the conditions at the nucleus, and what follows for ensembles,
 entropy and evolution from the properties of one observable that combines energy and distance. That the
-atom has these properties is proved in the document and not in Lean. Details are in
-`hydrogen/formalization-log.tex`.
+atom has these properties is proved in the document and not in Lean. Also in Lean are the Hamiltonian as a
+self-adjoint operator, its ground state with the lowest energy, and the bound of the kinetic energy by the
+energy. Details are in `hydrogen/formalization-log.tex`.
 
 **References.** W. Hunziker, J. Math. Phys. 7 (1966) 300. J. E. Roberts, Comm. Math. Phys. 3 (1966)
 98. C. Radin and B. Simon, J. Differential Equations 29 (1978) 289. D. A. Dubin, J. Phys. A 18 (1985) 1203.
