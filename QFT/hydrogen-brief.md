@@ -120,7 +120,9 @@ can become infinite. So the conjecture has to say which expectations it means.
 3. May the space of states depend on the forces? Then switching on a field changes what the
    system is.
 4. Must position and momentum act on the space, or is it enough that their means are finite?
-5. Is an ionized atom still a hydrogen atom? (Route 4 or the others)
+5. Is an ionized atom still a hydrogen atom? (Route 4 or the others) Route 4 is not the same as
+   preparing atoms in any way and discarding the ionized ones: in general the atoms that are kept have
+   an infinite mean of $r^2$, so they form no ensemble of any of the four routes *(proved, Theorem 5.10)*.
 
 Worth leaving open until then: which space is *the* space of the atom, and whether invariance under
 the evolution belongs in the definition.
@@ -156,6 +158,7 @@ Numbers are those of `hydrogen.tex`.
 | Insight 3 | Theorem 3.7(1) |
 | Insight 4 | Theorem 2.17, Corollary 2.15, Proposition 4.9 |
 | Table of the powers | Theorems 3.7, 3.15 and 4.4, Theorem 2.7 with Example 2.8, Propositions 2.16 and 4.8 |
+| Discarding the ionized atoms | Theorem 5.10 |
 | The definition | Route 1, Theorem 3.5; Route 2, Theorem 4.2; Route 4, Proposition 4.10 |
 | The evolution stays in the space | Route 1, Hunziker 1966, Theorem 1; Route 2, Hunziker, Theorem 2, with fields Theorem 4.3; Route 3, Ozawa 1991, Theorem 1, with fields Yajima 2015, Theorem 1.8, and Theorem 4.7; Route 4, immediate |
 | Finite entropy | Theorem 3.7 for Routes 1 and 3; QM3 for Route 2; Proposition 4.10 for Route 4 |
@@ -166,7 +169,7 @@ Numbers are those of `hydrogen.tex`.
 A nucleus with a sharp surface is not covered: Route 2 needs a smooth potential.
 
 **Checked by computer.** Exact computer algebra checks the formulas (scripts `hydrogen/check-01.py` to
-`check-04.py`). In Lean are the algebra of the conditions at the nucleus, and what follows for ensembles,
+`check-05.py`). In Lean are the algebra of the conditions at the nucleus, and what follows for ensembles,
 entropy and evolution from the properties of one observable that combines energy and distance. That the
 atom has these properties is proved in the document and not in Lean. Details are in
 `hydrogen/formalization-log.tex`.
