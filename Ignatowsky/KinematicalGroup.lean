@@ -34,6 +34,12 @@ space. Nothing is assumed about continuity, about the velocity of the inverse tr
    an element that takes the time axis into space, which is impossible.
 4. An element of `G` is determined by its velocity up to a rotation. So `G` contains no others.
 
+Another short proof is due to J.-P. Anker and F. Ziegler, *Relativity without light: A new proof of
+Ignatowski's theorem*, J. Geom. Phys. (2020), arXiv:2007.09301. It uses the Lie group structure
+that every subgroup of a Lie group has, and covers `n ≥ 2` with the reflections of space and time.
+With time reversal at rest there are two more cases, `K < 0` and the Carroll group. The proof here
+uses linear algebra only.
+
 ## Main results
 
 * `proper_kinematical_iff`: Gorini's Theorem 1.
