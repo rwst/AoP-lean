@@ -29,19 +29,27 @@ git = "https://github.com/TauCetiProject/TauCeti"
 rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 
 # Axiomatic quantum field theory on Wightman functions (P3r0o0), for the spin-statistics theorem
-# `QFT.spin_statistics_of_spectrumCondition` in `QFT.Wightman.BHW.SpinStatistics`. The package
+# `QFT.spin_statistics_of_spectrumCondition` in `QFT.Wightman.BHW.SpinStatistics` and for the free
+# fields in `QFT.FreeField.WickConstruction`, which `FreeField/Locality.lean` imports. The package
 # calls itself `lean4`; its libraries are `Math` and `QFT`. Its own pin is Mathlib v4.36.0; the
 # root Mathlib below takes precedence.
-# From the fork rwst/axiomatic-qft-lean, branch aop/mathlib-9a422c5b:
-# upstream 6e248d9 plus one commit that makes the 54 modules behind that theorem build against
-# the root Mathlib (two more explicit arguments of `ContinuousLinearMap.smulRightL`, six lines).
-# Its other 147 modules were not built against the root Mathlib. Keep it out of defaultTargets
-# and never `lake build Math QFT`: only the modules we import get compiled.
+# From the fork rwst/axiomatic-qft-lean, branch aop/mathlib-9a422c5b: upstream 6e248d9 plus two
+# commits.
+# 1. The build against the root Mathlib (two more explicit arguments of
+#    `ContinuousLinearMap.smulRightL`, six lines).
+# 2. The 77 files behind `QFT.FreeField.WickConstruction` as Lean modules. Our files are modules,
+#    and a module can import only modules. A plain file of ours could not import the package
+#    together with TauCeti and physlib, which declare a few of the same names; only the module
+#    system keeps these apart. `scripts/lean-to-module.py` does the conversion; the commit lists
+#    what was changed by hand (three imports, seven lemmas no longer private, five proofs).
+# Its other 124 files are plain files and were not built against the root Mathlib. Keep the
+# package out of defaultTargets and never `lake build Math QFT`: only the modules we import get
+# compiled.
 # Apache-2.0: import it, do not copy from it.
 [[require]]
 name = "lean4"
 git = "https://github.com/rwst/axiomatic-qft-lean"
-rev = "0f79157daa26cba12d300aa159e3642b28dbc8ee"
+rev = "19241b43ff9fb676d6c95e68065361920b947651"
 
 # Same Mathlib commit as TauCeti (c1cbf6a); lake-manifest.json carries the exact pin.
 [[require]]
@@ -71,7 +79,8 @@ globs = ["EnsembleSpace.+"]
 name = "QuantumEnsembles"
 globs = ["QuantumEnsembles.+"]
 
-# The free massive scalar field: the book-problem notes QF1 and QF1-op1.
+# The free massive scalar field: the book-problem notes QF1 and QF1-op1. `Locality.lean` (the
+# field commutes at space-like distance) is on neither note.
 [[lean_lib]]
 name = "FreeField"
 globs = ["FreeField.+"]
