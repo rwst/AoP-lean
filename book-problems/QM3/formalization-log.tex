@@ -631,7 +631,7 @@ Remark~15, finite entropy & \lean{IsFullGenerator.forall_entropy_ne_top_iff} \\
 \item \emph{The traces in Remark~15 without the min-max principle.} Let $b_i$ and $b'_l$ be the eigenvectors of $\bar\Delta$ and
   $\bar N$, with the eigenvalues $\mu_i$ and $\nu_l$. The weights $a_l=|\bk{b'_l}{b_i}|^2$ have the sum $1$, and
   $\sum_la_l\nu_l^{2p}=\|N^pb_i\|^2\le s^2$ with $s=C\mu_i^k$. This gives $1/s\le\sum_la_l\nu_l^{-p}$
-  (\lean{IsFullGenerator.inv_le_tsum_div}), and the sum over $i$ is the claim, with the constant of the note.
+  (\lean{inv_le_tsum_div}), and the sum over $i$ is the claim, with the constant of the note.
 \item \emph{Remark~15, finite entropy}: the existence of an eigenbasis of $\bar\Delta$ is a part of the condition, as in
   Corollary~11.
 \end{itemize}
@@ -656,7 +656,7 @@ and namespace. The files are \lean{Filter} (the operator $C\rho C^\dagger$), \le
 \lean{PositionDensity}, \lean{FormOperator} and \lean{PointInteraction} (Example~11), \lean{WignerAtPoint} (Example~12),
 \lean{CubicDeficiency} and \lean{CubicGenerator} (Example~13). The mean and the
 powers of a spectral measure are in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/Unbounded/SpectralMoments}, the mean of
-$T^\dagger T$ in \lean{.../SpectralForm}, the reflection about a point of phase space in
+$T^\dagger T$ in \lean{ForPhyslib/ProbabilisticTheory/HilbertSpace/Unbounded/SpectralForm}, the reflection about a point of phase space in
 \lean{ForPhyslib/QuantumMechanics/PhaseSpaceReflection}, and $|\psi(x_0)|^2\le\|\psi\|\,\|\psi'\|$ in
 \lean{ForMathlib/Analysis/Distribution/SchwartzSpace/PointBound}.
 
