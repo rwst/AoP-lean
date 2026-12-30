@@ -4,9 +4,10 @@
 
 # Build the default targets and check the Lean names cited in the brief documents.
 #
-# Lake compiles only the import closure of the default targets, so of TauCeti and physlib only the
-# modules we import are built (never `lake build TauCeti`). Mathlib's oleans come from its cache.
-# The TauCeti and physlib slices, and our own build, are kept in the Actions cache. A cold run
+# Lake compiles only the import closure of the default targets, so of TauCeti, physlib and the
+# axiomatic QFT package (`lean4`) only the modules we import are built (never `lake build TauCeti`).
+# Mathlib's oleans come from its cache.
+# The slices of these three, and our own build, are kept in the Actions cache. A cold run
 # (first run, or a new Lean toolchain or dependency pin) compiles those slices; later runs restore
 # them and rebuild only what changed. Lake compares content hashes, so a restored olean whose
 # inputs changed is rebuilt, never reused.
@@ -68,6 +69,7 @@ jobs:
           path: |
             .lake/packages/TauCeti/.lake/build
             .lake/packages/physlib/.lake/build
+            .lake/packages/lean4/.lake/build
             .lake/build
           key: ${{ steps.key.outputs.run }}
           restore-keys: |
@@ -99,5 +101,6 @@ jobs:
           path: |
             .lake/packages/TauCeti/.lake/build
             .lake/packages/physlib/.lake/build
+            .lake/packages/lean4/.lake/build
             .lake/build
           key: ${{ steps.key.outputs.run }}
