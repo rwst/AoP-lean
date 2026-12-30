@@ -47,4 +47,4 @@ only: that $V_R$ depends on the observer, and which eigenstates it has. Scripts 
 
 **Behind this.** In `book-problems/QF1/`: `QF1.tex` (the numbers above), `QF1-op1.tex` (time
 evolution, frames, Wightman's domain, mass zero), `QF1-check.py`, `QF1-op1-check.py`, and
-`formalization-log.tex` with the names in Lean (`SchwartzEnsembles/FreeField/`).
+`formalization-log.tex` with the names in Lean (`FreeField/`).

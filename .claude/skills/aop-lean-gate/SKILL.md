@@ -1,6 +1,6 @@
 ---
 name: aop-lean-gate
-description: Decide whether, when and what to formalize in Lean 4 for a note on an open problem of the book "Assumptions of Physics", and whether a SymPy check script is enough. Use before starting or extending any Lean formalization tied to book-problems/ (the EnsembleSpace, SchwartzEnsembles and similar libraries), whenever the user says formalize, "put it in Lean" or "check it in Lean" about a book-problem note, when a formalization is about to follow a note into its follow-up notes, and when asking which statements of a note deserve Lean. Not for the formalization of the technical briefs in briefs/.
+description: Decide whether, when and what to formalize in Lean 4 for a note on an open problem of the book "Assumptions of Physics", and whether a SymPy check script is enough. Use before starting or extending any Lean formalization tied to book-problems/ (the EnsembleSpace, QuantumEnsembles, FreeField and similar libraries), whenever the user says formalize, "put it in Lean" or "check it in Lean" about a book-problem note, when a formalization is about to follow a note into its follow-up notes, and when asking which statements of a note deserve Lean. Not for the formalization of the technical briefs in briefs/.
 argument-hint: "<note ID or statement>"
 ---
 <!-- (C) 2026 Ralf Stephan, in collaboration with Antigravity and Claude Code.

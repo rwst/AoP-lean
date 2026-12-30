@@ -863,8 +863,9 @@ the comparison was not carried out.
 \subsection{Lean}
 
 The general theorem is in\\ \lean{ForPhyslib.QuantumMechanics.EntropyContinuity}, namespace
-\lean{QuantumMechanics}; the application in the library \lean{SchwartzEnsembles}, modules
-\lean{SchwartzEnsembles.Basic} and \lean{SchwartzEnsembles.Entropy}, namespace
+\lean{QuantumMechanics}; the application in the library \lean{QuantumEnsembles}, modules
+\lean{QuantumEnsembles.SchwartzSpace.Basic} and
+\lean{QuantumEnsembles.SchwartzSpace.Entropy}, namespace
 \lean{SchwartzEnsembles}. There the dimension is any $d \ge 1$, the space is
 $L^2(\mathbb R^\iota)$ with $d = |\iota|$, and $N$ has the eigenvalues $|\alpha| + \frac d2$, so it
 is $N + \frac12$ in the notation of this section for $d = 1$. Finite moments of all orders are the
@@ -1354,7 +1355,7 @@ Module:\\ \lean{ForMathlib.Analysis.Distribution.SchwartzSpace.OscillatorSeminor
 \begin{itemize}
   \item \lean{withSeminorms_oscillatorSeminorm}: the norms $\|N^k f\|$ generate the topology.
 \end{itemize}
-Module:\\ \lean{SchwartzEnsembles.OscillatorDomain}, namespace \lean{SchwartzEnsembles}.
+Module:\\ \lean{QuantumEnsembles.SchwartzSpace.OscillatorDomain}, namespace \lean{SchwartzEnsembles}.
 \begin{itemize}
   \item \lean{oscillatorCLM_eq}, \lean{oscillatorCLM_mem_algebra}:
     Theorem~\ref{thm:oscillator}(1).

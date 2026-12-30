@@ -8,7 +8,7 @@ defaultTargets = ["ForMathlib", "SuperpositionAndLinearity", "SuperpositionAndMu
   "InconsistentConvergence", "SchwartzMomentProblem", "EntropyTopology", "HilbertUnphysicality",
   "SchwartzNorms", "QuantumVectorSpaces", "UnitaryEntropy", "SchroedingerEvolution",
   "ProjectiveMeasurement", "UnitaryProjectiveEvolution", "ForPhyslib", "EnsembleSpace",
-  "SchwartzEnsembles", "Ignatowsky"]
+  "QuantumEnsembles", "FreeField", "Hydrogen", "Ignatowsky"]
 
 # physlib's own pin is Mathlib v4.35.0; the root Mathlib below takes precedence.
 # Pinned (2026-10-30): the infinite-dimensional layer builds on PhyslibAlpha (trace class,
@@ -65,10 +65,21 @@ globs = ["ForPhyslib.+"]
 name = "EnsembleSpace"
 globs = ["EnsembleSpace.+"]
 
-# Ensembles over the Schwartz space: the book-problem note QM3. `FreeField/` is on the note QF1.
+# Ensembles over quantum vector spaces: the book-problem notes QM3-op1 to QM3-op3, with general
+# results for the two libraries below. `SchwartzSpace/` is on the note QM3.
 [[lean_lib]]
-name = "SchwartzEnsembles"
-globs = ["SchwartzEnsembles.+"]
+name = "QuantumEnsembles"
+globs = ["QuantumEnsembles.+"]
+
+# The free massive scalar field: the book-problem notes QF1 and QF1-op1.
+[[lean_lib]]
+name = "FreeField"
+globs = ["FreeField.+"]
+
+# The hydrogen atom: chapters 2 and 3 of `QFT/hydrogen.tex`.
+[[lean_lib]]
+name = "Hydrogen"
+globs = ["Hydrogen.+"]
 
 # The Lorentz and Galilei groups from the relativity principle (Ignatowsky 1910, Gorini 1971).
 [[lean_lib]]

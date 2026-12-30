@@ -55,14 +55,14 @@ those of the document on the date above, with Chapters~1 to~5.
 \begin{itemize}
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit \texttt{a1fe45e} of the fork
   \texttt{rwst/physlib}); TauCeti (commit \texttt{c1cbf6a}).
-\item Build, in the project root: \texttt{lake build} with the modules \lean{SchwartzEnsembles.Hydrogen.RadialSeries},
-  \lean{SchwartzEnsembles.Hydrogen.Confined}, \lean{SchwartzEnsembles.QuantumVectorSpace.WeightPropagation},
+\item Build, in the project root: \texttt{lake build} with the modules \lean{Hydrogen.RadialSeries},
+  \lean{Hydrogen.Confined}, \lean{QuantumEnsembles.WeightPropagation},
   \lean{ForPhyslib.QuantumMechanics.Hydrogen.GroundState} and \lean{ForPhyslib.QuantumMechanics.Hydrogen.EssentialSelfAdjoint}.
 \item All declarations named below were checked for the axioms they use. These are only \lean{propext}, \lean{Classical.choice} and
   \lean{Quot.sound}, so there is no \lean{sorry}.
 \end{itemize}
 
-\paragraph{Files.} For Chapters~2 and~3 in \lean{SchwartzEnsembles/}; those for the Hamiltonian are listed in Section~\ref{sec:operator}. The namespace is \lean{QuantumEnsembles.Hydrogen} for the files in \lean{Hydrogen/} and
+\paragraph{Files.} For Chapters~2 and~3 in \lean{Hydrogen/} and \lean{QuantumEnsembles/}; those for the Hamiltonian are listed in Section~\ref{sec:operator}. The namespace is \lean{QuantumEnsembles.Hydrogen} for the files in \lean{Hydrogen/} and
 \lean{QuantumEnsembles} for the others.
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -73,8 +73,8 @@ File & Content \\
 \lean{Hydrogen/TowerFlat} & Corollary~2.10, Theorem~2.13, Proposition~2.14 and Theorem~2.17, on the coefficients \\
 \lean{Hydrogen/RadialSeries} & Eq.~(2.4) and Step~3 of Theorem~2.9 for functions of $r$; the results of \lean{TowerFlat} for them \\
 \lean{Hydrogen/Confined} & Chapter~3 from named assumptions \\
-\lean{QuantumVectorSpace/FormComparison} & if $N_0\le N$, the values of $N$ are at least those of $N_0$ \\
-\lean{QuantumVectorSpace/WeightPropagation} & Proposition~3.12 \\
+\lean{QuantumEnsembles/FormComparison} & if $N_0\le N$, the values of $N$ are at least those of $N_0$ \\
+\lean{QuantumEnsembles/WeightPropagation} & Proposition~3.12 \\
 \bottomrule
 \end{tabularx}
 \end{center}

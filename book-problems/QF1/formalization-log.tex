@@ -53,13 +53,13 @@ formalized. Of the numbered statements of QF1 these are only parts of the exampl
   \texttt{rwst/physlib}) for trace-class operators and the Lorentz group; TauCeti (commit \texttt{c1cbf6a}) for the Hermite functions,
   the orthogonality of the Hermite polynomials, the complex conjugation on the Schwartz space, and products and partial Fourier
   transforms of Schwartz functions.
-\item Build: \texttt{lake build SchwartzEnsembles} in the project root.
+\item Build: \texttt{lake build FreeField QuantumEnsembles} in the project root.
 \item The main results are checked with \texttt{\#print axioms}. A result is recorded here only if it depends on no axioms beyond
   \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so has no \lean{sorry}.
 \item Material that belongs in Mathlib or physlib is kept in \lean{ForMathlib/} and \lean{ForPhyslib/}, in their directory layouts.
 \end{itemize}
 
-\paragraph{Files.} Library \lean{SchwartzEnsembles}. The files on the field are in \lean{SchwartzEnsembles/FreeField/}, namespace
+\paragraph{Files.} Libraries \lean{FreeField} and \lean{QuantumEnsembles}. The files on the field are in \lean{FreeField/}, namespace
 \lean{QuantumEnsembles.FreeField}:
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}
@@ -120,7 +120,7 @@ File & Content \\
 \bottomrule
 \end{tabularx}
 \end{center}
-General results on quantum vector spaces are in \lean{SchwartzEnsembles/QuantumVectorSpace/}, namespace \lean{QuantumEnsembles}:
+General results on quantum vector spaces are in \lean{QuantumEnsembles/}, namespace \lean{QuantumEnsembles}:
 \lean{InfiniteTrace} (QF1, Lemma~1 and Theorem~2), \lean{PowerLaw} (QF1, Lemma~15), \lean{ControlledAction} (QF1-op1, Theorem~3),
 \lean{UnitaryGroup} and \lean{EntireVectors} (unitary groups that act on $V$), \lean{SmoothStates} (the states on which all powers of a
 generator are finite), \lean{PowerSpaceExtension} (operators on this space), \lean{Commutator} (the commutator theorem of Nelson),
@@ -177,7 +177,7 @@ that an isometry turns into a multiplication operator).
 
 \section{QF1: the space, its entropy, and the white noise space}
 
-Names without a file are in \lean{FreeField}. A $\dagger$ marks names from \lean{QuantumVectorSpace}.
+Names without a file are in \lean{FreeField}. A $\dagger$ marks names from \lean{QuantumEnsembles/}.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}BL@{}}

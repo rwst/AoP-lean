@@ -70,14 +70,15 @@ numbers in the other sections are those of QM3.
 \item Lean \texttt{v4.37.0-rc1}; Mathlib at commit \texttt{9a422c5b}; physlib (commit
   \texttt{a1fe45e} of the fork \texttt{rwst/physlib}) for trace-class operators; TauCeti (commit
   \texttt{c1cbf6a}) for the Hermite functions.
-\item Build: \texttt{lake build SchwartzEnsembles} in the project root.
+\item Build: \texttt{lake build QuantumEnsembles} in the project root.
 \item The main results are checked with \texttt{\#print axioms}. A result is recorded here only if it
   depends on no axioms beyond \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and so
   has no \lean{sorry}.
 \item Material that belongs in Mathlib is kept in \lean{ForMathlib/}, in Mathlib's directory layout.
 \end{itemize}
 
-\paragraph{Files.} Library \lean{SchwartzEnsembles}, directory and namespace of the same name:
+\paragraph{Files.} Library \lean{QuantumEnsembles}. The files on QM3 are in \lean{QuantumEnsembles/SchwartzSpace/}, namespace
+\lean{SchwartzEnsembles}:
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
@@ -317,7 +318,7 @@ $\sum_ip_i\psi_i(x)\overline{\psi_i(y)}$ is defined only almost everywhere.
 \section{QM3-op1: every quantum vector space}\label{sec:op1}
 
 Statement numbers in this section are those of QM3-op1. The files are in the directory
-\lean{SchwartzEnsembles/QuantumVectorSpace}, namespace \lean{QuantumEnsembles}.
+\lean{QuantumEnsembles}, namespace \lean{QuantumEnsembles}.
 
 \paragraph{Setting.} A quantum vector space is given together with its Hilbert completion, as a linear map
 $j:V\to\Hil$ with dense range and $\bk vw=\bk{jv}{jw}$ (\lean{IsStateSpace}). The defining observables are
