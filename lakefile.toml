@@ -30,7 +30,8 @@ rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 
 # Axiomatic quantum field theory on Wightman functions (P3r0o0), for the spin-statistics theorem
 # `QFT.spin_statistics_of_spectrumCondition` in `QFT.Wightman.BHW.SpinStatistics` and for the free
-# fields in `QFT.FreeField.WickConstruction`, which `FreeField/Locality.lean` imports. The package
+# fields in `QFT.FreeField.WickConstruction`, which `FreeField/Locality.lean` imports
+# (`FreeField/WickPairing.lean` imports `QFT.FreeField.WickCombinatorics`). The package
 # calls itself `lean4`; its libraries are `Math` and `QFT`. Its own pin is Mathlib v4.36.0; the
 # root Mathlib below takes precedence.
 # From the fork rwst/axiomatic-qft-lean, branch aop/mathlib-9a422c5b: upstream 6e248d9 plus two
@@ -79,8 +80,11 @@ globs = ["EnsembleSpace.+"]
 name = "QuantumEnsembles"
 globs = ["QuantumEnsembles.+"]
 
-# The free massive scalar field: the book-problem notes QF1 and QF1-op1. `Locality.lean` (the
-# field commutes at space-like distance) is on neither note.
+# The free massive scalar field: the book-problem notes QF1 and QF1-op1. On neither note are
+# `Locality.lean` (the field commutes at space-like distance), the three files `Fermi*.lean`
+# (the Fock space for Fermi statistics, in the same mode model), and `WickPairing.lean`,
+# `WickTheorem.lean` and `VacuumExpectation.lean` (the vacuum expectation values of a free field
+# as sums over pairings, for both statistics, and their comparison with the package `lean4`).
 [[lean_lib]]
 name = "FreeField"
 globs = ["FreeField.+"]

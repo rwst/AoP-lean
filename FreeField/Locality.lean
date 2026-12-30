@@ -36,7 +36,8 @@ Here `W₂(f) = ∫ d³q (2E(q))⁻¹ ∫ f(x₀, x₁) e^{-i q·(x₀ - x₁)} 
 `ŵ_F(p) = ω(p)^{-1/2} (2πħ)^{-3/2} ∫ e^{i(ω(p) t - p·x/ħ)} F(t, x) dt d³x`. The changes of variables
 are `x⁰ = c t` and `p = ħ q`, so that `ω(p) = c E(q)`.
 
-That `(ħ/2) ⟨w_F̄, w_G⟩` is the average `⟨Ω, φ[F] φ[G] Ω⟩` in the vacuum is not proved here.
+That `(ħ/2) ⟨w_F̄, w_G⟩` is the average `⟨Ω, φ[F] φ[G] Ω⟩` in the vacuum is proved in
+`FreeField.VacuumExpectation` (`inner_vacuum_spacetimeField_mul`).
 
 ## Main definitions
 
