@@ -32,7 +32,7 @@ in the frame `y = e(x)` it is `U_e X U_e⁻¹`, the operator that the frame chan
 The failure of [B]WDQ in Proposition 3 is thus a property of the coordinate observable `Y`, not
 of the Hilbert space: every frame change is unitary, and the observable that transforms with the
 frame stays well defined. For the change of frame `y = tan(π/2 · erf x)` of the brief, item 1 is
-`conjLinearPMap_frameUnitary_positionOp` in the brief's main file.
+`unitaryConj_frameUnitary_positionOp` in the brief's main file.
 
 The comparator lane, which certifies the main file of the brief, does not depend on this module.
 
@@ -50,6 +50,8 @@ The comparator lane, which certifies the main file of the brief, does not depend
 
 open MeasureTheory SchwartzMap QuantumMechanics FourierTransform
 open scoped ContDiff
+open LinearIsometryEquiv (mem_unitaryConj_domain_iff unitaryConj_map_apply
+  symm_unitaryConj_map_unitaryConj)
 
 @[expose] public noncomputable section
 
@@ -63,7 +65,7 @@ variable (e : ℝ ≃ₜ ℝ) (he : ContDiff ℝ ∞ e) (he' : ContDiff ℝ ∞ 
 
 /-- The position of the frame `y = e(x)`, transported covariantly: `U_e X U_e⁻¹`. -/
 def covariantPosition : L2R →ₗ.[ℂ] L2R :=
-  conjLinearPMap (smoothFrameChange e he he') positionOp
+  (smoothFrameChange e he he').unitaryConj positionOp
 
 /-- `U_e X U_e⁻¹` is multiplication by the old coordinate `e⁻¹(y)`, on `U_e D(X)`. -/
 theorem covariantPosition_eq :
@@ -76,21 +78,21 @@ theorem covariantPosition_eq :
     Lp.compDiffeo_mem_mulDomain_iff (a := fun x : ℝ => x) hg hg' measurable_id
   unfold covariantPosition
   refine LinearPMap.ext (Submodule.ext fun ψ => ?_) fun ψ _ _ => ?_
-  · rw [mem_domain_conjLinearPMap, ← hmem, LinearIsometryEquiv.apply_symm_apply]
+  · rw [mem_unitaryConj_domain_iff, ← hmem, LinearIsometryEquiv.apply_symm_apply]
     rfl
-  · rw [conjLinearPMap_apply]
+  · rw [unitaryConj_map_apply]
     refine (Lp.compDiffeo_mulOp (a := fun x : ℝ => x) hg hg' measurable_id _).trans ?_
     congr 1
     exact Subtype.ext (LinearIsometryEquiv.apply_symm_apply _ _)
 
 /-- `U_e X U_e⁻¹` is self-adjoint. -/
 theorem isSelfAdjoint_covariantPosition : IsSelfAdjoint (covariantPosition e he he') :=
-  isSelfAdjoint_positionOp.conjLinearPMap
+  isSelfAdjoint_unitaryConj_iff.mpr isSelfAdjoint_positionOp
 
 /-- `U_e ψ` is in the domain of the covariant position iff `ψ ∈ D(X)`. -/
 theorem mem_domain_covariantPosition_iff (ψ : L2R) :
     smoothFrameChange e he he' ψ ∈ (covariantPosition e he he').domain ↔ ψ ∈ positionDomain := by
-  rw [covariantPosition, mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_apply_apply]
+  rw [covariantPosition, mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
   rfl
 
 /-- `U_e X U_e⁻¹ (U_e ψ) = U_e (X ψ)`. -/
@@ -98,9 +100,9 @@ theorem covariantPosition_apply (ψ : positionOp.domain) :
     covariantPosition e he he' ⟨smoothFrameChange e he he' ψ,
       (mem_domain_covariantPosition_iff e he he' ψ).2 ψ.2⟩ =
       smoothFrameChange e he he' (positionOp ψ) := by
-  change conjLinearPMap (smoothFrameChange e he he') positionOp
+  change (smoothFrameChange e he he').unitaryConj positionOp
     ⟨smoothFrameChange e he he' ψ, _⟩ = _
-  rw [conjLinearPMap_apply]
+  rw [unitaryConj_map_apply]
   congr 2
   exact Subtype.ext (LinearIsometryEquiv.symm_apply_apply _ _)
 

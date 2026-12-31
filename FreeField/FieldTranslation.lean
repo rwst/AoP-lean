@@ -565,7 +565,7 @@ lemma eq_smul_of_lower {f : ℓ²(ι, ℂ)} {χ : (ι →₀ ℕ) → ℂ} (hχ 
     rw [coherentAmp_zero_right]
     exact Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
   refine induction_add_single_one
-    (P := fun n => χ n = χ 0 / coherentAmp f 0 * coherentAmp f n) n ?_ fun n j ih => ?_
+    (motive := fun n => χ n = χ 0 / coherentAmp f 0 * coherentAmp f n) n ?_ fun j n ih => ?_
   · rw [div_mul_cancel₀ _ h0]
   · have h1 : ((√((n j : ℝ) + 1) : ℝ) : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity)).ne'

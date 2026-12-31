@@ -9,7 +9,7 @@ public import EnsembleSpace.ContinuousClassical.FiniteMean
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 import EnsembleSpace.MixtureEntropy
 import ForMathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import ForMathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
+import TauCeti.MeasureTheory.Measure.Typeclasses.NoAtoms
 
 /-!
 # Finite means and mixture completeness, continuous classical case
@@ -210,8 +210,8 @@ private lemma exists_broad (h : ∀ β > 0, ¬ Integrable (fun x ↦ exp (-(β *
   set β := |K| + |entropy u| + 1 with hβ
   have hβ₀ : 0 < β := by positivity
   obtain ⟨n, hn⟩ := exists_lt_measure_le h hβ₀
-  obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq_coe (μ := μ)
-    (measurableSet_le' (N := N) n) (v := (exp (β * (n + 1))).toNNReal) hn.le
+  obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq (μ := μ)
+    (measurableSet_le' (N := N) n) (a := ((exp (β * (n + 1))).toNNReal : ℝ≥0)) hn.le
   have hE₀ : μ E ≠ 0 := by
     rw [hEv]
     exact (ENNReal.ofReal_pos.2 (exp_pos _)).ne'
@@ -259,7 +259,7 @@ theorem not_mixtureCompleteFor_mean (h : ∀ β > 0, ¬ Integrable (fun x ↦ ex
       refine ENNReal.ofReal_le_of_le_toReal ?_
       rw [← measureReal_def, ← exp_log hs_pos]
       exact exp_le_exp.2 (neg_le.1 ((le_max_right _ _).trans (hb k)))
-    obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq_coe hs hv
+    obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq hs hv
     have hE₀ : μ E ≠ 0 := by
       rw [hEv]
       exact (ENNReal.ofReal_pos.2 (exp_pos _)).ne'
@@ -457,8 +457,8 @@ theorem not_mixtureComplete_of_measure_eq_top [NoAtoms μ] (hT : μ univ = ∞) 
   have key (j : ℕ) : ∃ e : FiniteMean μ N, entropy e = 0 ∧ 2 ^ (j + 1) ≤ mean e := by
     obtain ⟨k, hk⟩ := exists_lt_measure_inter (N := N) (r := 1)
       ((hinf (2 ^ (j + 1))).symm ▸ ENNReal.one_lt_top)
-    obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq_coe (μ := μ)
-      ((measurableSet_ge' (2 ^ (j + 1))).inter (measurableSet_le' (N := N) k)) (v := 1)
+    obtain ⟨E, hE, hEm, hEv⟩ := NoAtoms.exists_measurable_subset_measure_eq (μ := μ)
+      ((measurableSet_ge' (2 ^ (j + 1))).inter (measurableSet_le' (N := N) k)) (a := (1 : ℝ≥0))
       (by simpa using hk.le)
     rw [ENNReal.coe_one] at hEv
     have hE₀ : μ E ≠ 0 := by simp [hEv]

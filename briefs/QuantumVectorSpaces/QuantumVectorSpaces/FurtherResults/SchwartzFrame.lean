@@ -50,6 +50,8 @@ is not defined at `ψ`. QSTO:V gives [B]WDQ only for changes of frame that map `
 namespace QuantumVectorSpaces.FurtherResults
 
 open HilbertUnphysicality MeasureTheory SchwartzMap QuantumMechanics
+open LinearIsometryEquiv (mem_unitaryConj_domain_iff unitaryConj_map_apply
+  symm_unitaryConj_map_unitaryConj)
 
 /-- The Gaussian packet `ψ(x) = (e^{-x²}/√π)^{1/2} = π^{-1/4} e^{-x²/2}` as a Schwartz
 function. -/
@@ -95,8 +97,8 @@ theorem not_forall_frameUnitary_mem_range :
 the second frame, carried back to the first as `U⁻¹YU`, is not defined at the Schwartz function
 `ψ`, so it is not an operator on `𝓢(ℝ)`. -/
 theorem toLp_gaussSchwartz_not_mem_domain :
-    gaussSchwartz.toLp 2 volume ∉ (conjLinearPMap frameUnitary.symm positionOp).domain := by
-  rw [mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_symm, toLp_gaussSchwartz]
+    gaussSchwartz.toLp 2 volume ∉ (frameUnitary.symm.unitaryConj positionOp).domain := by
+  rw [mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_symm, toLp_gaussSchwartz]
   exact frameUnitary_gaussState_not_mem
 
 end QuantumVectorSpaces.FurtherResults

@@ -548,9 +548,8 @@ theorem vonNeumannEntropy_smul_add_smul_le (hρ : IsDensityOperator ρ) (hσ : I
     (hρ.smul_add_smul hσ h0 h1)
 
 lemma mul_eq_zero_comm_of_isSelfAdjoint (hρ : IsSelfAdjoint ρ) (hσ : IsSelfAdjoint σ)
-    (h : ρ * σ = 0) : σ * ρ = 0 := by
-  have := congrArg star h
-  rwa [star_mul, hρ.star_eq, hσ.star_eq, star_zero] at this
+    (h : ρ * σ = 0) : σ * ρ = 0 :=
+  (hρ.commute_of_mul_eq_zero hσ h).eq.symm.trans h
 
 /-- A positive operator `A` with `A (B + C) = 0` for `B, C ≥ 0` has `A B = 0`:
 `A B A ≤ A (B + C) A = 0`, and `A B A = |√B A|²`. -/

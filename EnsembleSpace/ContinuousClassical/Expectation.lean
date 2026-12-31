@@ -75,14 +75,11 @@ lemma expectation_mix {f : Ω → ℝ} (p : I) {a b : Density μ}
   rw [hx]
   ring
 
-lemma abs_le_of_mem_Icc {x lo hi : ℝ} (h : x ∈ Icc lo hi) : |x| ≤ max |lo| |hi| :=
-  abs_le_max_abs_abs h.1 h.2
-
 /-- The expectation lies between the bounds of the random variable. -/
 lemma expectation_mem_Icc {f : Ω → ℝ} (hf : Measurable f) {lo hi : ℝ}
     (hI : ∀ x, f x ∈ Icc lo hi) (a : Density μ) : expectation f a ∈ Icc lo hi := by
   have h := integrable_mul_of_abs_le (μ := μ) hf.aestronglyMeasurable
-    (.of_forall fun x ↦ abs_le_of_mem_Icc (hI x)) a
+    (.of_forall fun x ↦ abs_le_max_abs_abs (hI x).1 (hI x).2) a
   have h₁ (c : ℝ) : ∫ x, c * a x ∂μ = c := by rw [integral_const_mul, a.integral_eq_one, mul_one]
   constructor
   · rw [← h₁ lo]
@@ -207,7 +204,7 @@ theorem isStatisticalQuantity_and_mem_Icc_iff {F : Density μ → ℝ} {lo hi : 
   · rintro ⟨hF, hI⟩
     exact exists_eq_expectation_of_affine hF.map_mix hI
   · rintro ⟨f, hf, hI, rfl⟩
-    exact ⟨isStatisticalQuantity_expectation hf fun x ↦ abs_le_of_mem_Icc (hI x),
+    exact ⟨isStatisticalQuantity_expectation hf fun x ↦ abs_le_max_abs_abs (hI x).1 (hI x).2,
       expectation_mem_Icc hf hI⟩
 
 /-- **Bounded statistical quantities separate ensembles.** One with values in `[0, 1]`, the
@@ -223,7 +220,7 @@ theorem exists_isStatisticalQuantity_ne {a b : Density μ} (h : a ≠ b) :
     rw [prob, ← integral_indicator hA]
     refine integral_congr_ae (.of_forall fun x ↦ ?_)
     by_cases hx : x ∈ A <;> simp [hx]
-  refine ⟨_, isStatisticalQuantity_expectation hf fun x ↦ abs_le_of_mem_Icc (hI x),
+  refine ⟨_, isStatisticalQuantity_expectation hf fun x ↦ abs_le_max_abs_abs (hI x).1 (hI x).2,
     expectation_mem_Icc hf hI, fun he ↦ h (eq_of_mixingDistance_eq_zero ?_)⟩
   rw [hP, hP] at he
   rw [← prob_sub_prob_eq_mixingDistance, sub_eq_zero]

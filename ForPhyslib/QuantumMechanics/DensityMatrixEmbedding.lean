@@ -285,7 +285,8 @@ lemma trace_mul_ofMatrix (A : E →L[ℂ] E) (v : n → E) (M : Matrix n n ℂ)
     (h : IsTraceClass (A * ofMatrix v M)) :
     trace (A * ofMatrix v M) h = (Matrix.of (fun i j => ⟪v i, A (v j)⟫_ℂ) * M).trace := by
   set T : TraceClass E :=
-    ∑ i, ∑ j, M i j • TraceClass.ofOperator (rankOne ℂ (v i) (v j)) (isTraceClass_rankOne _ _)
+    ∑ i, ∑ j, M i j •
+      TraceClass.ofOperator (rankOne ℂ (v i) (v j)) (TraceClass.isTraceClass_rankOne _ _)
   have hT : T.1 = ofMatrix v M := by
     change TraceClass.toOperator T = _
     simp only [T, map_sum, map_smul, ofMatrix]

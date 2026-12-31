@@ -12,7 +12,6 @@ import ForMathlib.Analysis.Matrix.PositivePart
 import ForMathlib.MeasureTheory.Integral.Minkowski
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 import TauCeti.Analysis.Matrix.Spectrum
-import TauCeti.Topology.Algebra.UnitaryGroup
 
 /-!
 # The midpoint gap of `log det` is the square of a metric
@@ -351,7 +350,7 @@ theorem PosDef.exists_commute_logDetGap_le (hA : A.PosDef) (hB : B.PosDef) :
     ∃ U ∈ unitaryGroup n 𝕜, Commute A (U * B * Uᴴ) ∧ logDetGap A B ≤ logDetGap A (U * B * Uᴴ) := by
   have hc : Continuous fun W : Matrix n n 𝕜 ↦ RCLike.re (A + W * B * Wᴴ).det :=
     RCLike.continuous_re.comp (Continuous.matrix_det (by fun_prop))
-  obtain ⟨U, hU, hmax⟩ := (TauCeti.Matrix.isCompact_unitaryGroup (n := n) (𝕜 := 𝕜)).exists_isMaxOn
+  obtain ⟨U, hU, hmax⟩ := (Matrix.isCompact_unitary (n := n) (𝕜 := 𝕜)).exists_isMaxOn
     ⟨1, one_mem _⟩ hc.continuousOn
   have hUu : IsUnit U := Unitary.isUnit_coe (U := ⟨U, hU⟩)
   have hB' : (U * B * Uᴴ).PosDef := (IsUnit.posDef_star_right_conjugate_iff hUu).2 hB

@@ -168,7 +168,7 @@ $a\ket{n+1} = \sqrt{n+1}\,\ket{n}$, $a\ket{0} = 0$, $a^\dagger\ket{n} = \sqrt{n+
 $a^\dagger$ is the adjoint of $a$ & \lean{adjoint_annihilation} \\
 $N$ is self-adjoint, with $N\ket{n} = n\ket{n}$ & \lean{isSelfAdjoint_numberOp},
   \lean{numberOp_level}; domain: \lean{mem_domain_numberOp} \\
-$N = a^\dagger a$ & \lean{numberOp_eq_adjoint_compMax}, with the composition on
+$N = a^\dagger a$ & \lean{numberOp_eq_adjoint_compRestricted}, with the composition on
   $\{x \in D(a) \mid ax \in D(a^\dagger)\}$ \\
 $\braket{x|N|x} = \sum_n n\,|x_n|^2$ & \lean{inner_numberOp}, on $D(N)$;
   \lean{numberExp_eq_norm_sq}: $\sum_n n\,|x_n|^2 = \|ax\|^2$ on $D(a)$ \\

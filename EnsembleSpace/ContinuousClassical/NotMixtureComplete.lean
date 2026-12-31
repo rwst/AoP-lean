@@ -348,6 +348,7 @@ section NoAtoms
 
 variable [SigmaFinite μ] [NoAtoms μ]
 
+omit [SigmaFinite μ] in
 /-- A measure without atoms has the regions if the total volume is infinite. -/
 theorem nonempty_regions_of_noAtoms (hT : μ univ = ∞) : Nonempty (Regions μ) := by
   obtain ⟨s, hd, hs⟩ := NoAtoms.exists_pairwise_disjoint_measure_eq (μ := μ) .univ hT

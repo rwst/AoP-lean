@@ -120,7 +120,7 @@ structure IsFieldBound (h : ι → ℝ) (a : (ι →₀ ℕ) → ℝ) : Prop whe
 
 lemma isFieldBound_fockValue : IsFieldBound h (fockValue h) where
   nonneg := fockValue_nonneg
-  le_add_single n j := weight_mono (fun j => (pos h j).le) (by simp)
+  le_add_single n j := weight_mono_of_nonneg (fun j => (pos h j).le) (by simp)
   add_single_le n j := by
     have h0 := fockValue_nonneg (h := h) n
     have h1 := pos h j

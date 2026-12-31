@@ -76,12 +76,6 @@ theorem IsSchwartzDensity.exists_toLp_eq_of_apply_eq_smul [Nonempty ι] [Decidab
 
 variable [Nonempty ι]
 
-omit [Nonempty ι] in
-/-- `∑_α |⟨h_α, x⟩|² = ‖x‖²`. -/
-lemma hasSum_norm_inner_hermitePiBasis_sq (x : L2 ι) :
-    HasSum (fun α => ‖⟪hermitePiBasis α, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) :=
-  hasSum_norm_inner_basis_sq _ x
-
 /-- **Corollary 5, item 2.** The weights of a Schwartz ensemble fall off faster than every power:
 for every `k` there is a `C` such that `n ≥ 1` orthonormal eigenvectors have weights at least `p`
 only if `p ≤ C n^{-k}`. -/

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.Analysis.Complex.BranchLogRoot
 import TauCeti.Analysis.Normed.Module.Ball.Exterior
 
 /-!
@@ -20,15 +21,14 @@ automatically `C^n`: near each point it is a constant plus the principal logarit
 a constant. When `f = 1` outside a closed disc, the logarithm can be chosen to vanish there, since
 the outside of a disc in the plane is connected.
 
-The local and uniqueness lemmas are taken from the closed Tau Ceti pull request #47362 (by the
-author of this repository).
+The local lemma is taken from the closed Tau Ceti pull request #47362 (by the author of this
+repository). The uniqueness of continuous logarithms on a preconnected set is
+`ContinuousOn.eqOn_of_eqOn_exp_comp` in Tau Ceti.
 
 ## Main results
 
 * `TauCeti.eventuallyEq_add_log_div_exp`: a continuous logarithm is locally a translate of the
   principal logarithm.
-* `ContinuousOn.eqOn_of_eqOn_exp_comp`: two continuous logarithms on a preconnected set agreeing at
-  one point agree.
 * `ContDiff.of_continuous_of_exp_eq'`: a continuous logarithm of a `C^n` map of a normed space is
   `C^n`.
 * `TauCeti.exists_contDiff_exp_eq_of_eq_one`: a nowhere-vanishing `C^n` map of the plane equal to
@@ -55,16 +55,6 @@ theorem eventuallyEq_add_log_div_exp {X : Type*} {l : Filter X} {L g : X → ℂ
   rw [← hgx, ← Complex.exp_sub,
     Complex.log_exp (by linarith [(abs_lt.mp hx).1]) (abs_lt.mp hx).2.le]
   ring
-
-/-- **Uniqueness of continuous branches of the logarithm.** On a preconnected set `s`, two
-continuous maps whose compositions with `Complex.exp` agree on `s` and that agree at one point of
-`s` agree throughout `s`. -/
-theorem _root_.ContinuousOn.eqOn_of_eqOn_exp_comp {X : Type*} [TopologicalSpace X] {s : Set X}
-    {L₁ L₂ : X → ℂ} (hL₁ : ContinuousOn L₁ s) (hL₂ : ContinuousOn L₂ s) (hs : IsPreconnected s)
-    (heq : EqOn (Complex.exp ∘ L₁) (Complex.exp ∘ L₂) s) {x₀ : X} (hx₀ : x₀ ∈ s)
-    (hx₀_eq : L₁ x₀ = L₂ x₀) : EqOn L₁ L₂ s :=
-  Complex.isCoveringMap_exp.eqOn_of_comp_eqOn hs hL₁ hL₂ (fun _ hx ↦ Subtype.ext (heq hx))
-    hx₀ hx₀_eq
 
 end TauCeti
 

@@ -67,13 +67,10 @@ lemma hasSum_expectation {f : α → ℝ} {M : ℝ} (hf : ∀ i, |f i| ≤ M) (a
     rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (a.nonneg i)]
     exact mul_le_mul_of_nonneg_right (hf i) (a.nonneg i)).hasSum
 
-lemma abs_le_of_mem_Icc {x lo hi : ℝ} (h : x ∈ Icc lo hi) : |x| ≤ max |lo| |hi| :=
-  abs_le_max_abs_abs h.1 h.2
-
 /-- The expectation lies between the bounds of the random variable. -/
 lemma expectation_mem_Icc {f : α → ℝ} {lo hi : ℝ} (hf : ∀ i, f i ∈ Icc lo hi)
     (a : Distribution w) : expectation f a ∈ Icc lo hi := by
-  have h := hasSum_expectation (fun i ↦ abs_le_of_mem_Icc (hf i)) a
+  have h := hasSum_expectation (fun i ↦ abs_le_max_abs_abs (hf i).1 (hf i).2) a
   have h₁ (c : ℝ) : HasSum (fun i ↦ c * a i) c := by simpa using a.hasSum.mul_left c
   exact ⟨hasSum_le (fun i ↦ mul_le_mul_of_nonneg_right (hf i).1 (a.nonneg i)) (h₁ lo) h,
     hasSum_le (fun i ↦ mul_le_mul_of_nonneg_right (hf i).2 (a.nonneg i)) h (h₁ hi)⟩
@@ -164,9 +161,9 @@ theorem isStatisticalQuantity_and_mem_Icc_iff {F : Distribution w → ℝ} {lo h
   constructor
   · rintro ⟨hF, hI⟩
     exact ⟨fun i ↦ F (pointMass i), fun i ↦ hI _,
-      funext (eq_expectation_of_affine hF.map_mix fun a ↦ abs_le_of_mem_Icc (hI a))⟩
+      funext (eq_expectation_of_affine hF.map_mix fun a ↦ abs_le_max_abs_abs (hI a).1 (hI a).2)⟩
   · rintro ⟨f, hf, rfl⟩
-    exact ⟨isStatisticalQuantity_expectation fun i ↦ abs_le_of_mem_Icc (hf i),
+    exact ⟨isStatisticalQuantity_expectation fun i ↦ abs_le_max_abs_abs (hf i).1 (hf i).2,
       expectation_mem_Icc hf⟩
 
 /-! ### Every statistical quantity is bounded -/

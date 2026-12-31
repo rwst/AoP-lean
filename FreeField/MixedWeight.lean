@@ -89,8 +89,8 @@ lemma mixedValue_nonneg (n : ι →₀ ℕ) : 0 ≤ mixedValue h n :=
 
 /-- **`1 + D ≤ R`.** -/
 theorem one_add_fockValue_le_mixedValue (n : ι →₀ ℕ) : 1 + fockValue h n ≤ mixedValue h n := by
-  refine induction_add_single_one (P := fun n => 1 + fockValue h n ≤ mixedValue h n) n
-    (by simp [fockValue]) fun n j ih => ?_
+  refine induction_add_single_one (motive := fun n => 1 + fockValue h n ≤ mixedValue h n) n
+    (by simp [fockValue]) fun j n ih => ?_
   have h1 := pos h j
   have h2 := one_le_mixedValue (h := h) (n.erase j)
   rw [mixedValue_eq_mul n j] at ih

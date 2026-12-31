@@ -7,7 +7,7 @@ module
 
 public import ForPhyslib.Relativity.MassShell
 public import Mathlib.Analysis.Normed.Algebra.Exponential
-public import Physlib.Relativity.LorentzAlgebra.Basic
+public import Physlib.Relativity.LorentzAlgebra.ExponentialMap
 public import TauCeti.LinearAlgebra.Matrix.CrossProduct
 import ForMathlib.Analysis.SpecialFunctions.ExponentialCubic
 import Mathlib.Analysis.Matrix.Normed
@@ -25,8 +25,8 @@ transformations that do not reverse the time. The two basic cases are
 * the rotations about `n` by the angle `s`:
   `v⁰ ↦ v⁰`, `v⃗ ↦ cos s v⃗ + sin s (n × v⃗) + (1 - cos s) (n·v⃗) n`.
 
-Physlib has a file with the exponential map of the Lorentz algebra. It is not imported, because it
-does not compile with the version of Mathlib used here.
+That `exp A` is a Lorentz transformation that does not reverse the time is
+`lorentzAlgebra.exp_mem_lorentzGroup` and `lorentzAlgebra.exp_isOrthochronous` in Physlib.
 
 ## Main definitions
 
@@ -54,60 +54,10 @@ section Exp
 
 open scoped Matrix.Norms.Operator
 
-/-- `exp A` is a Lorentz transformation, for `A` in the Lorentz algebra. -/
-lemma exp_mem_lorentzGroup (A : lorentzAlgebra) :
-    NormedSpace.exp A.1 ∈ LorentzGroup 3 := by
-  have h1 : A.1ᵀ = η * -A.1 * η := by
-    calc A.1ᵀ = A.1ᵀ * η * η := by rw [Matrix.mul_assoc, minkowskiMatrix.sq, Matrix.mul_one]
-      _ = _ := by rw [lorentzAlgebra.transpose_eta, neg_mul, mul_neg]
-  have h2 : NormedSpace.exp A.1ᵀ = η * NormedSpace.exp (-A.1) * η := by
-    rw [h1]
-    exact NormedSpace.exp_units_conj
-      (⟨η, η, minkowskiMatrix.sq, minkowskiMatrix.sq⟩ : (Matrix _ _ ℝ)ˣ) (-A.1)
-  have h3 : NormedSpace.exp (-A.1) * NormedSpace.exp A.1 = 1 := by
-    rw [← Matrix.exp_add_of_commute _ _ (Commute.refl A.1).neg_left, neg_add_cancel,
-      NormedSpace.exp_zero]
-  rw [mem_iff_transpose_mul_minkowskiMatrix_mul_self, ← Matrix.exp_transpose, h2]
-  calc η * NormedSpace.exp (-A.1) * η * η * NormedSpace.exp A.1
-      = η * NormedSpace.exp (-A.1) * (η * η) * NormedSpace.exp A.1 := by
-        simp only [Matrix.mul_assoc]
-    _ = η := by rw [minkowskiMatrix.sq, Matrix.mul_one, Matrix.mul_assoc, h3, Matrix.mul_one]
-
-/-- A square of a Lorentz transformation does not reverse the time. -/
-lemma mul_self_mem_orthochronous {d : ℕ} (Λ : LorentzGroup d) : Λ * Λ ∈ orthochronous d := by
-  have h1 := mulVec_sq_sub Λ (Pi.single (.inl 0) 1)
-  have h2 := mulVec_sq_sub (LorentzGroup.transpose Λ) (Pi.single (.inl 0) 1)
-  simp only [transpose_val, mulVec_single_one, col_apply, transpose_apply] at h1 h2
-  simp at h1 h2
-  have h3 : (Λ * Λ).1 (.inl 0) (.inl 0) = Λ.1 (.inl 0) (.inl 0) ^ 2 +
-      ∑ i, Λ.1 (.inl 0) (.inr i) * Λ.1 (.inr i) (.inl 0) := by
-    change (Λ.1 * Λ.1) _ _ = _
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, pow_two]
-  have h4 : -(∑ i, Λ.1 (.inl 0) (.inr i) ^ 2 + ∑ i, Λ.1 (.inr i) (.inl 0) ^ 2) ≤
-      2 * ∑ i, Λ.1 (.inl 0) (.inr i) * Λ.1 (.inr i) (.inl 0) := by
-    rw [← Finset.sum_add_distrib, Finset.mul_sum, ← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun i _ => by
-      nlinarith [sq_nonneg (Λ.1 (.inl 0) (.inr i) + Λ.1 (.inr i) (.inl 0))]
-  change 0 ≤ (Λ * Λ).1 (.inl 0) (.inl 0)
-  rw [h3]
-  linarith
-
-/-- `exp A` does not reverse the time: it is the square of `exp (A/2)`. -/
-lemma exp_mem_orthochronous (A : lorentzAlgebra) :
-    (⟨NormedSpace.exp A.1, exp_mem_lorentzGroup A⟩ : LorentzGroup 3) ∈ orthochronous 3 := by
-  let Λ : LorentzGroup 3 := ⟨NormedSpace.exp ((1 / 2 : ℝ) • A).1, exp_mem_lorentzGroup _⟩
-  have h1 : (⟨NormedSpace.exp A.1, exp_mem_lorentzGroup A⟩ : LorentzGroup 3) = Λ * Λ := by
-    refine Subtype.ext ?_
-    change NormedSpace.exp A.1 = NormedSpace.exp ((1 / 2 : ℝ) • A.1) *
-      NormedSpace.exp ((1 / 2 : ℝ) • A.1)
-    rw [← Matrix.exp_add_of_commute _ _ rfl, ← add_smul]
-    norm_num
-  rw [h1]
-  exact mul_self_mem_orthochronous Λ
-
 /-- **The Lorentz transformation `exp A`**, for `A` in the Lorentz algebra. -/
 def lorentzExp (A : lorentzAlgebra) : orthochronous 3 :=
-  ⟨⟨NormedSpace.exp A.1, exp_mem_lorentzGroup A⟩, exp_mem_orthochronous A⟩
+  ⟨⟨NormedSpace.exp A.1, lorentzAlgebra.exp_mem_lorentzGroup A⟩,
+    lorentzAlgebra.exp_isOrthochronous A⟩
 
 lemma coe_lorentzExp (A : lorentzAlgebra) : (lorentzExp A).1.1 = NormedSpace.exp A.1 := rfl
 

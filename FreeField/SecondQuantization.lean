@@ -130,8 +130,8 @@ theorem inner_prodState_map (u : OneParticle h → OneParticle h')
 /-- The basis state `|n⟩` is a multiple of a product state of modes. -/
 lemma exists_occ_eq_smul_prodState (h : ι → ℝ) [IsBoundedBelow h] (n : ι →₀ ℕ) :
     ∃ (c : ℂ) (l : List (OneParticle h)), occ h n = c • prodState h l := by
-  refine induction_add_single_one (P := fun n => ∃ (c : ℂ) (l : List (OneParticle h)),
-    occ h n = c • prodState h l) n ⟨1, [], (one_smul _ _).symm⟩ fun n j ⟨c, l, hc⟩ => ?_
+  refine induction_add_single_one (motive := fun n => ∃ (c : ℂ) (l : List (OneParticle h)),
+    occ h n = c • prodState h l) n ⟨1, [], (one_smul _ _).symm⟩ fun j n ⟨c, l, hc⟩ => ?_
   have h1 := creation_mode_occ (h := h) j n
   have h2 : ((√((n j : ℝ) + 1) : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (by positivity)).ne'

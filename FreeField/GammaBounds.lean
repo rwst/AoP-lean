@@ -288,8 +288,8 @@ omit [Countable ι] in
 /-- `∑ᵢ hᵢʳ nᵢ ≤ (∑ᵢ hᵢ nᵢ)ʳ` for `r ≥ 1`. -/
 lemma weight_rpow_le {r : ℝ} (hr : 1 ≤ r) (n : ι →₀ ℕ) :
     weight (fun i => h i ^ r) n ≤ fockValue h n ^ r := by
-  refine induction_add_single_one (P := fun n => weight (fun i => h i ^ r) n ≤ fockValue h n ^ r) n
-    ?_ fun n j ih => ?_
+  refine induction_add_single_one
+    (motive := fun n => weight (fun i => h i ^ r) n ≤ fockValue h n ^ r) n ?_ fun j n ih => ?_
   · simp [Real.zero_rpow (by linarith : r ≠ 0)]
   · rw [map_add, weight_single_one, fockValue, map_add, weight_single_one]
     exact (add_le_add_left ih _).trans

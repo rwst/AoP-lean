@@ -61,18 +61,10 @@ lemma eq_of_tvDist_eq_zero {a b : StdSimplex ℝ α} (h : tvDist a b = 0) : a = 
   exact StdSimplex.ext (Finsupp.ext fun i ↦ sub_eq_zero.1 (abs_eq_zero.1 (h' i (by simp))))
 
 private lemma max_sub_sub_max (x y : ℝ) : max (x - y) 0 - max (y - x) 0 = x - y := by
-  rcases le_total x y with h | h
-  · rw [max_eq_right (by linarith), max_eq_left (by linarith)]
-    ring
-  · rw [max_eq_left (by linarith), max_eq_right (by linarith)]
-    ring
+  simpa using max_zero_sub_max_neg_zero_eq_self (x - y)
 
 private lemma abs_sub_eq_max_add_max (x y : ℝ) : |x - y| = max (x - y) 0 + max (y - x) 0 := by
-  rcases le_total x y with h | h
-  · rw [abs_of_nonpos (by linarith), max_eq_right (by linarith), max_eq_left (by linarith)]
-    ring
-  · rw [abs_of_nonneg (by linarith), max_eq_left (by linarith), max_eq_right (by linarith)]
-    ring
+  simpa using (max_zero_add_max_neg_zero_eq_abs_self (x - y)).symm
 
 /-- The positive parts of `a - b` and of `b - a` have the same total mass. -/
 lemma sum_max_sub_comm (a b : StdSimplex ℝ α) :

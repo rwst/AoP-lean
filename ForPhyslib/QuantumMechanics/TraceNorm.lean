@@ -9,6 +9,7 @@ public import ForPhyslib.ProbabilisticTheory.HilbertSpace.TraceClass.CanonicalEx
 public import ForPhyslib.QuantumMechanics.DensityOperator
 public import ForPhyslib.QuantumMechanics.Wigner.Kadison
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 
 /-!
 # The trace norm on density operators
@@ -232,22 +233,9 @@ theorem AffineOnDensityOperators.iterate {Φ : (E →L[ℂ] E) → E →L[ℂ] E
 
 /-! ## C. Rank-one operators -/
 
-lemma isTraceClass_rankOne (x y : E) : IsTraceClass (rankOne ℂ x y) := by
-  rcases eq_or_ne y 0 with rfl | hy
-  · simpa using isTraceClass_zero
-  have h : rankOne ℂ x y = ((‖y‖ ^ 2 : ℝ)⁻¹ : ℂ) • rankOne ℂ x y * rankOne ℂ y y * 1 := by
-    have hy' : (‖y‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hy
-    ext z
-    simp only [rankOne_apply, mul_apply_eq_comp, smul_apply,
-      one_apply_eq_self, map_smul, smul_smul,
-      inner_self_eq_norm_sq_to_K, Complex.ofReal_pow]
-    congr 1; field_simp; simp
-  rw [h]
-  exact isTraceClass_mul_mul (isTraceClass_rankOne_self y)
-
 /-- `‖|x⟩⟨y|‖₁ ≤ ‖x‖ ‖y‖`. -/
 theorem traceNorm_rankOne_le (x y : E) :
-    traceNorm (rankOne ℂ x y) (isTraceClass_rankOne x y) ≤ ‖x‖ * ‖y‖ := by
+    traceNorm (rankOne ℂ x y) (TraceClass.isTraceClass_rankOne x y) ≤ ‖x‖ * ‖y‖ := by
   rcases eq_or_ne y 0 with rfl | hy
   · simp [traceNorm_zero]
   set B : E →L[ℂ] E := ((‖y‖ ^ 2 : ℝ)⁻¹ : ℂ) • rankOne ℂ x y
@@ -275,7 +263,8 @@ theorem norm_ofOperator_proj_sub_le (x y : E) :
       ofOperator (proj y) (isTraceClass_rankOne_self y)‖ ≤ (‖x‖ + ‖y‖) * ‖x - y‖ := by
   have h : ofOperator (proj x) (isTraceClass_rankOne_self x) -
       ofOperator (proj y) (isTraceClass_rankOne_self y) =
-      ofOperator _ (isTraceClass_rankOne (x - y) x) + ofOperator _ (isTraceClass_rankOne y (x - y)) :=
+      ofOperator _ (TraceClass.isTraceClass_rankOne (x - y) x) +
+        ofOperator _ (TraceClass.isTraceClass_rankOne y (x - y)) :=
     Subtype.ext (by
       change proj x - proj y = rankOne ℂ (x - y) x + rankOne ℂ y (x - y)
       ext z

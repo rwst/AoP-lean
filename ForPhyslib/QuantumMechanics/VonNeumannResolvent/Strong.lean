@@ -106,7 +106,7 @@ lemma norm_apply (t : ℝ) (x : E) : ‖V t x‖ = ‖x‖ :=
   ContinuousLinearMap.norm_map_of_mem_unitary (V.mem_unitary t) x
 
 lemma norm_le_one (t : ℝ) : ‖V t‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by rw [norm_apply, one_mul]
+  CStarRing.norm_le_one_of_mem_unitary (V.mem_unitary t)
 
 lemma star_eq (t : ℝ) : star (V t) = V (-t) := by
   have h := V.map_add t (-t)

@@ -25,7 +25,8 @@ and its rotated image.
 ## Main definitions
 
 * `QuantumMechanics.Qubit.blochOperator`: the operator `(1 + a · σ) / 2` on `ℂ²`.
-* `QuantumMechanics.Qubit.crossMatrix`: the matrix `[n]×` of `a ↦ n × a`.
+
+The matrix `[n]×` of `a ↦ n × a` is `TauCeti.crossProductMatrix ℝ n`.
 
 ## Main results
 
@@ -49,18 +50,6 @@ local notation "toE" => toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
 def blochOperator (a : Fin 3 → ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   toE ((2⁻¹ : ℂ) • (1 + pauli a))
-
-/-- The skew-symmetric matrix `[n]×` of the cross product `a ↦ n × a`. -/
-def crossMatrix (n : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![0, -n 2, n 1; n 2, 0, -n 0; -n 1, n 0, 0]
-
-lemma crossMatrix_mulVec (n a : Fin 3 → ℝ) : crossMatrix n *ᵥ a = n ⨯₃ a := by
-  ext i
-  fin_cases i <;> simp [crossMatrix, cross_apply, mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-
-lemma transpose_crossMatrix (n : Fin 3 → ℝ) : (crossMatrix n)ᵀ = -crossMatrix n := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [crossMatrix]
 
 /-- Every self-adjoint qubit operator of trace one is `(1 + a · σ) / 2` for some `a`. -/
 theorem exists_blochOperator_eq {ρ : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)}
@@ -104,9 +93,9 @@ theorem vonNeumannGenerator_blochOperator {c : ℝ} {n : Fin 3 → ℝ} (a : Fin
 /-- `(1 - τ L) ρ_b = ρ_{(1 - τ [n]×) b}` for `K = c + ½ n · σ`. -/
 lemma vonNeumannStep_blochOperator {c : ℝ} {n : Fin 3 → ℝ} (τ : ℝ) (b : Fin 3 → ℝ) :
     vonNeumannStep (toE ((c : ℂ) • 1 + (2⁻¹ : ℂ) • pauli n)) τ (blochOperator b) =
-      blochOperator ((1 - τ • crossMatrix n) *ᵥ b) := by
+      blochOperator ((1 - τ • crossProductMatrix ℝ n) *ᵥ b) := by
   rw [vonNeumannStep_apply, vonNeumannGenerator_blochOperator, sub_mulVec, one_mulVec,
-    smul_mulVec, crossMatrix_mulVec, blochOperator, blochOperator, ← Complex.coe_smul,
+    smul_mulVec, crossProductMatrix_mulVec, blochOperator, blochOperator, ← Complex.coe_smul,
     ← map_smul (toE), ← map_sub (toE)]
   congr 1
   rw [map_sub, map_smul, ← Complex.coe_smul]
@@ -137,11 +126,11 @@ theorem exists_vonNeumannCayley_blochOperator
           ((toE).symm.map_star' V.generator).symm, V.generator_isSelfAdjoint.star_eq])
   have hK : V.generator = toE ((c : ℂ) • 1 + (2⁻¹ : ℂ) • pauli n) := by
     rw [← one_div, ← hcn, StarAlgEquiv.apply_symm_apply]
-  set A := τ • crossMatrix n
-  have hA : Aᵀ = -A := by rw [transpose_smul, transpose_crossMatrix, smul_neg]
+  set A := τ • crossProductMatrix ℝ n
+  have hA : Aᵀ = -A := by rw [transpose_smul, transpose_crossProductMatrix, smul_neg]
   have hdet : IsUnit (1 - A).det :=
     (isUnit_iff_isUnit_det _).mp (isUnit_one_sub_of_transpose_eq_neg hA)
-  have hAn : A *ᵥ n = 0 := by rw [smul_mulVec, crossMatrix_mulVec, cross_self, smul_zero]
+  have hAn : A *ᵥ n = 0 := by rw [smul_mulVec, crossProductMatrix_mulVec, cross_self, smul_zero]
   -- the resolvent acts as `(1 - A)⁻¹`
   have hΨ : ∀ a, vonNeumannResolvent V τ (blochOperator a) = blochOperator ((1 - A)⁻¹ *ᵥ a) := by
     intro a

@@ -7,6 +7,7 @@ module
 
 public import FreeField.ModeMoments
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import PhyslibAlpha.Mathematics.Distribution.SchwartzPointwise
 
 /-!
 # A criterion for a finite mean of `h` and of `h²`
@@ -83,13 +84,8 @@ lemma integrable_decayWeight_sq : Integrable fun p => decayWeight p ^ 2 := by
 lemma exists_norm_le_inv_pow {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     (f : 𝓢(EuclideanSpace ℝ (Fin 3), W)) (k : ℕ) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ p, ‖f p‖ ≤ A * ((1 + ‖p‖) ^ k)⁻¹ := by
-  have h := fun p => one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (k, 0)) (k := k) (n := 0)
-    le_rfl le_rfl f p
-  simp only [norm_iteratedFDeriv_zero] at h
-  exact ⟨_, (by positivity : (0 : ℝ) ≤ (1 + ‖(0 : EuclideanSpace ℝ (Fin 3))‖) ^ k * ‖f 0‖).trans
-    (h 0), fun p => by
-      rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm]
-      exact h p⟩
+  obtain ⟨A, hA, h⟩ := f.exists_norm_le_rpow_neg k
+  exact ⟨A, hA, fun p => by simpa [Real.rpow_neg, add_nonneg] using h p⟩
 
 lemma norm_sq_eq_integral (φ : 𝓢₃) : ‖schwartzInclusion 3 φ‖ ^ 2 = ∫ p, ‖φ p‖ ^ 2 := by
   rw [L2.norm_sq_eq_integral]

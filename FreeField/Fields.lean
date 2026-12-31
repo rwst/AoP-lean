@@ -644,8 +644,8 @@ theorem exists_eq_smul_one_of_commute {a : (ι →₀ ℕ) → ℝ} (ha : ∀ n,
       refine (mul_eq_zero.1 h2.symm).resolve_left (ofReal_ne_zero.2 ?_)
       exact (Real.sqrt_pos.2 (by positivity)).ne'
   have hocc : ∀ n : ι →₀ ℕ, T (basisState a n) = z • basisState a n := fun n => by
-    refine induction_add_single_one (P := fun n => T (basisState a n) = z • basisState a n) n h0
-      fun n j ih => ?_
+    refine induction_add_single_one (motive := fun n => T (basisState a n) = z • basisState a n) n
+      h0 fun j n ih => ?_
     have h4 := hTB j (basisState a n)
     rw [ih, map_smul, hBn, map_smul, smul_comm] at h4
     refine smul_right_injective _ (ofReal_ne_zero.2 ?_) h4

@@ -110,8 +110,7 @@ lemma continuous_unitaryChannelL : Continuous (unitaryChannelL V) := by
     (continuous_star.comp h1)
 
 lemma norm_unitaryOneParameterGroup_le (t : ℝ) : ‖V t‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
-    rw [ContinuousLinearMap.norm_map_of_mem_unitary (V.mem_unitary t), one_mul]
+  CStarRing.norm_le_one_of_mem_unitary (V.mem_unitary t)
 
 lemma norm_unitaryChannelL_le (t : ℝ) : ‖unitaryChannelL V t‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ρ => by

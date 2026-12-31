@@ -72,18 +72,10 @@ lemma summable_max_sub (a b : Distribution w) : Summable fun i ↦ max (a i - b 
   .of_nonneg_of_le (fun _ ↦ le_max_right _ _) (max_sub_le a b) a.hasSum.summable
 
 private lemma max_sub_sub_max (x y : ℝ) : max (x - y) 0 - max (y - x) 0 = x - y := by
-  rcases le_total x y with h | h
-  · rw [max_eq_right (by linarith), max_eq_left (by linarith)]
-    ring
-  · rw [max_eq_left (by linarith), max_eq_right (by linarith)]
-    ring
+  simpa using max_zero_sub_max_neg_zero_eq_self (x - y)
 
 private lemma abs_sub_eq_max_add_max (x y : ℝ) : |x - y| = max (x - y) 0 + max (y - x) 0 := by
-  rcases le_total x y with h | h
-  · rw [abs_of_nonpos (by linarith), max_eq_right (by linarith), max_eq_left (by linarith)]
-    ring
-  · rw [abs_of_nonneg (by linarith), max_eq_left (by linarith), max_eq_right (by linarith)]
-    ring
+  simpa using (max_zero_add_max_neg_zero_eq_abs_self (x - y)).symm
 
 /-- The positive parts of `a - b` and of `b - a` have the same total mass. -/
 lemma tsum_max_sub_comm (a b : Distribution w) :

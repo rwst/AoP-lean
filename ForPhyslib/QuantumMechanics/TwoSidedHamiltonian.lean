@@ -219,14 +219,12 @@ theorem twoSidedHamiltonian_isSymmetric (ħ : ℝ) (hF0 : F 0 = 1)
   (forwardHamiltonian_isSymmetric ħ hF0 hF).of_le (twoSidedHamiltonian_le_forwardHamiltonian ħ)
 
 lemma tendsto_neg_nhdsWithin_Ici_Iic :
-    Tendsto (fun τ : ℝ => -τ) (𝓝[≥] 0) (𝓝[≤] 0) :=
-  tendsto_nhdsWithin_iff.mpr ⟨(continuous_neg.tendsto' (0 : ℝ) 0 neg_zero).mono_left
-    nhdsWithin_le_nhds, eventually_nhdsWithin_of_forall fun τ hτ => by simpa using hτ⟩
+    Tendsto (fun τ : ℝ => -τ) (𝓝[≥] 0) (𝓝[≤] 0) := by
+  simpa using tendsto_neg_nhdsGE (a := (0 : ℝ))
 
 lemma tendsto_neg_nhdsWithin_Iic_Ici :
-    Tendsto (fun τ : ℝ => -τ) (𝓝[≤] 0) (𝓝[≥] 0) :=
-  tendsto_nhdsWithin_iff.mpr ⟨(continuous_neg.tendsto' (0 : ℝ) 0 neg_zero).mono_left
-    nhdsWithin_le_nhds, eventually_nhdsWithin_of_forall fun τ hτ => by simpa using hτ⟩
+    Tendsto (fun τ : ℝ => -τ) (𝓝[≤] 0) (𝓝[≥] 0) := by
+  simpa using tendsto_neg_nhdsLE (a := (0 : ℝ))
 
 omit [InnerProductSpace ℂ E] in
 /-- `f (-τ) = o(τ)` from the right iff `f τ = o(τ)` from the left. -/

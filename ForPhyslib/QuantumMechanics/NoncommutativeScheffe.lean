@@ -321,10 +321,10 @@ theorem tendsto_traceENorm_of_tendsto_inner {α : Type*} {l : Filter α} {ρ' : 
     refine (traceENorm_sum_le' _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     rw [← Finset.sum_sub_distrib]
     refine (traceENorm_sum_le' _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-    rw [← sub_smul, traceENorm_smul _ (isTraceClass_rankOne _ _)]
+    rw [← sub_smul, traceENorm_smul _ (TraceClass.isTraceClass_rankOne _ _)]
     calc _ ≤ ‖⟪b j, ρ' a (b k)⟫_ℂ - ⟪b j, ρ (b k)⟫_ℂ‖ₑ * 1 := by
           gcongr
-          rw [traceENorm_eq_ofReal (isTraceClass_rankOne _ _)]
+          rw [traceENorm_eq_ofReal (TraceClass.isTraceClass_rankOne _ _)]
           refine ENNReal.ofReal_le_one.mpr ((traceNorm_rankOne_le _ _).trans ?_)
           rw [hb.1 j, hb.1 k, one_mul]
       _ = _ := mul_one _

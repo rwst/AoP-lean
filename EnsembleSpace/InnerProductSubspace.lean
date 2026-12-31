@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import ForMathlib.Order.Concept
-public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 /-!
 # Subspaces of an inner product space from orthogonality
@@ -71,22 +71,12 @@ theorem image_upperPolar (U : Set {v : V // v ≠ 0}) :
   · rintro ⟨h, hx⟩
     exact ⟨⟨x, hx⟩, fun b hb ↦ h b hb, rfl⟩
 
-variable {𝕜} in
-/-- `Kᗮᗮᗮ = Kᗮ`. -/
-lemma triorthogonal (K : Submodule 𝕜 V) : Kᗮᗮᗮ = Kᗮ :=
-  (Submodule.orthogonal_le K.le_orthogonal_orthogonal).antisymm Kᗮ.le_orthogonal_orthogonal
-
-variable {𝕜} in
-/-- The span of `K \ {0}` is `K`. -/
-lemma span_sdiff_zero (K : Submodule 𝕜 V) : Submodule.span 𝕜 ((K : Set V) \ {0}) = K := by
-  rw [Submodule.span_sdiff_singleton_zero, Submodule.span_eq]
-
 /-- **The closure of a set `U` of nonzero vectors is `Uᗮᗮ \ {0}`.** -/
 theorem image_extentClosure (U : Set {v : V // v ≠ 0}) :
     (↑) '' extentClosure (NonzeroOrthogonal 𝕜 V) U =
       ((Submodule.span 𝕜 ((↑) '' U : Set V))ᗮᗮ : Set V) \ {0} := by
   rw [extentClosure_apply, lowerPolar_eq_upperPolar, image_upperPolar, image_upperPolar,
-    span_sdiff_zero]
+    Submodule.span_sdiff_singleton_zero, Submodule.span_eq]
 
 /-- **The subspaces defined by pairwise orthogonality** of nonzero vectors are the orthogonally
 closed subspaces of `V`, without zero. -/
@@ -98,9 +88,9 @@ theorem isExtent_iff {U : Set {v : V // v ≠ 0}} :
   have h := image_extentClosure 𝕜 U
   rw [extentClosure_apply] at h
   rw [Order.isExtent_iff]
-  refine ⟨fun hU ↦ ⟨(Submodule.span 𝕜 ((↑) '' U : Set V))ᗮᗮ, triorthogonal _, by rwa [hU] at h⟩, ?_⟩
+  refine ⟨fun hU ↦ ⟨(Submodule.span 𝕜 ((↑) '' U : Set V))ᗮᗮ, Submodule.triorthogonal_eq_orthogonal, by rwa [hU] at h⟩, ?_⟩
   rintro ⟨K, hK, hU⟩
   refine himg ?_
-  rw [h, hU, span_sdiff_zero, hK]
+  rw [h, hU, Submodule.span_sdiff_singleton_zero, Submodule.span_eq, hK]
 
 end InnerProductSpace

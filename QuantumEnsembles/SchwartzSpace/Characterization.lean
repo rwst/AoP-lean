@@ -202,7 +202,7 @@ theorem exists_isTraceClass_isSchwartzMul {A B : 𝓢(EuclideanSpace ℝ ι, ℂ
   -- the sum converges in trace norm
   set t : (ι → ℕ) → TraceClass (L2 ι) := fun α =>
     TraceClass.ofOperator (rankOne ℂ (A (hermitePi α)) (ρ (hermitePiBasis α)))
-      (isTraceClass_rankOne _ _)
+      (TraceClass.isTraceClass_rankOne _ _)
   have ht : Summable t := by
     refine Summable.of_norm_bounded
       (g := fun α => ‖A (hermitePi α)‖ * ‖ρ (hermitePiBasis α)‖) ?_ fun α =>

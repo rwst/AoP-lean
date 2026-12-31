@@ -202,7 +202,7 @@ lemma exp_neg_le_tsum (b : HilbertBasis κ ℂ H) {x : H} (hx : ‖x‖ = 1) {E 
   · rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hs]
     refine ENNReal.ofReal_le_ofReal ?_
     -- the tangent of `exp` at `-β E`
-    have h1 := hasSum_norm_inner_basis_sq b x
+    have h1 := b.hasSum_norm_inner_sq x
     rw [hx, one_pow] at h1
     have h2 := ((h1.mul_left (1 + β * E)).sub (hE.mul_left β)).mul_left (Real.exp (-(β * E)))
     have h3 : Real.exp (-(β * E)) * ((1 + β * E) * 1 - β * E) = Real.exp (-(β * E)) := by ring

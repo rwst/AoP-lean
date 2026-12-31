@@ -78,20 +78,13 @@ lemma continuous_traceClass_val : Continuous fun T : TraceClass E => (T.1 : E �
       rw [one_mul]
       exact opNorm_le_traceNorm (TraceClass.isTraceClass_coe T)
 
-/-- `tr |x⟩⟨y| = ⟨y, x⟩`. -/
-lemma trace_rankOne_eq_inner (x y : E) :
-    trace (InnerProductSpace.rankOne ℂ x y) (isTraceClass_rankOne x y) = ⟪y, x⟫_ℂ := by
-  obtain ⟨w, b, -⟩ := exists_hilbertBasis ℂ E
-  rw [trace_eq_tsum_inner _ b, ← (b.hasSum_inner_mul_inner y x).tsum_eq]
-  exact tsum_congr fun i => by rw [InnerProductSpace.rankOne_apply, inner_smul_right]
-
 /-- **Sums of rank-one operators.** If `∑ᵢ ‖xᵢ‖ ‖yᵢ‖ < ∞`, then `∑ᵢ |xᵢ⟩⟨yᵢ|` converges to a trace
 class operator `T` with `‖T‖₁ ≤ ∑ᵢ ‖xᵢ‖ ‖yᵢ‖` and `tr T = ∑ᵢ ⟨yᵢ, xᵢ⟩`. -/
 theorem exists_hasSum_rankOne {κ : Type*} {x y : κ → E} (h : Summable fun i => ‖x i‖ * ‖y i‖) :
     ∃ (T : E →L[ℂ] E) (hT : IsTraceClass T), (∀ ψ, HasSum (fun i => ⟪y i, ψ⟫_ℂ • x i) (T ψ)) ∧
       traceNorm T hT ≤ ∑' i, ‖x i‖ * ‖y i‖ ∧ HasSum (fun i => ⟪y i, x i⟫_ℂ) (trace T hT) := by
   set t : κ → TraceClass E := fun i =>
-    ofOperator (InnerProductSpace.rankOne ℂ (x i) (y i)) (isTraceClass_rankOne _ _)
+    ofOperator (InnerProductSpace.rankOne ℂ (x i) (y i)) (TraceClass.isTraceClass_rankOne _ _)
   have ht : ∀ i, ‖t i‖ ≤ ‖x i‖ * ‖y i‖ := fun i => traceNorm_rankOne_le _ _
   have hs := (Summable.of_norm_bounded h ht).hasSum
   refine ⟨(∑' i, t i).1, isTraceClass_coe _, fun ψ => ?_, tsum_of_norm_bounded h.hasSum ht, ?_⟩
@@ -102,7 +95,7 @@ theorem exists_hasSum_rankOne {κ : Type*} {x y : κ → E} (h : Summable fun i 
     rw [tracePairing_apply, trace_transport (one_mul _)] at h1
     refine h1.congr_fun fun i => ?_
     rw [tracePairing_apply, trace_transport (one_mul _)]
-    exact (trace_rankOne_eq_inner _ _).symm
+    exact (TraceClass.trace_rankOne _ _).symm
 
 /-! ## B. The truncated spectral decomposition -/
 

@@ -39,10 +39,8 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : E →ₗ.[𝕜] F}
 
 /-- The first coordinate of a point of the graph lies in the domain. -/
-lemma fst_mem_domain (y : f.graph) : (y : E × F).1 ∈ f.domain := by
-  obtain ⟨z, hz⟩ := (f.mem_graph_iff).mp y.2
-  rw [← hz.1]
-  exact z.2
+lemma fst_mem_domain (y : f.graph) : (y : E × F).1 ∈ f.domain :=
+  mem_domain_of_mem_graph y.2
 
 /-- The second coordinate of a point of the graph is the value at the first. -/
 lemma snd_eq_apply (y : f.graph) : (y : E × F).2 = f ⟨(y : E × F).1, fst_mem_domain y⟩ := by

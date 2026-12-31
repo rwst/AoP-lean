@@ -96,16 +96,16 @@ lemma prodValue_add_single (n : ι →₀ ℕ) (j : ι) :
 /-- `cᴺ ≤ G`, if `hⱼ ≥ c`. -/
 lemma pow_degree_le_prodValue {c : ℝ} (hc : 0 ≤ c) (hj : ∀ j, c ≤ h j) (n : ι →₀ ℕ) :
     c ^ n.degree ≤ prodValue h n := by
-  refine induction_add_single_one (P := fun n => c ^ n.degree ≤ prodValue h n) n (by simp)
-    fun n j ih => ?_
+  refine induction_add_single_one (motive := fun n => c ^ n.degree ≤ prodValue h n) n (by simp)
+    fun j n ih => ?_
   rw [prodValue_add_single, map_add, degree_single, pow_succ']
   exact mul_le_mul (hj j) ih (pow_nonneg hc _) (hc.trans (hj j))
 
 /-- **Proposition 18 (2)**: `D ≤ G`, if `hⱼ ≥ 2`. -/
 theorem fockValue_le_prodValue (hj : ∀ j, 2 ≤ h j) (n : ι →₀ ℕ) :
     fockValue h n ≤ prodValue h n := by
-  refine induction_add_single_one (P := fun n => fockValue h n ≤ prodValue h n) n (by simp)
-    fun n j ih => ?_
+  refine induction_add_single_one (motive := fun n => fockValue h n ≤ prodValue h n) n (by simp)
+    fun j n ih => ?_
   have h2 := hj j
   rw [prodValue_add_single, fockValue, map_add, weight_single_one]
   rcases eq_or_ne n 0 with rfl | hn
@@ -138,8 +138,8 @@ lemma prodValue_le_pow (n : ι →₀ ℕ) : prodValue h n ≤ fockValue h n ^ n
 
 /-- `D ≤ N G`. -/
 lemma fockValue_le_degree_mul (n : ι →₀ ℕ) : fockValue h n ≤ n.degree * prodValue h n := by
-  refine induction_add_single_one (P := fun n => fockValue h n ≤ n.degree * prodValue h n) n
-    (by simp) fun n j ih => ?_
+  refine induction_add_single_one (motive := fun n => fockValue h n ≤ n.degree * prodValue h n) n
+    (by simp) fun j n ih => ?_
   have h1 := one_lt h j
   have h2 := one_le_prodValue (h := h) n
   have ih' : weight h n ≤ n.degree * prodValue h n := ih

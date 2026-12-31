@@ -76,7 +76,7 @@ References (the brief cites none):
 * G. Lassner, Topological algebras of operators, Rep. Math. Phys. 3 (1972) 279–293. Algebras
   of operators on a common invariant domain and their topologies.
 -/
-public import ForMathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.Complete
 public import ForMathlib.Analysis.Distribution.SchwartzSpace.SupNorm
 public import ForMathlib.Analysis.InnerProductSpace.Defs
@@ -632,7 +632,7 @@ def spin (ħ : ℝ) (i : Fin 3) : Module.End ℂ (EuclideanSpace ℂ (Fin 2)) :=
 /-- Example 4: `[Sᵢ, Sᵢ₊₁] = iħ Sᵢ₊₂`, i.e. `[Sᵢ, Sⱼ]/(iħ) = εᵢⱼₖ Sₖ`. -/
 theorem spin_comm (ħ : ℝ) (i : Fin 3) :
     spin ħ i * spin ħ (i + 1) - spin ħ (i + 1) * spin ħ i = (I * ħ) • spin ħ (i + 2) := by
-  simp only [spin, ← toEuclideanLin_mul, ← map_sub, ← map_smul]
+  simp only [spin, Module.End.mul_eq_comp, ← toLpLin_mul_same, ← map_sub, ← map_smul]
   congr 1
   rw [smul_mul_smul_comm, smul_mul_smul_comm, ← smul_sub, pauli_comm, smul_smul, smul_smul]
   congr 1

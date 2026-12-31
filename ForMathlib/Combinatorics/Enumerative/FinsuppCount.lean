@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Data.Finset.Finsupp
 public import Mathlib.Data.Set.Card
+public import TauCeti.Data.Finsupp.Multiset
+public import TauCeti.Data.Finsupp.Weight
 
 /-!
 # Counting finitely supported functions of bounded weight
@@ -44,15 +46,6 @@ lemma weight_eq_sum_support (g : ι → ℝ) (n : ι →₀ ℕ) :
 lemma weight_single_one (g : ι → ℝ) (j : ι) : weight g (single j 1) = g j := by
   rw [weight_single, one_smul]
 
-lemma weight_nonneg (hg : ∀ j, 0 ≤ g j) (n : ι →₀ ℕ) : 0 ≤ weight g n := by
-  rw [weight_eq_sum_support]
-  exact Finset.sum_nonneg fun j _ => mul_nonneg (Nat.cast_nonneg _) (hg j)
-
-lemma weight_mono (hg : ∀ j, 0 ≤ g j) {n m : ι →₀ ℕ} (h : n ≤ m) : weight g n ≤ weight g m := by
-  obtain ⟨l, rfl⟩ := exists_add_of_le h
-  rw [map_add]
-  linarith [weight_nonneg hg l]
-
 /-- `c ∑ⱼ nⱼ ≤ ∑ⱼ nⱼ gⱼ` if `gⱼ ≥ c`. -/
 lemma mul_degree_le_weight {c : ℝ} (hc : ∀ j, c ≤ g j) (n : ι →₀ ℕ) :
     c * n.degree ≤ weight g n := by
@@ -60,22 +53,6 @@ lemma mul_degree_le_weight {c : ℝ} (hc : ∀ j, c ≤ g j) (n : ι →₀ ℕ)
   refine Finset.sum_le_sum fun j _ => ?_
   rw [mul_comm]
   exact mul_le_mul_of_nonneg_left (hc j) (Nat.cast_nonneg _)
-
-/-- Induction by adding one element at a time. -/
-lemma induction_add_single_one {P : (ι →₀ ℕ) → Prop} (n : ι →₀ ℕ) (h0 : P 0)
-    (hadd : ∀ n j, P n → P (n + single j 1)) : P n := by
-  induction hd : n.degree generalizing n with
-  | zero => rwa [(degree_eq_zero_iff n).1 hd]
-  | succ d ih =>
-    have hn0 : n ≠ 0 := fun h => by simp [h] at hd
-    obtain ⟨j, hj⟩ := support_nonempty_iff.2 hn0
-    have h1 : n - single j 1 + single j 1 = n := tsub_add_cancel_of_le
-      (single_le_iff.2 (Nat.one_le_iff_ne_zero.2 (mem_support_iff.1 hj)))
-    rw [← h1]
-    refine hadd _ _ (ih _ ?_)
-    have h2 := congrArg degree h1
-    rw [map_add, degree_single] at h2
-    omega
 
 /-! ### The number of functions of bounded weight -/
 

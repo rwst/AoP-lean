@@ -74,13 +74,6 @@ lemma mul_sum_norm_inner_sq_le {E : Type*} [NormedAddCommGroup E] [InnerProductS
   rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun i hi => by gcongr; exact hq i hi
 
-/-- `∑ₐ |⟨bₐ, x⟩|² = ‖x‖²`. -/
-lemma hasSum_norm_inner_basis_sq {E α : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (b : HilbertBasis α ℂ E) (x : E) : HasSum (fun a => ‖⟪b a, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
-  have h := lp.hasSum_norm (p := 2) (by norm_num) (b.repr x)
-  simpa only [HilbertBasis.repr_apply_apply, LinearIsometryEquiv.norm_map, ENNReal.toReal_ofNat,
-    Real.rpow_two] using h
-
 /-- The elementary estimate behind the decay of the weights. -/
 private lemma mul_pow_le_of_forall {n Z M p : ℝ} {k : ℕ} (hn : 1 ≤ n) (hZ : 0 < Z)
     (hp : 0 < p) (h : ∀ t : ℝ, 0 < t → n ≤ t * Z + (t ^ k)⁻¹ * (M / p)) :
@@ -133,7 +126,7 @@ theorem exists_weight_le_of_summable {E α : Type*} [NormedAddCommGroup E] [Inne
     rw [le_div_iff₀' hp]
     exact mul_sum_norm_inner_sq_le hρ s he hq h _
   have hSn : HasSum S s.card := by
-    have := hasSum_sum (s := s) fun i _ => hasSum_norm_inner_basis_sq b (e i)
+    have := hasSum_sum (s := s) fun i _ => b.hasSum_norm_inner_sq (e i)
     simpa [he.1] using this
   have hterm : ∀ α, S α ≤ t * (u α)⁻¹ + (t ^ k)⁻¹ * ((u α ^ k * w α) / p) := fun α => by
     have hu := hu0 α

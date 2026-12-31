@@ -208,10 +208,10 @@ the minimum form of [B]WDQ fails & \lean{not_forall_frameUnitary_mem_positionDom
 $X$ and $Y$, multiplication by the coordinate, are self-adjoint & \lean{positionOp},
   \lean{isSelfAdjoint_positionOp} (from \lean{L2.isSelfAdjoint_mulOp}) \\
 $UXU^{-1}$ is multiplication by $g(y)$, with domain $U\,\mathcal{D}(X)$ &
-  \lean{conjLinearPMap_frameUnitary_positionOp} (from \lean{Lp.compDiffeo_mulOp}) \\
+  \lean{unitaryConj_frameUnitary_positionOp} (from \lean{Lp.compDiffeo_mulOp}) \\
 $UXU^{-1}$ is self-adjoint, and $UXU^{-1} \ne Y$ &
-  \lean{isSelfAdjoint_conjLinearPMap_frameUnitary_positionOp},
-  \lean{conjLinearPMap_frameUnitary_positionOp_ne} \\
+  \lean{isSelfAdjoint_unitaryConj_frameUnitary_positionOp},
+  \lean{unitaryConj_frameUnitary_positionOp_ne} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -230,7 +230,7 @@ $L^2(\mathbb{R}^{n+1}) \cong L^2(\mathbb{R}^{m+1})$ & \lean{L2_euclidean_iso} \\
 \multicolumn{2}{@{}l}{\emph{Theorem~5, [B]STDIST}} \\
 a unitary induces bijections between rays, density operators, self-adjoint operators &
   \lean{mapRays}, \lean{isDensityOperator_conjStarAlgEquiv_iff},
-  \lean{bijective_conjLinearPMap}, \lean{isSelfAdjoint_conjLinearPMap_iff} \\
+  \lean{bijective_unitaryConj}, \lean{isSelfAdjoint_unitaryConj_iff} \\
 and preserves the Born rule and the entropy & \lean{born_map},
   \lean{IsDensityOperator.vonNeumannEntropy_conjStarAlgEquiv} \\
 $L^2(\mathbb{R}^{n+1})$ and $L^2(\mathbb{R}^{m+1})$ carry the same QSTO:H model &
@@ -461,7 +461,7 @@ Brief & Lean \\
 no bounded $X$, $P$ with $[X,P] = i\hbar$ & \lean{not_exists_ccr_bounded} (from
   \lean{commutator_ne_algebraMap}) \\
 nor everywhere-defined symmetric ones & \lean{not_exists_ccr_symmetric} \\
-$[X,P]$ on its natural domain & \lean{commutatorXP} (from \lean{LinearPMap.compMax}) \\
+$[X,P]$ on its natural domain & \lean{commutatorXP} (from \lean{LinearPMap.compRestricted}) \\
 $[X,P]$ is not defined on all of $L^2(\mathbb{R})$ & \lean{domain_commutatorXP_ne_top} \\
 in $\mathcal{S}'$, $X$ is multiplication by $x$ and $P = -i\,d/dx$ &
   \lean{positionOp_toTemperedDistribution}, \lean{momentumOp_toTemperedDistribution} \\
@@ -521,7 +521,7 @@ all of the above & \lean{pointwise_values} \\
   \lean{Lp.compDiffeo}, proved unitary for any bijection $g$ of $\mathbb{R}$ that is
   differentiable with a differentiable inverse, with weight $\sqrt{|g'|}$; its inverse $V$ is
   the same construction for $g^{-1}$. The operator $UXU^{-1}$ is the conjugate
-  \lean{conjLinearPMap}, with domain $U\,\mathcal{D}(X)$ by definition; that it is
+  \lean{LinearIsometryEquiv.unitaryConj} (in Physlib), with domain $U\,\mathcal{D}(X)$; that it is
   multiplication by $g(y)$ follows from $U(a\psi) = (a \circ g)\,U\psi$ for every measurable
   $a$ (\lean{Lp.compDiffeo_mulOp}). It differs from $Y$ because $U\psi \in U\,\mathcal{D}(X)$
   but $U\psi \notin \mathcal{D}(Y)$. Mathlib has no error function; \lean{Real.erf} is defined in
@@ -697,8 +697,8 @@ all of the above & \lean{pointwise_values} \\
   to a domain. Both halves are proved, with $\hbar = 1$. The commutator \lean{commutatorXP} is
   $XP - PX$ on its natural domain $\{\psi \in \mathcal{D}(X) \cap \mathcal{D}(P) : P\psi \in
   \mathcal{D}(X),\ X\psi \in \mathcal{D}(P)\}$. Mathlib composes partially defined operators
-  only when the range of one lies in the domain of the other, so the composition on the
-  natural domain is new in \lean{ForMathlib} (\lean{LinearPMap.compMax}). That the relation
+  only when the range of one lies in the domain of the other; the composition on the
+  natural domain is in Physlib (\lean{LinearPMap.compRestricted}). That the relation
   cannot hold everywhere is proved in two forms: $\mathcal{D}([X,P]) \ne L^2(\mathbb{R})$;
   and, on any nonzero Hilbert space, no everywhere-defined symmetric $X$, $P$ satisfy
   $XP - PX = i\hbar I$. The second form is the Wielandt--Wintner theorem (in a nontrivial

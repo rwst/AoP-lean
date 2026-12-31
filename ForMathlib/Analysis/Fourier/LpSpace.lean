@@ -90,9 +90,6 @@ theorem fourierInv_coeFn_eq_of_integrable (f : Lp F 2 (volume : Measure ℝ))
   filter_upwards [hw] with x hx
   exact sub_eq_zero.1 hx
 
-lemma flip_innerₗ : (innerₗ ℝ : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ).flip = innerₗ ℝ :=
-  LinearMap.ext₂ fun x y => by simp [mul_comm]
-
 /-- On an integrable `L²` function, the Fourier transform on `L²` is a.e. the Fourier
 integral. -/
 theorem fourier_coeFn_eq_of_integrable (f : Lp F 2 (volume : Measure ℝ))
@@ -117,7 +114,7 @@ theorem fourier_coeFn_eq_of_integrable (f : Lp F 2 (volume : Measure ℝ))
       rw [SchwartzMap.fourier_coe]
       have h := VectorFourier.integral_fourierIntegral_smul_eq_flip (μ := volume) (ν := volume)
         continuous_fourierChar hL ψ.integrable hf
-      rw [flip_innerₗ] at h
+      rw [flip_innerₗ ℝ] at h
       exact h.symm
     have hi1 := ((Lp.memLp (𝓕 f : Lp F 2 (volume : Measure ℝ))).locallyIntegrable
       (by norm_num)).integrable_smul_left_of_hasCompactSupport hφ.continuous hφc

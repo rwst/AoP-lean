@@ -53,10 +53,10 @@ Proposition 3, used for [B]WDQ (quantities well defined in all frames):
 * `not_forall_frameUnitary_mem_positionDomain`  so the minimum form of [B]WDQ fails.
 * `positionOp`, `isSelfAdjoint_positionOp`  `X` and `Y` are multiplication by the coordinate on
   `positionDomain`, and self-adjoint (`L2.isSelfAdjoint_mulOp`, in `ForMathlib`);
-* `conjLinearPMap_frameUnitary_positionOp`  `U X U⁻¹` is multiplication by `g(y)` on `U D(X)`
+* `unitaryConj_frameUnitary_positionOp`  `U X U⁻¹` is multiplication by `g(y)` on `U D(X)`
   (`Lp.compDiffeo_mulOp`, in `ForMathlib`);
-* `isSelfAdjoint_conjLinearPMap_frameUnitary_positionOp`  it is self-adjoint;
-* `conjLinearPMap_frameUnitary_positionOp_ne`  and it is not `Y`: `Uψ ∈ U D(X)`, `Uψ ∉ D(Y)`.
+* `isSelfAdjoint_unitaryConj_frameUnitary_positionOp`  it is self-adjoint;
+* `unitaryConj_frameUnitary_positionOp_ne`  and it is not `Y`: `Uψ ∈ U D(X)`, `Uψ ∉ D(Y)`.
 
 Proposition 4, used for [B]STDIST (distinguishability of systems):
 * `L2_euclidean_iso`  `L²(ℝⁿ⁺¹) ≃ₗᵢ L²(ℝᵐ⁺¹)` for all `n, m`, from the classification of
@@ -123,7 +123,7 @@ Sec. 5, commutator relations (`ħ = 1` on `L²(ℝ)`):
   bounded operators (Wielandt–Wintner, `commutator_ne_algebraMap` in `ForMathlib`), nor, by
   Hellinger–Toeplitz, in everywhere-defined symmetric ones;
 * `commutatorXP`  `[X, P] = X P - P X` on its natural domain
-  (`LinearPMap.compMax`, in `ForMathlib`);
+  (`LinearPMap.compRestricted`, in Physlib);
 * `domain_commutatorXP_ne_top`  `[X, P]` is not defined on all of `L²(ℝ)`;
 * `positionOp_toTemperedDistribution`, `momentumOp_toTemperedDistribution`  in `𝓢'(ℝ)`, `X` is
   multiplication by `x` and `P = -i d/dx`;
@@ -195,7 +195,7 @@ References (the brief cites none):
 -/
 public import TauCeti.Analysis.Distribution.TemperedDistribution.SmulLeft
 public import ForMathlib.Analysis.Normed.Algebra.Wielandt
-public import ForMathlib.LinearAlgebra.LinearPMap
+public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import ForMathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Analysis.Distribution.Sobolev
 public import ForMathlib.Analysis.InnerProductSpace.l2Space
@@ -213,6 +213,8 @@ public import Mathlib.Analysis.PSeries
 public import InconsistentConvergence
 
 open Real MeasureTheory Filter Topology Set
+open LinearIsometryEquiv (mem_unitaryConj_domain_iff unitaryConj_map_apply
+  symm_unitaryConj_map_unitaryConj)
 
 @[expose] public noncomputable section
 
@@ -644,32 +646,32 @@ theorem isSelfAdjoint_positionOp : IsSelfAdjoint positionOp :=
   L2.isSelfAdjoint_mulOp measurable_id
 
 /-- `U X U⁻¹` is multiplication by `g(y)`, with domain `U D(X)` (Proposition 3). -/
-theorem conjLinearPMap_frameUnitary_positionOp :
-    conjLinearPMap frameUnitary positionOp = L2.mulOp fun y => frameEquiv y := by
+theorem unitaryConj_frameUnitary_positionOp :
+    frameUnitary.unitaryConj positionOp = L2.mulOp fun y => frameEquiv y := by
   have hmem (ψ : L2R) :
       frameUnitary ψ ∈ L2.mulDomain (fun y => frameEquiv y) ↔ ψ ∈ positionOp.domain :=
     Lp.compDiffeo_mem_mulDomain_iff (a := fun x : ℝ => x) differentiable_frameIso_symm
       differentiable_frameChange measurable_id
   refine LinearPMap.ext (Submodule.ext fun ψ => ?_) fun ψ _ _ => ?_
-  · rw [mem_domain_conjLinearPMap, ← hmem, LinearIsometryEquiv.apply_symm_apply]
+  · rw [mem_unitaryConj_domain_iff, ← hmem, LinearIsometryEquiv.apply_symm_apply]
     rfl
-  · rw [conjLinearPMap_apply]
+  · rw [unitaryConj_map_apply]
     refine (Lp.compDiffeo_mulOp (a := fun x : ℝ => x) differentiable_frameIso_symm
       differentiable_frameChange measurable_id _).trans ?_
     congr 1
     exact Subtype.ext (LinearIsometryEquiv.apply_symm_apply _ _)
 
 /-- `U X U⁻¹` is self-adjoint on `U D(X)`. -/
-theorem isSelfAdjoint_conjLinearPMap_frameUnitary_positionOp :
-    IsSelfAdjoint (conjLinearPMap frameUnitary positionOp) :=
-  isSelfAdjoint_positionOp.conjLinearPMap
+theorem isSelfAdjoint_unitaryConj_frameUnitary_positionOp :
+    IsSelfAdjoint (frameUnitary.unitaryConj positionOp) :=
+  isSelfAdjoint_unitaryConj_iff.mpr isSelfAdjoint_positionOp
 
 /-- `U X U⁻¹` is not `Y`: `Uψ` lies in `U D(X)` but not in `D(Y)`. -/
-theorem conjLinearPMap_frameUnitary_positionOp_ne :
-    conjLinearPMap frameUnitary positionOp ≠ positionOp := by
+theorem unitaryConj_frameUnitary_positionOp_ne :
+    frameUnitary.unitaryConj positionOp ≠ positionOp := by
   intro h
-  have hm : frameUnitary gaussState ∈ (conjLinearPMap frameUnitary positionOp).domain := by
-    rw [mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_apply_apply]
+  have hm : frameUnitary gaussState ∈ (frameUnitary.unitaryConj positionOp).domain := by
+    rw [mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
     exact gaussState_mem_positionDomain
   rw [h] at hm
   exact frameUnitary_gaussState_not_mem hm
@@ -715,15 +717,15 @@ def CarriesQSTO (e : E ≃ₗᵢ[ℂ] F) : Prop :=
   Function.Bijective e.conjStarAlgEquiv ∧
   (∀ ρ, IsDensityOperator (e.conjStarAlgEquiv ρ) ↔ IsDensityOperator ρ) ∧
   (∀ ρ, IsDensityOperator ρ → vonNeumannEntropy (e.conjStarAlgEquiv ρ) = vonNeumannEntropy ρ) ∧
-  Function.Bijective (conjLinearPMap e) ∧
-  (∀ T, IsSelfAdjoint (conjLinearPMap e T) ↔ IsSelfAdjoint T)
+  Function.Bijective e.unitaryConj ∧
+  (∀ T, IsSelfAdjoint (e.unitaryConj T) ↔ IsSelfAdjoint T)
 
 /-- Every unitary carries the QSTO:H model. -/
 theorem carriesQSTO (e : E ≃ₗᵢ[ℂ] F) : CarriesQSTO e :=
   ⟨(mapRays e).bijective, born_map e, e.conjStarAlgEquiv.bijective,
     fun _ => isDensityOperator_conjStarAlgEquiv_iff,
-    fun _ hρ => hρ.vonNeumannEntropy_conjStarAlgEquiv, bijective_conjLinearPMap,
-    fun _ => isSelfAdjoint_conjLinearPMap_iff⟩
+    fun _ hρ => hρ.vonNeumannEntropy_conjStarAlgEquiv, bijective_unitaryConj,
+    fun _ => isSelfAdjoint_unitaryConj_iff⟩
 
 end STDIST
 
@@ -871,13 +873,13 @@ abbrev fourierL2 : L2R ≃ₗᵢ[ℂ] L2R := Lp.fourierTransformₗᵢ ℝ ℂ
 /-- The momentum operator `P = -i d/dx` (`ħ = 1`) on its maximal domain. The Fourier transform
 takes `d/dx` to multiplication by `2πiξ`, so `P = 𝓕⁻¹ (2πξ) 𝓕`. -/
 def momentumOp : L2R →ₗ.[ℂ] L2R :=
-  conjLinearPMap fourierL2.symm (L2.mulOp fun ξ : ℝ => 2 * π * ξ)
+  fourierL2.symm.unitaryConj (L2.mulOp fun ξ : ℝ => 2 * π * ξ)
 
 /-- `ψ ∈ D(P)` iff `ξ 𝓕ψ ∈ L²`, that is, iff `𝓕ψ` lies in the domain of the position
 operator. -/
 theorem mem_domain_momentumOp {ψ : L2R} :
     ψ ∈ momentumOp.domain ↔ fourierL2 ψ ∈ positionDomain := by
-  rw [momentumOp, mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_symm, L2.domain_mulOp,
+  rw [momentumOp, mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_symm, L2.domain_mulOp,
     L2.mem_mulDomain]
   change _ ↔ MemLp (fun ξ : ℝ => (ξ : ℂ) * fourierL2 ψ ξ) 2 volume
   have h2π : (2 * π : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (2 * π : ℝ) ≠ 0)
@@ -904,7 +906,7 @@ theorem domain_momentumOp_ne_top : momentumOp.domain ≠ ⊤ := fun h =>
 
 /-- `P` is self-adjoint: it is unitarily equivalent to multiplication by `2πξ`. -/
 theorem isSelfAdjoint_momentumOp : IsSelfAdjoint momentumOp :=
-  (L2.isSelfAdjoint_mulOp (by fun_prop)).conjLinearPMap
+  isSelfAdjoint_unitaryConj_iff.mpr (L2.isSelfAdjoint_mulOp (by fun_prop))
 
 open TemperedDistribution in
 /-- `D(P)` is the Sobolev space `H¹(ℝ)`, which Mathlib defines through the Fourier transform
@@ -988,11 +990,11 @@ lemma measurable_kinetic : Measurable fun ξ : ℝ => 2 * π ^ 2 * ξ ^ 2 := by 
 /-- The free Hamiltonian `H₀ = P²/2` (mass `1`, `ħ = 1`), as `𝓕⁻¹ (2π²ξ²) 𝓕` on its maximal
 domain. -/
 def freeHamiltonian : L2R →ₗ.[ℂ] L2R :=
-  conjLinearPMap fourierL2.symm (L2.mulOp fun ξ : ℝ => 2 * π ^ 2 * ξ ^ 2)
+  fourierL2.symm.unitaryConj (L2.mulOp fun ξ : ℝ => 2 * π ^ 2 * ξ ^ 2)
 
 /-- `H₀` is self-adjoint: it is unitarily equivalent to multiplication by `2π²ξ²`. -/
 theorem isSelfAdjoint_freeHamiltonian : IsSelfAdjoint freeHamiltonian :=
-  (L2.isSelfAdjoint_mulOp measurable_kinetic).conjLinearPMap
+  isSelfAdjoint_unitaryConj_iff.mpr (L2.isSelfAdjoint_mulOp measurable_kinetic)
 
 /-- The free evolution `e^{-itH₀} = 𝓕⁻¹ e^{-2iπ²ξ²t} 𝓕`, defined on all of `L²(ℝ)`. -/
 def freeEvolution (t : ℝ) : L2R ≃ₗᵢ[ℂ] L2R :=
@@ -1004,13 +1006,13 @@ lemma freeEvolution_apply (t : ℝ) (ψ : L2R) :
 
 lemma mem_domain_freeHamiltonian {ψ : L2R} :
     ψ ∈ freeHamiltonian.domain ↔ fourierL2 ψ ∈ L2.mulDomain fun ξ : ℝ => 2 * π ^ 2 * ξ ^ 2 := by
-  rw [freeHamiltonian, mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_symm]
+  rw [freeHamiltonian, mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_symm]
   rfl
 
 lemma freeHamiltonian_apply (ψ : freeHamiltonian.domain) :
     freeHamiltonian ψ = fourierL2.symm (L2.mulOp (fun ξ : ℝ => 2 * π ^ 2 * ξ ^ 2)
       ⟨fourierL2 ψ, mem_domain_freeHamiltonian.1 ψ.2⟩) :=
-  conjLinearPMap_apply ψ
+  unitaryConj_map_apply ψ
 
 lemma freeEvolution_mem_domain_iff (t : ℝ) {ψ : L2R} :
     freeEvolution t ψ ∈ freeHamiltonian.domain ↔ ψ ∈ freeHamiltonian.domain := by
@@ -1087,15 +1089,15 @@ lemma hermiteUnitary_single (n : ℕ) :
 /-- The oscillator Hamiltonian `H = P²/2 + X²/2` (`m = ω = ħ = 1`) on `L²(ℝ)`, as the operator
 that is diagonal in the Hermite basis with entries `n + 1/2`, on its maximal domain. -/
 def oscillatorHamiltonian : L2R →ₗ.[ℂ] L2R :=
-  conjLinearPMap hermiteUnitary (lp.diagonal oscillatorEnergy)
+  hermiteUnitary.unitaryConj (lp.diagonal oscillatorEnergy)
 
 /-- `H` is self-adjoint: it is unitarily equivalent to a real diagonal operator. -/
 theorem isSelfAdjoint_oscillatorHamiltonian : IsSelfAdjoint oscillatorHamiltonian :=
-  (lp.isSelfAdjoint_diagonal _).conjLinearPMap
+  isSelfAdjoint_unitaryConj_iff.mpr (lp.isSelfAdjoint_diagonal _)
 
 lemma hermiteFunctionLp_mem_domain (n : ℕ) :
     hermiteFunctionLp ℂ n ∈ oscillatorHamiltonian.domain := by
-  rw [oscillatorHamiltonian, mem_domain_conjLinearPMap, ← hermiteUnitary_single,
+  rw [oscillatorHamiltonian, mem_unitaryConj_domain_iff, ← hermiteUnitary_single,
     LinearIsometryEquiv.symm_apply_apply]
   exact lp.single_mem_diagonalDomain _ n 1
 
@@ -1103,7 +1105,7 @@ lemma hermiteFunctionLp_mem_domain (n : ℕ) :
 theorem oscillatorHamiltonian_hermiteFunctionLp (n : ℕ) :
     oscillatorHamiltonian ⟨_, hermiteFunctionLp_mem_domain n⟩ =
       (oscillatorEnergy n : ℂ) • hermiteFunctionLp ℂ n := by
-  refine (conjLinearPMap_apply (e := hermiteUnitary) (T := lp.diagonal oscillatorEnergy)
+  refine (unitaryConj_map_apply (u := hermiteUnitary) (A := lp.diagonal oscillatorEnergy)
     ⟨_, hermiteFunctionLp_mem_domain n⟩).trans ?_
   rw [← LinearIsometryEquiv.eq_symm_apply, map_smul]
   conv_rhs => rw [← hermiteUnitary_single, LinearIsometryEquiv.symm_apply_apply]
@@ -1133,17 +1135,17 @@ theorem eq_oscillatorHamiltonian {T : L2R →ₗ.[ℂ] L2R} (hT : IsSelfAdjoint 
     (h : ∀ n, ∃ hn : hermiteFunctionLp ℂ n ∈ T.domain,
       T ⟨_, hn⟩ = (oscillatorEnergy n : ℂ) • hermiteFunctionLp ℂ n) :
     T = oscillatorHamiltonian := by
-  have hT' : conjLinearPMap hermiteUnitary.symm T = lp.diagonal oscillatorEnergy := by
-    refine lp.eq_diagonal _ hT.conjLinearPMap fun n => ?_
+  have hT' : hermiteUnitary.symm.unitaryConj T = lp.diagonal oscillatorEnergy := by
+    refine lp.eq_diagonal _ (isSelfAdjoint_unitaryConj_iff.mpr hT) fun n => ?_
     obtain ⟨hn, he⟩ := h n
-    have hm : lp.single 2 n (1 : ℂ) ∈ (conjLinearPMap hermiteUnitary.symm T).domain := by
-      rwa [mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_symm, hermiteUnitary_single]
+    have hm : lp.single 2 n (1 : ℂ) ∈ (hermiteUnitary.symm.unitaryConj T).domain := by
+      rwa [mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_symm, hermiteUnitary_single]
     refine ⟨hm, ?_⟩
-    rw [conjLinearPMap_apply]
+    rw [unitaryConj_map_apply]
     simp_rw [LinearIsometryEquiv.symm_symm, hermiteUnitary_single, he, map_smul,
       ← hermiteUnitary_single, LinearIsometryEquiv.symm_apply_apply]
     rfl
-  rw [← conjLinearPMap_symm_conjLinearPMap (e := hermiteUnitary.symm) T, hT']
+  rw [← symm_unitaryConj_map_unitaryConj hermiteUnitary.symm T, hT']
   rfl
 
 /-- `H` is unbounded on its domain. -/
@@ -1178,13 +1180,14 @@ open QuantumMechanics FourierTransform LinearPMap LineDeriv TemperedDistribution
 open scoped SchwartzMap
 
 /-- The commutator `[X, P] = X P - P X` (`ħ = 1`), on its natural domain: the `ψ` in
-`D(X) ∩ D(P)` with `Pψ ∈ D(X)` and `Xψ ∈ D(P)` (`LinearPMap.compMax`, in `ForMathlib`). -/
+`D(X) ∩ D(P)` with `Pψ ∈ D(X)` and `Xψ ∈ D(P)` (`LinearPMap.compRestricted`, in Physlib). -/
 def commutatorXP : L2R →ₗ.[ℂ] L2R :=
-  positionOp.compMax momentumOp - momentumOp.compMax positionOp
+  positionOp.compRestricted momentumOp - momentumOp.compRestricted positionOp
 
 theorem domain_commutatorXP_le :
     commutatorXP.domain ≤ positionOp.domain ⊓ momentumOp.domain :=
-  le_inf (inf_le_right.trans (compMax_domain_le _ _)) (inf_le_left.trans (compMax_domain_le _ _))
+  le_inf (inf_le_right.trans (compRestricted_domain_le _ _))
+    (inf_le_left.trans (compRestricted_domain_le _ _))
 
 /-- `[X, P]` is not defined on the whole of `L²(ℝ)`, while the identity is: the Cauchy packet
 `ϕ` of Proposition 3 is not in `D(X)`. -/
@@ -1212,22 +1215,20 @@ lemma toTemperedDistribution_mulOp {a : ℝ → ℝ} (ha : (fun x => (a x : ℂ)
   rw [hx, smul_eq_mul, smul_eq_mul, smul_eq_mul]
   ring
 
-lemma hasTemperateGrowth_ofReal : (fun x : ℝ => (x : ℂ)).HasTemperateGrowth := by fun_prop
-
 /-- In `𝓢'`, `X` is multiplication by `x`. -/
 theorem positionOp_toTemperedDistribution (ψ : positionOp.domain) :
     ((positionOp ψ : L2R) : 𝓢'(ℝ, ℂ)) =
       smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) ((ψ : L2R) : 𝓢'(ℝ, ℂ)) :=
-  toTemperedDistribution_mulOp hasTemperateGrowth_ofReal ψ
+  toTemperedDistribution_mulOp Complex.hasTemperateGrowth_ofReal ψ
 
 lemma mem_domain_momentumOp' {ψ : L2R} :
     ψ ∈ momentumOp.domain ↔ fourierL2 ψ ∈ (L2.mulOp fun ξ : ℝ => 2 * π * ξ).domain := by
-  rw [momentumOp, mem_domain_conjLinearPMap, LinearIsometryEquiv.symm_symm]
+  rw [momentumOp, mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_symm]
 
 lemma momentumOp_apply (ψ : momentumOp.domain) :
     momentumOp ψ = fourierL2.symm (L2.mulOp (fun ξ : ℝ => 2 * π * ξ)
       ⟨fourierL2 ψ, mem_domain_momentumOp'.1 ψ.2⟩) :=
-  conjLinearPMap_apply ψ
+  unitaryConj_map_apply ψ
 
 /-- `2πξ 𝓕u = 𝓕(-i ∂u)` in `𝓢'(ℝ)`. -/
 lemma smulLeftCLM_fourier (u : 𝓢'(ℝ, ℂ)) :
@@ -1262,14 +1263,14 @@ lemma lineDerivOp_smulLeftCLM_ofReal (u : 𝓢'(ℝ, ℂ)) :
     rw [show (fun x : ℝ => (x : ℂ)) = ⇑Complex.ofRealCLM from rfl,
       Complex.ofRealCLM.hasFDerivAt.fderiv]
     simp
-  rw [TemperedDistribution.lineDerivOp_smulLeftCLM hasTemperateGrowth_ofReal, hd,
+  rw [TemperedDistribution.lineDerivOp_smulLeftCLM Complex.hasTemperateGrowth_ofReal, hd,
     smulLeftCLM_const, one_smul]
 
 /-- **`[X, P] = i`** on the natural domain of `[X, P]`: the commutation relation holds once it is
 restricted to `D([X, P])`. -/
 theorem commutatorXP_apply (ψ : commutatorXP.domain) : commutatorXP ψ = Complex.I • (ψ : L2R) := by
-  obtain ⟨hP, hXP⟩ := mem_domain_compMax.1 ψ.2.1
-  obtain ⟨hX, hPX⟩ := mem_domain_compMax.1 ψ.2.2
+  obtain ⟨hP, hXP⟩ := mem_compRestricted_domain_iff.1 ψ.2.1
+  obtain ⟨hX, hPX⟩ := mem_compRestricted_domain_iff.1 ψ.2.2
   have e : commutatorXP ψ = positionOp ⟨momentumOp ⟨ψ, hP⟩, hXP⟩ -
       momentumOp ⟨positionOp ⟨ψ, hX⟩, hPX⟩ := rfl
   apply injective_toTemperedDistribution
@@ -1285,7 +1286,7 @@ theorem commutatorXP_apply (ψ : commutatorXP.domain) : commutatorXP ψ = Comple
 lemma toLp_mem_positionDomain (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ positionDomain := by
   refine ((SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).memLp 2 two_ne_zero volume).ae_eq ?_
   filter_upwards [φ.coeFn_toLp two_ne_zero volume] with x hx
-  rw [SchwartzMap.smulLeftCLM_apply_apply hasTemperateGrowth_ofReal, hx, smul_eq_mul]
+  rw [SchwartzMap.smulLeftCLM_apply_apply Complex.hasTemperateGrowth_ofReal, hx, smul_eq_mul]
 
 lemma positionOp_toLp (φ : 𝓢(ℝ, ℂ)) :
     positionOp ⟨φ.toLp 2 volume, toLp_mem_positionDomain φ⟩ =
@@ -1295,7 +1296,8 @@ lemma positionOp_toLp (φ : 𝓢(ℝ, ℂ)) :
     φ.coeFn_toLp two_ne_zero volume,
     (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).coeFn_toLp two_ne_zero volume] with x h1
         h2 h3
-  rw [h1, h3, h2, SchwartzMap.smulLeftCLM_apply_apply hasTemperateGrowth_ofReal, smul_eq_mul]
+  rw [h1, h3, h2, SchwartzMap.smulLeftCLM_apply_apply Complex.hasTemperateGrowth_ofReal,
+    smul_eq_mul]
 
 lemma toLp_mem_domain_momentumOp (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ momentumOp.domain := by
   rw [mem_domain_momentumOp]
@@ -1314,8 +1316,8 @@ lemma momentumOp_toLp (φ : 𝓢(ℝ, ℂ)) :
 
 /-- Schwartz functions lie in the natural domain of `[X, P]`. -/
 theorem toLp_mem_domain_commutatorXP (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ commutatorXP.domain := by
-  refine ⟨mem_domain_compMax.2 ⟨toLp_mem_domain_momentumOp φ, ?_⟩,
-    mem_domain_compMax.2 ⟨toLp_mem_positionDomain φ, ?_⟩⟩
+  refine ⟨mem_compRestricted_domain_iff.2 ⟨toLp_mem_domain_momentumOp φ, ?_⟩,
+    mem_compRestricted_domain_iff.2 ⟨toLp_mem_positionDomain φ, ?_⟩⟩
   · rw [momentumOp_toLp]
     exact toLp_mem_positionDomain _
   · rw [positionOp_toLp]
@@ -1575,7 +1577,7 @@ converges, because `V ψₙ` only involves `ψₙ₋₂, ψₙ, ψₙ₊₂` wit
 
 lemma summable_norm_sq_energy_mul {x : L2R} (hx : x ∈ oscillatorHamiltonian.domain) :
     Summable fun n => ‖(oscillatorEnergy n : ℂ) * (hermiteHilbertBasis ℂ).repr x n‖ ^ 2 := by
-  rw [oscillatorHamiltonian, mem_domain_conjLinearPMap] at hx
+  rw [oscillatorHamiltonian, mem_unitaryConj_domain_iff] at hx
   change (hermiteHilbertBasis ℂ).repr x ∈ lp.diagonalDomain oscillatorEnergy at hx
   have h := (memℓp_gen_iff (p := 2) (by norm_num)).1 hx
   simpa using h
@@ -1639,9 +1641,9 @@ lemma hasSum_oscillatorHamiltonian (x : oscillatorHamiltonian.domain) :
     HasSum (fun n => ((oscillatorEnergy n : ℂ) * (hermiteHilbertBasis ℂ).repr x n) •
       hermiteFunctionLp ℂ n) (oscillatorHamiltonian x) := by
   have h := (hermiteHilbertBasis ℂ).hasSum_repr_symm
-    (lp.diagonal oscillatorEnergy ⟨hermiteUnitary.symm x, mem_domain_conjLinearPMap.mp x.2⟩)
+    (lp.diagonal oscillatorEnergy ⟨hermiteUnitary.symm x, mem_unitaryConj_domain_iff.mp x.2⟩)
   rw [coe_hermiteHilbertBasis] at h
-  rw [show oscillatorHamiltonian x = _ from conjLinearPMap_apply x]
+  rw [show oscillatorHamiltonian x = _ from unitaryConj_map_apply x]
   exact h
 
 /-- `H ⊆ H₀ + V`: every `x ∈ D(H)` lies in `D(H₀) ∩ D(V)`, and there `Hx = H₀x + Vx`. -/

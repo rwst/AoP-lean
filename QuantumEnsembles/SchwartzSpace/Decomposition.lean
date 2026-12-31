@@ -50,7 +50,7 @@ variable {ι : Type u} [Fintype ι] {κ : Type*} {ρ : L2 ι →L[ℂ] L2 ι} {p
 
 /-- The moment of order zero is the square of the norm. -/
 lemma stateMoment_zero (φ : L2 ι) : stateMoment 0 φ = ‖φ‖ₑ ^ 2 := by
-  have h' := hasSum_norm_inner_hermitePiBasis_sq φ
+  have h' := hermitePiBasis.hasSum_norm_inner_sq φ
   rw [stateMoment, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← h'.tsum_eq,
     ENNReal.ofReal_tsum_of_nonneg (fun _ => by positivity) h'.summable]
   refine tsum_congr fun α => ?_
@@ -132,8 +132,8 @@ theorem IsObservable.hasSum_expectation {A : 𝓢(EuclideanSpace ℝ ι, ℂ) �
     ((‖⟪hermitePiBasis α, ψ i⟫_ℂ‖ ^ 2 + ‖⟪hermitePiBasis α, A (f i)⟫_ℂ‖ ^ 2) / 2) with hc
   have hc0 : ∀ i α, 0 ≤ c i α := fun i α => by have := hp i; positivity
   have hcs : ∀ i, HasSum (c i) (p i * ((‖ψ i‖ ^ 2 + ‖A (f i)‖ ^ 2) / 2)) := fun i =>
-    (((hasSum_norm_inner_hermitePiBasis_sq (ψ i)).add
-      (hasSum_norm_inner_hermitePiBasis_sq (A (f i)))).div_const 2).mul_left (p i)
+    (((hermitePiBasis.hasSum_norm_inner_sq (ψ i)).add
+      (hermitePiBasis.hasSum_norm_inner_sq (A (f i)))).div_const 2).mul_left (p i)
   have hFc : ∀ q : κ × (ι → ℕ), ‖F q‖ ≤ c q.1 q.2 := fun q => by
     simp only [F, hc]
     rw [norm_mul, Complex.norm_of_nonneg (hp q.1), Wigner.proj, rankOne_apply, inner_smul_right,

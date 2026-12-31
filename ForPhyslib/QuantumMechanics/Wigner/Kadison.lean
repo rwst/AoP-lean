@@ -264,11 +264,8 @@ theorem AffineOnDensities.norm_inner_le [FiniteDimensional ℂ E] {T : (E →L[�
 section Parseval
 
 /-- A unit vector spans an orthonormal singleton. -/
-lemma orthonormal_singleton {u : E} (hu : ‖u‖ = 1) : Orthonormal ℂ ((↑) : ({u} : Set E) → E) := by
-  classical
-  refine orthonormal_subtype_iff_ite.mpr ?_
-  rintro v rfl w rfl
-  simp [inner_self_eq_norm_sq_to_K, hu]
+lemma orthonormal_singleton {u : E} (hu : ‖u‖ = 1) : Orthonormal ℂ ((↑) : ({u} : Set E) → E) :=
+  orthonormal_subsingleton_iff.mpr (by rintro ⟨_, rfl⟩; exact hu)
 
 /-- Each image `T |eⱼ⟩⟨eⱼ|` has unit trace, read off in any orthonormal basis `g`. -/
 lemma sum_re_inner_apply_eq_one {ρ : E →L[ℂ] E} (hρ : IsDensity ρ) {κ : Type*} [Fintype κ]

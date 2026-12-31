@@ -33,8 +33,8 @@ which means that `uᵢ` is an eigenvector of `B` with eigenvalue `aᵢ`
 
 * `Matrix.IsHermitian.toEuclideanLin_eq_smul_iff`: `u` is an eigenvector of a Hermitian `B` with
   eigenvalue `c` exactly when it overlaps only eigenvectors of `B` with eigenvalue `c`;
-* `Matrix.PosSemidef.eq_of_re_trace_mul_sub_eq`, `Matrix.PosSemidef.relativeEntropy_eq_zero_iff`:
-  the equality case of Klein's inequality;
+* `Matrix.PosSemidef.eq_of_re_trace_mul_sub_eq`: the equality case of Klein's inequality
+  (`Matrix.PosSemidef.relativeEntropy_eq_zero_iff` is in Tau Ceti);
 * `Matrix.strictConcaveOn_vonNeumannEntropy`: strict concavity;
 * `Matrix.PosSemidef.vonNeumannEntropy_add_eq_iff`: `S(A + B) = S(A) + S(B)` if and only if
   `A B = 0`.

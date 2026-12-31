@@ -137,7 +137,8 @@ theorem isIrreducible_qubit {ħ : ℝ} (hħ : ħ ≠ 0) : IsIrreducible qubitCor
   have hħ2 : (ħ / 2 : ℂ) ≠ 0 := div_ne_zero (ofReal_ne_zero.mpr hħ) two_ne_zero
   have hcomm (i : Fin 3) : M * pauli i = pauli i * M := by
     have h := hT i
-    rw [hTM, spin, ← toEuclideanLin_mul, ← toEuclideanLin_mul] at h
+    rw [hTM, spin, Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← toLpLin_mul_same,
+      ← toLpLin_mul_same] at h
     have h' := toEuclideanLin.injective h
     rw [Matrix.mul_smul, Matrix.smul_mul] at h'
     exact smul_right_injective _ hħ2 h'
@@ -185,8 +186,8 @@ lemma sub_kronecker_one (A B : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem spinPair_comm (ħ : ℝ) (i : Fin 3) :
     spinPair ħ i * spinPair ħ (i + 1) - spinPair ħ (i + 1) * spinPair ħ i =
       (I * ħ) • spinPair ħ (i + 2) := by
-  simp only [spinPair, ← toEuclideanLin_mul, ← map_sub, ← map_smul, ← mul_kronecker_mul,
-    Matrix.one_mul, sub_kronecker_one, ← smul_kronecker]
+  simp only [spinPair, Module.End.mul_eq_comp, ← toLpLin_mul_same, ← map_sub, ← map_smul,
+    ← mul_kronecker_mul, Matrix.one_mul, sub_kronecker_one, ← smul_kronecker]
   congr 2
   rw [smul_mul_smul_comm, smul_mul_smul_comm, ← smul_sub, pauli_comm, smul_smul, smul_smul]
   congr 1
@@ -224,8 +225,9 @@ theorem not_isIrreducible_pair (ħ : ℝ) : ¬ IsIrreducible pairCore (spinPair 
   intro h
   obtain ⟨z, hz⟩ := h (toEuclideanLin ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ pauli 2))
     (by rw [topology_pair]; exact LinearMap.continuous_of_finiteDimensional _) fun i => by
-      rw [spinPair, ← toEuclideanLin_mul, ← toEuclideanLin_mul, ← mul_kronecker_mul,
-        ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
+      rw [spinPair, Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← toLpLin_mul_same,
+        ← toLpLin_mul_same, ← mul_kronecker_mul, ← mul_kronecker_mul, Matrix.one_mul,
+        Matrix.mul_one, Matrix.one_mul, Matrix.mul_one]
   have hz' : (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ pauli 2 = z • 1 := by
     apply toEuclideanLin.injective
     rw [hz, map_smul]

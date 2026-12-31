@@ -650,12 +650,13 @@ Theorem~\ref{thm:SNschwartz} & \lean{SchwartzMap.exists_toLp_eq_iff},
 Proposition~\ref{prop:diagonal} & \lean{lp.diagonal}, \lean{lp.dense_diagonalDomain},
   \lean{lp.isSelfAdjoint_diagonal}, \lean{lp.le_diagonal}, \lean{lp.eq_diagonal},
   \lean{lp.exists_lt_norm_diagonal} \\
-products on the natural domain & \lean{LinearPMap.compMax}, \lean{LinearPMap.mem_domain_compMax} \\
+products on the natural domain & \lean{LinearPMap.compRestricted},
+  \lean{LinearPMap.mem_compRestricted_domain_iff} \\
 Theorem~\ref{thm:number} & \lean{annihilation}, \lean{creation}, \lean{numberOp},
   \lean{annihilation_level_succ}, \lean{annihilation_level_zero}, \lean{creation_level},
   \lean{numberOp_level}, \lean{isFormalAdjoint_annihilation_creation},
-  \lean{adjoint_annihilation}, \lean{isSelfAdjoint_numberOp}, \lean{numberOp_eq_compMax},
-  \lean{numberOp_eq_adjoint_compMax}, \lean{inner_numberOp}, \lean{numberExp_eq_norm_sq},
+  \lean{adjoint_annihilation}, \lean{isSelfAdjoint_numberOp}, \lean{numberOp_eq_compRestricted},
+  \lean{numberOp_eq_adjoint_compRestricted}, \lean{inner_numberOp}, \lean{numberExp_eq_norm_sq},
   \lean{inner_numberOp_e} \\
 Theorem~\ref{thm:bound} & \lean{LinearPMap.continuousAt_zero_of_continuousAt_inner},
   \lean{LinearPMap.exists_bound_inner_of_continuousAt_zero},

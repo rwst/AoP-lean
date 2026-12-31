@@ -91,7 +91,7 @@ theorem totallyBounded_setOf_energy_le (hω : ∀ L : ℝ, {k | ω k ≤ L}.Fini
   set F := (hω L).toFinset
   -- the operators `Q T Q` are in a bounded set of finite dimension
   let Φ : (F → F → ℂ) → TraceClass E := fun m =>
-    ∑ i, ∑ k, m i k • ofOperator (rankOne ℂ (b i) (b k)) (isTraceClass_rankOne _ _)
+    ∑ i, ∑ k, m i k • ofOperator (rankOne ℂ (b i) (b k)) (TraceClass.isTraceClass_rankOne _ _)
   have hΦ : Continuous Φ := by fun_prop
   have hΦt : TotallyBounded (Φ '' Metric.closedBall 0 1) :=
     ((isCompact_closedBall _ _).image hΦ).totallyBounded

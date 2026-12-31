@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import ForPhyslib.Relativity.Energy
-public import Physlib.Relativity.LorentzGroup.Proper
+public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
@@ -19,8 +19,7 @@ vector of the same particle with another momentum, `Λ P(p) = P(p')`. This file 
 
 `μ` is any real number here, and the results that need `μ ≠ 0` say so. Physlib defines the Lorentz
 group as a group of matrices. The metric is `diag(1, -1, …, -1)`. `orthochronous d` is the subgroup
-of the `Λ` with `0 ≤ Λ₀₀`, the condition `LorentzGroup.IsOrthochronous` of Physlib. Its file is not
-imported, because it does not compile with the version of Mathlib used here.
+of the `Λ` with `0 ≤ Λ₀₀`, the condition `LorentzGroup.IsOrthochronous` of Physlib.
 
 **The Jacobian.** `d³p / E` is invariant, that is, the Jacobian of `p ↦ p'` is `E(p')/E(p)`. The
 proof: complete `p` to coordinates `(s, q) ↦ s P(p) + (⟨p, q⟩/P⁰, q)` near the mass shell, with the
@@ -152,21 +151,9 @@ variable (d) in
 /-- The Lorentz transformations that do not reverse the time, `0 ≤ Λ₀₀`. -/
 def orthochronous : Subgroup (LorentzGroup d) where
   carrier := {Λ | 0 ≤ Λ.1 (.inl 0) (.inl 0)}
-  one_mem' := by simp
-  mul_mem' {Λ Λ'} h h' := by
-    have h1 : (Λ * Λ').1 (.inl 0) (.inl 0) = (Λ.1 *ᵥ Λ'.1.col (.inl 0)) (.inl 0) := rfl
-    have h2 := mulVec_sq_sub Λ' (Pi.single (.inl 0) 1)
-    simp only [mulVec_single_one] at h2
-    simp at h2
-    rw [Set.mem_ofPred_eq, h1]
-    exact mulVec_inl_nonneg h h' (by simp only [col_apply]; linarith)
-  inv_mem' {Λ} h := by
-    change 0 ≤ (Λ⁻¹).1 (.inl 0) (.inl 0)
-    have h1 : (Λ⁻¹).1 (.inl 0) (.inl 0) = Λ.1 (.inl 0) (.inl 0) := by
-      change minkowskiMatrix.dual Λ.1 (.inl 0) (.inl 0) = _
-      rw [minkowskiMatrix.dual_apply, minkowskiMatrix.inl_0_inl_0, one_mul, mul_one]
-    rw [h1]
-    exact h
+  one_mem' := id_isOrthochronous
+  mul_mem' h h' := isOrthochronous_mul h h'
+  inv_mem' h := isOrthochronous_inv_iff.mpr h
 
 /-- The time component of `Λ P(p)` is not negative, if `Λ` is orthochronous. -/
 lemma mulVec_fourMomentum_inl_nonneg {Λ : LorentzGroup d} (hΛ : Λ ∈ orthochronous d) (p : 𝓔) :

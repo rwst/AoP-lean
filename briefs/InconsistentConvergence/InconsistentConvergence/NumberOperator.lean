@@ -7,7 +7,7 @@ module
 
 public import InconsistentConvergence
 public import ForMathlib.Analysis.InnerProductSpace.l2Diagonal
-public import ForMathlib.LinearAlgebra.LinearPMap
+public import Physlib.Mathematics.ForMathlib.LinearPMap
 
 /-!
 # Inconsistent convergence: the number operator
@@ -25,13 +25,13 @@ expectation of `N` on its domain.
 * The number operator `N`, `(N x)ₙ = n xₙ`, on `D(N) = {x | (n xₙ)ₙ ∈ ℓ²}` (`numberOp`), is
   self-adjoint (`isSelfAdjoint_numberOp`), with `N |n⟩ = n |n⟩` (`numberOp_level`).
 * `N = a† a`, with the composition taken on its natural domain
-  `{x ∈ D(a) | a x ∈ D(a†)}` (`numberOp_eq_adjoint_compMax`).
+  `{x ∈ D(a) | a x ∈ D(a†)}` (`numberOp_eq_adjoint_compRestricted`).
 * On `D(N)`, `⟨x|N|x⟩ = numberExp x` (`inner_numberOp`), and on `D(a)`, the form domain,
   `numberExp x = ‖a x‖²` (`numberExp_eq_norm_sq`). The states `eʲ` of the brief lie in `D(N)`,
   with `⟨eʲ|N|eʲ⟩ = 1` for `j ≥ 1` (`inner_numberOp_e`).
 
 The diagonal operator and its self-adjointness, and the composition on the natural domain, are
-`lp.diagonal` and `LinearPMap.compMax` in `ForMathlib`.
+`lp.diagonal` in `ForMathlib` and `LinearPMap.compRestricted` in Physlib.
 
 This module is separate from the main file of the brief, so that the comparator lane, which
 certifies the main file, is unchanged. No certified statement depends on it.
@@ -216,13 +216,13 @@ theorem adjoint_annihilation : annihilation† = creation := by
 /-! ### `N = a† a` and the expected number -/
 
 /-- `N = a† a`, with the composition on its natural domain `{x ∈ D(a) | a x ∈ D(a†)}`. -/
-theorem numberOp_eq_compMax : numberOp = creation.compMax annihilation := by
+theorem numberOp_eq_compRestricted : numberOp = creation.compRestricted annihilation := by
   have hsq (n : ℕ) : (√((n : ℝ) + 1) : ℂ) * (√((n : ℝ) + 1) : ℂ) = ((n + 1 : ℕ) : ℂ) := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
     push_cast
     ring
   refine LinearPMap.ext (Submodule.ext fun x => ?_) fun x hx hx' => lp.ext <| funext fun n => ?_
-  · rw [LinearPMap.mem_domain_compMax, mem_domain_numberOp]
+  · rw [LinearPMap.mem_compRestricted_domain_iff, mem_domain_numberOp]
     have hc (hx : x ∈ annihilation.domain) :
         annihilation ⟨x, hx⟩ ∈ creation.domain ↔
           Memℓp (fun n : ℕ => ((n + 1 : ℕ) : ℂ) * x (n + 1)) 2 := by
@@ -240,14 +240,15 @@ theorem numberOp_eq_compMax : numberOp = creation.compMax annihilation := by
       exact ⟨ha, (hc ha).2 ((memℓp_two_succ_iff (f := fun n : ℕ => (n : ℂ) * x n)).2 hx)⟩
     · rintro ⟨h1, h2⟩
       exact (memℓp_two_succ_iff (f := fun n : ℕ => (n : ℂ) * x n)).1 ((hc h1).1 h2)
-  · rw [numberOp_apply, LinearPMap.compMax_apply]
+  · rw [numberOp_apply, LinearPMap.compRestricted_apply]
     cases n with
     | zero => simp [creation_apply_zero]
     | succ n => rw [creation_apply_succ, annihilation_apply, ← mul_assoc, hsq]
 
 /-- **`N = a† a`**, with `a†` the adjoint of `a`. -/
-theorem numberOp_eq_adjoint_compMax : numberOp = annihilation†.compMax annihilation := by
-  rw [adjoint_annihilation, numberOp_eq_compMax]
+theorem numberOp_eq_adjoint_compRestricted :
+    numberOp = annihilation†.compRestricted annihilation := by
+  rw [adjoint_annihilation, numberOp_eq_compRestricted]
 
 /-- **The expected number.** On `D(N)`, `⟨x|N|x⟩ = ∑ n |xₙ|² = numberExp x`. -/
 theorem inner_numberOp (x : numberOp.domain) : ⟪(x : H), numberOp x⟫_ℂ = numberExp x := by

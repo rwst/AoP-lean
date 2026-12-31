@@ -105,12 +105,6 @@ end StronglyContinuousUnitaryGroup
 ## A. Pure states determine a unitary up to a phase
 -/
 
-lemma mul_rankOne_mul_star (A : E →L[ℂ] E) (x y : E) :
-    A * rankOne ℂ x y * star A = rankOne ℂ (A x) (A y) := by
-  ext z
-  simp [rankOne_apply, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_right]
-
 omit [CompleteSpace E] in
 lemma rankOne_smul_smul {c : ℂ} (hc : ‖c‖ = 1) (x y : E) :
     rankOne ℂ (c • x) (c • y) = rankOne ℂ x y := by
@@ -393,11 +387,9 @@ lemma unitPhase_mul_self (z : ℂ) : unitPhase z * z = (‖z‖ : ℂ) := by
 /-- A phase times a unitary is unitary. -/
 lemma smul_mem_unitary {c : ℂ} (hc : ‖c‖ = 1) {A : E →L[ℂ] E} (hA : A ∈ unitary (E →L[ℂ] E)) :
     c • A ∈ unitary (E →L[ℂ] E) := by
-  have h1 : conj c * c = 1 := by rw [Complex.conj_mul', hc]; simp
-  have h2 : c * conj c = 1 := by rw [mul_comm, h1]
-  rw [Unitary.mem_iff, star_smul, Complex.star_def, smul_mul_smul_comm, smul_mul_smul_comm, h1,
-    h2, Unitary.star_mul_self_of_mem hA, Unitary.mul_star_self_of_mem hA, one_smul]
-  exact ⟨rfl, rfl⟩
+  refine Unitary.smul_mem_of_mem ?_ hA
+  rw [Unitary.mem_iff, Complex.star_def, mul_comm _ (conj c), and_self, Complex.conj_mul', hc]
+  simp
 
 /-- Conjugation does not see a phase. -/
 lemma smul_mul_mul_star {c : ℂ} (hc : ‖c‖ = 1) (A X : E →L[ℂ] E) :
