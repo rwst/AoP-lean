@@ -51,7 +51,7 @@ theorem exists_tendsto_diffEntropy_sub_log_two (a : FiniteMean μ N) :
   obtain ⟨s, C, hs, h₀, hT, hC⟩ := exists_bounded_set μ N
   -- a part `t n` of `s` of the volume `2⁻⁽ⁿ⁺¹⁾ μ(s)`
   have hv (n : ℕ) : (2⁻¹ : ℝ≥0∞) ^ (n + 1) * μ s ≤ μ s :=
-    mul_le_of_le_one_left' (pow_le_one' (by simp) _)
+    mul_le_of_le_one_left' (pow_le_one (by simp) _)
   choose t hts ht htv using fun n ↦ NoAtoms.exists_measurable_subset_measure_eq hs (hv n)
   have ht₀ (n : ℕ) : μ (t n) ≠ 0 := by
     rw [htv]

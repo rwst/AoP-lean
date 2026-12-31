@@ -176,7 +176,7 @@ lemma inner_pairVec_one (hb : IsBoundedOneBody b) (φ ψ : FockSpace h) :
       simp [F, h2]
     · obtain ⟨n, j⟩ := p
       simp only [F, Function.comp_apply, shiftPair, add_tsub_cancel_right, one_apply_eq_self,
-        coeff_removeOne, lower, map_mul, Complex.conj_ofReal, Finsupp.add_apply, single_eq_same]
+        coeff_removeOne, lower, map_mul, Complex.conj_ofReal, add_apply, single_eq_same]
       push_cast
       ring
   have h2 : HasSum (fun m => conj (coeff φ m) * coeff (dGamma b hb ψ) m)

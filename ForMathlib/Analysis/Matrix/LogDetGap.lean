@@ -103,7 +103,7 @@ lemma det_eq_prod_of_basis (h : ∀ i, A.toEuclideanLin (b i) = (a i : 𝕜) •
   classical
   have h₂ : LinearMap.toMatrix b b A.toEuclideanLin = diagonal fun i ↦ (a i : 𝕜) := by
     ext i j
-    rw [LinearMap.toMatrix_apply, h, map_smul, Basis.repr_self, diagonal_apply, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, h, map_smul, Basis.repr_self, diagonal_apply, smul_apply,
       Finsupp.single_apply, smul_eq_mul]
     rcases eq_or_ne i j with rfl | hij
     · simp

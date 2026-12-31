@@ -331,7 +331,7 @@ theorem tendsto_traceENorm_gaussianConj (hx : Function.Injective x) {ρ : E →L
     have hn : ∀ i, ‖P i‖ₑ ≤ 1 := fun i => by
       rw [← ofReal_norm, ← ENNReal.ofReal_one]
       exact ENNReal.ofReal_le_ofReal (hP.norm_le_one i)
-    exact mul_le_one' (hn _) (hn _)
+    exact mul_le_one (hn _) (hn _)
   calc traceENorm (gaussianConj U t.toNNReal ρ - hP.pinching ρ)
       ≤ traceENorm (gaussianConj U t.toNNReal ρ - gaussianConj U t.toNNReal σ) +
           traceENorm (gaussianConj U t.toNNReal σ - hP.pinching σ) +

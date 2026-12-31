@@ -187,7 +187,7 @@ lemma exists_powerSum_oneBody_le {a : (ι →₀ ℕ) → ℝ}
       powerSum a k (fun n => ∑' j, oneBodyTerm b ψ j n) ≤ ENNReal.ofReal C * powerSum a m ψ := by
   obtain ⟨m, C, hC⟩ := exists_tsum_oneBodyTerm_le ha haj hb k
   exact ⟨m, C, fun ψ => (tsum_le_tsum fun n => mul_le_mul_right
-    (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2) _).trans (hC ψ)⟩
+    (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2) _).trans (hC ψ)⟩
 
 lemma summable_oneBodyTerm (hb : IsBoundedOneBody b) (ψ : FockSpace h) (n : ι →₀ ℕ) :
     Summable fun j => oneBodyTerm b (coeff ψ) j n := by

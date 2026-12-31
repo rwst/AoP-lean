@@ -50,7 +50,7 @@ lemma mix_eq_mix_mix {q r p : I} (h : (q : ℝ) = r + σ r * p) (x e : X) :
   classical
   refine congrArg _ (StdSimplex.weights_inj.1 (Finsupp.ext fun z ↦ ?_))
   simp only [StdSimplex.weights_convexCombPair, StdSimplex.weights_single,
-    StdSimplex.weights_duple, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
+    StdSimplex.weights_duple, add_apply, smul_apply, Finsupp.single_apply,
     smul_eq_mul, coe_symm_eq] at h ⊢
   split_ifs <;> linarith
 
@@ -61,7 +61,7 @@ lemma mix_mix_comm {r p : I} (h : (r : ℝ) = σ r * p) (x y e : X) :
   classical
   refine congrArg _ (StdSimplex.weights_inj.1 (Finsupp.ext fun z ↦ ?_))
   simp only [StdSimplex.weights_convexCombPair, StdSimplex.weights_single,
-    StdSimplex.weights_duple, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
+    StdSimplex.weights_duple, add_apply, smul_apply, Finsupp.single_apply,
     smul_eq_mul] at h ⊢
   split_ifs <;> linarith
 

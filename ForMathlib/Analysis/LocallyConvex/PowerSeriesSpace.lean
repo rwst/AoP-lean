@@ -246,7 +246,7 @@ theorem kolmogorovWidth_closedBall_le (ha : Monotone a) {s t : Level r} (hst : (
       rw [seminorm_apply]
       calc ‖toL2 𝕜 r a s (x - l)‖ ≤ ‖(c : 𝕜) • toL2 𝕜 r a t x‖ := by
             refine lp.norm_mono two_ne_zero fun j => ?_
-            rw [norm_toL2_apply, lp.coeFn_smul, Pi.smul_apply, norm_smul, norm_toL2_apply,
+            rw [norm_toL2_apply, FunLike.coe_smul, Pi.smul_apply, norm_smul, norm_toL2_apply,
               RCLike.norm_ofReal, abs_of_pos hc0, hxl j]
             split_ifs with hj
             · simp only [norm_zero, mul_zero]; positivity
@@ -284,8 +284,8 @@ theorem ofReal_le_kolmogorovWidth_closedBall (ha : Monotone a) {s t : Level r}
         obtain ⟨i, rfl⟩ := hz
         rw [lp.single_apply, Pi.single_eq_of_ne (by omega)]
       | zero => rfl
-      | add z w _ _ hz hw => rw [lp.coeFn_add, Pi.add_apply, hz, hw, add_zero]
-      | smul d z _ hz => rw [lp.coeFn_smul, Pi.smul_apply, hz, smul_zero]
+      | add z w _ _ hz hw => rw [FunLike.coe_add, Pi.add_apply, hz, hw, add_zero]
+      | smul d z _ hz => rw [FunLike.coe_smul, Pi.smul_apply, hz, smul_zero]
     let x : PowerSeriesSpace 𝕜 r a :=
       mk (fun j => (c * Real.exp (-(s * a j)) : ℝ) * y j) (mem_submodule_of_finite <|
         (Set.finite_Iic k).subset fun j hj => by
@@ -300,7 +300,7 @@ theorem ofReal_le_kolmogorovWidth_closedBall (ha : Monotone a) {s t : Level r}
         rw [hc, ← mul_assoc, ← Real.exp_add, ← Real.exp_add, Real.exp_le_one_iff]
         nlinarith [ha hj, sub_pos.mpr hst]
       · simp [hy0 j hj]
-    · rw [toL2_apply, coe_mk, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
+    · rw [toL2_apply, coe_mk, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
         ← RCLike.ofReal_mul, mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
         mul_one]
   · rintro _ ⟨x, hx, rfl⟩
@@ -418,7 +418,7 @@ def inclusion (h : ∀ t : Level r, ∃ t' : Level r, ∃ K : ℝ, ∀ j,
       rw [Finset.sup_singleton, seminorm_apply, seminorm_apply]
       calc ‖toL2 𝕜 r b t (inclusionₗ h x)‖ ≤ ‖(K : 𝕜) • toL2 𝕜 r a t' x‖ :=
             lp.norm_mono two_ne_zero fun j => by
-              rw [norm_toL2_apply, lp.coeFn_smul, Pi.smul_apply, norm_smul, norm_toL2_apply,
+              rw [norm_toL2_apply, FunLike.coe_smul, Pi.smul_apply, norm_smul, norm_toL2_apply,
                 RCLike.norm_ofReal, abs_of_nonneg hK0, ← mul_assoc]
               exact mul_le_mul_of_nonneg_right (hK j) (norm_nonneg _)
         _ = K * ‖toL2 𝕜 r a t' x‖ := by

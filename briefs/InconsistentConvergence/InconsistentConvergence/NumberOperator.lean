@@ -80,7 +80,7 @@ lemma level_mem_domain_numberOp (n : ℕ) : level n ∈ numberOp.domain :=
 theorem numberOp_level (n : ℕ) :
     numberOp ⟨level n, level_mem_domain_numberOp n⟩ = (n : ℂ) • level n :=
   lp.ext <| funext fun m => by
-    rw [numberOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, level_apply]
+    rw [numberOp_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, level_apply]
     split_ifs with h
     · rw [h]
     · simp
@@ -156,7 +156,7 @@ theorem annihilation_level_succ (n : ℕ) :
     annihilation ⟨level (n + 1), level_mem_annihilationDomain (n + 1)⟩ =
       (√((n : ℝ) + 1) : ℂ) • level n :=
   lp.ext <| funext fun m => by
-    simp only [annihilation_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, level_apply,
+    simp only [annihilation_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, level_apply,
       add_left_inj]
     split_ifs with h
     · rw [h]
@@ -168,10 +168,10 @@ theorem creation_level (n : ℕ) :
   lp.ext <| funext fun m => by
     cases m with
     | zero =>
-      rw [creation_apply_zero, lp.coeFn_smul, Pi.smul_apply, level_apply]
+      rw [creation_apply_zero, FunLike.coe_smul, Pi.smul_apply, level_apply]
       simp
     | succ m =>
-      simp only [creation_apply_succ, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, level_apply,
+      simp only [creation_apply_succ, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, level_apply,
         add_left_inj]
       split_ifs with h
       · rw [h]

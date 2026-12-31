@@ -89,8 +89,8 @@ lemma quad_mix (p : I) (a b : Seq) :
   refine (hasSum_quad _).unique ?_
   refine ((((hasSum_quad a).mul_left (p : ℝ)).add ((hasSum_quad b).mul_left (σ p : ℝ))).sub
     ((hasSum_quad (a - b)).mul_left (p * σ p : ℝ))).congr_fun fun i ↦ ?_
-  simp only [lp.coeFn_add, lp.coeFn_smul, lp.coeFn_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply,
-    smul_eq_mul, coe_symm_eq]
+  simp only [FunLike.coe_add, FunLike.coe_smul, FunLike.coe_sub, Pi.add_apply, Pi.smul_apply,
+    Pi.sub_apply, smul_eq_mul, coe_symm_eq]
   ring
 
 /-! ### The ball -/

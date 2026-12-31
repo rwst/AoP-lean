@@ -1110,7 +1110,7 @@ theorem oscillatorHamiltonian_hermiteFunctionLp (n : ℕ) :
   rw [← LinearIsometryEquiv.eq_symm_apply, map_smul]
   conv_rhs => rw [← hermiteUnitary_single, LinearIsometryEquiv.symm_apply_apply]
   refine lp.ext <| funext fun i => ?_
-  rw [lp.diagonal_apply, lp.coeFn_smul, Pi.smul_apply]
+  rw [lp.diagonal_apply, FunLike.coe_smul, Pi.smul_apply]
   simp only [← hermiteUnitary_single, LinearIsometryEquiv.symm_apply_apply]
   by_cases h : i = n
   · subst h; simp

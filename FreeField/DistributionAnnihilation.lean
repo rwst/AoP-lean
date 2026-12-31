@@ -285,7 +285,7 @@ theorem enorm_annihilationDist_sq_le {k : ℕ} (hk : 1 ≤ k) (ψ : FockSpace h)
         ‖incl h ((fockOp h ^ k) ψ)‖ₑ ^ 2 :=
   enorm_annihilationDist_sq_le_of_bound hT hk (fun f => by
     rw [← (hasSum_apply_basisState (fun j => (pos h j).le) hT f).tsum_eq]
-    exact (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans
+    exact (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans
       (sq_tsum_enorm_mul_le (fun j => pow_pos (pos h j) _) _ _)) ψ
 
 /-! ### The series -/
@@ -316,7 +316,7 @@ lemma enorm_tailFunctional_sq_le (k : ℕ) (s : Finset ι) (f : OneParticle h) :
   have h2 := (s.hasSum_compl_iff.2 (by rwa [sub_add_cancel] :
     HasSum _ (T f - ∑ j ∈ s, T (mode h j) * coeff f j + ∑ j ∈ s, T (mode h j) * coeff f j)))
   rw [tailFunctional_apply, ← h2.tsum_eq]
-  refine (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans ((sq_tsum_enorm_mul_le
+  refine (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans ((sq_tsum_enorm_mul_le
     (w := fun j : {j // j ∉ s} => (1 + h j) ^ (2 * k))
     (fun j => one_add_pow_pos (fun j => (pos h j).le) k (j : ι)) _ _).trans
       (mul_le_mul_right ?_ _))

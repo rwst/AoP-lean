@@ -58,7 +58,7 @@ theorem ProbabilityMeasure.continuousOn_integral_of_isCompact (hK : IsCompact K)
       linarith [le_max_left (-C) (min (g x) C), le_max_left (-C) (min (g y) C),
         max_le (by linarith : -C ≤ C) (min_le_right (g x) C),
         max_le (by linarith : -C ≤ C) (min_le_right (g y) C)]
-  refine (ProbabilityMeasure.continuous_integral_boundedContinuousFunction h).continuousOn.congr
+  refine (ProbabilityMeasure.continuous_integral h).continuousOn.congr
     fun μ hμ => integral_congr_ae ?_
   filter_upwards [ae_iff.2 hμ] with x hx
   have hgx : |g x| ≤ C := (Real.norm_eq_abs _ ▸ hC₀ x hx).trans (le_max_left _ _)

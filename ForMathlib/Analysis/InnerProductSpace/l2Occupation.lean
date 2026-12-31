@@ -114,7 +114,7 @@ lemma sq_tsum_mul_le {β : Type*} (u v : β → ℝ≥0∞) :
     rw [← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
     simp only [ENNReal.rpow_ofNat]
     gcongr <;> exact sum_le_tsum s
-  refine (pow_le_pow_left' key 2).trans (le_of_eq ?_)
+  refine (pow_le_pow_left key 2).trans (le_of_eq ?_)
   rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
   norm_num
 
@@ -127,7 +127,7 @@ theorem tsum_annihilate_le (hg : ∀ j, 0 < g j) (w : (ι →₀ ℕ) → ℝ≥
   set A := ∑' j, ENNReal.ofReal (g j)⁻¹ * ‖f j‖ₑ ^ 2
   have h1 : ∀ n, ‖annihilate f ψ n‖ₑ ^ 2 ≤
       A * ∑' j, ENNReal.ofReal (((n j : ℝ) + 1) * g j) * ‖ψ (n + single j 1)‖ₑ ^ 2 := fun n => by
-    refine (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans ?_
+    refine (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans ?_
     have h2 : ∀ j, ‖conj (f j) * (√((n j : ℝ) + 1) * ψ (n + single j 1))‖ₑ =
         (‖((√(g j)⁻¹ : ℝ) : ℂ)‖ₑ * ‖f j‖ₑ) *
           (‖((√(((n j : ℝ) + 1) * g j) : ℝ) : ℂ)‖ₑ * ‖ψ (n + single j 1)‖ₑ) := fun j => by
@@ -178,7 +178,7 @@ theorem tsum_create_le (w : (ι →₀ ℕ) → ℝ≥0∞) (v : ι → ℝ≥0�
   have h1 : ∀ n : ι →₀ ℕ, ‖create f ψ n‖ₑ ^ 2 ≤ n.degree *
       ∑' j, if n j = 0 then 0 else ‖f j‖ₑ ^ 2 * ‖ψ (n - single j 1)‖ₑ ^ 2 := fun n => by
     rw [create_eq_tsum]
-    refine (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans ?_
+    refine (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans ?_
     have h2 : ∀ j, ‖f j * (√(n j : ℝ) * ψ (n - single j 1))‖ₑ = ‖((√(n j : ℝ) : ℝ) : ℂ)‖ₑ *
         (if n j = 0 then 0 else ‖f j‖ₑ * ‖ψ (n - single j 1)‖ₑ) := fun j => by
       split_ifs with h
@@ -318,7 +318,7 @@ lemma sqrt_mul_create_add_single (n : ι →₀ ℕ) (j : ι) :
   classical
   set s := insert j n.support
   have hs : (n + single j 1).support ⊆ s := fun k hk => by
-    rw [Finsupp.mem_support_iff, Finsupp.add_apply] at hk
+    rw [Finsupp.mem_support_iff, add_apply] at hk
     by_cases h : j = k
     · exact Finset.mem_insert.2 (.inl h.symm)
     · rw [Finsupp.single_eq_of_ne' h, add_zero] at hk
@@ -348,7 +348,7 @@ lemma sqrt_mul_create_add_single (n : ι →₀ ℕ) (j : ι) :
       linear_combination (f j * ψ n) * h2 - (f j * ψ n) * h4
   · intro k _ hkj
     have h1 : (n + single j 1 : ι →₀ ℕ) k = n k := by
-      rw [Finsupp.add_apply, Finsupp.single_eq_of_ne hkj, add_zero]
+      rw [add_apply, Finsupp.single_eq_of_ne hkj, add_zero]
     have h2 : (n - single k 1 : ι →₀ ℕ) j = n j := by
       rw [Finsupp.tsub_apply, Finsupp.single_eq_of_ne' hkj, tsub_zero]
     rw [h1, h2]

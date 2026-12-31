@@ -97,7 +97,7 @@ lemma level_apply (j n : ℕ) : level j n = if n = j then 1 else 0 := by
 
 lemma e_apply (j n : ℕ) :
     e j n = (amp₀ j : ℂ) * (if n = 0 then 1 else 0) + (ampⱼ j : ℂ) * (if n = j then 1 else 0) := by
-  simp only [e, lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+  simp only [e, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     level_apply]
 
 lemma e_apply_zero {j : ℕ} (hj : j ≠ 0) : e j 0 = amp₀ j := by simp [e_apply, Ne.symm hj]

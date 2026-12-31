@@ -92,7 +92,7 @@ lemma isConvexSet_finMixtures : IsConvexSet ℝ (finMixtures p) := by
   refine ⟨r * α + σ r * α', (r : ℝ) • β + (σ r : ℝ) • β', add_nonneg (mul_nonneg r.2.1 hα)
     (mul_nonneg (σ r).2.1 hα'), fun i ↦ ?_, fun i ↦ ?_⟩
   · exact add_nonneg (mul_nonneg r.2.1 (hβ i)) (mul_nonneg (σ r).2.1 (hβ' i))
-  · simp only [mix_apply, hx, hy, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  · simp only [mix_apply, hx, hy, add_apply, smul_apply, smul_eq_mul]
     ring
 
 /-- The ensemble space of the finite mixtures of `m` and the point masses. -/

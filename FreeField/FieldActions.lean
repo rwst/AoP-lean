@@ -112,7 +112,7 @@ lemma norm_one_add_diagonalOp_pow_le (ha : ∀ i, 0 ≤ a i) (k : ℕ) (x : diag
   have h2 : ‖diagonalInclusion a (((1 + diagonalOp a) ^ k) x)‖ₑ ^ 2 ≤
       ‖diagonalInclusion a (((2 : ℂ) ^ k) • (x + (diagonalOp a ^ k) x))‖ₑ ^ 2 := by
     rw [enorm_sq_eq_tsum, enorm_sq_eq_tsum]
-    refine tsum_le_tsum fun i => pow_le_pow_left' ?_ 2
+    refine tsum_le_tsum fun i => pow_le_pow_left ?_ 2
     change ‖coeff _ i‖ₑ ≤ ‖coeff _ i‖ₑ
     have h3 : (1 : ℂ) + (a i : ℂ) ^ k = ((1 + a i ^ k : ℝ) : ℂ) := by push_cast; rfl
     rw [coeff_one_add_pow, coeff_smul, coeff_add, h1, ← one_add_mul, ← mul_assoc, h3,
@@ -349,7 +349,8 @@ lemma hasDerivAt_gamma_prodState (hb : IsBoundedOneBody b)
       coeff_prodState_eq_zero l hn
     rw [prodState, eq_add_of_sub_eq h4, map_add, smul_add, incl_creation_of_degree _ hl,
       incl_creation_of_degree _ fun n hn => coeff_dGamma_eq_zero hb hl hn]
-    simp only [ContinuousLinearMap.bilinearRestrictScalars_apply_apply, U.map_zero,
+    simp only [ContinuousLinearMap.bilinearRestrictScalars_apply,
+      ContinuousLinearMap.coe_restrictScalars', U.map_zero,
       (gammaGroup U).map_zero, one_apply_eq_self, map_smul, _root_.smul_apply]
     abel
 

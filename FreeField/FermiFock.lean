@@ -132,9 +132,9 @@ lemma raiseComb_apply_empty (x : ι →₀ ℂ) (ψ : ℓ²(Finset ι, ℂ)) : r
   induction x using Finsupp.induction_linear with
   | zero => simp
   | add x x' hx hx' =>
-    rw [map_add, add_apply, lp.coeFn_add, Pi.add_apply, hx, hx', add_zero]
+    rw [map_add, add_apply, FunLike.coe_add, Pi.add_apply, hx, hx', add_zero]
   | single j c =>
-    rw [raiseComb_single, smul_apply, lp.coeFn_smul, Pi.smul_apply, raise_apply_empty, smul_zero]
+    rw [raiseComb_single, smul_apply, FunLike.coe_smul, Pi.smul_apply, raise_apply_empty, smul_zero]
 
 lemma adjoint_raiseComb_vacuum (x : ι →₀ ℂ) : adjoint (raiseComb x) (vacuum ι) = 0 := by
   refine ext_inner_right ℂ fun φ => ?_
@@ -354,14 +354,14 @@ lemma raiseComb_apply (x : ι →₀ ℂ) (ψ : ℓ²(Finset ι, ℂ)) (S : Fins
   induction x using Finsupp.induction_linear with
   | zero => simp
   | add x x' hx hx' =>
-    rw [map_add, map_add, add_apply, lp.coeFn_add, Pi.add_apply, hx, hx',
+    rw [map_add, map_add, add_apply, FunLike.coe_add, Pi.add_apply, hx, hx',
       ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun j _ => by rw [lp.coeFn_add, Pi.add_apply, add_mul]
+    exact Finset.sum_congr rfl fun j _ => by rw [FunLike.coe_add, Pi.add_apply, add_mul]
   | single i c =>
-    rw [raiseComb_single, modeComb_single, smul_apply, lp.coeFn_smul, Pi.smul_apply, raise_apply,
+    rw [raiseComb_single, modeComb_single, smul_apply, FunLike.coe_smul, Pi.smul_apply, raise_apply,
       smul_eq_mul]
     have h1 : ∀ j, (c • diagonalBasis ι i : ℓ²(ι, ℂ)) j = if j = i then c else 0 := fun j => by
-      rw [lp.coeFn_smul, Pi.smul_apply, diagonalBasis_apply, lp.single_apply, Pi.single_apply,
+      rw [FunLike.coe_smul, Pi.smul_apply, diagonalBasis_apply, lp.single_apply, Pi.single_apply,
         smul_eq_mul, mul_ite, mul_one, mul_zero]
     simp only [h1, ite_mul, zero_mul, Finset.sum_ite_eq']
     split_ifs <;> simp

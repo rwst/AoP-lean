@@ -107,7 +107,7 @@ lemma lowerMode_atMost (j : ι) {M : ℕ} {ψ : modeSpace ι} (hψ : ψ ∈ atMo
       fun n hn => by
         have h2 := hψ _ hn
         have h3 := le_degree j (n + single j 1)
-        rw [Finsupp.add_apply, single_eq_same] at h3
+        rw [add_apply, single_eq_same] at h3
         rw [one_mul, natCast_add_one_eq_ofReal]
         refine ENNReal.ofReal_le_ofReal ?_
         have h4 : ((n j + 1 : ℕ) : ℝ) ≤ M := by exact_mod_cast h3.trans h2
@@ -299,8 +299,8 @@ lemma complexify_apply (c : ℂ) (f : ι →₀ ℝ) (j : ι) : complexify c f j
 def dotForm : (ι →₀ ℝ) →ₗ[ℝ] (ι →₀ ℝ) →ₗ[ℝ] ℝ :=
   Finsupp.lsum ℝ fun j => LinearMap.mk₂ ℝ (fun (c : ℝ) (g : ι →₀ ℝ) => c * g j)
     (fun c d g => add_mul c d _) (fun r c g => mul_assoc r c _)
-    (fun c g g' => by rw [Finsupp.add_apply, mul_add])
-    (fun r c g => by rw [Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm])
+    (fun c g g' => by rw [add_apply, mul_add])
+    (fun r c g => by rw [smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm])
 
 omit [Countable ι] in
 lemma dotForm_apply (f g : ι →₀ ℝ) : dotForm f g = f.sum fun j c => c * g j := by

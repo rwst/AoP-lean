@@ -101,7 +101,7 @@ lemma mix_left_comm {s s' t t' : I} (h₁ : (s : ℝ) = σ t * t') (h₂ : (σ s
   rw [mix_mix_right, mix_mix_right]
   refine congrArg _ (StdSimplex.weights_inj.1 (Finsupp.ext fun w ↦ ?_))
   simp only [StdSimplex.weights_convexCombPair, StdSimplex.weights_single,
-    StdSimplex.weights_duple, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
+    StdSimplex.weights_duple, add_apply, smul_apply, Finsupp.single_apply,
     smul_eq_mul, coe_symm_eq] at h₁ h₂ ⊢
   split_ifs <;> nlinarith
 
@@ -111,8 +111,8 @@ lemma mix_mix_same {p q r t : I} (h : (r : ℝ) = t * p + σ t * q) (a b : X) :
   classical
   rw [mix_eq_sConvexComb p, mix_eq_sConvexComb q, mix_eq_sConvexComb r, ← sConvexComb_mix]
   refine congrArg _ (StdSimplex.weights_inj.1 (Finsupp.ext fun w ↦ ?_))
-  simp only [mix, StdSimplex.weights_convexCombPair, StdSimplex.weights_duple, Finsupp.add_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, coe_symm_eq] at h ⊢
+  simp only [mix, StdSimplex.weights_convexCombPair, StdSimplex.weights_duple, add_apply,
+    smul_apply, Finsupp.single_apply, smul_eq_mul, coe_symm_eq] at h ⊢
   split_ifs <;> nlinarith
 
 namespace IsEntropy

@@ -200,7 +200,7 @@ lemma continuous_coordFun : Continuous h.coordFun := by
   refine (StdSimplex.isEmbedding_toFun_comp_weights ℝ _).continuous_iff.2 (continuous_pi fun e ↦ ?_)
   refine continuous_of_affine_of_finiteDimensional (F := fun a ↦ (h.coordFun a).weights e)
     fun p a b ↦ ?_
-  simp only [coordFun_mix, weights_mix, Finsupp.add_apply, Finsupp.smul_apply]
+  simp only [coordFun_mix, weights_mix, add_apply, smul_apply]
 
 /-- **Proposition 13** of `ES4-op1-op1`: the coefficients `q` in `a = ∑ₑ qₑ e` are a homeomorphism from
 a compact reducible space onto the probability distributions on its extreme points. -/

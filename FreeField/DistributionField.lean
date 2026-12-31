@@ -80,7 +80,7 @@ lemma continuous_innerFunctional (f : OneParticle h) :
     simp only [powerSum, mul_zero, pow_zero, ENNReal.ofReal_one, one_mul]
     rfl
   rw [h1, ← mul_pow]
-  refine pow_le_pow_left' ?_ 2
+  refine pow_le_pow_left ?_ 2
   rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _)]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [innerFunctional_apply]
@@ -499,7 +499,7 @@ theorem not_exists_fieldForm_eq_inner (hħ : 0 < ħ) (htop : ∑' j, ‖T (mode 
     have h2 := hy (occ h n)
     rw [fieldForm_apply, inner_annihilationDist_occ hT hn, diagonalInclusion_basisState,
       inner_diagonalBasis, inner_diagonalBasis] at h2
-    rw [hz, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, ← h2,
+    rw [hz, FunLike.coe_sub, Pi.sub_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ← h2,
       inv_mul_cancel_left₀ hq, add_sub_cancel_left]
   have h2 : ∀ s : Finset ι, n₀.support ⊆ s →
       (∑ j ∈ s, ‖T (mode h j)‖ₑ ^ 2) * ‖coeff ψ n₀‖ₑ ^ 2 ≤ ‖z‖ₑ ^ 2 := fun s hs => by

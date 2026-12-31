@@ -177,7 +177,7 @@ theorem tsum_pointFunctional_mode (x : EuclideanSpace ℝ (Fin 3)) :
       S.toReal * ‖schwartzInclusion 3 (fromModes hħ f)‖ ^ 2 := fun f => by
     have h1 := hasSum_apply_basisState modeValue_nonneg
       (continuous_pointFunctional (c := c) (m := m) (ħ := ħ) x) f
-    have h2 := (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans (sq_tsum_enorm_mul_le
+    have h2 := (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans (sq_tsum_enorm_mul_le
       (w := fun _ => 1) (fun _ => one_pos) (fun j => T (mode modeValue j)) (coeff f))
     simp only [inv_one, ENNReal.ofReal_one, one_mul] at h2
     have h3 : ∑' j, ‖coeff f j‖ₑ ^ 2 = ‖diagonalInclusion modeValue f‖ₑ ^ 2 := by

@@ -74,7 +74,7 @@ lemma mixedValue_eq_mul (n : ι →₀ ℕ) (j : ι) :
 
 lemma mixedValue_add_single (n : ι →₀ ℕ) (j : ι) :
     mixedValue h (n + single j 1) = (1 + h j * (n j + 1)) * mixedValue h (n.erase j) := by
-  rw [mixedValue_eq_mul _ j, erase_add, erase_single, add_zero, Finsupp.add_apply, single_eq_same]
+  rw [mixedValue_eq_mul _ j, erase_add, erase_single, add_zero, add_apply, single_eq_same]
   push_cast
   rfl
 

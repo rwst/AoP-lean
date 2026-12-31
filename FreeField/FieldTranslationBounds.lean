@@ -147,7 +147,7 @@ lemma fockOp_eq_creation_of_coherent {f : OneParticle h} {χ : FockSpace h}
   have h2 := sqrt_mul_coherentAmp (coeff f) (n - single j 1) j
   have h3 : ((n - single j 1 : ι →₀ ℕ) j : ℝ) + 1 = n j := by
     have h4 := DFunLike.congr_fun h1 j
-    rw [Finsupp.add_apply, single_eq_same] at h4
+    rw [add_apply, single_eq_same] at h4
     exact_mod_cast h4
   rw [h1, h3] at h2
   have h4 : ((√(n j : ℝ) : ℝ) : ℂ) * ((√(n j : ℝ) : ℝ) : ℂ) = ((n j : ℝ) : ℂ) := by

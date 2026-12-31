@@ -123,7 +123,7 @@ theorem continuous_oneParticle_iff {e : OneParticle modeValue →ₗ[ℂ] ℂ} :
     set P := s.sup (schwartzSeminormFamily ℂ (EuclideanSpace ℝ (Fin 3)) ℂ) g with hP
     have hP0 : 0 ≤ P := apply_nonneg _ _
     have h3 := (hk (toOneParticle g)).trans (mul_le_mul_right ((h1 g).trans
-      (pow_le_pow_left' (mul_le_mul_right (h2 g) C₁) 2)) C)
+      (pow_le_pow_left (mul_le_mul_right (h2 g) C₁) 2)) C)
     rw [← ENNReal.ofReal_toReal hC, ← ENNReal.ofReal_toReal hC₁, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul (NNReal.coe_nonneg _), ← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
       ← ENNReal.ofReal_pow (by positivity), ← ENNReal.ofReal_mul ENNReal.toReal_nonneg,
@@ -164,7 +164,7 @@ theorem continuous_oneParticle_iff {e : OneParticle modeValue →ₗ[ℂ] ℂ} :
       rw [ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
       exact mul_le_mul_right (h1 g) _
     rw [← hT]
-    refine (pow_le_pow_left' h3 2).trans ?_
+    refine (pow_le_pow_left h3 2).trans ?_
     rw [mul_pow]
     exact mul_le_mul_right (hermiteNorm_sq_le_powerSum L g) _
 

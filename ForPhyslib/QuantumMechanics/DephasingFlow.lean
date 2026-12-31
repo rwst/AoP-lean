@@ -497,7 +497,7 @@ theorem tendsto_traceENorm_of_hasDerivAt {r : ℝ → E →L[ℂ] E}
     have hn : ∀ i, ‖P i‖ₑ ≤ 1 := fun i => by
       rw [← ofReal_norm, ← ENNReal.ofReal_one]
       exact ENNReal.ofReal_le_ofReal (hP.norm_le_one i)
-    exact mul_le_one' (hn _) (hn _)
+    exact mul_le_one (hn _) (hn _)
   calc traceENorm (r t - hP.pinching ρ)
       ≤ traceENorm (gaussianDephasing X t.toNNReal ρ - gaussianDephasing X t.toNNReal σ) +
           traceENorm (gaussianDephasing X t.toNNReal σ - hP.pinching σ) +

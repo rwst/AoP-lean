@@ -120,7 +120,7 @@ theorem hermiteCoeffMap_surjective : Function.Surjective hermiteCoeffMap := fun 
 theorem continuous_hermiteCoeffMap : Continuous hermiteCoeffMap := by
   refine continuous_iff_continuousAt.2 fun g => SchwartzSeq.tendsto_iff.2 fun k ε hε => ?_
   filter_upwards [tendsto_schwartz_iff.1 (tendsto_id (x := 𝓝 g)) k ε hε] with f hf n
-  rw [map_sub, lp.coeFn_sub, Pi.sub_apply, toLp_hermiteCoeffMap, toLp_hermiteCoeffMap]
+  rw [map_sub, FunLike.coe_sub, Pi.sub_apply, toLp_hermiteCoeffMap, toLp_hermiteCoeffMap]
   exact hf n
 
 /-- The Hermite coefficients, as a linear equivalence `𝓢(ℝ) ≃ S(ℕ)`. -/
@@ -136,7 +136,7 @@ theorem continuous_hermiteCoeffEquiv_symm : Continuous hermiteCoeffEquiv.symm :=
   refine continuous_iff_continuousAt.2 fun x => tendsto_schwartz_iff.2 fun k ε hε => ?_
   filter_upwards [SchwartzSeq.tendsto_iff.1 (tendsto_id (x := 𝓝 x)) k ε hε] with y hy n
   rw [hermiteUnitary_symm_toLp_symm, hermiteUnitary_symm_toLp_symm]
-  simpa only [map_sub, lp.coeFn_sub, Pi.sub_apply, id_eq] using hy n
+  simpa only [map_sub, FunLike.coe_sub, Pi.sub_apply, id_eq] using hy n
 
 /-- **`S(ℕ)` is the Schwartz space.** The unitary `U` of the Hermite basis restricts to a
 continuous linear equivalence `S(ℕ) ≃ 𝓢(ℝ)`. -/

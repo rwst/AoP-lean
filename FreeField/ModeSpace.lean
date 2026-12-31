@@ -120,7 +120,7 @@ lemma lowerFun_comm (i j : ι) (ψ : (ι →₀ ℕ) → ℂ) (n : ι →₀ ℕ
   classical
   by_cases hij : i = j
   · rw [hij]
-  · simp only [lowerFun_apply, add_right_comm n (single i 1), Finsupp.add_apply,
+  · simp only [lowerFun_apply, add_right_comm n (single i 1), add_apply,
       single_eq_of_ne hij, single_eq_of_ne' hij, add_zero]
     ring
 
@@ -188,7 +188,7 @@ lemma partCount_le_add_single (J : Finset ι) (n : ι →₀ ℕ) (j : ι) :
 
 lemma partCount_add_single_le [DecidableEq ι] (J : Finset ι) (n : ι →₀ ℕ) (j : ι) :
     partCount J (n + single j 1) ≤ partCount J n + 1 := by
-  simp only [partCount, Finsupp.add_apply, Nat.cast_add, Finset.sum_add_distrib]
+  simp only [partCount, add_apply, Nat.cast_add, Finset.sum_add_distrib]
   refine add_le_add_right ?_ _
   simp only [Finsupp.single_apply, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_ite_eq']
   split_ifs <;> norm_num
@@ -210,7 +210,7 @@ lemma powerSum_lowerFun_le [DecidableEq ι] (J : Finset ι) (k : ℕ) (j : ι) (
   have h2 := partCount_mono (Finset.subset_insert j J) (n + single j 1)
   have h3 := partCount_le_add_single J n j
   have h4 := le_partCount (Finset.mem_insert_self j J) (n + single j 1)
-  simp only [Finsupp.add_apply, single_eq_same, Nat.cast_add, Nat.cast_one] at h4
+  simp only [add_apply, single_eq_same, Nat.cast_add, Nat.cast_one] at h4
   set c := partCount (insert j J) (n + single j 1)
   have h5 : 0 ≤ (n j : ℝ) := Nat.cast_nonneg _
   rw [h1, ← ENNReal.ofReal_mul (by positivity)]
@@ -408,9 +408,9 @@ def symplForm : (ι →₀ ℂ) →ₗ[ℝ] (ι →₀ ℂ) →ₗ[ℝ] ℝ :=
     (fun c d w => by rw [map_add, add_mul, add_im])
     (fun r c w => by
       rw [Complex.real_smul, map_mul, conj_ofReal, mul_assoc, im_ofReal_mul, smul_eq_mul])
-    (fun c w w' => by rw [Finsupp.add_apply, mul_add, add_im])
+    (fun c w w' => by rw [add_apply, mul_add, add_im])
     (fun r c w => by
-      rw [Finsupp.smul_apply, Complex.real_smul, mul_left_comm, im_ofReal_mul, smul_eq_mul])
+      rw [smul_apply, Complex.real_smul, mul_left_comm, im_ofReal_mul, smul_eq_mul])
 
 lemma symplForm_single_left (j : ι) (c : ℂ) (w : ι →₀ ℂ) :
     symplForm (single j c) w = (conj c * w j).im := by

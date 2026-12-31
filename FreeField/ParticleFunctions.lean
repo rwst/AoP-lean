@@ -106,12 +106,12 @@ def particleFn (N : ℕ) : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ) →ₗ[ℂ] Pa
     rw [← map_add]
     refine congrArg _ (lp.ext (funext fun α => ?_))
     change tupleAmp (ψ + φ : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)) _ = tupleAmp ψ _ + tupleAmp φ _
-    rw [tupleAmp, tupleAmp, tupleAmp, lp.coeFn_add, Pi.add_apply, mul_add]
+    rw [tupleAmp, tupleAmp, tupleAmp, FunLike.coe_add, Pi.add_apply, mul_add]
   map_smul' c ψ := by
     rw [RingHom.id_apply, ← map_smul]
     refine congrArg _ (lp.ext (funext fun α => ?_))
     change tupleAmp (c • ψ : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)) _ = c * tupleAmp ψ _
-    rw [tupleAmp, tupleAmp, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_left_comm]
+    rw [tupleAmp, tupleAmp, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, mul_left_comm]
 
 /-- The amplitude of `ψ_N` in the product of the modes `α 1, …, α N`. -/
 lemma inner_particleFn (ψ : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)) (α : Fin N × Fin 3 → ℕ) :

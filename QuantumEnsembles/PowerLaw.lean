@@ -219,7 +219,7 @@ theorem isNuclearSpace_diagonal_iff (ha : ∀ i, 0 ≤ a i) :
           classical
           refine lp.ext (funext fun l => ?_)
           change coeff _ l = _
-          rw [coeff_one_add_pow, coeff_sum, lp.coeFn_sum, Finset.sum_apply, Finset.mul_sum]
+          rw [coeff_one_add_pow, coeff_sum, FunLike.coe_sum, Finset.sum_apply, Finset.mul_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [coeff_smul, coeff_basisState, diagonalBasis_apply, ← lp.single_smul, lp.single_apply,
             Pi.single_apply]

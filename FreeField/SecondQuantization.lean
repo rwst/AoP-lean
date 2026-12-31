@@ -380,23 +380,23 @@ def createL (N : ℕ) : ℓ²(ι, ℂ) →L[ℂ] ℓ²(ι →₀ ℕ, ℂ) →L[
     (fun f g φ => lp.ext (funext fun n => by
       change create _ _ n = create _ _ n + create _ _ n
       rw [create, create, create, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun j _ => by rw [lp.coeFn_add, Pi.add_apply]; ring))
+      exact Finset.sum_congr rfl fun j _ => by rw [FunLike.coe_add, Pi.add_apply]; ring))
     (fun c f φ => lp.ext (funext fun n => by
       change create _ _ n = c * create _ _ n
       rw [create, create, Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by
-        rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]; ring))
+        rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; ring))
     (fun f φ χ => lp.ext (funext fun n => by
       change create _ _ n = create _ _ n + create _ _ n
       rw [create, create, create, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [sector, lp.coeFn_add, Pi.add_apply]
+      simp only [sector, FunLike.coe_add, Pi.add_apply]
       split_ifs <;> ring))
     (fun c f φ => lp.ext (funext fun n => by
       change create _ _ n = c * create _ _ n
       rw [create, create, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [sector, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [sector, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       split_ifs <;> ring)))
     √((N : ℝ) + 1) fun f φ => by
       have h1 := tsum_create_sector_le N f φ
@@ -513,14 +513,14 @@ theorem lower_gamma [Countable ι] (u : ℓ²(ι, ℂ) →ₗᵢ[ℂ] ℓ²(κ, 
       gamma u (inclN ι (annihilation f (occ _ m))) n := fun m => by
     obtain ⟨c, l, hc⟩ := exists_occ_eq_smul_prodState (fun _ : ι => (1 : ℝ)) m
     rw [hc]
-    simp only [map_smul, lower, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at h1 ⊢
+    simp only [map_smul, lower, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul] at h1 ⊢
     rw [← h1]
     ring
   -- finite combinations
   let y : Finset (ι →₀ ℕ) → NumberSpace ι := fun s => ∑ m ∈ s, coeff ψ m • occ _ m
   have h3 : ∀ s, lower j (gamma u (inclN ι (y s))) n =
       gamma u (inclN ι (annihilation f (y s))) n := fun s => by
-    simp only [y, map_sum, map_smul, lower, lp.coeFn_sum, lp.coeFn_smul, Finset.sum_apply,
+    simp only [y, map_sum, map_smul, lower, FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, Finset.mul_sum] at h2 ⊢
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [← h2]

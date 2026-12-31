@@ -108,7 +108,7 @@ lemma mix_assoc {s s' t t' : I} (h₁ : (s : ℝ) = t * t') (h₂ : (σ s : ℝ)
   rw [mix_mix_right, mix_mix_left]
   refine congrArg _ (StdSimplex.weights_inj.1 (Finsupp.ext fun w ↦ ?_))
   simp only [StdSimplex.weights_convexCombPair, StdSimplex.weights_single,
-    StdSimplex.weights_duple, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply,
+    StdSimplex.weights_duple, add_apply, smul_apply, Finsupp.single_apply,
     smul_eq_mul, coe_symm_eq] at h₁ h₂ ⊢
   split_ifs <;> nlinarith
 

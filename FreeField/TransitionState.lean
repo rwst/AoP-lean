@@ -123,7 +123,7 @@ lemma continuous_creationFunctional (χ ψ : FockSpace h) :
     simp only [powerSum, mul_zero, pow_zero, ENNReal.ofReal_one, one_mul]
     rfl
   rw [h1, ← mul_pow]
-  refine pow_le_pow_left' ?_ 2
+  refine pow_le_pow_left ?_ 2
   rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   change ‖⟪incl h χ, incl h (creation f ψ)⟫_ℂ‖ ≤ _

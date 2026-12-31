@@ -260,7 +260,7 @@ lemma mem_ensembleCone_iff_repr {w : LinearExtension ℝ X} :
   · intro hw a
     rcases eq_zero_or_exists_of_mem_ensembleCone hw with rfl | ⟨r, hr, e, rfl⟩
     · simp
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+    rw [map_smul, smul_apply, smul_eq_mul]
     refine mul_nonneg hr.le (forall_of_convexHull_eq_univ hhull
       (P := fun e ↦ 0 ≤ (vertexBasis hA hhull).repr (j e) a) (fun b hb ↦ ?_)
       (fun p b c hb hc ↦ ?_) e)
@@ -281,7 +281,7 @@ theorem isLatticeOrdered_of_convexHull_eq_univ : IsLatticeOrdered X := by
   intro u v
   set b := vertexBasis hA hhull
   refine ⟨b.repr.symm (b.repr u ⊓ b.repr v), ?_, ?_, fun z ↦ ?_⟩ <;>
-    simp only [mem_ensembleCone_iff_repr hA hhull, map_sub, Finsupp.sub_apply, sub_nonneg]
+    simp only [mem_ensembleCone_iff_repr hA hhull, map_sub, sub_apply, sub_nonneg]
   · exact fun a ↦ by simp [b]
   · exact fun a ↦ by simp [b]
   · exact fun h₁ h₂ a ↦ by simpa [b] using ⟨h₁ a, h₂ a⟩
@@ -300,8 +300,8 @@ lemma isExtremePoint_of_mem (a : A) : IsExtremePoint (a : X) := by
   have hw : j e = b.repr (j e) a • j (a : X) := b.repr.injective <| Finsupp.ext fun c ↦ by
     have hc := h c
     have hc0 := he0 c
-    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, Finsupp.sub_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, b] at hc ⊢
+    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, sub_apply,
+      smul_apply, Finsupp.single_apply, smul_eq_mul, b] at hc ⊢
     split_ifs at hc ⊢ with hac
     · rw [hac, mul_one]
     · nlinarith
@@ -327,8 +327,8 @@ theorem separatelyDecomposable_of_convexHull_eq_univ : SeparatelyDecomposable X 
   have hw : j e - c • j (a : X) ∈ ensembleCone X := by
     rw [mem_ensembleCone_iff_repr hA hhull]
     intro d
-    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, Finsupp.sub_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, sub_apply,
+      smul_apply, Finsupp.single_apply, smul_eq_mul]
     split_ifs with had
     · rw [had, mul_one, hc, hb, sub_self]
     · simpa using he0 d
@@ -349,8 +349,8 @@ theorem separatelyDecomposable_of_convexHull_eq_univ : SeparatelyDecomposable X 
     obtain ⟨t, ht, h⟩ := isComponent_iff.1 hdy
     have h₁ := (mem_ensembleCone_iff_repr hA hhull).1 h a
     have h₂ := congrArg (fun w ↦ b.repr w a) hy
-    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, Finsupp.sub_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, ite_true, mul_one, b] at h₁ h₂
+    simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, sub_apply,
+      smul_apply, Finsupp.single_apply, smul_eq_mul, ite_true, mul_one, b] at h₁ h₂
     have h₃ : (vertexBasis hA hhull).repr (j y) a = 0 := by
       have : r * (vertexBasis hA hhull).repr (j y) a = 0 := by rw [← h₂, hc, hb, sub_self]
       exact (mul_eq_zero.1 this).resolve_left hr.ne'

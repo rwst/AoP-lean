@@ -66,7 +66,7 @@ theorem occOf_eq_iff {J J' : Fin N → ι} :
   constructor
   · intro h
     have h1 : ∀ (J : Fin N → ι) (j : ι), occOf J j = Fintype.card {i // J i = j} := fun J j => by
-      rw [occOf, Finsupp.finsetSum_apply, Fintype.card_subtype, Finset.card_filter]
+      rw [occOf, sum_apply, Fintype.card_subtype, Finset.card_filter]
       exact Finset.sum_congr rfl fun i _ => by rw [single_apply]; exact if_congr eq_comm rfl rfl
     have h2 : ∀ j, Nonempty ({i // J i = j} ≃ {i // J' i = j}) := fun j =>
       Fintype.card_eq.1 (by rw [← h1, ← h1, h])
@@ -117,7 +117,7 @@ lemma occFact_add_single (n : ι →₀ ℕ) (j : ι) :
     Finsupp.prod_of_support_subset _ (Finset.subset_insert j n.support) _ (by simp),
     ← Finset.mul_prod_erase _ _ hj, ← Finset.mul_prod_erase (insert j n.support) _ hj, ← mul_assoc]
   congr 1
-  · rw [Finsupp.add_apply, single_eq_same, Nat.factorial_succ]
+  · rw [add_apply, single_eq_same, Nat.factorial_succ]
     push_cast
     ring
   · exact Finset.prod_congr rfl fun i hi => by rw [h1 i (Finset.ne_of_mem_erase hi)]

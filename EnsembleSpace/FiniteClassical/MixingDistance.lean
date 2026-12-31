@@ -88,7 +88,7 @@ lemma tvDist_le_of_hides {k : ℝ} (hk : 0 ≤ k) {a b : StdSimplex ℝ α} (h :
   obtain ⟨c, d, h⟩ := h
   have hi (i : α) : a.weights i + k * c.weights i = b.weights i + k * d.weights i := by
     have h' := congrArg (fun w : StdSimplex ℝ α ↦ w.weights i) h
-    simp only [weights_dilute hk, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at h'
+    simp only [weights_dilute hk, add_apply, smul_apply, smul_eq_mul] at h'
     have h1k : (1 + k)⁻¹ ≠ 0 := inv_ne_zero (by linarith)
     exact mul_left_cancel₀ h1k (by linear_combination h')
   rw [tvDist_eq_sum_max]
@@ -113,7 +113,7 @@ lemma hides_tvDist (a b : StdSimplex ℝ α) : Hides (tvDist a b) a b := by
   refine ⟨ofFun _ (fun i ↦ div_nonneg (le_max_right _ _) hT.le) hc,
     ofFun _ (fun i ↦ div_nonneg (le_max_right _ _) hT.le) hd,
     StdSimplex.ext (Finsupp.ext fun i ↦ ?_)⟩
-  simp only [weights_dilute hT.le, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [weights_dilute hT.le, add_apply, smul_apply, smul_eq_mul,
     weights_ofFun]
   have e (x : ℝ) : T * (1 + T)⁻¹ * (x / T) = (1 + T)⁻¹ * x := by
     field_simp

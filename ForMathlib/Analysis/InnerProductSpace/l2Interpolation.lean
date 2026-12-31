@@ -39,7 +39,7 @@ def ofFinset (s : Finset ι) (g : ι → ℂ) : ℓ²(ι, ℂ) := ∑ i ∈ s, l
 
 lemma ofFinset_apply (s : Finset ι) (g : ι → ℂ) (i : ι) :
     ofFinset s g i = if i ∈ s then g i else 0 := by
-  rw [ofFinset, lp.coeFn_sum, Finset.sum_apply]
+  rw [ofFinset, FunLike.coe_sum, Finset.sum_apply]
   simp only [lp.single_apply, Pi.single_apply]
   exact Finset.sum_ite_eq s i g
 
@@ -50,11 +50,11 @@ lemma norm_ofFinset_sq (s : Finset ι) (g : ι → ℂ) : ‖ofFinset s g‖ ^ 2
 
 lemma apply_ofFinset (T : ℓ²(ι, ℂ) →L[ℂ] ℓ²(κ, ℂ)) (s : Finset ι) (g : ι → ℂ) (j : κ) :
     T (ofFinset s g) j = ∑ i ∈ s, g i * T (lp.single 2 i 1) j := by
-  rw [ofFinset, map_sum, lp.coeFn_sum, Finset.sum_apply]
+  rw [ofFinset, map_sum, FunLike.coe_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h : (lp.single 2 i (g i) : ℓ²(ι, ℂ)) = g i • lp.single 2 i 1 := by
     rw [← lp.single_smul, smul_eq_mul, mul_one]
-  rw [h, map_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  rw [h, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
 
 lemma sum_sq_le_norm_sq (x : ℓ²(κ, ℂ)) (t : Finset κ) : ∑ j ∈ t, ‖x j‖ ^ 2 ≤ ‖x‖ ^ 2 := by
   have h := lp.sum_rpow_le_norm_rpow (p := 2) (by norm_num) x t

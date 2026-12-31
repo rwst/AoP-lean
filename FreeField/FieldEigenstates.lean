@@ -248,7 +248,7 @@ lemma support_add_single_subset {s : Finset ι} {j : ι} (hj : j ∈ s) {m : ι 
   refine ⟨fun h i hi => h ?_, fun h => support_add.trans (Finset.union_subset h
     (support_single_subset.trans (Finset.singleton_subset_iff.2 hj)))⟩
   have h1 : j ≠ i := fun h2 => mem_support_iff.1 hi (h2 ▸ hm)
-  rw [mem_support_iff, Finsupp.add_apply, single_eq_of_ne' h1, add_zero]
+  rw [mem_support_iff, add_apply, single_eq_of_ne' h1, add_zero]
   exact mem_support_iff.1 hi
 
 lemma modeRecursion_finsetProd {s : Finset ι} {j : ι} (hj : j ∈ s) :

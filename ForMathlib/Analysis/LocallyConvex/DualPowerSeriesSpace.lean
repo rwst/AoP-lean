@@ -288,8 +288,8 @@ theorem ofReal_le_kolmogorovWidth_ballIn (hW : ∀ i, Pi.single i (1 : 𝕜) ∈
         obtain ⟨i, rfl⟩ := hz
         rw [lp.single_apply, Pi.single_eq_of_ne (by omega)]
       | zero => rfl
-      | add z w _ _ hz hw => rw [lp.coeFn_add, Pi.add_apply, hz, hw, add_zero]
-      | smul d z _ hz => rw [lp.coeFn_smul, Pi.smul_apply, hz, smul_zero]
+      | add z w _ _ hz hw => rw [FunLike.coe_add, Pi.add_apply, hz, hw, add_zero]
+      | smul d z _ hz => rw [FunLike.coe_smul, Pi.smul_apply, hz, smul_zero]
     let x : ℕ → 𝕜 := fun j => (c * Real.exp (-(s * a j)) : ℝ) * y j
     have hxW : x ∈ W := mem_of_forall_lt_eq_zero hW (k := k) fun j hj => by
       simp [x, hy0 j hj]
@@ -308,7 +308,7 @@ theorem ofReal_le_kolmogorovWidth_ballIn (hW : ∀ i, Pi.single i (1 : 𝕜) ∈
           nlinarith [ha hj, sub_pos.mpr hst]
         · simp [hy0 j hj]
       · nlinarith [norm_nonneg y]
-    · rw [hP, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    · rw [hP, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       simp only [trunc]
       split_ifs with hj
       · simp only [weight, x]

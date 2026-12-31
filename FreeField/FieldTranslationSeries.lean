@@ -94,7 +94,7 @@ lemma hasDerivAt_coherentAmp (f : ℓ²(ι, ℂ)) (n : ι →₀ ℕ) (t : ℝ) 
     simp only [P, Finsupp.prod]
     rw [degree_apply, ← Finset.prod_pow_eq_pow_sum, Complex.ofReal_prod, ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun j _ => ?_
-    rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_pow, Complex.ofReal_pow]
+    rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, mul_pow, Complex.ofReal_pow]
     ring
   -- `√nⱼ fⱼ P(n - δⱼ) = nⱼ P(n)`
   have h2 : ∀ j ∈ n.support, f j * (√(n j : ℝ) * P (n - single j 1)) = (n j : ℂ) * P n :=
@@ -103,7 +103,7 @@ lemma hasDerivAt_coherentAmp (f : ℓ²(ι, ℂ)) (n : ι →₀ ℕ) (t : ℝ) 
       have h4 := sqrt_mul_coherentAmp f (n - single j 1) j
       have h5 : ((n - single j 1 : ι →₀ ℕ) j : ℝ) + 1 = n j := by
         have h6 := DFunLike.congr_fun h3 j
-        rw [Finsupp.add_apply, single_eq_same] at h6
+        rw [add_apply, single_eq_same] at h6
         exact_mod_cast h6
       rw [h3, h5, coherentAmp_eq, coherentAmp_eq] at h4
       have h6 : ((Real.exp (-‖f‖ ^ 2 / 2) : ℝ) : ℂ) ≠ 0 :=

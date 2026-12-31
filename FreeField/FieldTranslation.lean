@@ -237,9 +237,9 @@ lemma continuous_inclN [Countable ι] :
 /-- `aⱼ`, followed by the amplitude at `n`, as a linear functional on Fock space. -/
 def lowerCoord (j : ι) (n : ι →₀ ℕ) : ℓ²(ι →₀ ℕ, ℂ) →ₗ[ℂ] ℂ where
   toFun x := lower j x n
-  map_add' x y := by simp only [lower, lp.coeFn_add, Pi.add_apply]; ring
+  map_add' x y := by simp only [lower, FunLike.coe_add, Pi.add_apply]; ring
   map_smul' c x := by
-    simp only [lower, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
+    simp only [lower, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
 
 lemma continuous_lowerCoord (j : ι) (n : ι →₀ ℕ) : Continuous (lowerCoord j n) :=
   (continuous_coord _).const_mul _
@@ -587,7 +587,7 @@ lemma weylN_coherentN (f g : ℓ²(ι, ℂ)) : weylN f (coherentN g) =
   have h3 := congrArg (fun ψ => coeff ψ n) h2
   simp only [coeff_annihilation_mode, coeff_smul] at h3
   refine h3.trans ?_
-  rw [lp.coeFn_add, Pi.add_apply, add_comm]
+  rw [FunLike.coe_add, Pi.add_apply, add_comm]
 
 /-- `W(f) W(g)` is a multiple of `W(f + g)`. -/
 lemma weylIso_weylIso_aux (f g : ℓ²(ι, ℂ)) (x : ℓ²(ι →₀ ℕ, ℂ)) :
@@ -623,7 +623,7 @@ omit [Countable ι] in
       · simp [hn]
       · obtain ⟨j, hj⟩ := Finsupp.ne_iff.1 hn
         rw [Finsupp.prod, Finset.prod_eq_zero (Finsupp.mem_support_iff.2 hj), mul_zero]
-        rw [lp.coeFn_zero, Pi.zero_apply, zero_pow hj, zero_div]
+        rw [FunLike.coe_zero, Pi.zero_apply, zero_pow hj, zero_div]
     | cons e l ih => rw [shiftedState, prodState, ih, inner_zero_left, zero_smul, sub_zero]
   exact DFunLike.congr_fun h1 x
 

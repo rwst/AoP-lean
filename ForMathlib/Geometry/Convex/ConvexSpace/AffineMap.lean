@@ -76,7 +76,7 @@ theorem IsAffineMap.of_convexCombPair {f : X → Y}
         nonneg := fun x ↦ by
           by_cases hx : x = a
           · simp [hx]
-          · simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, Finsupp.erase_ne hx]
+          · simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Finsupp.erase_ne hx]
             exact mul_nonneg (inv_nonneg.2 ht.le) (w.weights_nonneg x)
         total := by
           rw [Finsupp.sum_smul_index (fun _ ↦ rfl), ← Finsupp.mul_sum]

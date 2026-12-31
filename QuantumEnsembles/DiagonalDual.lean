@@ -111,7 +111,7 @@ lemma coeffFunctional_apply (x : diagonalSpace a) :
 theorem enorm_coeffFunctional_sq_le {w : κ → ℝ} (hw : ∀ i, 0 < w i) (x : diagonalSpace a) :
     ‖coeffFunctional ha c hc x‖ₑ ^ 2 ≤ (∑' i, ENNReal.ofReal (w i)⁻¹ * ‖c i‖ₑ ^ 2) *
       ∑' i, ENNReal.ofReal (w i) * ‖coeff x i‖ₑ ^ 2 :=
-  (pow_le_pow_left' eNorm_tsum_le_tsum_eNorm 2).trans (sq_tsum_enorm_mul_le hw c _)
+  (pow_le_pow_left eNorm_tsum_le_tsum_eNorm 2).trans (sq_tsum_enorm_mul_le hw c _)
 
 include ha in
 /-- **A criterion for continuity**: a linear functional is continuous if `|e(ψ)|²` is bounded by a
@@ -180,7 +180,7 @@ theorem exists_dualSum_ne_top
       (((1 + a i) ^ k : ℝ) : ℂ) • diagonalBasis κ i := by
     refine lp.ext (funext fun l => ?_)
     change coeff _ l = _
-    rw [coeff_one_add_pow, coeff_basisState, diagonalBasis_apply, lp.coeFn_smul, Pi.smul_apply,
+    rw [coeff_one_add_pow, coeff_basisState, diagonalBasis_apply, FunLike.coe_smul, Pi.smul_apply,
       lp.single_apply, Pi.single_apply]
     split_ifs with h
     · subst h; push_cast; rfl

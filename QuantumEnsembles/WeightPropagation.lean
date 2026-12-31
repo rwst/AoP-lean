@@ -267,7 +267,7 @@ theorem sqrt_weightMean_le (hħ : ħ ≠ 0) (hU : IsGeneratedOn ħ j A U)
       ‖G n (φ i)‖ₑ + K * (closureOp j S).enormSq (φ i) ^ (1 / 2 : ℝ) := fun i =>
     enorm_apply_le hj hSs hħ hU hS hc (hG n) t (φ i)
   refine (ENNReal.rpow_le_rpow (tsum_le_tsum fun i => mul_le_mul_right
-    (pow_le_pow_left' (h2 i) 2) _) (by norm_num)).trans ((rpow_tsum_mul_add_sq_le _ _ _).trans
+    (pow_le_pow_left (h2 i) 2) _) (by norm_num)).trans ((rpow_tsum_mul_add_sq_le _ _ _).trans
       (add_le_add le_rfl (le_of_eq ?_)))
   have h3 : ∀ i, ENNReal.ofReal (p i) * (K * (closureOp j S).enormSq (φ i) ^ (1 / 2 : ℝ)) ^ 2 =
       K ^ 2 * (ENNReal.ofReal (p i) * (closureOp j S).enormSq (φ i)) := fun i => by

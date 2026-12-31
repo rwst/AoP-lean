@@ -229,7 +229,7 @@ lemma enorm_raiseFun_le (j : ι) (ψ : Finset ι → ℂ) (S : Finset ι) :
 lemma tsum_enorm_sq_le {j : ι} {φ ψ : Finset ι → ℂ} (h : ∀ S, ‖φ S‖ₑ ≤ ‖ψ (toggle j S)‖ₑ) :
     ∑' S, ‖φ S‖ₑ ^ 2 ≤ ∑' S, ‖ψ S‖ₑ ^ 2 := by
   rw [← (toggleEquiv j).tsum_eq fun S => ‖ψ S‖ₑ ^ 2]
-  exact tsum_le_tsum fun S => pow_le_pow_left' (h S) 2
+  exact tsum_le_tsum fun S => pow_le_pow_left (h S) 2
 
 /-- A map of amplitudes that is bounded by a change of the occupation of the mode `j`, as a linear
 map of Fock space. -/
@@ -239,10 +239,10 @@ def ofFunₗ (j : ι) (T : Module.End ℂ (Finset ι → ℂ))
     (memℓp_two_iff.1 (lp.memℓp ψ)) (tsum_enorm_sq_le (hT ψ)))⟩
   map_add' ψ φ := lp.ext (by
     change T (⇑(ψ + φ)) = T ψ + T φ
-    rw [lp.coeFn_add, map_add])
+    rw [FunLike.coe_add, map_add])
   map_smul' c ψ := lp.ext (by
     change T (⇑(c • ψ)) = c • T ψ
-    rw [lp.coeFn_smul, map_smul])
+    rw [FunLike.coe_smul, map_smul])
 
 lemma norm_ofFunₗ_le (j : ι) (T : Module.End ℂ (Finset ι → ℂ))
     (hT : ∀ ψ S, ‖T ψ S‖ₑ ≤ ‖ψ (toggle j S)‖ₑ) (ψ : ℓ²(Finset ι, ℂ)) :
@@ -362,7 +362,7 @@ theorem raise_basis (j : ι) (S : Finset ι) : raise j (diagonalBasis (Finset ι
   by_cases hj : j ∈ S
   · rw [ite_eq_left hj, ite_eq_left hj]
     rfl
-  · rw [ite_eq_right hj, ite_eq_right hj, lp.coeFn_smul, Pi.smul_apply, basis_apply,
+  · rw [ite_eq_right hj, ite_eq_right hj, FunLike.coe_smul, Pi.smul_apply, basis_apply,
       toggle_of_notMem hj, smul_eq_mul]
 
 /-- `aⱼ |S⟩ = ε(j, S) |S \ {j}⟩` if `j ∈ S`, and `0` otherwise. -/
@@ -379,7 +379,7 @@ theorem lower_basis (j : ι) (S : Finset ι) : lower j (diagonalBasis (Finset ι
       simp [h2, hT]
   rw [h1]
   by_cases hj : j ∈ S
-  · rw [ite_eq_left hj, ite_eq_left hj, lp.coeFn_smul, Pi.smul_apply, basis_apply,
+  · rw [ite_eq_left hj, ite_eq_left hj, FunLike.coe_smul, Pi.smul_apply, basis_apply,
       toggle_of_mem hj, smul_eq_mul]
   · rw [ite_eq_right hj, ite_eq_right hj]
     rfl

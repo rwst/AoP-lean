@@ -293,7 +293,7 @@ theorem isEnsemble_momentum_iff (hρ : IsDensityOperator ρ) (hp : ∀ i, 0 < p 
     refine lintegral_mono fun q => ?_
     simp only [mul_zero, pow_zero]
     rcases le_total ‖q‖ₑ 1 with h2 | h2
-    · exact (pow_le_one' h2 k).trans le_self_add
+    · exact (pow_le_one h2 k).trans le_self_add
     · exact (pow_le_pow_right₀ h2 (by omega)).trans le_add_self
   · intro h1
     have h2 : ∀ k : ℕ, ∑' i, ENNReal.ofReal (p i) *

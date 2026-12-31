@@ -204,7 +204,7 @@ lemma dense_finSupp : Dense (finSupp : Set ℓ²ℕ) := by
   intro x
   have h := (lp.hasSum_single (p := 2) ENNReal.ofNat_ne_top x).tendsto_sum_nat
   refine mem_closure_of_tendsto h (Eventually.of_forall fun N => ⟨N, fun n hn => ?_⟩)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_single]
+  simp only [FunLike.coe_sum, Finset.sum_apply, lp.coeFn_single]
   refine Finset.sum_eq_zero fun i hi => ?_
   have : i ≠ n := by
     have := Finset.mem_range.mp hi
@@ -227,7 +227,7 @@ lemma Pairing.rotU_mem_finSupp (P : Pairing) (τ : ℝ) {x : ℓ²ℕ} (hx : x �
 lemma eq_sum_single {y : ℓ²ℕ} {M : ℕ} (h : ∀ n, M ≤ n → y n = 0) :
     y = ∑ n ∈ Finset.range M, lp.single 2 n (y n) := by
   refine lp.ext (funext fun m => ?_)
-  simp only [lp.coeFn_sum, Finset.sum_apply, lp.coeFn_single, Finset.sum_pi_single]
+  simp only [FunLike.coe_sum, Finset.sum_apply, lp.coeFn_single, Finset.sum_pi_single]
   split_ifs with hm
   · rfl
   · exact h m (by simpa using hm)
@@ -427,9 +427,9 @@ lemma hasDerivAt_jacobiEvolution {x : ℓ²ℕ} (hx : x ∈ finSupp) :
   obtain ⟨N, hN⟩ := id hx
   refine hasDerivAt_of_coord (M := N + 2) (fun s n hn => jacobiEvolution_eq_zero hN s n hn)
     (fun n hn => ?_) fun n => ?_
-  · rw [lp.coeFn_smul, Pi.smul_apply, jacLp_apply, jac_eq_zero hN n (by omega), smul_zero]
+  · rw [FunLike.coe_smul, Pi.smul_apply, jacLp_apply, jac_eq_zero hN n (by omega), smul_zero]
   · refine (hasDerivAt_jacobiEvolution_coord x 0 n).congr_deriv ?_
-    rw [lp.coeFn_smul, Pi.smul_apply, jacLp_apply]
+    rw [FunLike.coe_smul, Pi.smul_apply, jacLp_apply]
     simp only [jac, Pairing.gen, pairA.rot_zero, pairB.rot_zero, mul_zero, Real.cos_zero,
       Real.sin_zero, Complex.ofReal_zero, Complex.ofReal_one, smul_eq_mul]
     ring
@@ -609,7 +609,7 @@ theorem not_isEssentiallySelfAdjoint_jacobi {ħ : ℝ} (hħ : ħ ≠ 0) :
     rw [← hadj]
     exact LinearPMap.IsSelfAdjoint.adjoint hess
   obtain ⟨hu, hTu⟩ := mem_adjoint_jacobi ħ (u := uLp) (w := 0) (by
-    rw [lp.coeFn_zero]
+    rw [FunLike.coe_zero]
     exact jac_uSeq.symm)
   obtain ⟨hv, hTv⟩ := mem_adjoint_jacobi ħ (u := vLp) (w := lp.single 2 0 1) (by
     rw [lp.coeFn_single]

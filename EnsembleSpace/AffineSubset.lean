@@ -66,7 +66,7 @@ lemma IsAffinelyIndependent.finite {B : Set X} (hB : IsAffinelyIndependent B)
     (h : affineDim B < ℵ₀) : B.Finite := by
   rcases B.eq_empty_or_nonempty with rfl | hne
   · exact finite_empty
-  · rw [← lt_aleph0_iff_set_finite, ← hB.affineDim_add_one hne]
+  · rw [← mk_set_lt_aleph0_iff, ← hB.affineDim_add_one hne]
     exact add_lt_aleph0 h one_lt_aleph0
 
 /-- Mixing with `a` is an affine map. -/
