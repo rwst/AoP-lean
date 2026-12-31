@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import Ignatowsky.SpaceTime
-import ForMathlib.Analysis.InnerProductSpace.Rotation
+import PhyslibAlpha.Mathematics.ForMathlib.Analysis.InnerProductSpace.Rotation
 
 /-!
 # The Lorentz and Galilei groups from the relativity principle
@@ -79,7 +79,7 @@ theorem apply_e₀ (hG : IsKinematical G) {L} (hL : L ∈ G) (h : (L e₀).2 = 0
 theorem time_ne_zero (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) {L} (hL : L ∈ G) :
     (L e₀).1 ≠ 0 := by
   intro h
-  obtain ⟨R, hR, hRu, -⟩ := exists_halfTurn hE (L e₀).2
+  obtain ⟨R, hR, hRu, -⟩ := exists_rotation_apply_eq_neg (Nat.le_of_succ_le hE) (L e₀).2
   have h1 : (L⁻¹ * rot R * L) e₀ = -e₀ := by
     have : rot R (L e₀) = -(L e₀) := by ext <;> simp [h, hRu]
     simp only [mul_app, this, map_neg, inv_apply]
@@ -115,7 +115,7 @@ orthogonal to the velocity of `L`. -/
 theorem apply_orthogonal (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) {L} (hL : L ∈ G) {x : E}
     (hx : ⟪(L⁻¹ e₀).2, x⟫ = 0) :
     (L (0, x)).1 = 0 ∧ ⟪(L e₀).2, (L (0, x)).2⟫ = 0 := by
-  obtain ⟨D, hD, hDw, hDx⟩ := exists_rotation_fixing hE hx (y := -x)
+  obtain ⟨D, hD, hDw, hDx⟩ := exists_rotation_apply_eq_of_orthogonal hE hx (y := -x)
     (by rw [inner_neg_right, hx, neg_zero]) (norm_neg x).symm
   obtain ⟨D', hD'u, h⟩ := hG.conj_rot hL hD hDw
   have h1 := h x
@@ -132,7 +132,7 @@ theorem apply_orthogonal (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) {L} (
 theorem norm_apply_eq (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) {L} (hL : L ∈ G) {x y : E}
     (hx : ⟪(L⁻¹ e₀).2, x⟫ = 0) (hy : ⟪(L⁻¹ e₀).2, y⟫ = 0) (hxy : ‖x‖ = ‖y‖) :
     ‖(L (0, x)).2‖ = ‖(L (0, y)).2‖ := by
-  obtain ⟨D, hD, hDw, hDx⟩ := exists_rotation_fixing hE hx hy hxy
+  obtain ⟨D, hD, hDw, hDx⟩ := exists_rotation_apply_eq_of_orthogonal hE hx hy hxy
   obtain ⟨D', -, h⟩ := hG.conj_rot hL hD hDw
   have h1 := h x
   rw [hDx] at h1
@@ -149,7 +149,7 @@ theorem exists_involution (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G)
     have h1 := hG.apply_e₀ (G.inv_mem hX) h
     apply hXu
     rw [← h1, apply_inv]; rfl
-  obtain ⟨R, hR, hRw, hRR⟩ := exists_halfTurn hE (X⁻¹ e₀).2
+  obtain ⟨R, hR, hRw, hRR⟩ := exists_rotation_apply_eq_neg (Nat.le_of_succ_le hE) (X⁻¹ e₀).2
   have hg : X * rot R * X⁻¹ ∈ G := G.mul_mem (G.mul_mem hX (hG.rot_mem R hR)) (G.inv_mem hX)
   refine ⟨X * rot R * X⁻¹, hg, fun h => ?_, fun p => ?_, ?_⟩
   · have h1 := hG.apply_e₀ hg h
@@ -289,8 +289,8 @@ theorem exists_time (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) (hK : K �
     refine hk.trans (le_of_eq ?_)
     rw [show (m e₀).1 ^ 2 - 1 = ‖(m⁻¹ e₀).2‖ ^ 2 * K by linarith, abs_mul,
       abs_of_nonneg (sq_nonneg _)]
-  obtain ⟨y, hy, hyw⟩ := exists_norm_eq_inner_eq hE _ hs
-  obtain ⟨R, hR, hRy⟩ := exists_rotation hE (h3.trans hy.symm)
+  obtain ⟨y, hy, hyw⟩ := exists_norm_eq_inner_eq (Nat.le_of_succ_le hE) _ hs
+  obtain ⟨R, hR, hRy⟩ := exists_rotation_apply_eq (Nat.le_of_succ_le hE) (h3.trans hy.symm)
   refine ⟨m * (rot R * m), hm.mul ((hG.mem_rot hR).mul hm), ?_⟩
   rw [mul_app, hm.2.1.fst_apply, hm.2.1.inv_fst, mul_app, rot_apply]
   simp only [hRy, hyw]
@@ -376,7 +376,7 @@ theorem exists_mem_apply_eq (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) (h
   have h6 : ‖(m' e₀).2‖ = ‖p.2‖ := by
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
     exact mul_left_cancel₀ hK.ne' (by linarith)
-  obtain ⟨R, hR, hRy⟩ := exists_rotation hE h6
+  obtain ⟨R, hR, hRy⟩ := exists_rotation_apply_eq (Nat.le_of_succ_le hE) h6
   exact ⟨rot R * m', (hG.mem_rot hR).mul hm', by rw [mul_app, rot_apply, h4, hRy]⟩
 
 /-- Two members with the same velocity differ by an isometry of space. -/
@@ -439,7 +439,7 @@ theorem lorentz_of_mem (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) (hK : 0
       apply mul_left_cancel₀ hK.ne'
       rw [Real.norm_eq_abs, sq_abs]
       linear_combination -h2 + 4 * hq
-    obtain ⟨R, hR, hRy⟩ := exists_rotation hE h3
+    obtain ⟨R, hR, hRy⟩ := exists_rotation_apply_eq (Nat.le_of_succ_le hE) h3
     have h4 := (hG.eq_mul_rot (L := rot R * (m⁻¹ * L)) (m := L) (s := 2)
       (G.mul_mem (hG.rot_mem R hR) (G.mul_mem (G.inv_mem hm.1) hL)) hL (by
         rw [mul_app, mul_app, rot_apply, h1, hRy]; rfl)).1
@@ -497,11 +497,12 @@ theorem exists_memGal_apply_eq (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G)
     intro m hm v hv
     have hme : m e₀ = (1, (m e₀).2) := Prod.ext (hm.2.1.1 _) rfl
     set u := (m e₀).2
-    obtain ⟨y, hy, hyu⟩ := exists_norm_eq_inner_eq hE u (s := ‖v‖ ^ 2 / 2 - ‖u‖ ^ 2) (by
-      rw [abs_le]; constructor <;> nlinarith [norm_nonneg v, norm_nonneg u])
+    obtain ⟨y, hy, hyu⟩ := exists_norm_eq_inner_eq (Nat.le_of_succ_le hE) u
+      (s := ‖v‖ ^ 2 / 2 - ‖u‖ ^ 2) (by
+        rw [abs_le]; constructor <;> nlinarith [norm_nonneg v, norm_nonneg u])
     have hz := hm.2.1.inv.2 y
     have hz' := hm.2.1.inv.apply_zero y
-    obtain ⟨R, hR, hRu⟩ := exists_rotation hE (hy.symm.trans hz.symm)
+    obtain ⟨R, hR, hRu⟩ := exists_rotation_apply_eq (Nat.le_of_succ_le hE) (hy.symm.trans hz.symm)
     have h1 : (m * (rot R * m)) e₀ = (1, u + y) := by
       rw [mul_app, mul_app, hme, rot_apply]
       simp only [hRu]
@@ -511,7 +512,7 @@ theorem exists_memGal_apply_eq (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G)
     have h2 : ‖u + y‖ = ‖v‖ := by
       rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_add_sq_real, real_inner_comm, hyu, hy]
       ring
-    obtain ⟨R', hR', hRv⟩ := exists_rotation hE h2
+    obtain ⟨R', hR', hRv⟩ := exists_rotation_apply_eq (Nat.le_of_succ_le hE) h2
     exact ⟨rot R' * (m * (rot R * m)), (hG.memGal_rot hR').mul (hm.mul ((hG.memGal_rot hR).mul hm)),
       by rw [mul_app, h1, rot_apply, hRv]⟩
   have hu' : 0 < ‖(g e₀).2‖ := norm_pos_iff.2 hu
@@ -579,7 +580,7 @@ theorem classification (hE : 3 ≤ finrank ℝ E) (hG : IsKinematical G) :
       rcases sq_eq_one_iff.1 hh with h | h
       · exact ⟨g, ⟨hg, ⟨fun p => by rw [h3, h, mul_one], h4⟩, hdet'⟩, hu⟩
       · -- time is reversed: conjugate a half-turn once more
-        obtain ⟨R, hR, hRu, -⟩ := exists_halfTurn hE (g e₀).2
+        obtain ⟨R, hR, hRu, -⟩ := exists_rotation_apply_eq_neg (Nat.le_of_succ_le hE) (g e₀).2
         have hgal : IsGal (g * (rot R * g)) := by
           refine ⟨fun p => ?_, fun x => ?_⟩
           · rw [mul_app, mul_app, h3, rot_apply, h3 p, h]; ring
