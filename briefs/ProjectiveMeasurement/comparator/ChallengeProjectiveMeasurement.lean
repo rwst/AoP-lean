@@ -27,6 +27,7 @@ public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.GeneralId
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.RankOne
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
@@ -124,7 +125,7 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIs
 @[expose] public section
 open scoped InnerProductSpace Topology
 open Filter
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 namespace HilbertSchmidt
 omit [CompleteSpace H] in
@@ -195,7 +196,7 @@ theorem IsTraceClass.isCompactOperator {T : H →L[ℂ] H} (hT : IsTraceClass T)
     exact (polarFactor_mul_absOperator T).symm
   rw [hT']
   exact hS.clm_comp (polarFactor T * CFC.sqrt (CFC.abs T))
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory
 end
 end
 -- ForPhyslib.ProbabilisticTheory.HilbertSpace.TraceClass.CanonicalExpansion
@@ -210,7 +211,7 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIs
 @[expose] public section
 open scoped InnerProductSpace ComplexOrder
 open InnerProductSpace
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 namespace TraceClass
 noncomputable def toOperator : TraceClass H →L[ℂ] H →L[ℂ] H :=
@@ -276,7 +277,7 @@ theorem IsTraceClass.exists_hasSum_rankOne {T : H →L[ℂ] H} (hT : IsTraceClas
   have hST : S.1 = T := ContinuousLinearMap.ext fun x =>
     ((b.hasSum_repr x).mapL S.1).unique (by simpa [hSb] using (b.hasSum_repr x).mapL T)
   rwa [show S = ofOperator T hT from Subtype.ext hST] at hS
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory
 end
 end
 -- ForPhyslib.QuantumMechanics.Wigner.Density
@@ -311,7 +312,7 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRCLike
 attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIsSelfAdjoint
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -509,7 +510,8 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRCLike
 attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIsSelfAdjoint
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology InnerProductSpace ProbabilisticTheory ProbabilisticTheory.TraceClass
+open Filter Topology InnerProductSpace PhyslibAlpha.ProbabilisticTheory
+  PhyslibAlpha.ProbabilisticTheory.TraceClass
   QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis)
 namespace QuantumMechanics
@@ -548,7 +550,7 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRCLike
 attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIsSelfAdjoint
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology ContinuousLinearMap Real InformationTheory ProbabilisticTheory
+open Filter Topology ContinuousLinearMap Real InformationTheory PhyslibAlpha.ProbabilisticTheory
 open ContinuousLinearMap (posTrace)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]

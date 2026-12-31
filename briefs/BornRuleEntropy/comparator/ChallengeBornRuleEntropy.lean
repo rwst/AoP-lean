@@ -14,9 +14,11 @@ public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.RankOne
 public import Mathlib.LinearAlgebra.Center
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 public import Physlib.Relativity.PauliMatrices.Basic
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 public import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Pythagoras
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.InformationTheory.KullbackLeibler.KLFun
@@ -79,7 +81,7 @@ attribute [-instance] instPerfectlyNormalSpaceOfPseudoMetrizableSpace
 attribute [-instance] instNormalSpaceOfPseudoMetrizableSpace
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]

@@ -17,6 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpo
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
+import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 
 /-!
 # NonLinearQuantum: the statements of record
@@ -60,7 +62,7 @@ end
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]

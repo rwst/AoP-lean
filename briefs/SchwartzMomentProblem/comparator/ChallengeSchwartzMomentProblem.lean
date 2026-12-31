@@ -401,7 +401,7 @@ theorem supNorm_le (hf : ContDiff ℝ (⊤ : ℕ∞) f) (α β : ℕ) (h : l1Nor
   · rw [hR]
     exact le_top
   have hint : Integrable (weighted α β f) :=
-    memLp_one_iff_integrable.mp h.lt_top
+    memLp_one_iff_integrable.mp ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 h.lt_top)
   have hint' : Integrable fun x => (α : ℂ) * weighted (α - 1) β f x + weighted α (β + 1) f x :=
     ⟨((continuous_const.mul (continuous_weighted hf _ β)).add
       (continuous_weighted hf _ _)).aestronglyMeasurable, hbound.trans_lt hR.lt_top⟩

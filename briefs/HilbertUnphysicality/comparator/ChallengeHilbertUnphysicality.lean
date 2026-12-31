@@ -6,7 +6,7 @@ See https://creativecommons.org/publicdomain/zero/1.0/
 module
 
 public import TauCeti.Analysis.Distribution.TemperedDistribution.SmulLeft
-public import Mathlib.LinearAlgebra.LinearPMap
+public import Physlib.Mathematics.ForMathlib.LinearPMap
 public import Mathlib.Analysis.Distribution.Sobolev
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Normed.Group.Tannery
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.HilbertBasis
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Oscillator
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz.Basic
+public import TauCeti.Analysis.Distribution.SchwartzSpace.Lp
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.GeneralIdeal
@@ -21,9 +22,11 @@ public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.RankOne
 public import Mathlib.LinearAlgebra.Center
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 public import Physlib.Mathematics.ForMathlib.OneParameterSubgroups.Unitary
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.EssentialSpectrum.Smul
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Existence.StoneReconstruction
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Flow.StoneAPI
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Mathlib.Analysis.PSeries
@@ -93,7 +96,7 @@ def diagonal : ℓ²(ι, 𝕜) →ₗ.[𝕜] ℓ²(ι, 𝕜) where
   toFun :=
     { toFun x := ⟨fun i => (a i : 𝕜) * x.1 i, x.2⟩
       map_add' x y := lp.ext <| funext fun i => by simp [mul_add]; rfl
-      map_smul' c x := lp.ext <| funext fun i => by simp [mul_left_comm] }
+      map_smul' c x := lp.ext <| funext fun i => by simp [mul_left_comm]; exact Or.inl rfl }
 end lp
 end
 end
@@ -205,8 +208,8 @@ theorem eLpNorm_compDiffeo {ψ : ℝ → 𝕜} (hψ : AEStronglyMeasurable ψ vo
   rw [eNorm_mul, ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), enorm_sqrtAbsDeriv_rpow_two]
 theorem memLp_compDiffeo {ψ : ℝ → 𝕜} (hψ : MemLp ψ 2 volume) :
     MemLp (fun y => sqrtAbsDeriv g y * ψ (g y)) 2 volume := by
-  rw [memLp_iff, eLpNorm_compDiffeo hg hg' hψ.aestronglyMeasurable]
-  exact hψ
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_compDiffeo hg hg' hψ.aestronglyMeasurable]
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).1 hψ
 namespace Lp
 def compDiffeoₗᵢ : Lp 𝕜 2 (volume : Measure ℝ) →ₗᵢ[𝕜] Lp 𝕜 2 (volume : Measure ℝ) where
   toFun ψ := (memLp_compDiffeo hg hg' (Lp.memLp ψ)).toLp _
@@ -264,7 +267,7 @@ attribute [-instance] instPerfectlyNormalSpaceOfPseudoMetrizableSpace
 attribute [-instance] instNormalSpaceOfPseudoMetrizableSpace
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory
 open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -301,7 +304,7 @@ attribute [-instance] instT4SpaceOfMetrizableSpace
 attribute [-instance] instPerfectlyNormalSpaceOfPseudoMetrizableSpace
 attribute [-instance] instNormalSpaceOfPseudoMetrizableSpace
 @[expose] public noncomputable section
-open scoped InnerProductSpace ComplexOrder LinearPMap LinearAlgebra.Projectivization
+open scoped InnerProductSpace ComplexOrder LinearAlgebra.Projectivization
 open ContinuousLinearMap (posTrace posTraceBasis)
 namespace QuantumMechanics
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -315,12 +318,6 @@ def mapRays : ℙ ℂ E ≃ ℙ ℂ F where
   right_inv p := by
     induction p using Projectivization.ind
     simp [Projectivization.map_mk]
-variable {e}
-variable (e) in
-def conjLinearPMap (T : E →ₗ.[ℂ] E) : F →ₗ.[ℂ] F where
-  domain := T.domain.map (e.toLinearEquiv : E →ₗ[ℂ] F)
-  toFun := (e.toLinearEquiv : E →ₗ[ℂ] F) ∘ₗ T.toFun ∘ₗ
-    (T.domain.equivMapOfInjective _ e.injective).symm.toLinearMap
 end QuantumMechanics
 end
 end
@@ -346,6 +343,7 @@ end
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
 section
 open Real MeasureTheory Filter Topology Set
+open LinearIsometryEquiv (mem_unitaryConj_domain_iff unitaryConj_map_apply symm_unitaryConj_map_unitaryConj)
 @[expose] public noncomputable section
 namespace HilbertUnphysicality
 section Prop1
@@ -466,8 +464,8 @@ def CarriesQSTO (e : E ≃ₗᵢ[ℂ] F) : Prop :=
   Function.Bijective e.conjStarAlgEquiv ∧
   (∀ ρ, IsDensityOperator (e.conjStarAlgEquiv ρ) ↔ IsDensityOperator ρ) ∧
   (∀ ρ, IsDensityOperator ρ → vonNeumannEntropy (e.conjStarAlgEquiv ρ) = vonNeumannEntropy ρ) ∧
-  Function.Bijective (conjLinearPMap e) ∧
-  (∀ T, IsSelfAdjoint (conjLinearPMap e T) ↔ IsSelfAdjoint T)
+  Function.Bijective e.unitaryConj ∧
+  (∀ T, IsSelfAdjoint (e.unitaryConj T) ↔ IsSelfAdjoint T)
 end STDIST
 open InconsistentConvergence in
 theorem theorem5 :

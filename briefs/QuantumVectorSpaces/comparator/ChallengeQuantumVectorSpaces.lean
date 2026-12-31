@@ -133,6 +133,7 @@ open SchwartzMap MeasureTheory Complex ComplexConjugate LineDeriv
 variable (n : ℕ)
 set_option hygiene false in
 local notation "𝓢ₙ" => 𝓢(EuclideanSpace ℝ (Fin n), ℂ)
+set_option maxHeartbeats 400000 in
 @[instance_reducible]
 def l2CoreN : PreInnerProductSpace.Core ℂ 𝓢ₙ where
   inner f g := inner ℂ (f.toLp 2) (g.toLp 2)

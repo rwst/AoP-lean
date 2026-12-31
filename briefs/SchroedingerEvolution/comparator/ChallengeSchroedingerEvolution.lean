@@ -20,8 +20,10 @@ public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.GeneralId
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.Banach
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.TraceClass.RankOne
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import PhyslibAlpha.ProbabilisticTheory.WStarAlgebra.TracePairingNorm
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.EssentialSpectrum.Smul
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Existence.StoneReconstruction
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Flow.StoneAPI
 public import Mathlib.Analysis.LocallyConvex.Barrelled
 public import Mathlib.Topology.Baire.CompleteMetrizable
 public import TauCeti.Analysis.InnerProductSpace.FunctionalCalculusComparison
@@ -100,7 +102,7 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRCLike
 attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIsSelfAdjoint
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis nonneg_iff_isPositive isPositive_toLinearMap_iff)
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -147,7 +149,8 @@ attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRCLike
 attribute [-instance] ContinuousLinearMap.instContinuousFunctionalCalculusRealIsSelfAdjoint
 @[expose] public noncomputable section
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology InnerProductSpace ProbabilisticTheory ProbabilisticTheory.TraceClass
+open Filter Topology InnerProductSpace PhyslibAlpha.ProbabilisticTheory
+  PhyslibAlpha.ProbabilisticTheory.TraceClass
   QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis)
 namespace QuantumMechanics
@@ -172,7 +175,7 @@ open scoped InnerProductSpace ENNReal ComplexOrder ComplexConjugate
 open InnerProductSpace QuantumMechanics.Wigner
 open ContinuousLinearMap (mul_def star_eq_adjoint)
 open ContinuousLinearMap (posTrace)
-open ProbabilisticTheory ProbabilisticTheory.TraceClass Filter Topology
+open PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass Filter Topology
 namespace QuantumMechanics
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 variable [CompleteSpace E] {T : (E →L[ℂ] E) → E →L[ℂ] E}
