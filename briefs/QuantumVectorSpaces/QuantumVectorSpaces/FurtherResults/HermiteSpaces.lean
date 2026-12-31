@@ -218,7 +218,7 @@ def toL2 (t : Level r) : HermiteSpace 𝕜 r f n →ₗ[𝕜] lp (fun _ : Fin n 
 variable (𝕜 r f n) in
 /-- The seminorm `|c|_t = (∑ k, ‖exp (t * f |k|) * c k‖ ^ 2) ^ (1 / 2)`. -/
 def seminorm (t : Level r) : Seminorm 𝕜 (HermiteSpace 𝕜 r f n) :=
-  (normSeminorm 𝕜 ↥(lp (fun _ : Fin n → ℕ => 𝕜) 2)).comp (toL2 𝕜 r f n t)
+  (normSeminorm 𝕜 (lp (fun _ : Fin n → ℕ => 𝕜) 2)).comp (toL2 𝕜 r f n t)
 
 theorem seminorm_apply (t : Level r) (c : HermiteSpace 𝕜 r f n) :
     seminorm 𝕜 r f n t c = ‖toL2 𝕜 r f n t c‖ := rfl

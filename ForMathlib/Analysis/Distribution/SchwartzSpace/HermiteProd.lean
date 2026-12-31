@@ -82,7 +82,7 @@ lemma inner_hermitePiBasis_comp_euclideanSumEquiv
   rw [← he.integral_comp (euclideanSumEquiv ι κ).toHomeomorph.measurableEmbedding,
     ← toLp_hermitePi, L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toLp (hermitePi γ) 2,
+  filter_upwards [coeFn_toLp (hermitePi γ) two_ne_zero,
     (hK.comp_measurePreserving he).coeFn_toLp] with x h1 h2
   rw [h1, h2, ← hermitePi_euclideanSumEquiv_symm, ContinuousLinearEquiv.symm_apply_apply,
     hermitePi_apply]
@@ -133,14 +133,15 @@ theorem exists_ae_eq_prod_iff [Nonempty ι] {K : EuclideanSpace ℝ ι × Euclid
     constructor
     · rintro ⟨f, hf⟩
       refine ⟨compCLMOfContinuousLinearEquiv ℂ (euclideanSumEquiv ι κ) f, Lp.ext ?_⟩
-      filter_upwards [coeFn_toLp (compCLMOfContinuousLinearEquiv ℂ (euclideanSumEquiv ι κ) f) 2,
+      filter_upwards [coeFn_toLp (compCLMOfContinuousLinearEquiv ℂ (euclideanSumEquiv ι κ) f)
+          two_ne_zero,
         hg.coeFn_toLp, he.quasiMeasurePreserving.ae hf] with x h1 h2 h3
       rw [h1, h2]
       exact h3
     · rintro ⟨f, hf⟩
       refine ⟨compCLMOfContinuousLinearEquiv ℂ (euclideanSumEquiv ι κ).symm f, ?_⟩
       refine ae_eq_of_comp_euclideanSumEquiv ?_
-      filter_upwards [coeFn_toLp f 2, hg.coeFn_toLp] with x h1 h2
+      filter_upwards [coeFn_toLp f two_ne_zero, hg.coeFn_toLp] with x h1 h2
       rw [← h2, ← hgdef, ← hf, h1]
       exact congrArg f ((euclideanSumEquiv ι κ).symm_apply_apply x)
   rw [h1, exists_toLp_eq_iff_pow_mul_le]

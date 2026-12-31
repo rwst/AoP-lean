@@ -55,7 +55,7 @@ inclusion in the density operators respects mixtures and the entropy, and so is 
 -/
 
 open Convexity Filter Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 open EnsembleSpace.Quantum (DensityOperator vnEntropy)
 open scoped InnerProductSpace ENNReal NNReal
 

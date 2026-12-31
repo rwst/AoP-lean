@@ -48,7 +48,8 @@ physlib the index type is a set of vectors.
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal NNReal
-open Filter Topology ProbabilisticTheory ProbabilisticTheory.TraceClass QuantumMechanics.Wigner
+open Filter Topology PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass
+  QuantumMechanics.Wigner
 
 namespace QuantumMechanics
 

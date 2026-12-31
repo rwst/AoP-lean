@@ -52,7 +52,7 @@ lemma hermite_apply (n : ℕ) (x : ℝ) : hermite n x = (hermiteFunction n x : �
 
 theorem toLp_hermite (n : ℕ) : (hermite n).toLp 2 = hermiteFunctionLp ℂ n := by
   refine Lp.ext ?_
-  filter_upwards [(hermite n).coeFn_toLp 2 volume, coeFn_hermiteFunctionLp (𝕜 := ℂ) n]
+  filter_upwards [(hermite n).coeFn_toLp two_ne_zero volume, coeFn_hermiteFunctionLp (𝕜 := ℂ) n]
     with x h1 h2
   rw [h1, h2, hermite_apply]
   rfl

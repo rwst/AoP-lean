@@ -425,7 +425,7 @@ lemma modesIsometry_ae_eq (hħ : 0 < ħ) (x : ℓ²(Fin 3 → ℕ, ℂ)) {G : Eu
   obtain ⟨ns, hns, h4⟩ := (tendstoInMeasure_of_tendsto_Lp h3).exists_seq_tendsto_ae'
   have h5 : ∀ᵐ p, ∀ n, schwartzInclusion 3 (fromModes hħ (modeSum x (ns n))) p =
       fromModes hħ (modeSum x (ns n)) p :=
-    ae_all_iff.2 fun n => (fromModes hħ (modeSum x (ns n))).coeFn_toLp 2 volume
+    ae_all_iff.2 fun n => (fromModes hħ (modeSum x (ns n))).coeFn_toLp two_ne_zero volume
   filter_upwards [h4, h5] with p h6 h7
   simp only [h7] at h6
   exact tendsto_nhds_unique h6 ((hG p).comp hns)

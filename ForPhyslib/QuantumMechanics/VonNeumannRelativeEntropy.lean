@@ -60,7 +60,7 @@ change when `ρ` is replaced by its pinching `P(ρ)`; with `S(P(ρ)) < ∞` this
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology ContinuousLinearMap Real InformationTheory ProbabilisticTheory
+open Filter Topology ContinuousLinearMap Real InformationTheory PhyslibAlpha.ProbabilisticTheory
 open ContinuousLinearMap (posTrace posTrace_eq_tsum re_inner_apply_nonneg)
 
 namespace QuantumMechanics

@@ -36,7 +36,7 @@ one-particle observable.
 The spreads and the normalization of the squeezed states are not formalized.
 -/
 
-open QuantumMechanics QuantumVectorSpaces Finsupp ProbabilisticTheory
+open QuantumMechanics QuantumVectorSpaces Finsupp PhyslibAlpha.ProbabilisticTheory
 open scoped InnerProductSpace ENNReal lp
 
 @[expose] public noncomputable section

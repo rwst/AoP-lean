@@ -66,7 +66,8 @@ On a set of energy at most `h`, choosing `β` and then `K` makes the tail small 
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder NNReal
-open Filter Topology Real ProbabilisticTheory ProbabilisticTheory.TraceClass
+open Filter Topology Real PhyslibAlpha.ProbabilisticTheory
+  PhyslibAlpha.ProbabilisticTheory.TraceClass
 open ContinuousLinearMap (posTrace posTrace_eq_tsum re_inner_apply_nonneg)
 
 namespace QuantumMechanics

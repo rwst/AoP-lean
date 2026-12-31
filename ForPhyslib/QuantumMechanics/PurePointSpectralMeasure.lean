@@ -50,7 +50,7 @@ Hence pure point spectrum (`HasPurePointSpectrum`) means `∑ₐ μ_S({a}) = 1` 
 
 open scoped InnerProductSpace
 open MeasureTheory Set Filter
-open ProbabilisticTheory.QuantumMechanics (boundedSelfAdjointSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics (boundedSelfAdjointSpectralMeasure
   boundedSelfAdjointSpectralMeasure_commute_of_commute
   exists_boundedSelfAdjointSpectralSupport boundedSelfAdjointSpectralMeasure_reconstruction
   WOTSpectralMeasure)
@@ -110,7 +110,7 @@ theorem commute_spectralMeasureProj (hX : IsSelfAdjoint X) {T : E →L[ℂ] E} (
 section Integral
 
 variable (hX : IsSelfAdjoint X) {C : ℝ}
-  (hC : ProbabilisticTheory.QuantumMechanics.HasBoundedSpectralSupport
+  (hC : PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.HasBoundedSpectralSupport
     (boundedSelfAdjointSpectralMeasure X hX) C)
 include hC
 

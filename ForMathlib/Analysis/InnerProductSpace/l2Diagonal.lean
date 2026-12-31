@@ -66,7 +66,7 @@ def diagonal : ℓ²(ι, 𝕜) →ₗ.[𝕜] ℓ²(ι, 𝕜) where
   toFun :=
     { toFun x := ⟨fun i => (a i : 𝕜) * x.1 i, x.2⟩
       map_add' x y := lp.ext <| funext fun i => by simp [mul_add]; rfl
-      map_smul' c x := lp.ext <| funext fun i => by simp [mul_left_comm] }
+      map_smul' c x := lp.ext <| funext fun i => by simp [mul_left_comm]; exact Or.inl rfl }
 
 lemma domain_diagonal : (diagonal a : ℓ²(ι, 𝕜) →ₗ.[𝕜] ℓ²(ι, 𝕜)).domain = diagonalDomain a :=
   rfl

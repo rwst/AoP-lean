@@ -47,7 +47,7 @@ in trace norm, since `‖Xⁿ Pᵐ h_α‖` grows polynomially and `‖ρ h_α�
   continuous on the Schwartz space and has a formal adjoint, `exists_isTraceClass_isSchwartzMul`.
 -/
 
-open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace ProbabilisticTheory
+open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace PhyslibAlpha.ProbabilisticTheory
 open scoped ENNReal NNReal SchwartzMap
 
 @[expose] public noncomputable section
@@ -272,12 +272,12 @@ theorem exists_toLp_eq_of_isWeakMonomialApply {g : L2 ι}
       obtain ⟨w', hw'⟩ := hB
       refine ⟨w + w', fun f => ?_⟩
       rw [inner_add_right, hw, hw', _root_.add_apply, ← inner_add_left]
-      rfl
+      exact congrArg (⟪·, g⟫_ℂ) (map_add (toLpCLM ℂ ℂ 2 volume) (A f) (B f)).symm
     | smul c A _ hA =>
       obtain ⟨w, hw⟩ := hA
       refine ⟨starRingEnd ℂ c • w, fun f => ?_⟩
       rw [inner_smul_right, hw, ← inner_smul_left, _root_.smul_apply]
-      rfl
+      exact congrArg (⟪·, g⟫_ℂ) (map_smul (toLpCLM ℂ ℂ 2 volume) c (A f)).symm
   obtain ⟨w, hw⟩ := key _ (oscillatorCLM_pow_mem_span (ι := ι) k)
   refine ⟨w, fun α => ?_⟩
   rw [← toLp_hermitePi, hw, toLp_oscillatorCLM_pow_hermitePi, inner_smul_left, map_pow,

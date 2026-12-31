@@ -41,8 +41,9 @@ for which `A = C B`, the number `E[C B_c | σ] = tr (C B_c σ)` is continuous in
 * `definitions_tfae`: **the two definitions of the book coincide**, for every quantum vector space.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
-open ProbabilisticTheory.TraceClass (ofOperator tracePairing tracePairing_apply isTraceClass_coe)
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+open PhyslibAlpha.ProbabilisticTheory.TraceClass (ofOperator tracePairing tracePairing_apply
+  isTraceClass_coe)
 open scoped InnerProductSpace ENNReal NNReal
 
 @[expose] public noncomputable section

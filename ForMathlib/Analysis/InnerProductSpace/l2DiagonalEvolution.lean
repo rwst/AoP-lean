@@ -87,7 +87,7 @@ entries `a`. -/
 def diagonalEvolution (t : ℝ) : ℓ²(ι, ℂ) ≃ₗᵢ[ℂ] ℓ²(ι, ℂ) where
   toFun x := ⟨fun i => phase (a i) t * x i, (memℓp_phase_mul a t).2 x.2⟩
   invFun x := ⟨fun i => phase (a i) (-t) * x i, (memℓp_phase_mul a (-t)).2 x.2⟩
-  map_add' x y := lp.ext <| funext fun i => by simp [mul_add]; rfl
+  map_add' x y := lp.ext <| funext fun i => by simp [mul_add]
   map_smul' c x := lp.ext <| funext fun i => by simp [mul_left_comm]
   left_inv x := lp.ext <| funext fun i => by
     simp [← mul_assoc, phase_neg_mul_phase]
@@ -95,7 +95,7 @@ def diagonalEvolution (t : ℝ) : ℓ²(ι, ℂ) ≃ₗᵢ[ℂ] ℓ²(ι, ℂ) w
     simpa [← mul_assoc] using congrArg (· * x i) (phase_neg_mul_phase (a i) (-t))
   norm_map' x := by
     have hp : 0 < (2 : ENNReal).toReal := by norm_num
-    change ‖(⟨_, _⟩ : ℓ²(ι, ℂ))‖ = _
+    change ‖(⟨fun i => phase (a i) t * x i, (memℓp_phase_mul a t).2 x.2⟩ : ℓ²(ι, ℂ))‖ = _
     rw [norm_eq_tsum_rpow hp, norm_eq_tsum_rpow hp]
     simp [norm_phase]
 

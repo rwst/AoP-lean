@@ -136,8 +136,8 @@ theorem eLpNorm_pullback (hp0 : p ≠ 0) (hp : p ≠ ∞) (e : diffeoGroup E) {f
 
 theorem memLp_pullback (hp0 : p ≠ 0) (hp : p ≠ ∞) (e : diffeoGroup E) {f : E → F}
     (hf : MemLp f p μ) : MemLp (pullback p.toReal⁻¹ (e : Perm E) f) p μ := by
-  rw [memLp_iff, eLpNorm_pullback μ hp0 hp e hf.aestronglyMeasurable]
-  exact hf
+  rw [memLp_iff_eLpNorm_of_ne_zero hp0, eLpNorm_pullback μ hp0 hp e hf.aestronglyMeasurable]
+  exact (memLp_iff_eLpNorm_of_ne_zero hp0).1 hf
 
 theorem memLp_pullback_iff (hp0 : p ≠ 0) (hp : p ≠ ∞) (e : diffeoGroup E) {f : E → F} :
     MemLp (pullback p.toReal⁻¹ (e : Perm E) f) p μ ↔ MemLp f p μ := by

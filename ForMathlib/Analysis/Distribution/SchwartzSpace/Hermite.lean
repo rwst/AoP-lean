@@ -258,7 +258,7 @@ lemma hermitePiBasis_apply (α : ι → ℕ) :
 theorem toLp_hermitePi (α : ι → ℕ) : (hermitePi α).toLp 2 = hermitePiBasis α := by
   rw [hermitePiBasis_apply]
   refine Lp.ext ?_
-  filter_upwards [coeFn_toLp (hermitePi α) 2,
+  filter_upwards [coeFn_toLp (hermitePi α) two_ne_zero,
     Lp.coeFn_compMeasurePreserving (hermiteFunctionPiBasis ℂ ι α)
       (PiLp.volume_preserving_ofLp ι),
     (PiLp.volume_preserving_ofLp ι).quasiMeasurePreserving.ae
@@ -280,7 +280,7 @@ lemma hermiteCoeff_eq_integral (α : ι → ℕ) (f : 𝓢(EuclideanSpace ℝ ι
     hermiteCoeff α f = ∫ x, hermitePiFun α x * f x := by
   rw [hermiteCoeff_apply, ← toLp_hermitePi, L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toLp (hermitePi α) 2, coeFn_toLp f 2] with x h1 h2
+  filter_upwards [coeFn_toLp (hermitePi α) two_ne_zero, coeFn_toLp f two_ne_zero] with x h1 h2
   rw [h1, h2, hermitePi_apply]
   simp [hermitePiFun, map_prod, Complex.conj_ofReal, mul_comm]
 

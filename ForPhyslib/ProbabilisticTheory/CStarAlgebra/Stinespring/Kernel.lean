@@ -21,16 +21,16 @@ pointwise inequalities, which survive limits and integrals in any operator topol
 
 ## Main results
 
-* `ProbabilisticTheory.blockMatrixMap_injective`
-* `ProbabilisticTheory.blockMatrixMap_nonneg_iff`: `0 ≤ blockMatrixMap M ↔ 0 ≤ M`.
-* `ProbabilisticTheory.cstarMatrix_nonneg_iff`: `0 ≤ M ↔ ∀ x, 0 ≤ ∑ᵢⱼ ⟪xᵢ, Mᵢⱼ xⱼ⟫`.
+* `PhyslibAlpha.ProbabilisticTheory.blockMatrixMap_injective`
+* `PhyslibAlpha.ProbabilisticTheory.blockMatrixMap_nonneg_iff`: `0 ≤ blockMatrixMap M ↔ 0 ≤ M`.
+* `PhyslibAlpha.ProbabilisticTheory.cstarMatrix_nonneg_iff`: `0 ≤ M ↔ ∀ x, 0 ≤ ∑ᵢⱼ ⟪xᵢ, Mᵢⱼ xⱼ⟫`.
 -/
 
 @[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {k : ℕ}
 
@@ -71,4 +71,4 @@ theorem cstarMatrix_nonneg_iff {M : CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H)}
     rw [hre, RCLike.re_to_complex, Complex.ofReal_re]
     exact ⟨rfl, hx.1⟩
 
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory

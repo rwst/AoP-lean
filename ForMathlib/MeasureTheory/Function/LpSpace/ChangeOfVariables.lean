@@ -95,8 +95,8 @@ theorem eLpNorm_compDiffeo {ψ : ℝ → 𝕜} (hψ : AEStronglyMeasurable ψ vo
 
 theorem memLp_compDiffeo {ψ : ℝ → 𝕜} (hψ : MemLp ψ 2 volume) :
     MemLp (fun y => sqrtAbsDeriv g y * ψ (g y)) 2 volume := by
-  rw [memLp_iff, eLpNorm_compDiffeo hg hg' hψ.aestronglyMeasurable]
-  exact hψ
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_compDiffeo hg hg' hψ.aestronglyMeasurable]
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).1 hψ
 
 namespace Lp
 
@@ -169,7 +169,8 @@ theorem compDiffeo_mem_mulDomain_iff {ψ : Lp ℂ 2 (volume : Measure ℝ)} :
     filter_upwards [coeFn_compDiffeo hg hg' ψ] with y hy
     rw [hy, Function.comp_apply]
     ring
-  rw [L2.mem_mulDomain, L2.mem_mulDomain, memLp_congr_ae he, memLp_iff, memLp_iff,
+  rw [L2.mem_mulDomain, L2.mem_mulDomain, memLp_congr_ae he,
+    memLp_iff_eLpNorm_of_ne_zero two_ne_zero, memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
     eLpNorm_compDiffeo hg hg' hm]
 
 /-- `U (a ψ) = (a ∘ g) (U ψ)` for `U ψ = √|g'| · (ψ ∘ g)`. -/

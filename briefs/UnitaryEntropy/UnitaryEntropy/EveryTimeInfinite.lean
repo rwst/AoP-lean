@@ -652,7 +652,7 @@ theorem differentiableAt_conj {U : ℝ → E →L[ℂ] E} {t : ℝ}
   have hRR : R * R = ρ := CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
   have hRsa : IsSelfAdjoint R := (CFC.sqrt_nonneg ρ).isSelfAdjoint
   have hRc : IsCompactOperator R := by
-    have h := (ProbabilisticTheory.isHilbertSchmidt_sqrt_abs_of_isTraceClass
+    have h := (PhyslibAlpha.ProbabilisticTheory.isHilbertSchmidt_sqrt_abs_of_isTraceClass
       hρ.isTraceClass).isCompactOperator
     rwa [CFC.abs_of_nonneg ρ hρ.nonneg] at h
   have hX := ContinuousLinearMap.hasDerivAt_comp_of_isCompactOperator hA hRc

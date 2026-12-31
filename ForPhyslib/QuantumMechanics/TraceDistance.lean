@@ -58,7 +58,7 @@ dimension is the trace of the positive part `(ρ - σ)⁺`, and of the negative 
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder
-open ProbabilisticTheory ContinuousLinearMap
+open PhyslibAlpha.ProbabilisticTheory ContinuousLinearMap
 open ContinuousLinearMap (posTrace posTrace_add posTrace_smul posTrace_mul_star
   posTrace_eq_tsum_norm_sqrt_sq posTrace_eq_zero_iff)
 

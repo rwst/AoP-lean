@@ -36,7 +36,7 @@ Example 7 of the note "The ensemble space of a quantum vector space"
 -/
 
 open Convexity Filter Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace SchwartzEnsembles TraceClass
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace SchwartzEnsembles TraceClass
 open EnsembleSpace.Quantum (DensityOperator vnEntropy)
 open scoped InnerProductSpace ENNReal NNReal
 

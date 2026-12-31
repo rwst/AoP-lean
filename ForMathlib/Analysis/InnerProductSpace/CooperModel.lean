@@ -8,7 +8,7 @@ module
 public import ForMathlib.Analysis.InnerProductSpace.CogeneratorWold
 public import TauCeti.RingTheory.Polynomial.Laguerre.Recurrence
 public import TauCeti.MeasureTheory.Function.Lp.Restriction
-public import TauCeti.MeasureTheory.Function.Lp.Convolution
+public import TauCeti.MeasureTheory.Function.Lp.Convolution.Basic
 public import TauCeti.MeasureTheory.Function.Lp.ExtendByZero
 public import TauCeti.MeasureTheory.Function.Lp.Dilation
 public import TauCeti.Analysis.SpecialFunctions.Laguerre.HilbertBasis

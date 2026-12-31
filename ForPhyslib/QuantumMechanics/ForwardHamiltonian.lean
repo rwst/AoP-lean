@@ -413,7 +413,8 @@ theorem isEssentiallySelfAdjoint_forwardHamiltonian {ħ : ℝ} (hħ : ħ ≠ 0) 
     rw [LinearPMap.isEssentiallySelfAdjoint_def] at hSess ⊢
     have hκ0 : (κ : ℂ) ≠ 0 := by exact_mod_cast hκ.ne'
     rw [LinearPMap.closure_smul _ hκ0] at hSess
-    have h := ProbabilisticTheory.QuantumMechanics.Essential.isSelfAdjoint_smul_real hSess κ⁻¹
+    have h := PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.Essential.isSelfAdjoint_smul_real
+        hSess κ⁻¹
       (inv_ne_zero hκ.ne')
     rwa [smul_smul, Complex.ofReal_inv, inv_mul_cancel₀ hκ0, one_smul] at h
   -- A symmetric extension has the same closure.

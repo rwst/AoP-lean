@@ -62,7 +62,7 @@ converges in `V`.
 -/
 
 open Convexity Filter Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace TraceClass
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace TraceClass
 open scoped InnerProductSpace ENNReal NNReal
 
 @[expose] public noncomputable section

@@ -77,7 +77,7 @@ lemma masslessEvolution_schwartz (t : ℝ) (f : 𝓢₃) :
     masslessEvolution c ħ t (schwartzInclusion 3 f) =ᵐ[volume]
       fun p => cexp ((-(frequency c 0 ħ p * t) : ℝ) * I) * f p := by
   filter_upwards [L2.coeFn_mulEvolution (continuous_frequency c 0 ħ).measurable t
-    (schwartzInclusion 3 f), f.coeFn_toLp 2 volume] with p h1 h2
+    (schwartzInclusion 3 f), f.coeFn_toLp two_ne_zero volume] with p h1 h2
   exact h1.trans (congrArg _ h2)
 
 /-- The time evolution of a massless particle, for the amplitudes in the modes. -/

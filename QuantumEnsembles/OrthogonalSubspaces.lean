@@ -47,7 +47,8 @@ infinite dimension. Then the lattice is not orthomodular.
 * `IsStateSpace.not_isOrthomodular`: the entropy condition excludes orthomodularity.
 -/
 
-open Convexity unitInterval QuantumMechanics QuantumVectorSpaces ProbabilisticTheory EnsembleSpace
+open Convexity unitInterval QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  EnsembleSpace
 open scoped InnerProductSpace
 
 @[expose] public noncomputable section

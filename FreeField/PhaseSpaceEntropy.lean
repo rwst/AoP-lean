@@ -234,7 +234,7 @@ theorem exists_phaseSpaceEquiv (hħ : ħ ≠ 0) {s : ℝ} (hs : 0 < s) (x₀ p�
       ∀ i f, momOpN 3 ħ i (A f) = (s : ℂ) • A ((momOpN 3 ħ i - (p₀ i : ℂ) • 1) f) := by
   have hinj : Function.Injective (schwartzInclusion 3) := fun f g hfg => by
     have h1 := hfg
-    exact injective_toLp 2 volume h1
+    exact injective_toLp two_ne_zero volume h1
   have hU := isPhaseSpaceInvariant_schwartz (n := 3) ħ
   let q : 𝓔 × 𝓔 × ℝ := (x₀, -(ħ⁻¹ • p₀), 0)
   obtain ⟨S, hS, -, -⟩ := (isStateSpace_schwartz 3 hħ).exists_equiv_of_intertwine

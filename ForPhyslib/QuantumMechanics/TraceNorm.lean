@@ -65,7 +65,8 @@ Three facts about the trace norm `‖·‖₁` that hold in any dimension.
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology InnerProductSpace ProbabilisticTheory ProbabilisticTheory.TraceClass
+open Filter Topology InnerProductSpace PhyslibAlpha.ProbabilisticTheory
+  PhyslibAlpha.ProbabilisticTheory.TraceClass
   QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis re_inner_apply_nonneg posTrace_add posTrace_smul
   posTrace_eq_zero_iff)
@@ -633,7 +634,7 @@ theorem exists_isDensityOperator_mul_eq {α : Type*} {l : Filter α} [l.NeBot]
     {ε : ℝ} (hε : 0 < ε) :
     ∃ a σ, IsDensityOperator σ ∧ P a * σ = σ ∧ traceENorm (ρ - σ) < ENNReal.ofReal ε := by
   have hconv := tendsto_traceENorm_conj (U := P) (U₀ := 1)
-    (fun a => IsStarProjection.norm_le _ (hP a)) ContinuousLinearMap.norm_id_le (by simpa using hc)
+    (fun a => (hP a).norm_le) ContinuousLinearMap.norm_id_le (by simpa using hc)
     hρ
   simp only [one_mul, star_one, mul_one] at hconv
   set δ := min (ε / 2) 2⁻¹

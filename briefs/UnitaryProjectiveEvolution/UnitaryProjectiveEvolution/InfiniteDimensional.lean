@@ -98,7 +98,8 @@ public import Mathlib.NumberTheory.Real.Irrational
 namespace UnitaryProjectiveEvolution.InfiniteDimensional
 
 open Filter Set QuantumMechanics QuantumMechanics.Wigner SchroedingerEvolution.InfiniteDimensional
-  ProbabilisticTheory.QuantumMechanics ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+      PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 open scoped Topology InnerProductSpace ComplexOrder ENNReal
 open ContinuousLinearMap (posTrace posTrace_add posTrace_smul posTrace_eq_zero_iff
   re_inner_apply_nonneg)
@@ -872,12 +873,12 @@ theorem IsProjectiveLimit.traceENorm_sub_le (h : IsProjectiveLimit Φ Ψ) {t : �
 lemma IsProjectiveLimit.isTraceClass_generator (h : IsProjectiveLimit Φ Ψ) {ρ Lρ : E →L[ℂ] E}
     (hρ : IsDensityOperator ρ)
     (hL : Tendsto (fun τ : ℝ => traceENorm (τ⁻¹ • (Ψ τ ρ - ρ) - Lρ)) (𝓝[>] 0) (𝓝 0)) :
-    ProbabilisticTheory.IsTraceClass Lρ := by
+    PhyslibAlpha.ProbabilisticTheory.IsTraceClass Lρ := by
   obtain ⟨τ, hfin, hτ⟩ :=
     ((hL.eventually (gt_mem_nhds ENNReal.zero_lt_top)).and eventually_mem_nhdsWithin).exists
-  have hX : ProbabilisticTheory.IsTraceClass (τ⁻¹ • (Ψ τ ρ - ρ)) := by
+  have hX : PhyslibAlpha.ProbabilisticTheory.IsTraceClass (τ⁻¹ • (Ψ τ ρ - ρ)) := by
     rw [← Complex.coe_smul]
-    exact ProbabilisticTheory.isTraceClass_smul _ (isTraceClass_sub
+    exact PhyslibAlpha.ProbabilisticTheory.isTraceClass_smul _ (isTraceClass_sub
       ((h.stateAdaptive τ hτ).isDensityOperator ρ hρ).isTraceClass hρ.isTraceClass)
   have h1 := isTraceClass_sub hX (traceENorm_ne_top_iff.mp hfin.ne)
   rwa [sub_sub_cancel] at h1
@@ -898,7 +899,7 @@ theorem IsProjectiveLimit.traceENorm_sub_le_mul (h : IsProjectiveLimit Φ Ψ) {t
   refine ge_of_tendsto hlim ((eventually_gt_atTop 0).mono fun n hn => ?_)
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hΨ := h.stateAdaptive _ (div_pos ht hn')
-  have hX : ProbabilisticTheory.IsTraceClass (Ψ (t / n) ρ - ρ) :=
+  have hX : PhyslibAlpha.ProbabilisticTheory.IsTraceClass (Ψ (t / n) ρ - ρ) :=
     isTraceClass_sub (hΨ.isDensityOperator ρ hρ).isTraceClass hρ.isTraceClass
   have hscale : ENNReal.ofReal t * traceENorm ((t / n)⁻¹ • (Ψ (t / n) ρ - ρ)) =
       n * traceENorm (Ψ (t / n) ρ - ρ) := by

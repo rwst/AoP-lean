@@ -305,7 +305,7 @@ theorem countMoment_groundState (k : ℕ) :
 theorem forall_flatInclusion_ne_groundState (v : flatSpace n) :
     flatInclusion n v ≠ groundState n := fun h => by
   have h1 : (v : 𝓢ₙ) = hermitePi 0 := by
-    refine injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume ?_
+    refine injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume ?_
     exact h.trans (toLp_hermitePi 0).symm
   exact hermitePi_zero_apply_zero_ne_zero (h1 ▸ apply_eq_zero_of_mem_flatAt v.2)
 
@@ -432,7 +432,8 @@ theorem exists_translation_notMem_flat {a : EuclideanSpace ℝ (Fin n)} (ha : a 
   refine ⟨⟨f, hf⟩, fun w hw => ?_⟩
   have h1 : ⇑(w : 𝓢ₙ) =ᵐ[volume] fun x => f (x + a) := by
     have h2 : (w : 𝓢ₙ).toLp 2 = schrodinger (a, 0, 0) (f.toLp 2) := hw
-    filter_upwards [(w : 𝓢ₙ).coeFn_toLp 2 volume, coeFn_schrodinger_toLp f (a, 0, 0)] with x h3 h4
+    filter_upwards [(w : 𝓢ₙ).coeFn_toLp two_ne_zero volume, coeFn_schrodinger_toLp f (a, 0,
+        0)] with x h3 h4
     rw [← h3, h2, h4, orbitFun, phase, phaseForm_apply]
     simp
   have h2 := congrFun ((Continuous.ae_eq_iff_eq volume (w : 𝓢ₙ).continuous

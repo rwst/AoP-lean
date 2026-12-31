@@ -141,7 +141,8 @@ lemma norm_toLp_dilate_sq (ψ : 𝓢(E, ℂ)) {c : ℝ} (hc : 0 < c) :
 lemma norm_toLp_smulLeftCLM_le (ψ g : 𝓢(E, ℂ)) :
     ‖(smulLeftCLM ℂ ψ g).toLp 2 μ‖ ≤ SchwartzMap.seminorm ℂ 0 0 g * ‖ψ.toLp 2 μ‖ := by
   refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-  filter_upwards [(smulLeftCLM ℂ ψ g).coeFn_toLp 2 μ, ψ.coeFn_toLp 2 μ] with x h1 h2
+  filter_upwards [(smulLeftCLM ℂ ψ g).coeFn_toLp two_ne_zero μ,
+      ψ.coeFn_toLp two_ne_zero μ] with x h1 h2
   rw [h1, h2, smulLeftCLM_apply_apply (by fun_prop), norm_smul, mul_comm]
   gcongr
   exact norm_le_seminorm ℂ g x

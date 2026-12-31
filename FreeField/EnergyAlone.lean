@@ -350,7 +350,8 @@ lemma exists_orthonormal_support : ∃ G : ℕ → 𝓢₃,
         exact fun h2 => hq (by change (f q : ℂ) = 0; rw [h2, Complex.ofReal_zero])
   choose F hF0 hF using h1
   have hn : ∀ s, ‖schwartzInclusion 3 (F s)‖ ≠ 0 := fun s h2 => hF0 s
-    (injective_toLp 2 volume ((norm_eq_zero.1 h2).trans (map_zero (schwartzInclusion 3)).symm))
+    (injective_toLp two_ne_zero volume ((norm_eq_zero.1 h2).trans (map_zero (schwartzInclusion
+        3)).symm))
   refine ⟨fun s => ((‖schwartzInclusion 3 (F s)‖⁻¹ : ℝ) : ℂ) • F s,
     ⟨fun s => ?_, fun s t hst => ?_⟩, fun s p hp => ?_⟩
   · change ‖schwartzInclusion 3 (_ • F s)‖ = 1
@@ -411,8 +412,8 @@ theorem exists_orthonormal_bounded_energy (hc : 0 < c) (hm : m ≠ 0) (hħ : 0 <
     have h3 : ‖schwartzInclusion 3 ((particleEnergy 3 c m ^ i) (G s))‖ ≤
         E ^ i * ‖schwartzInclusion 3 (G s)‖ := by
       refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-      filter_upwards [((particleEnergy 3 c m ^ i) (G s)).coeFn_toLp 2 volume,
-        (G s).coeFn_toLp 2 volume] with p h4 h5
+      filter_upwards [((particleEnergy 3 c m ^ i) (G s)).coeFn_toLp two_ne_zero volume,
+        (G s).coeFn_toLp two_ne_zero volume] with p h4 h5
       change ‖((particleEnergy 3 c m ^ i) (G s)).toLp 2 volume p‖ ≤ E ^ i * ‖(G s).toLp 2 volume p‖
       rw [h4, h5, h2, norm_mul, norm_pow, Complex.norm_real,
         Real.norm_of_nonneg (Relativity.energy_pos hc hm p).le]

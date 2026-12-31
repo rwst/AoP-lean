@@ -40,7 +40,7 @@ instead (`ForPhyslib.QuantumMechanics.TraceDistance`).
 
 @[expose] public noncomputable section
 
-open Convexity unitInterval Set QuantumMechanics ProbabilisticTheory
+open Convexity unitInterval Set QuantumMechanics PhyslibAlpha.ProbabilisticTheory
 open scoped ComplexOrder ENNReal
 
 namespace EnsembleSpace.Quantum

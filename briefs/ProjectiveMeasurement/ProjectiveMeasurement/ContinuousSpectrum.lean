@@ -48,7 +48,7 @@ separate from the main files of the brief, so that the comparator lane is unchan
 
 namespace ProjectiveMeasurement.InfiniteDimensional
 
-open Filter Set QuantumMechanics ProbabilisticTheory
+open Filter Set QuantumMechanics PhyslibAlpha.ProbabilisticTheory
 open scoped Topology ENNReal
 
 universe u

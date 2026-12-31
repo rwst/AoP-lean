@@ -66,7 +66,8 @@ to mixed ensembles. A random variable is only asked to respect finite mixtures, 
 * `IsStateSpace.spread_tfae`: **Theorem 8**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open TraceClass
 open scoped InnerProductSpace ENNReal NNReal ComplexConjugate
 
@@ -515,7 +516,8 @@ end Spread
 
 section Dilation
 
-open ProbabilisticTheory.QuantumMechanics ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 variable (H) in
 /-- The isometry `ψ ↦ (ψ, ψ) / √2` of `H` into `H ⊕ H`. -/

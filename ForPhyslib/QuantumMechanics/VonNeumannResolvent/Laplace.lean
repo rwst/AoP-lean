@@ -86,7 +86,7 @@ We set `ħ = 1`; the general case is `K = H / ħ`.
 
 open scoped InnerProductSpace ComplexOrder Topology ENNReal CStarAlgebra
 open InnerProductSpace QuantumMechanics.Wigner Complex Set Filter MeasureTheory
-  ProbabilisticTheory ProbabilisticTheory.TraceClass
+  PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass
 open ContinuousLinearMap (re_inner_apply_nonneg posTrace)
 
 namespace QuantumMechanics

@@ -80,7 +80,7 @@ open scoped InnerProductSpace ENNReal ComplexOrder ComplexConjugate
 open InnerProductSpace QuantumMechanics.Wigner
 open ContinuousLinearMap (mul_def star_eq_adjoint)
 open ContinuousLinearMap (posTrace posTrace_add posTrace_smul posTrace_eq_zero_iff)
-open ProbabilisticTheory ProbabilisticTheory.TraceClass Filter Topology
+open PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass Filter Topology
 
 namespace QuantumMechanics
 

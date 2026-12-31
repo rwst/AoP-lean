@@ -36,7 +36,7 @@ distance and all means `M_A` are continuous; and `τ_VS`, which contains both.
 -/
 
 open Convexity Filter Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 open EnsembleSpace.Quantum (DensityOperator vnEntropy)
 open scoped InnerProductSpace ENNReal NNReal
 

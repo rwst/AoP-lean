@@ -26,7 +26,8 @@ Proposition 23 (3) of the note "The free massive scalar field as a quantum vecto
 * `IsStateSpace.form_lintegral_eq_top`: the mean square is infinite on every ensemble.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open scoped InnerProductSpace ENNReal ComplexConjugate
 
 @[expose] public noncomputable section

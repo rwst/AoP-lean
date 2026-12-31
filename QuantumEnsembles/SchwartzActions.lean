@@ -119,7 +119,7 @@ theorem isControlledAction_schwartz [FirstCountableTopology G] (hħ : ħ ≠ 0)
     obtain ⟨C, hC, h2⟩ := exists_sup_seminorm_le (n := n) hħ s
     refine ⟨C, hC, M, hM, eventually_of_mem hS fun g hg v w hw => ?_⟩
     have hinj : Function.Injective (schwartzInclusion n) :=
-      injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume
+      injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume
     obtain rfl : w = L g v := hinj (hw.trans (hL g v).symm)
     refine le_trans (le_of_eq ?_) ((h1 ⟨g, hg⟩ v).trans (mul_le_mul_of_nonneg_left (h2 v) hM))
     rw [← hB]
@@ -156,8 +156,8 @@ theorem isControlledAction_phase (hħ : ħ ≠ 0) (hθ : θ.HasTemperateGrowth)
   refine isControlledAction_schwartz (L := fun t f => phaseCLM θ t f) hħ (fun t f => ?_)
     (fun t₀ => ⟨Metric.ball t₀ 1, Metric.ball_mem_nhds t₀ one_pos, ?_⟩) fun f x => ?_
   · refine Lp.ext ?_
-    filter_upwards [hU t (f.toLp 2), (phaseCLM θ t f).coeFn_toLp 2 volume,
-      f.coeFn_toLp 2 volume] with x h1 h2 h3
+    filter_upwards [hU t (f.toLp 2), (phaseCLM θ t f).coeFn_toLp two_ne_zero volume,
+      f.coeFn_toLp two_ne_zero volume] with x h1 h2 h3
     exact (h2.trans (phaseCLM_apply hθ t f x)).trans ((congrArg _ h3.symm).trans h1.symm)
   · refine isUniformlyBounded_smul ((hasTemperateGrowth_phase hθ).hasUniformTemperateGrowth_slice
       (T := Metric.ball t₀ 1) (p := Subtype.val) (R := ‖t₀‖ + 1) fun t => ?_)

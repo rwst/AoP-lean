@@ -268,16 +268,17 @@ theorem ofReal_le_kolmogorovWidth_ballIn (hW : ∀ i, Pi.single i (1 : 𝕜) ∈
   let P : W →ₗ[𝕜] lp (fun _ : ℕ => 𝕜) 2 :=
     { toFun := fun x => ⟨trunc x, htrunc x⟩
       map_add' := fun x y => lp.ext (funext fun j => by
-        simp only [trunc, Submodule.coe_add, weight_add, lp.coeFn_add, Pi.add_apply]
+        change trunc ((x + y : W) : ℕ → 𝕜) j = trunc (x : ℕ → 𝕜) j + trunc (y : ℕ → 𝕜) j
+        simp only [trunc, Submodule.coe_add, weight_add, Pi.add_apply]
         split_ifs <;> simp)
       map_smul' := fun c x => lp.ext (funext fun j => by
-        simp only [trunc, Submodule.coe_smul, weight_smul, lp.coeFn_smul, Pi.smul_apply,
-          RingHom.id_apply]
+        change trunc ((c • x : W) : ℕ → 𝕜) j = c • trunc (x : ℕ → 𝕜) j
+        simp only [trunc, Submodule.coe_smul, weight_smul, Pi.smul_apply]
         split_ifs <;> simp) }
   have hP : ∀ x j, (P x : ℕ → 𝕜) j = trunc x j := fun _ _ => rfl
   refine le_trans ?_ ((kolmogorovWidth_anti_right (A := P '' ballIn a W t)
     (B' := closedBall 0 1) ?_ k).trans (kolmogorovWidth_image_le P _ _ k))
-  · refine ofReal_le_kolmogorovWidth_of_orthonormal
+  · refine ofReal_le_kolmogorovWidth_of_orthonormal (𝕜 := 𝕜) (E := lp (fun _ : ℕ => 𝕜) 2)
       (u := fun i : Fin (k + 1) => lp.single 2 (i : ℕ) (1 : 𝕜))
       ((lp.orthonormal_single (𝕜 := 𝕜)).comp _ Fin.val_injective) fun y hy hy1 => ?_
     have hy0 : ∀ j, k < j → y j = 0 := fun j hj => by

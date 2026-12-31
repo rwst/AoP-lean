@@ -46,8 +46,8 @@ The spectral projector `P_m = μS [-m, m]` cuts off the other way: on its range,
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace Topology
-open Filter Set MeasureTheory ProbabilisticTheory.QuantumMechanics
-  ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open Filter Set MeasureTheory PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 namespace QuantumMechanics
 

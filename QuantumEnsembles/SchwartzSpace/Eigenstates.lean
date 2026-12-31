@@ -7,6 +7,7 @@ module
 
 public import ForPhyslib.QuantumMechanics.WeightDecay
 public import QuantumEnsembles.SchwartzSpace.Characterization
+import ForMathlib.Analysis.Distribution.SchwartzSpace.ToLp
 
 /-!
 # Eigenstates and weights of Schwartz ensembles
@@ -143,6 +144,7 @@ theorem exists_forall_toLp_ne : ∃ g : L2 ι, ∀ f : 𝓢(EuclideanSpace ℝ �
   have h2 : ⟪hermitePiBasis (fun _ => N), hermitePiBasis.repr.symm ⟨_, hmem⟩⟫_ℂ =
       (((u fun _ => N)⁻¹ : ℝ) : ℂ) := by
     rw [← HilbertBasis.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+    rfl
   rw [h2, Complex.norm_of_nonneg (inv_pos.2 (hu0 _)).le, pow_succ, mul_right_comm,
     mul_inv_cancel₀ (hu0 _).ne', one_mul] at h1
   have h3 : (N : ℝ) ≤ oscillatorEigenvalue ι fun _ => N := by
@@ -166,7 +168,8 @@ theorem exists_proj_apply_eq_zero_and_forall_toLp_ne (φ : 𝓢(EuclideanSpace �
   have key : ∀ (c : ℂ) (f : 𝓢(EuclideanSpace ℝ ι, ℂ)), χ ≠ c • f.toLp 2 := fun c f hf =>
     hg (c • f + ⟪φ', g⟫_ℂ • φ) <|
       calc (c • f + ⟪φ', g⟫_ℂ • φ).toLp 2 (volume : Measure (EuclideanSpace ℝ ι))
-          = c • f.toLp 2 (volume : Measure (EuclideanSpace ℝ ι)) + ⟪φ', g⟫_ℂ • φ' := rfl
+          = c • f.toLp 2 (volume : Measure (EuclideanSpace ℝ ι)) + ⟪φ', g⟫_ℂ • φ' := by
+            rw [toLp_add, toLp_smul, toLp_smul]
         _ = g := by rw [← hf, ← hg']
   have hχ0 : χ ≠ 0 := fun h0 => key 0 φ (by rw [h0, zero_smul])
   have hn : (‖χ‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 hχ0

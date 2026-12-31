@@ -50,7 +50,7 @@ convergent family, and `U(g) ρ U(g)†` converges in trace norm, because `U` is
 -/
 
 open Convexity unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 open scoped ENNReal
 
 @[expose] public noncomputable section

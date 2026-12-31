@@ -38,7 +38,8 @@ carried to `𝓢(ℝ) ⊂ L²(ℝ)` along `t ↦ t e₀` (`lineEquiv 0`), with `
 * `QuantumEnsembles.not_exists_isSelfAdjoint_extension_cubicOp`: **Example 13**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory Set
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory Set
 open SchwartzMap SchwartzEnsembles CubicDeficiency
 open scoped InnerProductSpace ENNReal ComplexConjugate SchwartzMap LineDeriv ContDiff LinearPMap
 
@@ -134,7 +135,7 @@ lemma inner_schwartzInclusion_line (ψ : 𝓢(EuclideanSpace ℝ (Fin 1), ℂ)) 
   rw [h, schwartzInclusion, ContinuousLinearMap.coe_coe, toLpCLM_apply,
     MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [ψ.coeFn_toLp 2 volume] with x hx
+  filter_upwards [ψ.coeFn_toLp two_ne_zero volume] with x hx
   rw [hx, RCLike.inner_apply]
   ring
 

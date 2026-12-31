@@ -215,19 +215,19 @@ theorem isGeneratedOn_evolution (hc : 0 < c) (hm : m ≠ 0) (hħ : ħ ≠ 0) :
   hasDerivAt_zero f := by
     have hE : ∀ᵐ p, ((particleEnergy n c m f).toLp 2 volume : L2 (Fin n)) p =
         energy c m p * f p := by
-      filter_upwards [(particleEnergy n c m f).coeFn_toLp 2 volume] with p hp
+      filter_upwards [(particleEnergy n c m f).coeFn_toLp two_ne_zero volume] with p hp
       rw [hp, particleEnergy_apply hc hm]
     have hf : (f.toLp 2 volume : L2 (Fin n)) ∈
         L2.mulDomain (μ := volume) (frequency c m ħ) := by
       refine (((Lp.memLp ((particleEnergy n c m f).toLp 2 volume)).const_mul (ħ : ℂ)⁻¹)).ae_eq ?_
-      filter_upwards [hE, f.coeFn_toLp 2 volume] with p h1 h2
+      filter_upwards [hE, f.coeFn_toLp two_ne_zero volume] with p h1 h2
       rw [h1, h2, frequency]
       push_cast
       ring
     refine (L2.hasDerivAt_mulEvolution (measurable_frequency hc hm) hf 0).congr_deriv ?_
     refine Lp.ext ?_
     have h0 := (L2.mulEvolution_mem_mulDomain_iff (measurable_frequency (ħ := ħ) hc hm) 0).2 hf
-    filter_upwards [hE, f.coeFn_toLp 2 volume,
+    filter_upwards [hE, f.coeFn_toLp two_ne_zero volume,
       Lp.coeFn_neg (I • L2.mulOp (frequency c m ħ) ⟨_, h0⟩),
       Lp.coeFn_smul I (L2.mulOp (frequency c m ħ) ⟨_, h0⟩),
       L2.coeFn_mulOp (frequency c m ħ) ⟨_, h0⟩,
@@ -262,7 +262,8 @@ lemma toLp_evolutionCLM (hc : 0 < c) (hm : m ≠ 0) (t : ℝ) (f : 𝓢ₙ) :
       evolution n hc hm ħ t (schwartzInclusion n f) := by
   refine Lp.ext ?_
   filter_upwards [coeFn_evolution hc hm (ħ := ħ) t (f.toLp 2),
-    (evolutionCLM n c m ħ t f).coeFn_toLp 2 volume, f.coeFn_toLp 2 volume] with p h1 h2 h3
+    (evolutionCLM n c m ħ t f).coeFn_toLp two_ne_zero volume,
+        f.coeFn_toLp two_ne_zero volume] with p h1 h2 h3
   exact (h2.trans (evolutionCLM_apply hc hm t f p)).trans ((congrArg _ h3.symm).trans h1.symm)
 
 /-- **The Schrödinger equation holds in the topology of `𝓢(ℝⁿ)`**: for every polynomial `D` of the
@@ -366,11 +367,12 @@ theorem sum_norm_velocityOp_le (hc : 0 < c) (hm : m ≠ 0) (f : 𝓢ₙ) :
     ∑ i, ‖schwartzInclusion n (velocityOp n c m i f)‖ ^ 2 ≤
       c ^ 2 * ‖schwartzInclusion n f‖ ^ 2 := by
   have hint : ∀ g : 𝓢ₙ, Integrable (fun p => ‖g p‖ ^ 2) (volume : Measure _) := fun g =>
-    (memLp_two_iff_integrable_sq_norm g.continuous.aestronglyMeasurable).1 (g.memLp 2 volume)
+    (memLp_two_iff_integrable_sq_norm g.continuous.aestronglyMeasurable).1 (g.memLp 2 two_ne_zero
+        volume)
   have hnorm : ∀ g : 𝓢ₙ, ‖schwartzInclusion n g‖ ^ 2 = ∫ p, ‖g p‖ ^ 2 := fun g => by
     rw [L2.norm_sq_eq_integral]
     refine integral_congr_ae ?_
-    filter_upwards [g.coeFn_toLp 2 volume] with p hp
+    filter_upwards [g.coeFn_toLp two_ne_zero volume] with p hp
     exact congrArg (fun z : ℂ => ‖z‖ ^ 2) hp
   simp only [hnorm]
   rw [← integral_finsetSum _ fun i _ => hint _, ← integral_const_mul]

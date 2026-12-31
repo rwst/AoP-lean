@@ -7,6 +7,7 @@ module
 
 public import QuantumEnsembles.SchwartzSpace.Eigenstates
 public import QuantumEnsembles.SchwartzSpace.Expectation
+import ForMathlib.Analysis.Distribution.SchwartzSpace.ToLp
 
 /-!
 # Schwartz ensembles as mixtures
@@ -192,12 +193,10 @@ theorem countMoment_ne_top_of_summable_inner (hp : ∀ i, 0 ≤ p i)
       rw [← mul_add, _root_.add_apply]
       refine mul_le_mul_of_nonneg_left ?_ (hp i)
       refine le_trans (le_of_eq ?_) (norm_add_le _ _)
-      rw [← inner_add_right]
-      rfl
+      rw [← inner_add_right, SchwartzMap.toLp_add]
     | smul c A _ hA =>
       refine (hA.mul_left ‖c‖).congr fun i => ?_
-      rw [mul_left_comm, ← norm_mul, ← inner_smul_right, _root_.smul_apply]
-      rfl
+      rw [mul_left_comm, ← norm_mul, ← inner_smul_right, _root_.smul_apply, SchwartzMap.toLp_smul]
   refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_)
     (countMoment_le (Nat.le_mul_of_pos_left k two_pos) _)
   -- `⟨f, N^{2k} f⟩ = ‖N^k f‖²`

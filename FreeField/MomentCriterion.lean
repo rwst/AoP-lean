@@ -94,7 +94,7 @@ lemma exists_norm_le_inv_pow {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ
 lemma norm_sq_eq_integral (φ : 𝓢₃) : ‖schwartzInclusion 3 φ‖ ^ 2 = ∫ p, ‖φ p‖ ^ 2 := by
   rw [L2.norm_sq_eq_integral]
   refine integral_congr_ae ?_
-  filter_upwards [φ.coeFn_toLp 2 volume] with p hp
+  filter_upwards [φ.coeFn_toLp two_ne_zero volume] with p hp
   exact congrArg (fun z : ℂ => ‖z‖ ^ 2) hp
 
 lemma norm_sq_le_of_le_decayWeight {φ : 𝓢₃} {A : ℝ}
@@ -185,7 +185,7 @@ lemma tendsto_amplitude (hħ : 0 < ħ) {G : ℕ → 𝓢₃} {u : L2 (Fin 3)} {B
       ← (modesIsometry hħ).inner_map_map, LinearIsometryEquiv.apply_symm_apply,
       ← schwartzInclusion_fromModes, L2.inner_def]
     refine integral_congr_ae ?_
-    filter_upwards [E.coeFn_toLp 2 volume] with p hp
+    filter_upwards [E.coeFn_toLp two_ne_zero volume] with p hp
     change ⟪(E.toLp 2 volume : L2 (Fin 3)) p, v p⟫_ℂ = _
     rw [hp, RCLike.inner_apply']
   have h2 : ∀ n, coeff ((fromModes hħ).symm (G n)) j = ∫ p, conj (E p) * G n p := fun n => by
@@ -196,7 +196,7 @@ lemma tendsto_amplitude (hħ : 0 < ħ) {G : ℕ → 𝓢₃} {u : L2 (Fin 3)} {B
         LinearEquiv.apply_symm_apply]
     rw [h4] at h3
     refine h3.trans (integral_congr_ae ?_)
-    filter_upwards [(G n).coeFn_toLp 2 volume] with p hp
+    filter_upwards [(G n).coeFn_toLp two_ne_zero volume] with p hp
     exact congrArg (conj (E p) * ·) hp
   simp only [h2, h1]
   refine tendsto_integral_of_dominated_convergence (fun p => ‖E p‖ * B)

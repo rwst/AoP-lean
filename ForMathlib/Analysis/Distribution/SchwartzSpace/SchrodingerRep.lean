@@ -318,11 +318,11 @@ lemma inner_schrodinger_right (p : E × E × ℝ) (h g : 𝓗) :
 variable [FiniteDimensional ℝ E]
 
 lemma memLp_orbitFun (f : 𝓢(E, ℂ)) (p : E × E × ℝ) : MemLp (orbitFun f p) 2 volume :=
-  memLp_phase_mul p (f.memLp 2 volume)
+  memLp_phase_mul p (f.memLp 2 two_ne_zero volume)
 
 lemma coeFn_schrodinger_toLp (f : 𝓢(E, ℂ)) (p : E × E × ℝ) :
     schrodinger p (f.toLp 2) =ᵐ[volume] orbitFun f p := by
-  filter_upwards [coeFn_schrodinger p (f.toLp 2), ae_comp_add p.1 (f.coeFn_toLp 2 volume)]
+  filter_upwards [coeFn_schrodinger p (f.toLp 2), ae_comp_add p.1 (f.coeFn_toLp two_ne_zero volume)]
     with x h1 h2
   rw [h1, h2, orbitFun]
 

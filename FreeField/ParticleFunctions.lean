@@ -119,6 +119,7 @@ lemma inner_particleFn (ψ : ℓ²((Fin 3 → ℕ) →₀ ℕ, ℂ)) (α : Fin N
   rw [← HilbertBasis.repr_apply_apply]
   change hermitePiBasis.repr (hermitePiBasis.repr.symm _) α = _
   rw [LinearIsometryEquiv.apply_symm_apply]
+  rfl
 
 /-- **The amplitudes of `ψ_N`**: `⟨e_{j₁} ⊗ ⋯ ⊗ e_{j_N}, ψ_N⟩ = ⟨a†_{j₁} ⋯ a†_{j_N} Ω, ψ⟩ / √N!`,
 for `ψ ∈ V`. -/
@@ -188,7 +189,8 @@ lemma permuteL2_hermitePiBasis (σ : Equiv.Perm (Fin N)) (α : Fin N × Fin 3 �
   rw [← toLp_hermitePi, ← toLp_hermitePi]
   refine Lp.ext ((coeFn_permuteL2 σ _).trans ?_)
   filter_upwards [(permute σ).measurePreserving.quasiMeasurePreserving.ae
-    ((hermitePi α).coeFn_toLp 2 volume), (hermitePi fun p => α (σ p.1, p.2)).coeFn_toLp 2 volume]
+    ((hermitePi α).coeFn_toLp two_ne_zero volume), (hermitePi fun p => α (σ p.1,
+        p.2)).coeFn_toLp two_ne_zero volume]
     with x h1 h2
   rw [h1, h2, hermitePi_apply, hermitePi_apply, hermitePiFun, hermitePiFun]
   refine ((σ.prodCongr (Equiv.refl (Fin 3))).prod_comp fun p =>

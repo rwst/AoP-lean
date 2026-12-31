@@ -39,7 +39,7 @@ so have those of finite entropy.
   **Corollary 4**.
 -/
 
-open Convexity unitInterval Set QuantumMechanics ProbabilisticTheory EnsembleSpace
+open Convexity unitInterval Set QuantumMechanics PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 open ContinuousLinearMap (posTrace)
 open scoped ENNReal
 

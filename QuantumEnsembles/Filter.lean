@@ -34,7 +34,7 @@ every `ψ` in the domain of the Hilbert space adjoint `C†` of `C : V → H`.
   contraction `T`.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal ComplexConjugate

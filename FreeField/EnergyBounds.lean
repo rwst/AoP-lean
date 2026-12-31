@@ -420,7 +420,7 @@ theorem norm_fieldEnergy_pow_poincare_le (g : (Fin 1 ⊕ Fin 3 → ℝ) × ortho
       rw [onePoincare_symm]
       exact (isControlledAction_onePoincare hμ hħ).exists_eq _ w
   have hAF : ∀ f, fromModes hħ (A f) = poincareCLM hμ ħ g (fromModes hħ f) := fun f => by
-    refine injective_toLp 2 volume ?_
+    refine injective_toLp two_ne_zero volume ?_
     change schwartzInclusion 3 _ = schwartzInclusion 3 _
     rw [← poincare_schwartz, schwartzInclusion_fromModes, schwartzInclusion_fromModes, hA]
     exact LinearIsometryEquiv.apply_symm_apply _ _

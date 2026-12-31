@@ -134,7 +134,7 @@ theorem lt_and_inf_eq_bot (hF : IsOrthoclosed (schwartzInclusion n) (vanishingOn
     rintro f ⟨hfG, hfF⟩
     by_contra hf
     have hf0 : schwartzInclusion n f ≠ 0 := fun h1 => hf (injective_toLp
-      (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume
+      (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume
         (h1.trans (map_zero (schwartzInclusion n)).symm))
     have h2 := mem_sup_orthocomplement_of_mem_inf hf0 hfG hfF
     rw [show _ = vanishingOn n s from hF] at h2

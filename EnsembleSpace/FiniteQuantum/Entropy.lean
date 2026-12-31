@@ -198,18 +198,6 @@ theorem PosSemidef.eq_of_re_trace_mul_sub_eq (hρ : ρ.PosSemidef) (hσ : σ.Pos
     (hσ.eigenvalues_nonneg j) (hρ.1.eigenvalues_eq_zero_of_inner_ne_zero hσ.1 h hij)
     (by linarith)).symm
 
-/-- **Equality in the positivity of relative entropy.** Two positive semidefinite matrices of
-equal trace, in particular two density matrices, have relative entropy zero only if they are
-equal. -/
-theorem PosSemidef.relativeEntropy_eq_zero_iff (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
-    (htr : ρ.trace = σ.trace) : relativeEntropy ρ σ = 0 ↔ ρ = σ := by
-  refine ⟨fun h0 ↦ ?_, fun h ↦ h ▸ relativeEntropy_self ρ⟩
-  by_cases h : LinearMap.ker σ.mulVecLin ≤ LinearMap.ker ρ.mulVecLin
-  · rw [relativeEntropy_of_ker_le h, ← EReal.coe_zero, EReal.coe_eq_coe_iff] at h0
-    exact hρ.eq_of_re_trace_mul_sub_eq hσ h (by simp [h0, htr])
-  · rw [relativeEntropy_of_not_ker_le h] at h0
-    exact absurd h0 EReal.top_ne_zero
-
 /-! ### Strict concavity -/
 
 /-- **Strict concavity of the von Neumann entropy** on the positive semidefinite matrices. -/

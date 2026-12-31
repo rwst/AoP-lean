@@ -149,15 +149,13 @@ def rotL (τ : ℝ) : ℓ²ℕ ≃ₗᵢ[ℂ] ℓ²ℕ where
   toFun x := ⟨P.rot τ x, P.memℓp_rot τ x⟩
   map_add' x y := lp.ext <| by
     ext n
-    simp only [rot, lp.coeFn_add, Pi.add_apply]
-    show _ = P.rot τ x n + P.rot τ y n
-    simp only [rot]
+    show P.rot τ (⇑x + ⇑y) n = P.rot τ x n + P.rot τ y n
+    simp only [rot, Pi.add_apply]
     ring
   map_smul' c x := lp.ext <| by
     ext n
-    simp only [rot, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
-    show _ = c * P.rot τ x n
-    simp only [rot]
+    show P.rot τ (c • ⇑x) n = c * P.rot τ x n
+    simp only [rot, Pi.smul_apply, smul_eq_mul]
     ring
   invFun x := ⟨P.rot (-τ) x, P.memℓp_rot (-τ) x⟩
   left_inv x := lp.ext <| by

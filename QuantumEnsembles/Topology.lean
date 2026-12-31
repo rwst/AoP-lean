@@ -39,7 +39,7 @@ traces converge. By the non-commutative Scheffé lemma it converges in trace nor
 * `IsStateSpace.tendsto_iff_bounded`: **Lemma 1**, sequences.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal NNReal

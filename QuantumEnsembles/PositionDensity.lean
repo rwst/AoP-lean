@@ -36,7 +36,8 @@ The line is `EuclideanSpace ℝ (Fin 1)` and `P = -iħ ∂` is `momOpN 1 ħ 0`. 
   `QuantumEnsembles.positionDensity_lintegral_eq_top`: **Example 11**, the density at a point.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open SchwartzMap SchwartzEnsembles
 open scoped InnerProductSpace ENNReal ComplexConjugate SchwartzMap LineDeriv
 
@@ -108,7 +109,7 @@ lemma inner_schwartzInclusion (w : L2 (Fin 1)) (ψ : 𝓢(EuclideanSpace ℝ (Fi
     ⟪w, schwartzInclusion 1 ψ⟫_ℂ = ∫ x, conj (w x) * ψ x := by
   rw [schwartzInclusion, ContinuousLinearMap.coe_coe, toLpCLM_apply, MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [ψ.coeFn_toLp 2 volume] with x hx
+  filter_upwards [ψ.coeFn_toLp two_ne_zero volume] with x hx
   rw [hx, RCLike.inner_apply, mul_comm]
 
 /-- **The evaluation at a point is not `⟨w, ·⟩`** with `w ∈ L²(ℝ)`. -/

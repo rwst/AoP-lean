@@ -37,7 +37,7 @@ truncations `∫ λ 1_{|λ| ≤ n} dP`.
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace
 
-namespace ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+namespace PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -223,4 +223,4 @@ theorem ofReal_norm_sq_iterate {y : ℕ → H}
     withDensity_apply _ MeasurableSet.univ,
     Measure.restrict_univ]
 
-end ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+end PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure

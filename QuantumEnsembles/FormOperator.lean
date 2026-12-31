@@ -43,9 +43,10 @@ Proposition 10. But if `ψ ∈ V` is in the domain of `H_e` and `e(ψ) ≠ 0`, t
   `⟨w, ·⟩`.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
-open ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
-open ProbabilisticTheory.QuantumMechanics (cayleyRealSpectralMeasure
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics (cayleyRealSpectralMeasure
   cayleyRealSpectralMeasure_eq_maximal)
 open scoped InnerProductSpace ENNReal ComplexConjugate
 

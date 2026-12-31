@@ -91,7 +91,7 @@ def coordSubLp (i : ι) (a : ℝ) :
 
 lemma coeFn_coordSubLp (i : ι) (a : ℝ) (φ : 𝓢(EuclideanSpace ℝ ι, ℂ)) :
     coordSubLp i a φ =ᵐ[volume] fun x => ((x i - a : ℝ) : ℂ) * φ x := by
-  filter_upwards [(coordMulCLM i φ - (a : ℂ) • φ).coeFn_toLp 2 volume] with x hx
+  filter_upwards [(coordMulCLM i φ - (a : ℂ) • φ).coeFn_toLp two_ne_zero volume] with x hx
   refine hx.trans ?_
   rw [sub_apply, smul_apply, coordMulCLM_apply, smul_eq_mul]
   push_cast
@@ -122,7 +122,7 @@ private lemma tsum_of_memLp (h : MemLp (fun x => ((x i - a : ℝ) : ℂ) * f x) 
   have h1 : ∀ α, ⟪coordSubLp i a (hermitePi α), f⟫_ℂ = ⟪hermitePiBasis α, h.toLp⟫_ℂ := fun α => by
     rw [← toLp_hermitePi, L2.inner_def, L2.inner_def]
     refine integral_congr_ae ?_
-    filter_upwards [coeFn_coordSubLp i a (hermitePi α), (hermitePi α).coeFn_toLp 2 volume,
+    filter_upwards [coeFn_coordSubLp i a (hermitePi α), (hermitePi α).coeFn_toLp two_ne_zero volume,
       h.coeFn_toLp] with x h1 h2 h3
     rw [h1, h2, h3, RCLike.inner_apply, RCLike.inner_apply, map_mul]
     rw [show (starRingEnd ℂ) ((x i - a : ℝ) : ℂ) = ((x i - a : ℝ) : ℂ) from Complex.conj_ofReal _]
@@ -141,6 +141,7 @@ private lemma memLp_of_tsum_ne_top (h : ∑' α, ‖⟪coordSubLp i a (hermitePi
   set g : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ ι)) := hermitePiBasis.repr.symm y
   have hg : ∀ α, ⟪hermitePiBasis α, g⟫_ℂ = ⟪coordSubLp i a (hermitePi α), f⟫_ℂ := fun α => by
     rw [← HilbertBasis.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+    rfl
   -- it is `(xᵢ - a) f` on the Schwartz functions
   have h1 : ∀ φ : 𝓢(EuclideanSpace ℝ ι, ℂ), ⟪coordSubLp i a φ, f⟫_ℂ = ⟪φ.toLp 2, g⟫_ℂ := fun φ => by
     have h2 := ((hasSum_hermitePi φ).mapL (coordSubLp i a)).mapL (innerSL ℂ f)
@@ -169,7 +170,7 @@ private lemma memLp_of_tsum_ne_top (h : ∑' α, ‖⟪coordSubLp i a (hermitePi
           Complex.real_smul]
         push_cast
         ring
-      · filter_upwards [φ.coeFn_toLp 2 volume] with x hx
+      · filter_upwards [φ.coeFn_toLp two_ne_zero volume] with x hx
         rw [hx, hφ, RCLike.inner_apply,
           show (starRingEnd ℂ) ((k x : ℝ) : ℂ) = _ from Complex.conj_ofReal _, Complex.real_smul,
           mul_comm]
@@ -186,7 +187,8 @@ theorem tsum_enorm_inner_coord_sub_mul (i : ι) (a : ℝ)
   · have h1 : ∑' α, ‖⟪coordSubLp i a (hermitePi α), f⟫_ℂ‖ₑ ^ 2 = ⊤ :=
       not_not.1 fun h1 => h (memLp_of_tsum_ne_top h1)
     have h2 : ∫⁻ x, ‖((x i - a : ℝ) : ℂ) * f x‖ₑ ^ 2 = ⊤ := by
-      rw [← eLpNorm_coord_sub_mul_sq, not_lt_top_iff.1 h]
+      rw [← eLpNorm_coord_sub_mul_sq,
+        not_lt_top_iff.1 ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).not.1 h)]
       rfl
     rw [h1, h2]
 

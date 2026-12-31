@@ -155,7 +155,7 @@ theorem norm_toL2_apply (t : Level r) (x : PowerSeriesSpace 𝕜 r a) (j : ℕ) 
 variable (𝕜 r a) in
 /-- The seminorm `|x|_t = (∑ j, ‖exp (t * a j) * x j‖ ^ 2) ^ (1 / 2)`. -/
 def seminorm (t : Level r) : Seminorm 𝕜 (PowerSeriesSpace 𝕜 r a) :=
-  (normSeminorm 𝕜 ↥(lp (fun _ : ℕ => 𝕜) 2)).comp (toL2 𝕜 r a t)
+  (normSeminorm 𝕜 (lp (fun _ : ℕ => 𝕜) 2)).comp (toL2 𝕜 r a t)
 
 theorem seminorm_apply (t : Level r) (x : PowerSeriesSpace 𝕜 r a) :
     seminorm 𝕜 r a t x = ‖toL2 𝕜 r a t x‖ := rfl
@@ -274,7 +274,7 @@ theorem ofReal_le_kolmogorovWidth_closedBall (ha : Monotone a) {s t : Level r}
   refine le_trans ?_ ((kolmogorovWidth_anti_right (A := toL2 𝕜 r a s '' unitBall 𝕜 a t)
     (B' := closedBall 0 1) ?_ k).trans
     (kolmogorovWidth_image_le (toL2 𝕜 r a s) _ _ k))
-  · refine ofReal_le_kolmogorovWidth_of_orthonormal
+  · refine ofReal_le_kolmogorovWidth_of_orthonormal (𝕜 := 𝕜) (E := lp (fun _ : ℕ => 𝕜) 2)
       (u := fun i : Fin (k + 1) => lp.single 2 (i : ℕ) (1 : 𝕜))
       ((lp.orthonormal_single (𝕜 := 𝕜)).comp _ Fin.val_injective) fun y hy hy1 => ?_
     have hy0 : ∀ j, k < j → y j = 0 := fun j hj => by

@@ -20,8 +20,8 @@ of indices has trace norm at most `∑_{i ∉ F} μᵢ`.
 
 ## Main results
 
-* `ProbabilisticTheory.IsTraceClass.exists_hasSum_rankOne`: the canonical expansion.
-* `ProbabilisticTheory.TraceClass.norm_sub_sum_le_of_hasSum`: the tail estimate.
+* `PhyslibAlpha.ProbabilisticTheory.IsTraceClass.exists_hasSum_rankOne`: the canonical expansion.
+* `PhyslibAlpha.ProbabilisticTheory.TraceClass.norm_sub_sum_le_of_hasSum`: the tail estimate.
 
 ## References
 
@@ -34,7 +34,7 @@ of indices has trace norm at most `∑_{i ∉ F} μᵢ`.
 open scoped InnerProductSpace ComplexOrder
 open InnerProductSpace
 
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -135,4 +135,4 @@ theorem IsTraceClass.exists_hasSum_rankOne {T : H →L[ℂ] H} (hT : IsTraceClas
     ((b.hasSum_repr x).mapL S.1).unique (by simpa [hSb] using (b.hasSum_repr x).mapL T)
   rwa [show S = ofOperator T hT from Subtype.ext hST] at hS
 
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory

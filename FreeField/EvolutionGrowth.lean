@@ -163,7 +163,7 @@ lemma l2Seminorm_mul_le {g : EuclideanSpace ℝ (Fin n) → ℝ} {f F : 𝓢ₙ}
   change ‖F.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))‖ ≤
     M * ‖f.toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))‖
   refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-  filter_upwards [F.coeFn_toLp 2 volume, f.coeFn_toLp 2 volume] with p h1 h2
+  filter_upwards [F.coeFn_toLp two_ne_zero volume, f.coeFn_toLp two_ne_zero volume] with p h1 h2
   rw [h1, h2, hF, norm_mul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hg p) (norm_nonneg _)
 
@@ -359,7 +359,7 @@ theorem exists_oneParticleBound_evolution (k : ℕ) (L : ℝ) :
   obtain ⟨g', rfl⟩ := bijective_toOneParticle.surjective f'
   -- the functions of the momentum
   have h1 : toMomentum hħ g' = evolutionCLM 3 c m ħ t (toMomentum hħ g) := by
-    refine SchwartzMap.injective_toLp 2 volume ?_
+    refine SchwartzMap.injective_toLp two_ne_zero volume ?_
     have h2 : schwartzInclusion 3 (fromModes hħ (toOneParticle g')) =
         evolution 3 hc hm ħ t (schwartzInclusion 3 (fromModes hħ (toOneParticle g))) := by
       rw [schwartzInclusion_fromModes, hf', schwartzInclusion_fromModes]

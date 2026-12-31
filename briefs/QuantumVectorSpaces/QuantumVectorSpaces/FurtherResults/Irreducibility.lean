@@ -258,13 +258,14 @@ lemma hermite_zero_apply (x : ℝ) : hermite 0 x = (gaussReal x : ℂ) := by
 lemma l2Core_toSeminorm_le {f g : 𝓢(ℝ, ℂ)} {C : ℝ} (hC : 0 ≤ C) (h : ∀ x, ‖f x‖ ≤ C * ‖g x‖) :
     l2Core.toSeminorm f ≤ C * l2Core.toSeminorm g := by
   rw [l2Core_toSeminorm, l2Core_toSeminorm, ← ENNReal.toReal_ofReal hC, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (g.memLp 2).eLpNorm_ne_top)
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (g.memLp 2
+      two_ne_zero).eLpNorm_ne_top)
     (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (by fun_prop) (Eventually.of_forall h) 2)
 
 lemma eLpNorm_eq_ofReal (f : 𝓢(ℝ, ℂ)) :
     eLpNorm f 2 volume = ENNReal.ofReal (l2Core.toSeminorm f) := by
   rw [l2Core_toSeminorm]
-  exact (ENNReal.ofReal_toReal (f.memLp 2).eLpNorm_ne_top).symm
+  exact (ENNReal.ofReal_toReal (f.memLp 2 two_ne_zero).eLpNorm_ne_top).symm
 
 end Hermite
 

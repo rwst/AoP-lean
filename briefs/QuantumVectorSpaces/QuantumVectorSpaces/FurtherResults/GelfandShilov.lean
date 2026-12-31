@@ -424,6 +424,7 @@ theorem exists_not_mem_gelfandShilov : ∃ f : 𝓢(ℝ, ℂ), f ∉ gelfandShil
   have hg (n : ℕ) : ⟪TauCeti.hermiteFunctionLp ℂ n, g⟫_ℂ = slowSeq n := by
     rw [← TauCeti.coe_hermiteHilbertBasis, ← HilbertBasis.repr_apply_apply,
       LinearIsometryEquiv.apply_symm_apply]
+    rfl
   obtain ⟨f, hf⟩ := (exists_toLp_eq_iff g).2 fun K =>
     ⟨(2 * K).factorial, fun n => by rw [hg]; exact pow_mul_norm_slowSeq_le K n⟩
   refine ⟨f, fun hmem => not_expDecay_slowSeq ?_⟩

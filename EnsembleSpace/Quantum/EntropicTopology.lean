@@ -50,7 +50,7 @@ mixing distance.
 
 @[expose] public noncomputable section
 
-open Convexity Filter ProbabilisticTheory QuantumMechanics Real Topology unitInterval
+open Convexity Filter PhyslibAlpha.ProbabilisticTheory QuantumMechanics Real Topology unitInterval
 open scoped ENNReal InnerProductSpace
 
 namespace EnsembleSpace.Quantum

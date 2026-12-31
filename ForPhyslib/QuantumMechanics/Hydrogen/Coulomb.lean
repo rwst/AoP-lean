@@ -87,7 +87,7 @@ theorem potential_toLp (hd : 3 ≤ Module.finrank ℝ V) (k : ℝ) (f : 𝓢(V, 
       (by fun_prop)
   have h : f.toLp 2 volume ∈ (potential V k).domain := by
     refine hm.ae_eq ?_
-    filter_upwards [coeFn_toLp f 2 volume] with x hx
+    filter_upwards [coeFn_toLp f two_ne_zero volume] with x hx
     rw [hx]
   refine ⟨h, ?_⟩
   rw [norm_sq_eq_integral]
@@ -96,7 +96,7 @@ theorem potential_toLp (hd : 3 ≤ Module.finrank ℝ V) (k : ℝ) (f : 𝓢(V, 
     rw [← integral_const_mul]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_mulOp (fun x : V => -k * ‖x‖⁻¹) ⟨f.toLp 2 volume, h⟩,
-      coeFn_toLp f 2 volume] with x h1 h2
+      coeFn_toLp f two_ne_zero volume] with x h1 h2
     rw [← hsq, ← h2]
     exact congrArg (‖·‖ ^ 2) h1
   rw [e]
@@ -244,7 +244,7 @@ private lemma form_bounds (hd : Module.finrank ℝ V = 3) {c k : ℝ} (hc : 0 < 
     congr 1
     refine integral_congr_ae ?_
     filter_upwards [coeFn_mulOp (fun x : V => -k * ‖x‖⁻¹) ⟨_, (hs n).2⟩,
-      coeFn_toLp (s n) 2 volume] with x a1 a2
+      coeFn_toLp (s n) two_ne_zero volume] with x a1 a2
     have a1' : potential V k ⟨_, (hs n).2⟩ x = ((-k * ‖x‖⁻¹ : ℝ) : ℂ) * (s n) x := by
       rw [← a2]; exact a1
     rw [a1', a2, ← smul_eq_mul, inner_smul_right]

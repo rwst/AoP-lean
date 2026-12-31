@@ -36,7 +36,7 @@ and the note's `mₙ` is the partial mixture of index `n - 1`.
 -/
 
 open Convexity Filter Finset Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace SchwartzEnsembles SchwartzMap
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace SchwartzEnsembles SchwartzMap
 open scoped InnerProductSpace
 
 @[expose] public noncomputable section

@@ -140,7 +140,7 @@ theorem memLp_densityMatrix [Countable κ] (hp : ∀ i, 0 ≤ p i)
   have h2 : eLpNorm (densityMatrix p ψ) 2 ^ 2 < ⊤ := by
     refine lt_of_le_of_lt (le_of_eq ?_) (h1.trans_lt (ENNReal.mul_ne_top hfin hfin).lt_top)
     simpa using h
-  simpa [memLp_iff] using h2
+  simpa [memLp_iff_eLpNorm_of_ne_zero] using h2
 
 /-! ### The density matrix is the integral kernel of `ρ` -/
 
@@ -217,7 +217,7 @@ theorem integral_hermitePi_mul_densityMatrix [Countable κ] (hp : ∀ i, 0 ≤ p
   rw [← integral_densityMatrix hp hfin h]
   have hc : ∀ α : ι → ℕ, hermitePiBasis α =ᵐ[volume] hermitePi α := fun α => by
     rw [← toLp_hermitePi]
-    exact coeFn_toLp (hermitePi α) 2
+    exact coeFn_toLp (hermitePi α) two_ne_zero
   refine integral_congr_ae ?_
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae (hc α),
     Measure.quasiMeasurePreserving_snd.ae (hc β)] with z h1 h2

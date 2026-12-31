@@ -137,7 +137,7 @@ lemma toLp_mem_mulDomain_of_tsupport_subset (φ : 𝓢(ℝ, ℂ)) (hc : HasCompa
       nlinarith [sq_nonneg (V x), mul_le_mul h1 h1 h0 (h0.trans h1)]
     · rw [Set.indicator_of_notMem hx, image_eq_zero_of_notMem_tsupport hx, norm_zero]
       simp
-  exact hmem.ae_eq (by filter_upwards [φ.coeFn_toLp 2 volume] with x hx; rw [hx])
+  exact hmem.ae_eq (by filter_upwards [φ.coeFn_toLp two_ne_zero volume] with x hx; rw [hx])
 
 lemma toLp_mem_domain_schrodingerHamiltonian (φ : 𝓢(ℝ, ℂ)) (hc : HasCompactSupport φ)
     (hs : tsupport φ ⊆ U) : φ.toLp 2 volume ∈ (schrodingerHamiltonian V).domain :=
@@ -165,7 +165,7 @@ theorem dense_domain_schrodingerHamiltonian :
       rw [L2.inner_def] at h0
       rw [← h0]
       refine integral_congr_ae ?_
-      filter_upwards [ψ.coeFn_toLp 2 volume] with x hx
+      filter_upwards [ψ.coeFn_toLp two_ne_zero volume] with x hx
       rw [hx]
       change (φ x : ℂ) * g x = _
       simp only [RCLike.inner_apply]
@@ -296,24 +296,26 @@ theorem exists_lt_norm_schrodingerHamiltonian_of_locallyIntegrableOn (c : ℝ) :
   have hn₀ : 0 < n₀ := by
     refine norm_pos_iff.2 fun h => ?_
     have h' : (F : ℝ → ℂ) =ᵐ[volume] 0 :=
-      (F.coeFn_toLp 2 volume).symm.trans (Lp.eq_zero_iff_ae_eq_zero.1 h)
+      (F.coeFn_toLp two_ne_zero volume).symm.trans (Lp.eq_zero_iff_ae_eq_zero.1 h)
     have h'' := congrFun ((Continuous.ae_eq_iff_eq volume F.continuous continuous_zero).1 h') a
     rw [hF] at h''
     have h1 : β a = 1 := β.one_of_mem_closedBall (Metric.mem_closedBall_self (by positivity))
     simp [f, h1] at h''
   have hΦn (t : ℝ) : ‖(Φ t).toLp 2 volume‖ = n₀ :=
     norm_eq_of_ae_norm_eq (by
-      filter_upwards [(Φ t).coeFn_toLp 2 volume, F.coeFn_toLp 2 volume] with y h1 h2
+      filter_upwards [(Φ t).coeFn_toLp two_ne_zero volume,
+          F.coeFn_toLp two_ne_zero volume] with y h1 h2
       rw [h1, h2, hΦ, hnorm_g, hF])
   have hVn (t : ℝ) : ‖L2.mulOp V ⟨(Φ t).toLp 2 volume, (hdom t).2⟩‖ = B :=
     norm_eq_of_ae_norm_eq (by
       filter_upwards [L2.coeFn_mulOp V ⟨_, (hdom t).2⟩, L2.coeFn_mulOp V ⟨_, hFV⟩,
-        (Φ t).coeFn_toLp 2 volume, F.coeFn_toLp 2 volume] with y h1 h2 h3 h4
+        (Φ t).coeFn_toLp two_ne_zero volume, F.coeFn_toLp two_ne_zero volume] with y h1 h2 h3 h4
       rw [h1, h2, h3, h4, norm_mul, norm_mul, hΦ, hnorm_g, hF])
   have hH (t : ℝ) : ‖freeHamiltonian ⟨(Φ t).toLp 2 volume, (hdom t).1⟩‖ =
       1 / 2 * ‖(∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).toLp 2 volume‖ := by
     rw [freeHamiltonian_toLp, show ((-(1 / 2) : ℂ) • ∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).toLp 2 volume
-      = (-(1 / 2) : ℂ) • (∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).toLp 2 volume from rfl, norm_smul]
+      = (-(1 / 2) : ℂ) • (∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).toLp 2 volume
+      from SchwartzMap.toLp_smul _ _, norm_smul]
     norm_num
   -- `t² ‖f‖ ≤ ‖(e^{itx} f)''‖ + 2 |t| ‖f'‖ + ‖f''‖`
   have hlow (t : ℝ) : t ^ 2 * n₀ ≤
@@ -321,10 +323,11 @@ theorem exists_lt_norm_schrodingerHamiltonian_of_locallyIntegrableOn (c : ℝ) :
     have h := norm_le_add_add_of_ae_le (u := ((t : ℂ) ^ 2) • F.toLp 2 volume)
       (v₁ := (∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).toLp 2 volume)
       (v₂ := ((2 * t : ℝ) : ℂ) • F₁.toLp 2 volume) (v₃ := F₂.toLp 2 volume) (by
-        filter_upwards [Lp.coeFn_smul ((t : ℂ) ^ 2) (F.toLp 2 volume), F.coeFn_toLp 2 volume,
-          (∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).coeFn_toLp 2 volume,
-          Lp.coeFn_smul (((2 * t : ℝ) : ℂ)) (F₁.toLp 2 volume), F₁.coeFn_toLp 2 volume,
-          F₂.coeFn_toLp 2 volume] with y h1 h2 h3 h4 h5 h6
+        filter_upwards [Lp.coeFn_smul ((t : ℂ) ^ 2) (F.toLp 2 volume),
+            F.coeFn_toLp two_ne_zero volume,
+          (∂_{(1 : ℝ)} (∂_{(1 : ℝ)} (Φ t))).coeFn_toLp two_ne_zero volume,
+          Lp.coeFn_smul (((2 * t : ℝ) : ℂ)) (F₁.toLp 2 volume), F₁.coeFn_toLp two_ne_zero volume,
+          F₂.coeFn_toLp two_ne_zero volume] with y h1 h2 h3 h4 h5 h6
         rw [h1, Pi.smul_apply, h2, h3, h4, Pi.smul_apply, h5, h6, hD, deriv_deriv_exp_mul hfs,
           hF, hF₁, hF₂, smul_eq_mul, smul_eq_mul, norm_mul (cexp _),
           Complex.norm_exp_ofReal_mul_I, one_mul]

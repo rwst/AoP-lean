@@ -7,6 +7,7 @@ module
 
 public import ForPhyslib.QuantumMechanics.Hydrogen.Coulomb
 public import Physlib.QuantumMechanics.Hydrogen.Basic
+public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 
 /-!
 # The hydrogen Hamiltonian of Physlib is essentially self-adjoint for `d ≥ 3`

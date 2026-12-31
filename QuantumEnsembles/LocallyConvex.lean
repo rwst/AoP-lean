@@ -39,7 +39,7 @@ is in `K`, and its entropy is at least `t S(τ)`.
 -/
 
 open Convexity Filter Set Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 
 @[expose] public noncomputable section
 

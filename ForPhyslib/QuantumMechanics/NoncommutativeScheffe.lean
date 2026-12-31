@@ -61,7 +61,8 @@ The gentle measurement bound follows from the pure-state bound
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder
-open Filter Topology InnerProductSpace ProbabilisticTheory ProbabilisticTheory.TraceClass
+open Filter Topology InnerProductSpace PhyslibAlpha.ProbabilisticTheory
+  PhyslibAlpha.ProbabilisticTheory.TraceClass
   QuantumMechanics.Wigner
 
 namespace QuantumMechanics

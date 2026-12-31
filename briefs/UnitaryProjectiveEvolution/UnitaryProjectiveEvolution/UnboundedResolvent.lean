@@ -49,8 +49,9 @@ public import UnitaryProjectiveEvolution.InfiniteDimensional
 
 namespace UnitaryProjectiveEvolution.InfiniteDimensional
 
-open Filter Set QuantumMechanics QuantumMechanics.Wigner ProbabilisticTheory.QuantumMechanics
-  ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open Filter Set QuantumMechanics QuantumMechanics.Wigner
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 open scoped Topology InnerProductSpace ComplexOrder ENNReal CStarAlgebra
 
 universe u

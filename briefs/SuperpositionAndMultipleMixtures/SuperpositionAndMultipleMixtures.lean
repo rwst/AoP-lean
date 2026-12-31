@@ -39,7 +39,7 @@ positive: the linear independence of `ψ₁` and `ψ₂` follows from `ρ_ϕ ∉
 public import ForMathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import ForPhyslib.QuantumMechanics.Wigner.Density
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import Mathlib.MeasureTheory.Measure.Dirac.Def
+public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 open scoped InnerProductSpace ComplexOrder
 open InnerProductSpace QuantumMechanics.Wigner Submodule

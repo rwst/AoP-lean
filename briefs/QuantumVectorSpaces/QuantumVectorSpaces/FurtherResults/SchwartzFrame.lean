@@ -67,13 +67,14 @@ lemma gaussSchwartz_apply (x : ℝ) : gaussSchwartz x = gaussFun x := by
   ring_nf
 
 /-- The Gaussian packet `ψ` of the Hilbert brief is a Schwartz function. -/
-theorem toLp_gaussSchwartz : gaussSchwartz.toLp 2 volume = gaussState :=
-  MemLp.toLp_congr _ _ (ae_of_all _ gaussSchwartz_apply)
+theorem toLp_gaussSchwartz : gaussSchwartz.toLp 2 volume = gaussState := by
+  rw [toLp_of_ne_zero _ two_ne_zero]
+  exact MemLp.toLp_congr _ _ (ae_of_all _ gaussSchwartz_apply)
 
 /-- Every Schwartz function lies in the domain of the position operator on `L²(ℝ)`. -/
 theorem toLp_mem_positionDomain (f : 𝓢(ℝ, ℂ)) : f.toLp 2 volume ∈ positionDomain := by
-  refine (memLp (posOp f) 2).ae_eq ?_
-  filter_upwards [coeFn_toLp f 2 volume] with x hx
+  refine (memLp (posOp f) 2 two_ne_zero).ae_eq ?_
+  filter_upwards [coeFn_toLp f two_ne_zero volume] with x hx
   rw [posOp_apply, hx]
 
 /-- The change of frame takes `ψ` out of `𝓢(ℝ)`: `Uψ = ϕ` is not a Schwartz function. -/

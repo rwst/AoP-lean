@@ -204,7 +204,8 @@ operators of `ℂ` are both a single point. And as sets `P(ℓ²)` and `P(ℂ²)
 
 @[expose] public noncomputable section
 
-open MeasureTheory ProbabilityTheory ProbabilisticTheory QuantumMechanics QuantumMechanics.Wigner
+open MeasureTheory ProbabilityTheory PhyslibAlpha.ProbabilisticTheory QuantumMechanics
+  QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis re_inner_apply_nonneg)
 open Function
 open scoped InnerProductSpace NNReal ENNReal LinearAlgebra.Projectivization

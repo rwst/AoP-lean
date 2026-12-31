@@ -47,7 +47,8 @@ to at most one (`discreteRV`). `R C̄` is closed because `R ≥ 1` (`LinearPMap.
 * `IsStateSpace.statisticalQuantity_iff_mean`: **Theorem 7**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal NNReal ComplexOrder

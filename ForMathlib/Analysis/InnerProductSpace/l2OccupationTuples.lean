@@ -67,7 +67,7 @@ theorem occOf_eq_iff {J J' : Fin N → ι} :
   · intro h
     have h1 : ∀ (J : Fin N → ι) (j : ι), occOf J j = Fintype.card {i // J i = j} := fun J j => by
       rw [occOf, Finsupp.finsetSum_apply, Fintype.card_subtype, Finset.card_filter]
-      exact Finset.sum_congr rfl fun i _ => by rw [single_apply]
+      exact Finset.sum_congr rfl fun i _ => by rw [single_apply]; exact if_congr eq_comm rfl rfl
     have h2 : ∀ j, Nonempty ({i // J i = j} ≃ {i // J' i = j}) := fun j =>
       Fintype.card_eq.1 (by rw [← h1, ← h1, h])
     let e := fun j => (h2 j).some

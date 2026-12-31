@@ -74,7 +74,7 @@ lemma coord_of [DecidableEq A] (a b : A) : hA.coord a (j (b : X)) = if b = a the
   have h := hA.exists_isAffineBasis.choose_spec
   rw [coord, ← h.2.toBasis_apply ⟨b, h.1 b.2⟩, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply]
-  simp [Subtype.ext_iff]
+  simp [Subtype.ext_iff, eq_comm]
 
 variable [Fintype A]
 

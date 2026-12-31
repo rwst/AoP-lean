@@ -72,7 +72,7 @@ strongly continuous family of contractions `U s` with `Pᵢ U s = e^{isxᵢ} P�
 
 open scoped InnerProductSpace ENNReal ComplexOrder NNReal
 open Filter Topology Set ContinuousLinearMap MeasureTheory ProbabilityTheory
-  ProbabilisticTheory ProbabilisticTheory.TraceClass Complex
+  PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass Complex
 
 namespace QuantumMechanics
 
@@ -357,7 +357,8 @@ end IsPhaseGroup
 
 section Spectral
 
-open ProbabilisticTheory.QuantumMechanics ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 variable (μS : WOTSpectralMeasure ℝ E)
 
@@ -517,7 +518,8 @@ theorem mul_eq_of_hasDerivAt_of {X : E →L[ℂ] E} {P : ι → E →L[ℂ] E} {
 
 section Window
 
-open ProbabilisticTheory.QuantumMechanics ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 /-- The identity cut off to `[-m, m]`. -/
 def cutoffId (m : ℝ) : ℝ → ℝ := (Icc (-m) m).indicator id
@@ -641,7 +643,7 @@ end Window
 
 section Extension
 
-open ProbabilisticTheory.QuantumMechanics
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
 
 variable {μS : WOTSpectralMeasure ℝ E}
 
@@ -736,7 +738,7 @@ lemma tendsto_traceENorm_spectralCutoffProj_conj {ρ : E →L[ℂ] E} (hρ : IsD
     Tendsto (fun n : ℕ => traceENorm (spectralCutoffProj μS n * ρ * spectralCutoffProj μS n - ρ))
       atTop (𝓝 0) := by
   have h := tendsto_traceENorm_conj (U := fun n : ℕ => spectralCutoffProj μS n) (U₀ := 1)
-    (fun n => IsStarProjection.norm_le _ (isStarProjection_spectralCutoffProj μS n)) norm_id_le
+    (fun n => (isStarProjection_spectralCutoffProj μS n).norm_le) norm_id_le
     (fun v => (tendsto_spectralCutoffProj_apply μS v).comp tendsto_natCast_atTop_atTop) hρ
   simpa only [(isStarProjection_spectralCutoffProj μS _).isSelfAdjoint.star_eq, star_one,
     one_mul, mul_one] using h

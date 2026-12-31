@@ -79,8 +79,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 lemma integral_norm_mul_norm_le (ψ φ : 𝓢(E, ℂ)) :
     ∫ x, ‖ψ x‖ * ‖φ x‖ ∂μ ≤ ‖ψ.toLp 2 μ‖ * ‖φ.toLp 2 μ‖ := by
   have h := integral_mul_norm_le_Lp_mul_Lq (μ := μ) (f := ψ) (g := φ) Real.HolderConjugate.two_two
-    (by rw [ENNReal.ofReal_ofNat]; exact ψ.memLp 2 μ)
-    (by rw [ENNReal.ofReal_ofNat]; exact φ.memLp 2 μ)
+    (by rw [ENNReal.ofReal_ofNat]; exact ψ.memLp 2 two_ne_zero μ)
+    (by rw [ENNReal.ofReal_ofNat]; exact φ.memLp 2 two_ne_zero μ)
   have e : ∀ f : 𝓢(E, ℂ), (∫ x, ‖f x‖ ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)) = ‖f.toLp 2 μ‖ := fun f => by
     simp_rw [Real.rpow_two]
     rw [← norm_toLp_sq, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg _)]

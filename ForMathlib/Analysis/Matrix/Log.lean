@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Matrix.FunctionalCalculus
 import ForMathlib.Analysis.Matrix.PositivePart
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 import TauCeti.Analysis.Complex.Basic
+import TauCeti.Analysis.Matrix.Exponential.Log
 import TauCeti.Analysis.Matrix.Spectrum
 
 /-!
@@ -28,7 +29,6 @@ Over `𝕜 = ℝ` or `ℂ`, for positive definite `A` and `B`:
 * `Real.two_mul_sub_sq_le_mul_log_sub_log`: logarithmic mean and arithmetic mean;
 * `Matrix.PosSemidef.re_trace_mul_nonneg`: `0 ≤ Tr (A B)` for `0 ≤ A, B`;
 * `Matrix.PosDef.re_trace_mul_cfc_log_le`: `Tr (C log A) ≤ Tr (C log B)` for `A ≤ B` and `0 ≤ C`;
-* `Matrix.PosDef.cfc_log_smul`: `log (c A) = log c + log A`;
 * `Matrix.PosDef.re_trace_mul_cfc_log_le_add`: the monotonicity for `B ≤ c A`;
 * `Matrix.PosDef.two_mul_re_trace_mul_sub_le`:
   `2 Tr (H (A - B)) ≤ Tr ((A - B) (log A - log B)) + Tr (H² (A + B)) / 2`.
@@ -118,18 +118,6 @@ theorem PosDef.re_trace_mul_cfc_log_le {A B C : Matrix n n 𝕜} (hA : A.PosDef)
   rw [CFC.log, CFC.log, ← complexify_cfc _ hA.1, ← complexify_cfc _ hB.1, ← map_sub, ← map_mul,
     re_trace_complexify, mul_sub, trace_sub, map_sub] at h'
   linarith
-
-/-- `log (c A) = log c + log A` for `c > 0` and positive definite `A`. -/
-theorem PosDef.cfc_log_smul {A : Matrix n n 𝕜} (hA : A.PosDef) {c : ℝ} (hc : 0 < c) :
-    cfc Real.log (c • A) = Real.log c • 1 + cfc Real.log A := by
-  have hA' := hA.1.isSelfAdjoint
-  rw [← cfc_comp_smul c Real.log A ((A.finite_real_spectrum.image _).continuousOn _) hA',
-    ← cfc_const_one ℝ A hA', ← cfc_smul (Real.log c) (fun _ ↦ (1 : ℝ)) A continuousOn_const,
-    ← cfc_add (a := A) _ _ continuousOn_const (A.finite_real_spectrum.continuousOn _)]
-  refine cfc_congr fun x hx ↦ ?_
-  rw [hA.1.spectrum_real_eq_range_eigenvalues] at hx
-  obtain ⟨i, rfl⟩ := hx
-  simp [Real.log_mul hc.ne' (hA.eigenvalues_pos i).ne']
 
 /-- If `B ≤ c A` for positive definite `A` and `B`, then `Tr (C log B) ≤ Tr (C log A) + log c Tr C`
 for `0 ≤ C`. -/

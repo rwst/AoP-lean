@@ -80,10 +80,10 @@ theorem isComponent_single_iff [DecidableEq α] {a : StdSimplex ℝ α} {i : α}
     refine StdSimplex.ext (Finsupp.ext fun j ↦ ?_)
     rw [StdSimplex.weights_single, Finsupp.single_apply]
     split_ifs with hj
-    · rw [← hj, h₁]
+    · rw [hj, h₁]
     · refine le_antisymm ?_ (a.weights_nonneg j)
       have := Finset.sum_le_univ_sum_of_nonneg (s := {i, j}) a.weights_nonneg
-      rw [Finset.sum_pair hj, h₁, a.total_of_fintype] at this
+      rw [Finset.sum_pair (Ne.symm hj), h₁, a.total_of_fintype] at this
       linarith
   · obtain ⟨c, -, hc⟩ := exists_eq_mix_single a h₁
     exact ⟨_, h, c, hc⟩

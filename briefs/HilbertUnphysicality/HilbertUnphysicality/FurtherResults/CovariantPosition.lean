@@ -152,8 +152,9 @@ theorem freeEvolution_toLp (f : 𝓢(ℝ, ℂ)) (t : ℝ) :
       (smulLeftCLM ℂ (fun ξ : ℝ => lp.phase (2 * Real.pi ^ 2 * ξ ^ 2) t) (𝓕 f)).toLp 2 := by
     refine Lp.ext ?_
     filter_upwards [L2.coeFn_mulEvolution measurable_kinetic t ((𝓕 f).toLp 2),
-      (𝓕 f).coeFn_toLp 2 volume,
-      (smulLeftCLM ℂ (fun ξ : ℝ => lp.phase (2 * Real.pi ^ 2 * ξ ^ 2) t) (𝓕 f)).coeFn_toLp 2
+      (𝓕 f).coeFn_toLp two_ne_zero volume,
+      (smulLeftCLM ℂ (fun ξ : ℝ => lp.phase (2 * Real.pi ^ 2 * ξ ^ 2) t) (𝓕 f)).coeFn_toLp
+          two_ne_zero
         volume] with ξ e1 e2 e3
     rw [e1, e2, e3, smulLeftCLM_apply_apply (hasTemperateGrowth_kineticPhase t), smul_eq_mul]
   rw [freeEvolution_apply, h1, h2, fourierMultiplierCLM_apply]
@@ -182,7 +183,7 @@ lemma exists_toLp_ne_zero : ∃ f : 𝓢(ℝ, ℂ), f.toLp 2 ≠ 0 := by
     Complex.ofRealCLM.contDiff.comp b.contDiff
   refine ⟨hs.toSchwartzMap hd, fun h0 => ?_⟩
   have hae : ((hs.toSchwartzMap hd : 𝓢(ℝ, ℂ)) : ℝ → ℂ) =ᵐ[volume] 0 := by
-    filter_upwards [(hs.toSchwartzMap hd).coeFn_toLp 2 volume,
+    filter_upwards [(hs.toSchwartzMap hd).coeFn_toLp two_ne_zero volume,
       Lp.coeFn_zero ℂ 2 (volume : Measure ℝ)] with x h1 h2
     rw [← h1, h0, h2]
   have hf0 := congrFun ((Continuous.ae_eq_iff_eq volume (hs.toSchwartzMap hd).continuous

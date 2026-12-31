@@ -283,7 +283,7 @@ theorem exists_intertwiner (h : IsStateSpace j X) (hħ : ħ ≠ 0) :
     ∃ L : V →ₗ[ℂ] 𝓢ₙ, (∀ v, schwartzInclusion n (L v) = j v) ∧
       (∀ a v, L (X a v) = obsN n ħ a (L v)) ∧ Function.Surjective L := by
   have hinj : Function.Injective (schwartzInclusion n) :=
-    injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume
+    injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume
   choose L₀ hL₀ using fun v => (contDiff_schrodinger_iff (ι := Fin n) (j v)).1 (hU.contDiff v)
   have hL₀' : ∀ v, schwartzInclusion n (L₀ v) = j v := hL₀
   let L : V →ₗ[ℂ] 𝓢ₙ :=

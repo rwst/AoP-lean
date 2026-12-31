@@ -45,7 +45,7 @@ vectors `wₖ = ∑ᵢ (uₖ)ᵢ vᵢ`, where `uₖ` are the eigenvectors of `M`
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder ComplexConjugate
-open InnerProductSpace ProbabilisticTheory Real QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory Real QuantumMechanics.Wigner
 
 namespace QuantumMechanics
 

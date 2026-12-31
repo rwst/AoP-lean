@@ -205,6 +205,7 @@ public import ForMathlib.MeasureTheory.Function.LpSpace.ChangeOfVariables
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.HilbertBasis
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Oscillator
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz.Basic
+public import ForMathlib.Analysis.Distribution.SchwartzSpace.ToLp
 public import ForMathlib.Analysis.InnerProductSpace.Subspace
 public import ForPhyslib.QuantumMechanics.Stone
 public import ForPhyslib.QuantumMechanics.UnitaryEquivalence
@@ -1282,8 +1283,8 @@ theorem commutatorXP_apply (ψ : commutatorXP.domain) : commutatorXP ψ = Comple
 /-! The relation on Schwartz functions, a dense subspace of `D([X, P])`. -/
 
 lemma toLp_mem_positionDomain (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ positionDomain := by
-  refine ((SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).memLp 2 volume).ae_eq ?_
-  filter_upwards [φ.coeFn_toLp 2 volume] with x hx
+  refine ((SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).memLp 2 two_ne_zero volume).ae_eq ?_
+  filter_upwards [φ.coeFn_toLp two_ne_zero volume] with x hx
   rw [SchwartzMap.smulLeftCLM_apply_apply hasTemperateGrowth_ofReal, hx, smul_eq_mul]
 
 lemma positionOp_toLp (φ : 𝓢(ℝ, ℂ)) :
@@ -1291,8 +1292,9 @@ lemma positionOp_toLp (φ : 𝓢(ℝ, ℂ)) :
       (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).toLp 2 volume := by
   refine Lp.ext ?_
   filter_upwards [coeFn_positionOp ⟨φ.toLp 2 volume, toLp_mem_positionDomain φ⟩,
-    φ.coeFn_toLp 2 volume,
-    (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).coeFn_toLp 2 volume] with x h1 h2 h3
+    φ.coeFn_toLp two_ne_zero volume,
+    (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) φ).coeFn_toLp two_ne_zero volume] with x h1
+        h2 h3
   rw [h1, h3, h2, SchwartzMap.smulLeftCLM_apply_apply hasTemperateGrowth_ofReal, smul_eq_mul]
 
 lemma toLp_mem_domain_momentumOp (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ momentumOp.domain := by
@@ -1388,8 +1390,9 @@ its maximal domain. -/
 lemma toLp_mem_mulDomain {a : ℝ → ℝ} (ha : (fun x => (a x : ℂ)).HasTemperateGrowth)
     (φ : 𝓢(ℝ, ℂ)) : φ.toLp 2 volume ∈ L2.mulDomain a := by
   rw [L2.mem_mulDomain]
-  refine ((SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (a x : ℂ)) φ).memLp 2 volume).ae_eq ?_
-  filter_upwards [φ.coeFn_toLp 2 volume] with x hx
+  refine ((SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (a x : ℂ)) φ).memLp 2 two_ne_zero volume).ae_eq
+      ?_
+  filter_upwards [φ.coeFn_toLp two_ne_zero volume] with x hx
   rw [SchwartzMap.smulLeftCLM_apply_apply ha, hx, smul_eq_mul]
 
 lemma mulOp_toLp {a : ℝ → ℝ} (ha : (fun x => (a x : ℂ)).HasTemperateGrowth) (φ : 𝓢(ℝ, ℂ)) :
@@ -1397,8 +1400,9 @@ lemma mulOp_toLp {a : ℝ → ℝ} (ha : (fun x => (a x : ℂ)).HasTemperateGrow
       (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (a x : ℂ)) φ).toLp 2 volume := by
   refine Lp.ext ?_
   filter_upwards [L2.coeFn_mulOp a ⟨φ.toLp 2 volume, toLp_mem_mulDomain ha φ⟩,
-    φ.coeFn_toLp 2 volume,
-    (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (a x : ℂ)) φ).coeFn_toLp 2 volume] with x h1 h2 h3
+    φ.coeFn_toLp two_ne_zero volume,
+    (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (a x : ℂ)) φ).coeFn_toLp two_ne_zero volume] with x h1
+        h2 h3
   rw [h1, h3, h2, SchwartzMap.smulLeftCLM_apply_apply ha, smul_eq_mul]
 
 lemma toLp_mem_domain_freeHamiltonian (φ : 𝓢(ℝ, ℂ)) :
@@ -1457,7 +1461,7 @@ lemma hermiteSchwartz_apply (n : ℕ) (x : ℝ) : hermiteSchwartz n x = hermiteF
 lemma toLp_hermiteSchwartz (n : ℕ) :
     (hermiteSchwartz n).toLp 2 volume = hermiteFunctionLp ℂ n := by
   refine Lp.ext ?_
-  filter_upwards [(hermiteSchwartz n).coeFn_toLp 2 volume,
+  filter_upwards [(hermiteSchwartz n).coeFn_toLp two_ne_zero volume,
     coeFn_hermiteFunctionLp (𝕜 := ℂ) n] with x h1 h2
   rw [h1, h2, hermiteSchwartz_apply, Complex.coe_algebraMap]
 
@@ -1542,8 +1546,7 @@ theorem oscillatorPotential_hermiteFunctionLp (n : ℕ) :
       ⟨_, toLp_mem_domain_oscillatorPotential (hermiteSchwartz n)⟩ :=
     Subtype.ext (toLp_hermiteSchwartz n).symm
   rw [e, oscillatorPotential_toLp, smulLeftCLM_potential_hermiteSchwartz]
-  simp only [← toLp_hermiteSchwartz]
-  rfl
+  simp only [← toLp_hermiteSchwartz, SchwartzMap.toLp_add, SchwartzMap.toLp_smul]
 
 lemma hermiteFunctionLp_mem_domain_freeHamiltonian (n : ℕ) :
     hermiteFunctionLp ℂ n ∈ freeHamiltonian.domain :=
@@ -1562,8 +1565,8 @@ theorem freeHamiltonian_hermiteFunctionLp (n : ℕ) :
       ⟨_, toLp_mem_domain_oscillatorPotential (hermiteSchwartz n)⟩ :=
     Subtype.ext (toLp_hermiteSchwartz n).symm
   rw [e, e', freeHamiltonian_toLp, oscillatorPotential_toLp,
-    eq_sub_of_add_eq (oscillator_hermiteSchwartz n), ← toLp_hermiteSchwartz]
-  rfl
+    eq_sub_of_add_eq (oscillator_hermiteSchwartz n), ← toLp_hermiteSchwartz,
+    SchwartzMap.toLp_sub, SchwartzMap.toLp_smul]
 
 
 /-! `D(H) ⊆ D(H₀) ∩ D(V)`. For `x ∈ D(H)` with Hermite coefficients `cₙ`, the series `∑ cₙ V ψₙ`
@@ -1705,8 +1708,7 @@ theorem oscillatorHamiltonian_toLp (φ : 𝓢(ℝ, ℂ)) :
     toLp_mem_domain_oscillatorPotential φ⟩) rfl, LinearPMap.add_apply]
   change freeHamiltonian ⟨_, toLp_mem_domain_freeHamiltonian φ⟩ +
     oscillatorPotential ⟨_, toLp_mem_domain_oscillatorPotential φ⟩ = _
-  rw [freeHamiltonian_toLp, oscillatorPotential_toLp]
-  rfl
+  rw [freeHamiltonian_toLp, oscillatorPotential_toLp, SchwartzMap.toLp_add]
 
 end OscillatorSum
 

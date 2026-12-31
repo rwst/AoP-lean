@@ -35,7 +35,8 @@ the self-adjoint operator of the form `‖P ψ‖² / 2m + g |ψ(x₀)|²` (`for
 * `QuantumEnsembles.lintegral_sq_pointRV`: the mean square of `H_g` is infinite.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open SchwartzMap SchwartzEnsembles
 open scoped InnerProductSpace ENNReal ComplexConjugate SchwartzMap
 

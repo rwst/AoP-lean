@@ -9,6 +9,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.Moser
 public import TauCeti.Geometry.Symplectic.Manifold.Surface
 import TauCeti.Geometry.Manifold.DifferentialForm.HomotopyOperator
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Parametric
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Symplectomorphisms isotopic to the identity

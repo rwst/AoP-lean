@@ -102,7 +102,7 @@ theorem coef_fourierOp (n : ℕ) (f : 𝓢(ℝ, ℂ)) : coef n (fourierOp f) = (
     map_pow, conj_I]
 
 lemma coef_injective {f g : 𝓢(ℝ, ℂ)} (h : ∀ n, coef n f = coef n g) : f = g := by
-  refine injective_toLp (μ := volume) 2 ?_
+  refine injective_toLp (μ := volume) two_ne_zero ?_
   show f.toLp 2 = g.toLp 2
   refine (TauCeti.hermiteHilbertBasis ℂ).repr.injective (lp.ext (funext fun n => ?_))
   rw [← coef_eq_repr, ← coef_eq_repr, h n]

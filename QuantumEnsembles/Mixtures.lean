@@ -53,7 +53,7 @@ entropies converge by Theorem 19 of `ES4`.
 -/
 
 open Convexity Filter Finset Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace TraceClass
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace TraceClass
 
 @[expose] public noncomputable section
 

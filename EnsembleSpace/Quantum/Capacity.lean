@@ -121,7 +121,7 @@ lemma stateCount_le_rank {K : Submodule ℂ E} {ρ : DensityOperator E} (h : ρ 
   rw [h₁]
   refine (stateCount_le_stateCapacity (subset_convexHull_self h₂)).trans ?_
   rw [DiscreteClassical.stateCapacity_supportedOn, ENat.toENNReal_le]
-  simpa using OrderHom.mono (β := ℕ∞) Cardinal.toENat hli.cardinal_lift_le_rank
+  simpa using OrderHomClass.mono Cardinal.toENat hli.cardinal_lift_le_rank
 
 /-- **The state capacity of a subspace is its dimension.** -/
 theorem stateCapacity_supportedIn (K : Submodule ℂ E) :

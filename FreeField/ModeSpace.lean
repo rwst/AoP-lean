@@ -190,7 +190,7 @@ lemma partCount_add_single_le [DecidableEq ι] (J : Finset ι) (n : ι →₀ �
     partCount J (n + single j 1) ≤ partCount J n + 1 := by
   simp only [partCount, Finsupp.add_apply, Nat.cast_add, Finset.sum_add_distrib]
   refine add_le_add_right ?_ _
-  simp only [Finsupp.single_apply, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_ite_eq]
+  simp only [Finsupp.single_apply, Nat.cast_ite, Nat.cast_one, Nat.cast_zero, Finset.sum_ite_eq']
   split_ifs <;> norm_num
 
 lemma powerSum_partCount_mono {J K : Finset ι} (h : J ⊆ K) {k l : ℕ} (hkl : k ≤ l)

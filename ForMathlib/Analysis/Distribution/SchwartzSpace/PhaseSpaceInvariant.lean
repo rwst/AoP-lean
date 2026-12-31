@@ -162,8 +162,10 @@ theorem eq_bot_or_eq_top_of_forall_schrodinger_mem (hW : IsClosed (W : Set 𝓢(
   refine or_iff_not_imp_left.2 fun h0 => eq_top_of_forall_phase_mem hW (fun v hv a b => ?_) h0
   obtain ⟨w, hw, hwv⟩ := hU v hv (a, b, 0)
   refine ⟨w, hw, fun x => ?_⟩
-  have h1 : (w : Eι → ℂ) =ᵐ[volume] Heisenberg.orbitFun v (a, b, 0) :=
-    (w.coeFn_toLp 2).symm.trans (hwv ▸ Heisenberg.coeFn_schrodinger_toLp v (a, b, 0))
+  have h1 : (w : Eι → ℂ) =ᵐ[volume] Heisenberg.orbitFun v (a, b, 0) := by
+    refine (w.coeFn_toLp two_ne_zero).symm.trans ?_
+    rw [hwv]
+    exact Heisenberg.coeFn_schrodinger_toLp v (a, b, 0)
   have h2 : Continuous (Heisenberg.orbitFun v (a, b, 0)) :=
     (Heisenberg.continuous_phase _).mul (v.continuous.comp (continuous_id.add continuous_const))
   rw [congrFun ((w.continuous.ae_eq_iff_eq volume h2).1 h1) x, Heisenberg.orbitFun,

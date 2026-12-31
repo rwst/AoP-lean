@@ -292,7 +292,8 @@ theorem poincare_schwartz (hμ : μ ≠ 0) (g : (Fin 1 ⊕ Fin d → ℝ) × ort
   rw [lorentz_schwartz]
   refine Lp.ext ?_
   filter_upwards [coeFn_translation hμ (ħ := ħ) g.1 ((lorentzCLE hμ g.2 f).toLp 2),
-    (poincareCLM hμ ħ g f).coeFn_toLp 2 volume, (lorentzCLE hμ g.2 f).coeFn_toLp 2 volume]
+    (poincareCLM hμ ħ g f).coeFn_toLp two_ne_zero volume,
+        (lorentzCLE hμ g.2 f).coeFn_toLp two_ne_zero volume]
     with p h1 h2 h3
   exact h1.trans ((congrArg _ h3).trans ((phaseCLM_apply (hasTemperateGrowth_translationPhase hμ)
     g.1 (lorentzCLE hμ g.2 f) p).symm.trans h2.symm))

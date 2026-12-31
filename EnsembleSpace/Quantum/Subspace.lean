@@ -41,7 +41,7 @@ its unit vectors.
 
 open Convexity Order QuantumMechanics QuantumMechanics.Wigner Set TopologicalSpace unitInterval
 open ContinuousLinearMap (posTrace_eq_zero_iff)
-open ProbabilisticTheory (trace_add)
+open PhyslibAlpha.ProbabilisticTheory (trace_add)
 open scoped ComplexOrder ENNReal InnerProductSpace
 
 namespace EnsembleSpace.Quantum

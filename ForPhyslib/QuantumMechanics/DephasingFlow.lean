@@ -59,7 +59,7 @@ and the truncation error is uniform in `t`.
 
 open scoped InnerProductSpace ENNReal ComplexOrder NNReal Nat
 open Filter Topology Set ContinuousLinearMap MeasureTheory ProbabilityTheory
-  ProbabilisticTheory ProbabilisticTheory.TraceClass Complex
+  PhyslibAlpha.ProbabilisticTheory PhyslibAlpha.ProbabilisticTheory.TraceClass Complex
 
 namespace QuantumMechanics
 

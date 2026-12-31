@@ -169,8 +169,8 @@ open Complex
 def toLp : (ℕ →₀ ℂ) →ₗ[ℂ] lp (fun _ : ℕ => ℂ) 2 where
   toFun v := ⟨⇑v, (memℓp_zero (v.support.finite_toSet.subset fun _ hi =>
     Finsupp.mem_support_iff.2 hi)).of_exponent_ge zero_le⟩
-  map_add' v w := Subtype.ext (Finsupp.coe_add v w)
-  map_smul' r v := Subtype.ext (Finsupp.coe_smul r v)
+  map_add' v w := lp.ext (Finsupp.coe_add v w)
+  map_smul' r v := lp.ext (Finsupp.coe_smul r v)
 
 @[simp]
 lemma toLp_apply (v : ℕ →₀ ℂ) (n : ℕ) : toLp v n = v n := rfl

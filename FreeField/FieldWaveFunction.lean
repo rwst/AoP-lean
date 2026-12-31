@@ -49,7 +49,7 @@ itself.
 -/
 
 open Filter Topology MeasureTheory ProbabilityTheory QuantumMechanics QuantumVectorSpaces Finsupp
-open ProbabilisticTheory.QuantumMechanics
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
 open scoped InnerProductSpace ENNReal NNReal lp ComplexConjugate
 
 @[expose] public noncomputable section
@@ -209,7 +209,7 @@ lemma measurable_hermiteFun (n : ι →₀ ℕ) : Measurable (hermiteFun ħ n) :
 
 lemma memLp_hermiteFun (hħ : 0 < ħ) (n : ι →₀ ℕ) :
     MemLp (hermiteFun ħ n) 2 (vacuumMeasure ι ħ) := by
-  rw [MemLp]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
     (measurable_hermiteFun n).aestronglyMeasurable]
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_ofNat]

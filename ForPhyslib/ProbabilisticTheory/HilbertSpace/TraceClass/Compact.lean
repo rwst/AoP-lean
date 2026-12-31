@@ -18,8 +18,8 @@ compact too.
 
 ## Main results
 
-* `ProbabilisticTheory.HilbertSchmidt.IsHilbertSchmidt.isCompactOperator`
-* `ProbabilisticTheory.IsTraceClass.isCompactOperator`
+* `PhyslibAlpha.ProbabilisticTheory.HilbertSchmidt.IsHilbertSchmidt.isCompactOperator`
+* `PhyslibAlpha.ProbabilisticTheory.IsTraceClass.isCompactOperator`
 
 ## References
 
@@ -31,7 +31,7 @@ compact too.
 open scoped InnerProductSpace Topology
 open Filter
 
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -116,4 +116,4 @@ theorem IsTraceClass.isCompactOperator {T : H →L[ℂ] H} (hT : IsTraceClass T)
   rw [hT']
   exact hS.clm_comp (polarFactor T * CFC.sqrt (CFC.abs T))
 
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory

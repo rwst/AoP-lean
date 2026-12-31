@@ -59,12 +59,13 @@ local notation "𝓢ₙ" => 𝓢(EuclideanSpace ℝ (Fin d), ℂ)
 /-! ### Norms as integrals -/
 
 private lemma integrable_norm_sq (g : 𝓢ₙ) : Integrable (fun p => ‖g p‖ ^ 2) (volume : Measure 𝓔) :=
-  (memLp_two_iff_integrable_sq_norm g.continuous.aestronglyMeasurable).1 (g.memLp 2 volume)
+  (memLp_two_iff_integrable_sq_norm g.continuous.aestronglyMeasurable).1 (g.memLp 2 two_ne_zero
+      volume)
 
 private lemma norm_sq_eq (g : 𝓢ₙ) : ‖schwartzInclusion d g‖ ^ 2 = ∫ p, ‖g p‖ ^ 2 := by
   rw [L2.norm_sq_eq_integral]
   refine integral_congr_ae ?_
-  filter_upwards [g.coeFn_toLp 2 volume] with p hp
+  filter_upwards [g.coeFn_toLp two_ne_zero volume] with p hp
   exact congrArg (fun z : ℂ => ‖z‖ ^ 2) hp
 
 /-- A pointwise bound of sums of squares gives a bound of the norms. -/

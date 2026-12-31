@@ -248,7 +248,7 @@ theorem tsum_pointFunctional_mode (x : EuclideanSpace ℝ (Fin 3)) :
       rw [L2.norm_sq_eq_integral]
       have h4 : ∫ p, ‖schwartzInclusion 3 w p‖ ^ 2 = ∫ p, b p ^ 2 := by
         refine integral_congr_ae ?_
-        filter_upwards [w.coeFn_toLp 2 volume] with p hp
+        filter_upwards [w.coeFn_toLp two_ne_zero volume] with p hp
         change ‖(w.toLp 2 : EuclideanSpace ℝ (Fin 3) → ℂ) p‖ ^ 2 = _
         rw [hp, hwp, norm_mul, norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
           sq_abs]
@@ -339,7 +339,7 @@ lemma re_inner_energyOne_pow_three (f : OneParticle modeValue) :
   rw [ofReal_re, L2.norm_sq_eq_integral]
   congr 1
   refine integral_congr_ae ?_
-  filter_upwards [g.coeFn_toLp 2 volume] with p hp
+  filter_upwards [g.coeFn_toLp two_ne_zero volume] with p hp
   change ‖(g.toLp 2 : EuclideanSpace ℝ (Fin 3) → ℂ) p‖ ^ 2 = _
   rw [hp, hg, omegaPow_apply hc hm hħ, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (Real.rpow_nonneg (frequency_pos hc hm hħ p).le _)]
@@ -368,7 +368,8 @@ theorem norm_pointFunctional_sq_le (hm : 0 < m) (x : EuclideanSpace ℝ (Fin 3))
     simp only [hF2]
     exact (integrable_energy_pow_four_inv hc hm).const_mul _
   have hGm : MemLp G 2 := by
-    refine ((omegaPow 3 c m ħ (3 / 2) u).memLp 2 volume).norm.ae_eq (.of_forall fun p => ?_)
+    refine ((omegaPow 3 c m ħ (3 / 2) u).memLp 2 two_ne_zero volume).norm.ae_eq (.of_forall fun p
+        => ?_)
     rw [omegaPow_apply hc hm.ne' hħ, norm_mul, Complex.norm_real,
       Real.norm_of_nonneg (Real.rpow_nonneg (hω p).le _)]
   have hFG : ∀ p, frequency c m ħ p ^ (-(1 / 2) : ℝ) * ‖u p‖ = F p * G p := fun p => by
@@ -460,7 +461,7 @@ theorem expectation_fieldAt (hm : m ≠ 0) {g : 𝓢₃} (hg : ∀ x, conj (g x)
     inner_toL2_toL2_eq g w volume
   have hint : Integrable fun x => ⟪g x, w x⟫_ℂ := by
     refine (L2.integrable_inner (𝕜 := ℂ) (g.toLp 2 volume) (w.toLp 2 volume)).congr ?_
-    filter_upwards [g.coeFn_toLp 2 volume, w.coeFn_toLp 2 volume] with x h2 h3
+    filter_upwards [g.coeFn_toLp two_ne_zero volume, w.coeFn_toLp two_ne_zero volume] with x h2 h3
     rw [h2, h3]
   rw [h1, ← RCLike.re_eq_complex_re, ← integral_re hint, ← integral_const_mul]
   refine integral_congr_ae (.of_forall fun x => ?_)

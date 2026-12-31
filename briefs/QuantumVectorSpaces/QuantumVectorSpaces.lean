@@ -397,7 +397,7 @@ lemma l2Core_inner (f g : 𝓢(ℝ, ℂ)) : l2Core.inner f g = ∫ x, conj (f x)
   change inner ℂ (f.toLp 2) (g.toLp 2) = _
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [f.coeFn_toLp 2, g.coeFn_toLp 2] with x hf hg
+  filter_upwards [f.coeFn_toLp two_ne_zero, g.coeFn_toLp two_ne_zero] with x hf hg
   rw [hf, hg, RCLike.inner_apply, mul_comm]
 
 lemma isSymmetric_posOp : IsSymmetric l2Core posOp := fun f g => by
@@ -697,6 +697,8 @@ set_option hygiene false in
 /-- The Schwartz space `𝓢(ℝⁿ)` of complex functions. -/
 local notation "𝓢ₙ" => 𝓢(EuclideanSpace ℝ (Fin n), ℂ)
 
+-- The elaborator compares two forms of the Lebesgue measure on `ℝⁿ` here, which is slow.
+set_option maxHeartbeats 400000 in
 /-- The `L²` inner product `⟨f, g⟩ = ∫ conj(f) g` on `𝓢(ℝⁿ)`. -/
 @[instance_reducible]
 def l2CoreN : PreInnerProductSpace.Core ℂ 𝓢ₙ where
@@ -718,7 +720,7 @@ lemma l2CoreN_inner (f g : 𝓢ₙ) : (l2CoreN n).inner f g = ∫ x, conj (f x) 
   change inner ℂ (f.toLp 2) (g.toLp 2) = _
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [f.coeFn_toLp 2, g.coeFn_toLp 2] with x hf hg
+  filter_upwards [f.coeFn_toLp two_ne_zero, g.coeFn_toLp two_ne_zero] with x hf hg
   rw [hf, hg, RCLike.inner_apply, mul_comm]
 
 /-- The coordinate `x ↦ xᵢ`, as a complex function. -/

@@ -36,7 +36,7 @@ eigenvalues.
 * `exists_summable_of_countCondition`: if `V` has the single defining observable `N`, and `N̄` has
   the eigenvalues `νᵢ`, then the count condition implies `∑ᵢ (1 + νᵢ)^{-q} < ∞` for some `q`. -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open scoped InnerProductSpace ENNReal
 
 @[expose] public noncomputable section

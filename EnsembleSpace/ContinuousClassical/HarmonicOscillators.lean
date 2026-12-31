@@ -52,8 +52,11 @@ def oscillatorEnergy (n : ℕ) (x : (Fin n → ℝ) × (Fin n → ℝ)) : ℝ≥
 lemma coe_oscillatorEnergy (n : ℕ) (x : (Fin n → ℝ) × (Fin n → ℝ)) :
     (oscillatorEnergy n x : ℝ) = ∑ i, (x.1 i ^ 2 + x.2 i ^ 2) / 2 := rfl
 
-instance (n : ℕ) : Fact (Measurable (oscillatorEnergy n)) :=
-  ⟨Measurable.subtype_mk (by fun_prop)⟩
+instance (n : ℕ) : Fact (Measurable (oscillatorEnergy n)) := by
+  have h : oscillatorEnergy n = fun x => Real.toNNReal (∑ i, (x.1 i ^ 2 + x.2 i ^ 2) / 2) :=
+    funext fun x => NNReal.eq (by
+      rw [coe_oscillatorEnergy, Real.coe_toNNReal _ (Finset.sum_nonneg fun _ _ => by positivity)])
+  exact ⟨h ▸ Measurable.real_toNNReal (by fun_prop)⟩
 
 /-- The partition function of the oscillators is finite at every temperature. -/
 lemma integrable_exp_neg_oscillatorEnergy (n : ℕ) {β : ℝ} (hβ : 0 < β) :

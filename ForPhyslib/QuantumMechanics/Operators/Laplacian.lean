@@ -9,6 +9,7 @@ public import ForMathlib.MeasureTheory.Function.L2Multiplication
 public import Mathlib.Analysis.Distribution.FourierMultiplier
 public import Mathlib.Analysis.Fourier.LpSpace
 public import Physlib.QuantumMechanics.Operators.Unbounded
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 import ForMathlib.Analysis.Distribution.TemperateGrowth
 import Physlib.QuantumMechanics.Operators.SpectralTheory.SelfAdjoint
 
@@ -44,12 +45,12 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def negLaplacian (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [MeasurableSpace V] [BorelSpace V] (c : ℝ) :
     Lp ℂ 2 (volume : Measure V) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure V) :=
-  (mulOp fun ξ : V => c * ((2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2)).unitaryConj
-    (Lp.fourierTransformₗᵢ V ℂ).symm
+  (Lp.fourierTransformₗᵢ V ℂ).symm.unitaryConj
+    (mulOp fun ξ : V => c * ((2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2))
 
 /-- `-c Δ` is self-adjoint. -/
 theorem isSelfAdjoint_negLaplacian (c : ℝ) : IsSelfAdjoint (negLaplacian V c) :=
-  LinearPMap.unitaryConj_isSelfAdjoint _ (isSelfAdjoint_mulOp (by fun_prop))
+  LinearPMap.unitaryConj_isSelfAdjoint (isSelfAdjoint_mulOp (by fun_prop)) _
 
 /-- The Fourier transform of `-c Δ f`. -/
 lemma fourier_neg_smul_laplacian (c : ℝ) (f : 𝓢(V, ℂ)) (ξ : V) :
@@ -71,10 +72,11 @@ theorem negLaplacian_toLp (c : ℝ) (f : 𝓢(V, ℂ)) : ∃ h : f.toLp 2 volume
   have hae : ((𝓕 (-c • Δ f)).toLp 2 volume : Lp ℂ 2 (volume : Measure V)) =ᵐ[volume]
       fun ξ => ((c * ((2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2) : ℝ) : ℂ) *
         ((𝓕 f).toLp 2 volume : Lp ℂ 2 (volume : Measure V)) ξ := by
-    filter_upwards [coeFn_toLp (𝓕 (-c • Δ f)) 2 volume, coeFn_toLp (𝓕 f) 2 volume] with ξ h1 h2
+    filter_upwards [coeFn_toLp (𝓕 (-c • Δ f)) two_ne_zero volume,
+        coeFn_toLp (𝓕 f) two_ne_zero volume] with ξ h1 h2
     rw [h1, h2, fourier_neg_smul_laplacian]
   have h : f.toLp 2 volume ∈ (negLaplacian V c).domain := by
-    refine (LinearPMap.mem_unitaryConj_domain_iff _ _).2 ?_
+    refine LinearIsometryEquiv.mem_unitaryConj_domain_iff.2 ?_
     rw [LinearIsometryEquiv.symm_symm]
     rw [e]
     exact (Lp.memLp _).ae_eq hae
@@ -118,8 +120,8 @@ theorem exists_schwartz_tendsto_negLaplacian {c : ℝ} (hc : 0 < c) (f : (negLap
       rw [tendsto_iff_norm_sub_tendsto_zero] at ht ⊢
       refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) ht
       refine Lp.norm_le_norm_of_ae_le ?_
-      filter_upwards [Lp.coeFn_sub ((s n).toLp 2 volume) g, coeFn_toLp (s n) 2 volume,
-        Lp.coeFn_sub ((t n).toLp 2 volume) (g + mg), coeFn_toLp (t n) 2 volume,
+      filter_upwards [Lp.coeFn_sub ((s n).toLp 2 volume) g, coeFn_toLp (s n) two_ne_zero volume,
+        Lp.coeFn_sub ((t n).toLp 2 volume) (g + mg), coeFn_toLp (t n) two_ne_zero volume,
         Lp.coeFn_add g mg, hmg] with ξ h1 h2 h3 h4 h5 h6
       rw [h1, h3, Pi.sub_apply, Pi.sub_apply, h2, h4, h5, Pi.add_apply, h6, hs]
       have hp : 0 < 1 + m ξ := by linarith [hm0 ξ]
@@ -138,8 +140,8 @@ theorem exists_schwartz_tendsto_negLaplacian {c : ℝ} (hc : 0 < c) (f : (negLap
       refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) ht
       refine Lp.norm_le_norm_of_ae_le ?_
       filter_upwards [Lp.coeFn_sub ((𝓕 (-c • Δ (𝓕⁻ (s n)))).toLp 2 volume) mg,
-        coeFn_toLp (𝓕 (-c • Δ (𝓕⁻ (s n)))) 2 volume,
-        Lp.coeFn_sub ((t n).toLp 2 volume) (g + mg), coeFn_toLp (t n) 2 volume,
+        coeFn_toLp (𝓕 (-c • Δ (𝓕⁻ (s n)))) two_ne_zero volume,
+        Lp.coeFn_sub ((t n).toLp 2 volume) (g + mg), coeFn_toLp (t n) two_ne_zero volume,
         Lp.coeFn_add g mg, hmg] with ξ h1 h2 h3 h4 h5 h6
       rw [h1, h3, Pi.sub_apply, Pi.sub_apply, h2, h4, h5, Pi.add_apply, h6,
         fourier_neg_smul_laplacian, FourierTransform.fourier_fourierInv_eq, hs]
@@ -163,7 +165,7 @@ lemma re_inner_toLp_toLp (f g : 𝓢(V, ℂ)) :
     RCLike.re ⟪f.toLp 2 volume, g.toLp 2 volume⟫_ℂ = ∫ x, ⟪f x, g x⟫_ℝ := by
   rw [inner_def, ← integral_re (integrable_inner _ _)]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toLp f 2 volume, coeFn_toLp g 2 volume] with x h1 h2
+  filter_upwards [coeFn_toLp f two_ne_zero volume, coeFn_toLp g two_ne_zero volume] with x h1 h2
   rw [h1, h2]
   rfl
 
@@ -171,7 +173,7 @@ lemma re_inner_toLp_toLp (f g : 𝓢(V, ℂ)) :
 lemma norm_sq_toLp (f : 𝓢(V, ℂ)) : ‖f.toLp 2 volume‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 := by
   rw [norm_sq_eq_integral]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toLp f 2 volume] with x h1
+  filter_upwards [coeFn_toLp f two_ne_zero volume] with x h1
   rw [h1]
 
 /-- The kinetic form on Schwartz functions. -/

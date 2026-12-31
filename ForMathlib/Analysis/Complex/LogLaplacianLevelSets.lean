@@ -8,7 +8,7 @@ module
 public import ForMathlib.MeasureTheory.Integral.MeanInequalities
 public import TauCeti.Analysis.BoundedVariation.Isoperimetric.Basic
 public import TauCeti.Analysis.BoundedVariation.LevelSurface
-public import TauCeti.Analysis.InnerProductSpace.NormDet
+public import TauCeti.Analysis.InnerProductSpace.NormDet.Basic
 public import TauCeti.MeasureTheory.Function.Coarea.DistributionFunction
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts

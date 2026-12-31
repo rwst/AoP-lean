@@ -38,7 +38,7 @@ integrable function is determined by its Fourier transform.
 -/
 
 open MeasureTheory QuantumMechanics SchwartzMap ContinuousLinearMap InnerProductSpace Module
-open ProbabilisticTheory
+open PhyslibAlpha.ProbabilisticTheory
 open scoped ENNReal NNReal SchwartzMap
 
 @[expose] public noncomputable section

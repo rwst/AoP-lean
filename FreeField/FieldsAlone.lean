@@ -276,7 +276,7 @@ theorem exists_isEnsemble_entropy_eq_top [Nontrivial H] (hF : IsFieldSystem ħ j
 
 end IsFieldSystem
 
-open Convexity unitInterval ProbabilisticTheory EnsembleSpace in
+open Convexity unitInterval PhyslibAlpha.ProbabilisticTheory EnsembleSpace in
 /-- **What is lost** without the entropy condition, by Theorems 6 and 8 and Proposition 15 of the
 note "The ensemble space of a quantum vector space" (`book-problems/QM3/QM3-op3.tex`). By Corollary
 3 this applies to every `V` whose observables are the fields alone.

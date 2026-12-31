@@ -46,7 +46,8 @@ means `M_{B_k}` of countably many `B_k ∈ 𝒜`, by the non-commutative Scheff�
 * `IsStateSpace.secondCountableTopology_ensembles`: **Proposition 5**, the countable base.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory TraceClass
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal
 

@@ -373,7 +373,7 @@ lemma inner_toLp_eq_integral (f g : 𝓢(EuclideanSpace ℝ ι, ℂ)) :
       ∫ x, starRingEnd ℂ (f x) * g x := by
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toLp f 2 volume, coeFn_toLp g 2 volume] with x h1 h2
+  filter_upwards [coeFn_toLp f two_ne_zero volume, coeFn_toLp g two_ne_zero volume] with x h1 h2
   rw [h1, h2, RCLike.inner_apply, mul_comm]
 
 omit [DecidableEq ι] in

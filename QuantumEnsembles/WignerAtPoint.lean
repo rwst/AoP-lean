@@ -38,7 +38,7 @@ this only almost everywhere, `SchwartzEnsembles.wignerFunction_ae_eq`).
   `W_ρ(x₀, k₀) = π^{-d} E[Π | ρ]` on the ensembles over `𝓢(ℝᵈ)`.
 -/
 
-open MeasureTheory QuantumMechanics QuantumVectorSpaces ProbabilisticTheory Module
+open MeasureTheory QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory Module
 open scoped InnerProductSpace ComplexConjugate ENNReal Real SchwartzMap
 
 @[expose] public noncomputable section

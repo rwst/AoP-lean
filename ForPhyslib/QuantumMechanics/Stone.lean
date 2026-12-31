@@ -8,6 +8,7 @@ module
 public import ForPhyslib.QuantumMechanics.Bargmann
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.EssentialSpectrum.Smul
 public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Existence.StoneReconstruction
+public import PhyslibAlpha.ProbabilisticTheory.HilbertSpace.Unbounded.Flow.StoneAPI
 
 /-!
 # Stone's theorem in Schrödinger form
@@ -63,7 +64,8 @@ def SolvesSchrodinger (ħ : ℝ) (H : E →ₗ.[ℂ] E) (U : ℝ → E →L[ℂ]
   ∀ (ψ : H.domain) (t : ℝ), ∃ h : U t ψ ∈ H.domain,
     HasDerivAt (fun s => U s ψ) ((Complex.I * ħ)⁻¹ • H ⟨U t ψ, h⟩) t
 
-open ProbabilisticTheory.QuantumMechanics ProbabilisticTheory.QuantumMechanics.Essential
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
+  PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.Essential
 
 /-- The orbits of `exp (i t T)` for a domain-aware spectral theorem solve `w' = i T w`. -/
 lemma hasDerivAt_expUnitaryGroup_apply {T : E →ₗ.[ℂ] E} {μS : WOTSpectralMeasure ℝ E}

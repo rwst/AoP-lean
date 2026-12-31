@@ -48,7 +48,7 @@ public import SchroedingerEvolution.InfiniteDimensional
 namespace SchroedingerEvolution.InfiniteDimensional
 
 open Filter MeasureTheory InnerProductSpace QuantumMechanics QuantumMechanics.Wigner
-open UnitaryEntropy ProbabilisticTheory
+open UnitaryEntropy PhyslibAlpha.ProbabilisticTheory
 open scoped ENNReal Topology
 
 /-! ## Conjugation by an isometry -/

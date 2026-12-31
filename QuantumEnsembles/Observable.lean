@@ -33,7 +33,7 @@ the expectation is defined here as `E[A | ρ] = tr (A ρ)`. For every decomposit
 * `IsStateSpace.expectation_adjoint_mul`: `E[A† A | ρ] = M_A(ρ)`.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open scoped InnerProductSpace ENNReal
 
 @[expose] public noncomputable section

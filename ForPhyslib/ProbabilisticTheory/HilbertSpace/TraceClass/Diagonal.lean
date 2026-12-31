@@ -17,10 +17,12 @@ projector `Q = ∑_{i ∈ F} |eᵢ⟩⟨eᵢ|` of norm at most one.
 
 ## Main results
 
-* `ProbabilisticTheory.TraceClass.trace_rankOne_mul`: `tr (|e⟩⟨e| K) = ⟨e, K e⟩`;
-* `ProbabilisticTheory.TraceClass.norm_sum_rankOne_le`: `‖∑_{i ∈ F} |eᵢ⟩⟨eᵢ|‖ ≤ 1`;
-* `ProbabilisticTheory.TraceClass.sum_re_inner_le_traceNorm`: the bound for finite sums;
-* `ProbabilisticTheory.TraceClass.tsum_ofReal_re_inner_le`: the bound for the whole family, in
+* `PhyslibAlpha.ProbabilisticTheory.TraceClass.trace_rankOne_mul`: `tr (|e⟩⟨e| K) = ⟨e, K e⟩`;
+* `PhyslibAlpha.ProbabilisticTheory.TraceClass.norm_sum_rankOne_le`: `‖∑_{i ∈ F} |eᵢ⟩⟨eᵢ|‖ ≤ 1`;
+* `PhyslibAlpha.ProbabilisticTheory.TraceClass.sum_re_inner_le_traceNorm`: the bound for finite
+  sums;
+* `PhyslibAlpha.ProbabilisticTheory.TraceClass.tsum_ofReal_re_inner_le`: the bound for the whole
+  family, in
   `[0, ∞]`.
 -/
 
@@ -29,7 +31,7 @@ projector `Q = ∑_{i ∈ F} |eᵢ⟩⟨eᵢ|` of norm at most one.
 open scoped InnerProductSpace ComplexOrder ENNReal
 open InnerProductSpace
 
-namespace ProbabilisticTheory
+namespace PhyslibAlpha.ProbabilisticTheory
 
 namespace TraceClass
 
@@ -104,4 +106,4 @@ theorem tsum_ofReal_re_inner_le {K : H →L[ℂ] H} (hK : IsTraceClass K) {e : �
 
 end TraceClass
 
-end ProbabilisticTheory
+end PhyslibAlpha.ProbabilisticTheory

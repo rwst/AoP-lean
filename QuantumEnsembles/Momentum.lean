@@ -95,8 +95,8 @@ theorem momentumOp_schwartz (f : 𝓢(ℝ, ℂ)) :
     (f.toLp 2 (volume : Measure ℝ), (momOp ħ f).toLp 2 (volume : Measure ℝ)) ∈
       (momentumOp ħ).graph := by
   rw [mem_graph_momentumOp, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
-  filter_upwards [(𝓕 f).coeFn_toLp 2 (volume : Measure ℝ),
-    (𝓕 (momOp ħ f)).coeFn_toLp 2 (volume : Measure ℝ)] with ξ h1 h2
+  filter_upwards [(𝓕 f).coeFn_toLp two_ne_zero (volume : Measure ℝ),
+    (𝓕 (momOp ħ f)).coeFn_toLp two_ne_zero (volume : Measure ℝ)] with ξ h1 h2
   rw [h1, h2, momOp, LinearMap.smul_apply, FourierTransform.fourier_smul, _root_.smul_apply]
   have h3 : 𝓕 (SchwartzMap.derivCLM ℂ ℂ f) ξ = 2 * Real.pi * Complex.I * ξ * 𝓕 f ξ := by
     have h4 := congrFun (Real.fourier_deriv f.integrable f.differentiable
@@ -184,7 +184,7 @@ lemma exists_momentumSpace_eq {φ : L2R}
         rw [← ofReal_norm, ← ofReal_norm, Complex.norm_real]
       rw [eNorm_mul, eNorm_pow, h3, mul_pow, ← pow_mul, mul_comm k 2]
     simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat, ENNReal.rpow_ofNat, h2] at h1
-    refine memLp_iff.2 (lt_top_iff_ne_top.2 fun htop => h k ?_)
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 fun htop => h k ?_)
     rw [← h1, htop]
     simp
   refine ⟨⟨fun k => 𝓕⁻ ((hmem k).toLp _), fun k => ?_⟩, ?_⟩
@@ -377,7 +377,7 @@ lemma memLp_packetFun (n s : ℤ) : MemLp (packetFun ħ a p₀ n s) 2 volume := 
     (f := packetFun ħ a p₀ n s) (p := 2) two_ne_zero (measurable_packetFun n s).aestronglyMeasurable
   simp only [ENNReal.coe_ofNat, NNReal.coe_ofNat, ENNReal.rpow_ofNat,
     lintegral_packetFun hħ hp₀] at h1
-  refine memLp_iff.2 (lt_top_iff_ne_top.2 fun htop => ?_)
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (lt_top_iff_ne_top.2 fun htop => ?_)
   rw [htop] at h1
   simp at h1
 

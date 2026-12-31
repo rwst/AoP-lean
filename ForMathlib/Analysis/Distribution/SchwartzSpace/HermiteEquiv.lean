@@ -124,7 +124,7 @@ lemma weight_le_symm (σ : (ι → ℕ) ≃ (κ → ℕ)) {P : ℕ}
 /-- Two Schwartz functions with the same Hermite coefficients are equal. -/
 lemma eq_of_hermiteCoeff_eq {f g : 𝓢(EuclideanSpace ℝ ι, ℂ)}
     (h : ∀ α, hermiteCoeff α f = hermiteCoeff α g) : f = g := by
-  refine injective_toLp (E := EuclideanSpace ℝ ι) (F := ℂ) 2 volume ?_
+  refine injective_toLp (E := EuclideanSpace ℝ ι) (F := ℂ) two_ne_zero volume ?_
   refine (hermitePiBasis (ι := ι)).repr.injective (lp.ext (funext fun α => ?_))
   simpa only [HilbertBasis.repr_apply_apply, hermiteCoeff_apply] using h α
 

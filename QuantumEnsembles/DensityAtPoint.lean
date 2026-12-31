@@ -33,7 +33,8 @@ controls the one on `ψ` is the countable mixing of random variables
   `IsStateSpace.density_lintegral_eq_top`: **Proposition 10**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open TraceClass
 open scoped InnerProductSpace ENNReal ComplexConjugate
 

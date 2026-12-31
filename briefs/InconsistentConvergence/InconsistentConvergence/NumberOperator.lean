@@ -103,7 +103,7 @@ def annihilation : H →ₗ.[ℂ] H where
   domain := annihilationDomain
   toFun :=
     { toFun x := ⟨fun n => (√((n : ℝ) + 1) : ℂ) * x.1 (n + 1), memℓp_annihilation x.2⟩
-      map_add' x y := lp.ext <| funext fun n => by simp [mul_add]; rfl
+      map_add' x y := lp.ext <| funext fun n => by simp [mul_add]
       map_smul' c x := lp.ext <| funext fun n => by simp [mul_left_comm] }
 
 theorem annihilation_apply (x : annihilation.domain) (n : ℕ) :

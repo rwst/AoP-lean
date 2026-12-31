@@ -109,7 +109,7 @@ theorem toLp_hermiteCoeffMap (f : 𝓢(ℝ, ℂ)) :
 theorem hermiteCoeffMap_injective : Function.Injective hermiteCoeffMap := fun f g h => by
   have h' := congrArg SchwartzSeq.toLp h
   rw [toLp_hermiteCoeffMap, toLp_hermiteCoeffMap] at h'
-  exact SchwartzMap.injective_toLp 2 volume (hermiteUnitary.symm.injective h')
+  exact SchwartzMap.injective_toLp two_ne_zero volume (hermiteUnitary.symm.injective h')
 
 theorem hermiteCoeffMap_surjective : Function.Surjective hermiteCoeffMap := fun x => by
   obtain ⟨f, hf⟩ := (exists_schwartz_iff (SchwartzSeq.toLp x)).2

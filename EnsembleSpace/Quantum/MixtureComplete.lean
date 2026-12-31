@@ -47,7 +47,7 @@ So `S(mₙ) → S(m)` in `[0, ∞]` for every infinite mixture.
 
 @[expose] public noncomputable section
 
-open Convexity Filter ProbabilisticTheory QuantumMechanics Set Topology
+open Convexity Filter PhyslibAlpha.ProbabilisticTheory QuantumMechanics Set Topology
 open scoped ComplexOrder ENNReal
 
 namespace EnsembleSpace.Quantum

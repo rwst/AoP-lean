@@ -266,16 +266,16 @@ theorem fourier_conjugate (f : Lp ℂ 2 (volume : Measure ℝ)) :
   set φc : 𝓢(ℝ, ℂ) := SchwartzMap.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ) φ
   have hc : L2.conjugate (φ.toLp 2 volume) = φc.toLp 2 volume := by
     refine Lp.ext ?_
-    filter_upwards [L2.coeFn_conjugate (φ.toLp 2 volume), φ.coeFn_toLp 2 volume,
-      φc.coeFn_toLp 2 volume] with x h1 h2 h3
+    filter_upwards [L2.coeFn_conjugate (φ.toLp 2 volume), φ.coeFn_toLp two_ne_zero volume,
+      φc.coeFn_toLp two_ne_zero volume] with x h1 h2 h3
     rw [h1, h2, h3]
     rfl
   rw [hc, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
   refine Lp.ext ?_
-  filter_upwards [(𝓕 φc).coeFn_toLp 2 volume,
+  filter_upwards [(𝓕 φc).coeFn_toLp two_ne_zero volume,
     Lp.coeFn_compMeasurePreserving (L2.conjugate ((𝓕 φ).toLp 2 volume)) hR,
     hR.quasiMeasurePreserving.ae (L2.coeFn_conjugate ((𝓕 φ).toLp 2 volume)),
-    hR.quasiMeasurePreserving.ae ((𝓕 φ).coeFn_toLp 2 volume)] with x h1 h2 h3 h4
+    hR.quasiMeasurePreserving.ae ((𝓕 φ).coeFn_toLp two_ne_zero volume)] with x h1 h2 h3 h4
   rw [h1, h2, Function.comp_apply, h3, h4, SchwartzMap.fourier_coe, SchwartzMap.fourier_coe,
     ← Real.fourier_conj]
   rfl

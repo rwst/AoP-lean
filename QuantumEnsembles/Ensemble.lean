@@ -40,7 +40,7 @@ the sum `∑ᵢ pᵢ |A ψᵢ⟩⟨ψᵢ|`, which converges in the trace norm by
   `convex_isEnsemble`, `isEnsemble_iff_tsum_ne_top`: **Corollary 4**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal
 

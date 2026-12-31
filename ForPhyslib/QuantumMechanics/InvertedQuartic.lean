@@ -280,9 +280,9 @@ private lemma hasDerivAt_wronskian {u u' u'' v v' v'' : ℝ → ℂ} {x : ℝ} (
 lemma integral_quarticImage (f : 𝓢(ℝ, ℂ)) :
     ∫ x, conj (quarticImage a x) * f x =
       ∫ x, conj (quarticWitness a x) * invertedQuartic (9 * a ^ 2) f x := by
-  have i1 := integrable_conj_mul (memLp_quarticImage a) (f.memLp 2 volume)
+  have i1 := integrable_conj_mul (memLp_quarticImage a) (f.memLp 2 two_ne_zero volume)
   have i2 := integrable_conj_mul (memLp_quarticWitness a)
-    ((invertedQuartic (9 * a ^ 2) f).memLp 2 volume)
+    ((invertedQuartic (9 * a ^ 2) f).memLp 2 two_ne_zero volume)
   have hf (x : ℝ) : HasDerivAt f (deriv f x) x := f.hasDerivAt x
   have hf' (x : ℝ) : HasDerivAt (deriv f) (deriv (deriv f) x) x := by
     have h : (derivCLM ℂ ℂ f : ℝ → ℂ) = deriv f := funext fun x => derivCLM_apply ℂ f x
@@ -393,8 +393,9 @@ theorem exists_invertedQuartic_witness {c : ℝ} (hc : 0 < c) :
   refine ⟨(memLp_quarticWitness a).toLp _, (memLp_quarticImage a).toLp _, fun f => ?_, fun h => ?_⟩
   · have := integral_quarticImage a f
     rw [hac] at this
-    exact (inner_toLp_toLp _ (f.memLp 2 volume)).trans
-      (this.trans (inner_toLp_toLp _ ((invertedQuartic c f).memLp 2 volume)).symm)
+    rw [f.toLp_of_ne_zero two_ne_zero, (invertedQuartic c f).toLp_of_ne_zero two_ne_zero]
+    exact (inner_toLp_toLp _ (f.memLp 2 two_ne_zero volume)).trans
+      (this.trans (inner_toLp_toLp _ ((invertedQuartic c f).memLp 2 two_ne_zero volume)).symm)
   · rw [inner_toLp_toLp, inner_toLp_toLp] at h
     have h6 := integral_quarticImage_witness a
     rw [h, sub_self] at h6

@@ -121,7 +121,7 @@ lemma exists_normalized {U : Set (EuclideanSpace ℝ (Fin n))} {f : 𝓢(Euclide
     (hf : f ∈ vanishingOn U) (hf0 : f ≠ 0) :
     ∃ g ∈ vanishingOn U, ‖schwartzInclusion n g‖ = 1 := by
   have hj : schwartzInclusion n f ≠ 0 := fun h => hf0 (injective_toLp
-    (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume
+    (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume
       (h.trans (map_zero (schwartzInclusion n)).symm))
   refine ⟨((‖schwartzInclusion n f‖ : ℂ))⁻¹ • f, (vanishingOn U).smul_mem _ hf, ?_⟩
   rw [map_smul, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,

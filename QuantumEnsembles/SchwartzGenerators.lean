@@ -80,7 +80,7 @@ lemma denseRange_mul_sub (c : ℝ) {z : ℂ} (hz : z.im ≠ 0) (i : Fin n) :
     rw [h2, L2.inner_def] at h1
     rw [← h1]
     refine integral_congr_ae ?_
-    filter_upwards [((c : ℂ) • posOpN n i g - z • g).coeFn_toLp 2 volume] with x hx
+    filter_upwards [((c : ℂ) • posOpN n i g - z • g).coeFn_toLp two_ne_zero volume] with x hx
     rw [hx, RCLike.inner_apply, sub_apply, smul_apply, smul_apply, posOpN_apply]
     have hg : g x = (φ x : ℂ) := rfl
     rw [hg, Complex.real_smul, smul_eq_mul, smul_eq_mul]

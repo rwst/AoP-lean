@@ -335,12 +335,12 @@ lemma hasDerivAt_gamma_prodState (hb : IsBoundedOneBody b)
     exact hasDerivAt_const _ _
   | cons f l ih =>
     have h2 : ∀ t, gammaGroup U t (incl h (prodState h (f :: l))) =
-        ((createL l.length).bilinearRestrictScalars ℝ) (U t (diagonalInclusion h f))
+        ((createL l.length).bilinearRestrictScalars ℝ ℝ) (U t (diagonalInclusion h f))
           (gammaGroup U t (incl h (prodState h l))) := fun t => by
       rw [h1, h1, List.map_cons, incl_prodState_cons, List.length_map, hv]
       rfl
     simp only [h2]
-    have h3 := ((createL (ι := ι) l.length).bilinearRestrictScalars ℝ).hasDerivAt_of_bilinear
+    have h3 := ((createL (ι := ι) l.length).bilinearRestrictScalars ℝ ℝ).hasDerivAt_of_bilinear
       (fun _ => hU.hasDerivAt_zero f) (fun _ => ih)
     refine h3.congr_deriv ?_
     have h4 := LinearMap.congr_fun (dGamma_mul_creation hb f) (prodState h l)

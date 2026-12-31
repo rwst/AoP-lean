@@ -8,7 +8,7 @@ module
 public import ForMathlib.Geometry.Diffeomorphism.Sphere.FrameDeformation
 public import ForMathlib.Geometry.Diffeomorphism.Plane.Smale
 public import ForMathlib.Geometry.Manifold.Diffeomorph.Localize
-import TauCeti.Geometry.Manifold.Instances.Sphere
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Geometry.Diffeomorphism.Composition
 import TauCeti.Geometry.Diffeomorphism.Sphere.Isotopy
 import TauCeti.Geometry.Diffeomorphism.Sphere.LocalIsotopy

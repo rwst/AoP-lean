@@ -56,7 +56,7 @@ an isometry. A density operator that is a projection is a pure state.
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal ComplexOrder
-open InnerProductSpace ProbabilisticTheory QuantumMechanics.Wigner
+open InnerProductSpace PhyslibAlpha.ProbabilisticTheory QuantumMechanics.Wigner
 open ContinuousLinearMap (posTrace posTraceBasis re_inner_apply_nonneg posTrace_add posTrace_smul
   posTrace_conj_of_star_mul_self posTrace_eq_zero_iff posTrace_rankOne_self norm_le_toReal_posTrace
   posTrace_eq_ofReal_re_trace nonneg_iff_isPositive isPositive_toLinearMap_iff)

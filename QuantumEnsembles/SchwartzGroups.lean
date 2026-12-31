@@ -112,7 +112,7 @@ theorem isGeneratedOn_schwartz_of_hasDerivAt (hħ : ħ ≠ 0)
   exists_eq t f := ⟨L t f, hL t f⟩
   hasDerivAt_zero f := by
     have hinj : Function.Injective (schwartzInclusion n) :=
-      injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) 2 volume
+      injective_toLp (E := EuclideanSpace ℝ (Fin n)) (F := ℂ) two_ne_zero volume
     have h0 : L 0 f = f := hinj (by rw [hL, U.map_zero]; rfl)
     have hadd : ∀ s t, L (s + t) f = L s (L t f) := fun s t => hinj (by
       rw [hL, hL, hL, U.map_add]; rfl)

@@ -32,7 +32,7 @@ by dominated convergence, the continuity used in the completion.
 * `countPow ι k`: the observable `N^k`.
 -/
 
-open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace ProbabilisticTheory
+open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace PhyslibAlpha.ProbabilisticTheory
 open Filter Topology
 open scoped ENNReal NNReal SchwartzMap
 

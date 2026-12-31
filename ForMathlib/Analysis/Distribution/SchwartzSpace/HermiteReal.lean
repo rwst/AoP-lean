@@ -122,7 +122,7 @@ lemma inner_hermiteFunctionLp_toLp (n : ℕ) (f : 𝓢(ℝ, ℂ)) :
     simp [hermitePiFun]
   rw [hf, h]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_hermiteFunctionLp (𝕜 := ℂ) n, coeFn_toLp (p := 2) (μ := volume) f]
+  filter_upwards [coeFn_hermiteFunctionLp (𝕜 := ℂ) n, coeFn_toLp f (p := 2) two_ne_zero volume]
     with t h1 h2
   rw [h1, h2]
   simp [Complex.conj_ofReal, mul_comm]

@@ -58,7 +58,7 @@ so the discrete classical case gives the same bound for all.
 
 @[expose] public noncomputable section
 
-open Convexity Filter ProbabilisticTheory QuantumMechanics Set Topology unitInterval
+open Convexity Filter PhyslibAlpha.ProbabilisticTheory QuantumMechanics Set Topology unitInterval
 open EnsembleSpace.DiscreteClassical (Distribution weightedEntropy)
 open scoped ComplexOrder InnerProductSpace
 

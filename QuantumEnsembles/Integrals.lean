@@ -37,7 +37,7 @@ convergence gives the formula.
 -/
 
 open Filter MeasureTheory Topology QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory TraceClass
+open PhyslibAlpha.ProbabilisticTheory TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal NNReal
 

@@ -30,7 +30,7 @@ large `L`, for all `ρ` together. The operators `QρQ` are in a bounded set of f
 - `QuantumMechanics.exists_subseq_tendsto_of_energy_le`: convergent subsequences.
 -/
 
-open Filter InnerProductSpace ProbabilisticTheory TraceClass Topology
+open Filter InnerProductSpace PhyslibAlpha.ProbabilisticTheory TraceClass Topology
 open ContinuousLinearMap (posTrace posTrace_eq_tsum re_inner_apply_nonneg)
 open scoped InnerProductSpace ENNReal
 

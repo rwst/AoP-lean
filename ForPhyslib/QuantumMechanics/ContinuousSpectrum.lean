@@ -56,7 +56,7 @@ Consequences:
 @[expose] public noncomputable section
 
 open scoped InnerProductSpace ENNReal
-open Filter Set Topology Module End ProbabilisticTheory
+open Filter Set Topology Module End PhyslibAlpha.ProbabilisticTheory
 
 namespace QuantumMechanics
 
@@ -213,7 +213,8 @@ lemma spectralMeasureProj_mul (hX : IsSelfAdjoint X) {S T : Set ℝ} (hS : Measu
     spectralMeasureProj hX S * spectralMeasureProj hX T = spectralMeasureProj hX (S ∩ T) := by
   ext w
   exact congrArg (fun A : E →WOT[ℂ] E => A w)
-    ((ProbabilisticTheory.QuantumMechanics.boundedSelfAdjointSpectralMeasure X hX).comp_eq_of_inter
+    ((PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.boundedSelfAdjointSpectralMeasure X
+        hX).comp_eq_of_inter
       hS hT)
 
 /-- A spectral projection `μ_S(S)` onto a sector without atoms vanishes on `H_pp`. -/
@@ -238,7 +239,8 @@ theorem pointSubspace_eq_bot_of_spectralMeasureProj_singleton (hX : IsSelfAdjoin
   have hu : spectralMeasureProj hX univ = 1 := by
     ext w
     exact congrArg (fun A : E →WOT[ℂ] E => A w)
-      (ProbabilisticTheory.QuantumMechanics.boundedSelfAdjointSpectralMeasure X hX).univ
+      (PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.boundedSelfAdjointSpectralMeasure X
+          hX).univ
   rw [hu, one_apply_eq_self] at h
   simp [h]
 

@@ -79,7 +79,7 @@ lemma finMix_mem {ι : Type*} {A : Set X} (hA : IsConvexSet ℝ A) {p : ι → �
   classical
   refine hA.iConvexComb_mem fun i hi ↦ ?_
   rw [weights_finDist, Finsupp.smul_apply, Finsupp.finsetSum_apply] at hi
-  simp only [Finsupp.single_apply, Finset.sum_ite_eq', smul_eq_mul, ne_eq, mul_eq_zero,
+  simp only [Finsupp.single_apply, Finset.sum_ite_eq, smul_eq_mul, ne_eq, mul_eq_zero,
     ite_eq_right_iff, not_or, not_forall] at hi
   exact he i hi.2.1 hi.2.2
 

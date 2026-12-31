@@ -8,6 +8,7 @@ module
 public import QuantumEnsembles.SchwartzSpace.Eigenstates
 public import QuantumEnsembles.SchwartzSpace.Expectation
 import Mathlib.Analysis.Normed.Group.Tannery
+import ForMathlib.Analysis.Distribution.SchwartzSpace.ToLp
 
 /-!
 # The completion of the finite mixtures of Schwartz states
@@ -41,7 +42,7 @@ bound of one moment along the sequence gives a common summable bound of the term
 * `schwartz_definitions_tfae`: **the two definitions of the book coincide**.
 -/
 
-open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace ProbabilisticTheory
+open MeasureTheory QuantumMechanics SchwartzMap InnerProductSpace PhyslibAlpha.ProbabilisticTheory
 open Filter Topology
 open scoped ENNReal NNReal SchwartzMap
 
@@ -245,7 +246,7 @@ lemma mem_closure_schwartzUnitVectors {ψ : L2 ι} (hψ : ‖ψ‖ = 1) :
   refine ⟨?_, ((‖u n‖⁻¹ : ℝ) : ℂ) • f, ?_⟩
   · rw [norm_smul, Complex.norm_real, norm_inv, norm_norm, inv_mul_cancel₀ hpos.ne']
   · rw [← hf]
-    rfl
+    exact SchwartzMap.toLp_smul _ _
 
 omit [Nonempty ι] [DecidableEq ι] in
 /-- **Theorem 6, item 4.** Every density operator on `L²(ℝᵈ)` is the limit in the trace norm of a

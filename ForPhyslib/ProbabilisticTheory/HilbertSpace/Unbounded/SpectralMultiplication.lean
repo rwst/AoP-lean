@@ -43,7 +43,7 @@ says that `U y` vanishes outside of `a ∈ B`, and for `z = x - P(B) x` that `U 
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace ENNReal
 
-namespace ProbabilisticTheory.QuantumMechanics
+namespace PhyslibAlpha.ProbabilisticTheory.QuantumMechanics
 
 open WOTSpectralMeasure
 
@@ -281,4 +281,4 @@ theorem coeFn_spectralProjection (x : H) {B : Set ℝ} (hB : MeasurableSet B) :
 
 end Intertwiner
 
-end ProbabilisticTheory.QuantumMechanics
+end PhyslibAlpha.ProbabilisticTheory.QuantumMechanics

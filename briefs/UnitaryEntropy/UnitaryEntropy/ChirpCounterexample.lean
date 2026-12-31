@@ -148,16 +148,16 @@ lemma phaseCLM_zero (hg : a.HasTemperateGrowth) (f : 𝓢(ℝ, ℂ)) : phaseCLM 
 lemma mulEvolution_toLp (hg : a.HasTemperateGrowth) (t : ℝ) (f : 𝓢(ℝ, ℂ)) :
     L2.mulEvolution ha t (f.toLp 2) = (phaseCLM a t f).toLp 2 := by
   refine Lp.ext ?_
-  filter_upwards [L2.coeFn_mulEvolution ha t (f.toLp 2), f.coeFn_toLp 2 volume,
-    (phaseCLM a t f).coeFn_toLp 2 volume] with x h1 h2 h3
+  filter_upwards [L2.coeFn_mulEvolution ha t (f.toLp 2), f.coeFn_toLp two_ne_zero volume,
+    (phaseCLM a t f).coeFn_toLp two_ne_zero volume] with x h1 h2 h3
   rw [h1, h2, h3, phaseCLM_apply hg]
 
 lemma toLp_mem_mulDomain (hg : a.HasTemperateGrowth) (f : 𝓢(ℝ, ℂ)) :
     f.toLp 2 volume ∈ L2.mulDomain a := by
   have hgc : (fun x => (a x : ℂ)).HasTemperateGrowth := by fun_prop
   rw [L2.mem_mulDomain]
-  refine ((smulLeftCLM ℂ (fun x => (a x : ℂ)) f).memLp 2 volume).ae_eq ?_
-  filter_upwards [f.coeFn_toLp 2 volume] with x hx
+  refine ((smulLeftCLM ℂ (fun x => (a x : ℂ)) f).memLp 2 two_ne_zero volume).ae_eq ?_
+  filter_upwards [f.coeFn_toLp two_ne_zero volume] with x hx
   rw [smulLeftCLM_apply_apply hgc, hx, smul_eq_mul]
 
 lemma mulOp_of_eq_toLp (hg : a.HasTemperateGrowth) {v : L²ℝ} (hv : v ∈ L2.mulDomain a)
@@ -166,8 +166,8 @@ lemma mulOp_of_eq_toLp (hg : a.HasTemperateGrowth) {v : L²ℝ} (hv : v ∈ L2.m
   have hgc : (fun x => (a x : ℂ)).HasTemperateGrowth := by fun_prop
   subst h
   refine Lp.ext ?_
-  filter_upwards [L2.coeFn_mulOp a ⟨f.toLp 2 volume, hv⟩, f.coeFn_toLp 2 volume,
-    (smulLeftCLM ℂ (fun x => (a x : ℂ)) f).coeFn_toLp 2 volume] with x h1 h2 h3
+  filter_upwards [L2.coeFn_mulOp a ⟨f.toLp 2 volume, hv⟩, f.coeFn_toLp two_ne_zero volume,
+    (smulLeftCLM ℂ (fun x => (a x : ℂ)) f).coeFn_toLp two_ne_zero volume] with x h1 h2 h3
   rw [h1, h3, h2, smulLeftCLM_apply_apply hgc, smul_eq_mul]
 
 /-- The derivative of the phase evolution on Schwartz functions:
@@ -571,7 +571,7 @@ lemma hasDerivAt_chirpEvolution_zero (f : 𝓢(ℝ, ℂ)) :
     rw [← chirpPropagator_toLp, add_zero, chirpPropagator_self]
     rfl
   have h2 : chirpPropagatorS (t₀ + 0) t₀ f = f :=
-    injective_toLp 2 (volume : Measure ℝ) h1
+    injective_toLp two_ne_zero (volume : Measure ℝ) h1
   rwa [h2, add_zero] at h
 
 /-- **On `𝓢(ℝ)` the two-sided Hamiltonian at `t₀` is `ħ H(t₀)`.** -/

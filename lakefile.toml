@@ -10,23 +10,23 @@ defaultTargets = ["ForMathlib", "SuperpositionAndLinearity", "SuperpositionAndMu
   "ProjectiveMeasurement", "UnitaryProjectiveEvolution", "ForPhyslib", "EnsembleSpace",
   "QuantumEnsembles", "FreeField", "Hydrogen", "Ignatowsky"]
 
-# physlib's own pin is Mathlib v4.35.0; the root Mathlib below takes precedence.
-# Pinned (2026-10-30): the infinite-dimensional layer builds on PhyslibAlpha (trace class,
-# unbounded spectral theorem, Stone), which is the less stable part of physlib.
-# From the fork rwst/physlib, branch aop/mathlib-31ce06ea: upstream 848dca4 plus one commit that
-# makes it build against the root Mathlib (`open scoped Pointwise`, explicit field in
-# `spectrum.isClosed`/`spectrum.isCompact`). Return to upstream once physlib has caught up.
+# Upstream physlib, master of 2026-12-30. Its own pin is Mathlib v4.37.1, the root pin below, so
+# no fork is needed.
+# Pinned: the infinite-dimensional layer builds on PhyslibAlpha (trace class, unbounded spectral
+# theorem, Stone), which is the less stable part of physlib.
 [[require]]
 name = "physlib"
-git = "https://github.com/rwst/physlib"
-rev = "a1fe45e4e544eb7059e56de9919a847d67c72236"
+git = "https://github.com/leanprover-community/physlib"
+rev = "cd4d4e0bf5056da7e13cb1b739535c4a08d4cb39"
 
-# TauCeti, on the same Mathlib commit as the root pin below. Keep it out of defaultTargets
-# and never `lake build TauCeti`: only the TauCeti modules we import get compiled.
+# TauCeti, at its last commit on Mathlib v4.37.0 (2026-12-20; the next one moves to v4.38.0-rc1).
+# Mathlib v4.37.1, the root pin below, is v4.37.0 with the toolchain file changed. Keep TauCeti
+# out of defaultTargets and never `lake build TauCeti`: only the TauCeti modules we import get
+# compiled.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
+rev = "a02847bdf0813dc023556012e50e2688e974750e"
 
 # Axiomatic quantum field theory on Wightman functions (P3r0o0), for the spin-statistics theorem
 # `QFT.spin_statistics_of_spectrumCondition` in `QFT.Wightman.BHW.SpinStatistics` and for the free
@@ -34,15 +34,16 @@ rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 # (`FreeField/WickPairing.lean` imports `QFT.FreeField.WickCombinatorics`). The package
 # calls itself `lean4`; its libraries are `Math` and `QFT`. Its own pin is Mathlib v4.36.0; the
 # root Mathlib below takes precedence.
-# From the fork rwst/axiomatic-qft-lean, branch aop/mathlib-9a422c5b: upstream 6e248d9 plus two
+# From the fork rwst/axiomatic-qft-lean, branch aop/mathlib-58f6e1ab: upstream 6e248d9 plus three
 # commits.
-# 1. The build against the root Mathlib (two more explicit arguments of
+# 1. The build against Mathlib 9a422c5b (two more explicit arguments of
 #    `ContinuousLinearMap.smulRightL`, six lines).
 # 2. The 77 files behind `QFT.FreeField.WickConstruction` as Lean modules. Our files are modules,
 #    and a module can import only modules. A plain file of ours could not import the package
 #    together with TauCeti and physlib, which declare a few of the same names; only the module
 #    system keeps these apart. `scripts/lean-to-module.py` does the conversion; the commit lists
 #    what was changed by hand (three imports, seven lemmas no longer private, five proofs).
+# 3. The build against Mathlib v4.37.1 (six proofs, 13 lines).
 # Its other 124 files are plain files and were not built against the root Mathlib. Keep the
 # package out of defaultTargets and never `lake build Math QFT`: only the modules we import get
 # compiled.
@@ -50,13 +51,13 @@ rev = "c1cbf6a9d63f5a80c7184decb358e427c6314ae2"
 [[require]]
 name = "lean4"
 git = "https://github.com/rwst/axiomatic-qft-lean"
-rev = "19241b43ff9fb676d6c95e68065361920b947651"
+rev = "dbc9b401dfa950a75f8f1cafd3ecfb5f062ed327"
 
-# Same Mathlib commit as TauCeti (c1cbf6a); lake-manifest.json carries the exact pin.
+# Mathlib v4.37.1, the pin of physlib. lake-manifest.json carries the exact pin.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 # Material that belongs in Mathlib, in Mathlib's directory layout.
 [[lean_lib]]

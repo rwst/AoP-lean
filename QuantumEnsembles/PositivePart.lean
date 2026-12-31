@@ -38,7 +38,7 @@ The entropy statement of the lemma, for `T = ρ - σ`, is
   trace-class `T` such that `A T` extends to a trace-class operator for every `A ∈ 𝒜`.
 -/
 
-open QuantumMechanics QuantumVectorSpaces ProbabilisticTheory TraceClass
+open QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal
 

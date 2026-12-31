@@ -238,14 +238,14 @@ theorem integral_exp_neg_mul_norm_smul_laplacian (hd : Module.finrank ℝ V = 3)
       have h3 : MemLp (fun x : V => ‖((-1 * ‖x‖⁻¹ : ℝ) : ℂ) *
         (f.toLp 2 volume : Lp ℂ 2 (volume : Measure V)) x‖) 2 volume := MemLp.norm h1
       refine h3.ae_eq ?_
-      filter_upwards [coeFn_toLp f 2 volume] with x hx
+      filter_upwards [coeFn_toLp f two_ne_zero volume] with x hx
       rw [hx, norm_mul, Complex.norm_real]
       simp
     have h4 : MemLp (fun x : V => Real.exp (-b * ‖x‖)) 2 volume := by
       refine (memLp_exp_neg_mul_norm hb).norm.ae_eq (.of_forall fun x => ?_)
       simp only [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
     have h5 := h2.integrable_mul h4
-    have h6 := (f.memLp 2 (volume : Measure V)).norm.integrable_mul h4
+    have h6 := (f.memLp 2 two_ne_zero (volume : Measure V)).norm.integrable_mul h4
     refine ((h5.const_mul (3 * b)).add (h6.const_mul (b ^ 2))).congr (.of_forall fun x => ?_)
     simp only [Pi.add_apply, Pi.mul_apply]
     ring
@@ -324,7 +324,7 @@ theorem hamiltonian_groundState (hd : Module.finrank ℝ V = 3) {c k : ℝ} (hc 
     have e1 : ⟪ψ, (-c • Δ f).toLp 2 volume⟫_ℂ = -c • ∫ x : V, Real.exp (-b * ‖x‖) • Δ f x := by
       rw [inner_def, ← integral_smul]
       refine integral_congr_ae ?_
-      filter_upwards [hψ, coeFn_toLp (-c • Δ f) 2 volume] with x h1 h2
+      filter_upwards [hψ, coeFn_toLp (-c • Δ f) two_ne_zero volume] with x h1 h2
       rw [h1, h2, smul_apply, RCLike.inner_apply, Complex.conj_ofReal]
       simp only [Complex.real_smul]; ring
     have hi1 := integrable_inner (𝕜 := ℂ) ψ (potential V k ⟨_, h.2⟩)
@@ -333,7 +333,7 @@ theorem hamiltonian_groundState (hd : Module.finrank ℝ V = 3) {c k : ℝ} (hc 
         ⟪E • ψ, f.toLp 2 volume⟫_ℂ - ⟪ψ, potential V k ⟨_, h.2⟩⟫_ℂ := by
       rw [inner_def, inner_def, ← integral_sub hi2 hi1, ← integral_smul]
       refine integral_congr_ae ?_
-      filter_upwards [hψ, coeFn_toLp f 2 volume, Lp.coeFn_smul E ψ,
+      filter_upwards [hψ, coeFn_toLp f two_ne_zero volume, Lp.coeFn_smul E ψ,
         coeFn_mulOp (fun x : V => -k * ‖x‖⁻¹) ⟨_, h.2⟩] with x h1 h2 h3 h4
       have h4' : potential V k ⟨_, h.2⟩ x = ((-k * ‖x‖⁻¹ : ℝ) : ℂ) * f x := by rw [← h2]; exact h4
       rw [h3, Pi.smul_apply, h1, h2, h4', RCLike.inner_apply, RCLike.inner_apply, smul_eq_mul,

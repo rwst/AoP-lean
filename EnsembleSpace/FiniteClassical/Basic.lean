@@ -223,9 +223,9 @@ lemma orthogonal_single [DecidableEq α] {i j : α} (h : i ≠ j) :
   rw [orthogonal_iff]
   intro k
   simp only [StdSimplex.weights_single, Finsupp.single_apply]
-  by_cases hk : i = k
+  by_cases hk : k = i
   · subst hk
-    simp [Ne.symm h]
+    simp [h]
   · simp [hk]
 
 end EnsembleSpace.FiniteClassical

@@ -49,7 +49,8 @@ uniform approximation: `‖(∫ f dE) ψ‖² ≤ ∫ f² dμ_{ρ_ψ}`
 * `IsRandomVariable.norm_cutoffOp_sub_sq_le`: **Lemma 6**, the inequality.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
 open TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal NNReal

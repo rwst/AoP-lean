@@ -42,7 +42,7 @@ norm. If every `M_A` is bounded, it converges in `τ_V`.
 -/
 
 open Convexity Filter Topology unitInterval QuantumMechanics QuantumVectorSpaces
-open ProbabilisticTheory EnsembleSpace
+open PhyslibAlpha.ProbabilisticTheory EnsembleSpace
 open scoped ENNReal NNReal
 
 public section

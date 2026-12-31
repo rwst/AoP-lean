@@ -46,7 +46,7 @@ converges to `ρ₀`.
   self-adjoint operator `X`.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
 open TraceClass
 open ContinuousLinearMap (posTrace)
 open scoped InnerProductSpace ENNReal NNReal ComplexConjugate ComplexStarModule

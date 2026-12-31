@@ -80,7 +80,7 @@ lemma exists_inner_toLp_compCLMOfContinuousLinearEquiv (e : E ≃L[ℝ] E) :
       ∫ x, ⟪u x, v x⟫_ℂ := fun u v => by
     rw [L2.inner_def]
     refine integral_congr_ae ?_
-    filter_upwards [u.coeFn_toLp 2 volume, v.coeFn_toLp 2 volume] with x h1 h2
+    filter_upwards [u.coeFn_toLp two_ne_zero volume, v.coeFn_toLp two_ne_zero volume] with x h1 h2
     rw [h1, h2]
   rw [hin, hin]
   have h1 : ∫ x, ⟪compCLMOfContinuousLinearEquiv ℂ e f x,
@@ -267,7 +267,8 @@ theorem exists_hilbertBasis_anisoOscillatorCLM (γ : ℝ) :
   have hκ0 : (√κ : ℂ) ≠ 0 := ofReal_ne_zero.2 (Real.sqrt_pos.2 hκ).ne'
   set φ : (ι → ℕ) → 𝓢(Eι, ℂ) := fun α => (√κ : ℂ)⁻¹ • D (hermitePi α)
   have hφ : ∀ α, (φ α).toLp 2 (volume : Measure Eι) =
-      (√κ : ℂ)⁻¹ • (D (hermitePi α)).toLp 2 := fun α => rfl
+      (√κ : ℂ)⁻¹ • (D (hermitePi α)).toLp 2 := fun α =>
+    map_smul (toLpCLM ℂ ℂ 2 (volume : Measure Eι)) _ _
   have hon : Orthonormal ℂ fun α => (φ α).toLp 2 (volume : Measure Eι) := by
     classical
     rw [orthonormal_iff_ite]

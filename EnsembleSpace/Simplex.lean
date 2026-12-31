@@ -330,7 +330,7 @@ theorem separatelyDecomposable_of_convexHull_eq_univ : SeparatelyDecomposable X 
     simp only [map_sub, map_smul, vertexBasis_repr_of hA hhull, Finsupp.sub_apply,
       Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
     split_ifs with had
-    · rw [← had, mul_one, hc, hb, sub_self]
+    · rw [had, mul_one, hc, hb, sub_self]
     · simpa using he0 d
   rcases eq_zero_or_exists_of_mem_ensembleCone hw with h0 | ⟨r, hr, y, hy⟩
   · -- `e` is the vertex `a`, which is not decomposable

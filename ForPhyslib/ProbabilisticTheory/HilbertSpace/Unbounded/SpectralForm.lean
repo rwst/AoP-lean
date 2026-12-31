@@ -40,7 +40,7 @@ The proof uses the cutoffs `yₙ = P([-n, n]) x` in the domain of `T.adjointT`:
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace
 
-namespace ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+namespace PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
 
 variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup K] [InnerProductSpace ℂ K]
@@ -319,4 +319,4 @@ theorem integral_diagonalMeasure_eq_norm_sq [CompleteSpace K]
 
 end AdjointComp
 
-end ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+end PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure

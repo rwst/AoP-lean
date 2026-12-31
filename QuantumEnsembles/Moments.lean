@@ -31,9 +31,10 @@ ensemble, and `λᵏ` is the outcome of a random variable with finite means, so 
 * `IsStateSpace.moments_spectralRV`: **Corollary 9**.
 -/
 
-open Filter Topology QuantumMechanics QuantumVectorSpaces ProbabilisticTheory MeasureTheory
-open ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
-open ProbabilisticTheory.QuantumMechanics (cayleyRealSpectralMeasure
+open Filter Topology QuantumMechanics QuantumVectorSpaces PhyslibAlpha.ProbabilisticTheory
+  MeasureTheory
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics.WOTSpectralMeasure
+open PhyslibAlpha.ProbabilisticTheory.QuantumMechanics (cayleyRealSpectralMeasure
   cayleyRealSpectralMeasure_eq_maximal)
 open scoped InnerProductSpace ENNReal
 

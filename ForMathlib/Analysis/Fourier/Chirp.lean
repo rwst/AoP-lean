@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Fourier.FourierTransform
 import ForMathlib.Analysis.Fourier.PaleyWiener
 import Mathlib.Analysis.Complex.PhragmenLindelof
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # A chirp on the Fourier side destroys bounded support
